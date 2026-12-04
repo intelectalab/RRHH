@@ -29,6 +29,8 @@ fi
 
 echo "==> 3/7 Imágenes"
 $COMPOSE build --pull
+# También como «latest»: los comandos sueltos (docker compose run … api php artisan …) usan siempre la versión nueva.
+for img in api web site; do docker tag "gestiahr/$img:$RELEASE" "gestiahr/$img:latest"; done
 
 echo "==> 4/7 Base de datos"
 $COMPOSE up -d --wait postgres redis
