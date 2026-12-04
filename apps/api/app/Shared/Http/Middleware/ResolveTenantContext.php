@@ -40,6 +40,13 @@ final class ResolveTenantContext
         'api/v1/public/leads',
         'api/v1/public/demo-slots',
         'api/v1/public/demo-bookings',
+        // WEB-8 · WEB-10 a WEB-13: ajustes del sitio, boletín, comentarios, prueba social, reclamos y chatbot.
+        'api/v1/public/site-settings',
+        'api/v1/public/newsletter-subscriptions',
+        'api/v1/public/articles/',
+        'api/v1/public/testimonials',
+        'api/v1/public/complaints',
+        'api/v1/public/chat/',
         'api/documentation',
         'docs',
         'up',

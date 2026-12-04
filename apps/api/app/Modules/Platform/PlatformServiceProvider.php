@@ -12,11 +12,14 @@ use App\Modules\Platform\Console\RunTrialLifecycleCommand;
 use App\Modules\Platform\Console\RunWebSiteTasksCommand;
 use App\Modules\Platform\Console\SnapshotUsageCommand;
 use App\Modules\Platform\Console\SyncBundledHelpCommand;
+use App\Modules\Platform\Domain\Web\SiteKnowledge;
 use App\Modules\Platform\Http\Middleware\ConsoleBoundary;
 use App\Modules\Platform\Http\Middleware\EnsureConsoleSecondFactor;
 use App\Modules\Platform\Http\Middleware\RequirePlatformPermission;
 use App\Modules\Platform\Infrastructure\Models\PlatformSession;
 use App\Modules\Platform\Infrastructure\Subscribers\DeliverSaasInvoice;
+use App\Modules\Platform\Infrastructure\Web\FakeSiteKnowledge;
+use App\Modules\Platform\Infrastructure\Web\HttpSiteKnowledge;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -36,6 +39,15 @@ final class PlatformServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ConsoleSessions::class);
+        // WEB-10 · Contenido público del sitio para el chatbot: falso en desarrollo y pruebas, HTTP al sitio en producción.
+        $this->app->singleton(SiteKnowledge::class, function (): SiteKnowledge {
+            $url = config('platform.site_knowledge.url');
+            if (config('platform.site_knowledge.driver') === 'http' && is_string($url) && $url !== '') {
+                return new HttpSiteKnowledge($url, (int) config('platform.site_knowledge.timeout', 3));
+            }
+
+            return new FakeSiteKnowledge;
+        });
     }
 
     public function boot(): void
@@ -63,6 +75,8 @@ final class PlatformServiceProvider extends ServiceProvider
 
         // WEB-5 a WEB-7 · Formularios públicos del sitio: pocas peticiones por minuto y por IP.
         RateLimiter::for('public-forms', fn (Request $request) => Limit::perMinute((int) config('platform.public_form_attempts_per_minute', 20))->by('web|'.$request->ip()));
+        // WEB-10 · El chatbot tiene su propio límite por IP (además del tope de mensajes por conversación).
+        RateLimiter::for('public-chat', fn (Request $request) => Limit::perMinute((int) config('platform.public_chat_messages_per_minute', 12))->by('chat|'.$request->ip()));
 
         /** @var Router $router */
         $router = $this->app->make(Router::class);

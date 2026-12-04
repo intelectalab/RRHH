@@ -31,6 +31,22 @@
     "login": {
       "title": "Log in · GestiaHR",
       "description": "Sign in to your GestiaHR organization."
+    },
+    "blog": {
+      "title": "GestiaHR blog: payroll and people management guides",
+      "description": "Practical guides on payroll, benefits and people management in Peru."
+    },
+    "solutions": {
+      "title": "GestiaHR solutions by industry and process",
+      "description": "Choose your industry or the HR process you want to organize with GestiaHR."
+    },
+    "complaints": {
+      "title": "Complaints book · GestiaHR",
+      "description": "Register a claim or complaint about the GestiaHR service."
+    },
+    "newsletter": {
+      "title": "GestiaHR newsletter",
+      "description": "Confirm or cancel your subscription to the GestiaHR newsletter."
     }
   },
   "nav": {
@@ -496,5 +512,169 @@
     "not_found": "We could not find an organization with that address.",
     "no_account": "Don't have an account yet?",
     "trial": "Start a trial"
+  },
+  "cookies": {
+    "title": "We use cookies",
+    "text": "Necessary cookies make the site work. With your permission, we also measure visits and campaigns to improve.",
+    "accept": "Accept all",
+    "reject": "Necessary only",
+    "configure": "Settings",
+    "save": "Save my choice",
+    "necessary": "Necessary",
+    "necessary_d": "They keep your choice and protect the forms. Always on.",
+    "analytics": "Measurement",
+    "analytics_d": "They count visits and page views in aggregate.",
+    "marketing": "Advertising",
+    "marketing_d": "They measure GestiaHR campaigns on other sites.",
+    "preferences": "Cookie preferences",
+    "policy": "Cookie policy"
+  },
+  "popup": {
+    "close": "Close"
+  },
+  "chat": {
+    "open": "Questions?",
+    "title": "GestiaHR assistant",
+    "intro": "I answer with what is published on this site: products, plans, FAQs and guides.",
+    "placeholder": "Type your question",
+    "send": "Send",
+    "sending": "Searching…",
+    "sources": "Sources",
+    "error": "I could not answer right now. Try again or write to us from Contact.",
+    "lead_title": "Leave your details and we will write to you",
+    "lead_sent": "Thank you. Someone from the team will write to you soon.",
+    "lead_purpose": "Answer the question asked in the site assistant",
+    "close": "Close the assistant"
+  },
+  "legal": {
+    "updated": "Last updated: {date}",
+    "print": "Download as PDF",
+    "pending_note": "This document is under legal review: the text in brackets is completed before it takes effect.",
+    "spanish_only": "This document governs in Spanish. You can read it here:",
+    "validate_note": "* To be confirmed against current regulations.",
+    "title": "Legal"
+  },
+  "complaints": {
+    "title": "Complaints book",
+    "text": "Under the Peruvian Consumer Protection Code. We will reply within the period set by the regulations.",
+    "provider": "Provider",
+    "date": "Date",
+    "s1": "1. Your details",
+    "s2": "2. What you purchased",
+    "s3": "3. Your claim or complaint",
+    "name": "Full name",
+    "doc_type": "Document type",
+    "doc": "Document number",
+    "doc_types": {
+      "dni": "DNI",
+      "ce": "Foreigner ID card",
+      "passport": "Passport",
+      "ruc": "RUC"
+    },
+    "address": "Address",
+    "minor": "I am under 18",
+    "guardian": "Name of parent or guardian",
+    "good_type": "Type",
+    "good_types": {
+      "service": "Service",
+      "product": "Product"
+    },
+    "good_description": "Description of what you purchased",
+    "amount": "Amount claimed",
+    "currency": "Currency",
+    "kind": "Record type",
+    "kinds": {
+      "claim": "Claim",
+      "complaint": "Complaint"
+    },
+    "kind_help": {
+      "claim": "Dissatisfaction with the service purchased.",
+      "complaint": "Dissatisfaction with the attention received."
+    },
+    "detail": "Detail",
+    "request": "Request",
+    "consent_text": "I declare that the information is correct and agree to its use to handle my record.",
+    "send": "Register",
+    "done_title": "We registered your {kind}",
+    "done_text": "Your code is {code}. We sent the copy of your form to {email}.",
+    "due": "We will reply no later than {date}.",
+    "due_pending": "We will reply within the period set by the regulations.",
+    "footer": "Complaints book"
+  },
+  "blog": {
+    "title": "GestiaHR blog",
+    "lead": "Practical guides on payroll, benefits and people management in Peru.",
+    "all": "All",
+    "search": "Search the blog",
+    "search_button": "Search",
+    "none": "No articles match that search.",
+    "categories": {
+      "calendar": "Calendar",
+      "payroll": "Payroll",
+      "cts": "CTS",
+      "vacations": "Vacations",
+      "sunat": "SUNAT",
+      "management": "Management"
+    },
+    "types": {
+      "guide": "Guide",
+      "article": "Article",
+      "template": "Template",
+      "normative": "Regulatory update"
+    },
+    "reading": "{n} min read",
+    "updated": "Updated on {date}",
+    "by": "By {author}",
+    "related": "More guides",
+    "solution_link": "See how GestiaHR handles it",
+    "spanish_only": "For now our guides are published in Spanish.",
+    "review_note": "Guide under legal review: data marked with * is confirmed against current regulations before applying it.",
+    "home": "Home"
+  },
+  "newsletter": {
+    "title": "Get the guides by email",
+    "text": "Once a month, with the key dates.",
+    "email": "Your email",
+    "send": "Subscribe",
+    "sent": "We sent you an email to confirm the subscription.",
+    "purpose": "Receive the monthly GestiaHR newsletter",
+    "confirm_title": "Confirm subscription",
+    "confirm_ok": "Done: your subscription is confirmed.",
+    "confirm_bad": "The link is not valid or has expired.",
+    "confirm_gone": "That email unsubscribed. Subscribe again from the blog.",
+    "unsub_title": "Unsubscribe",
+    "unsub_ok": "You unsubscribed. You will no longer receive the newsletter.",
+    "working": "One moment…"
+  },
+  "comments": {
+    "title": "Comments",
+    "none": "No comments yet.",
+    "name": "Name",
+    "email": "Email (not published)",
+    "body": "Your comment",
+    "send": "Post comment",
+    "sent": "Thank you. Your comment will be published once we review it."
+  },
+  "solutions": {
+    "title": "GestiaHR for your industry and every HR process",
+    "lead": "Choose your industry or the process you want to organize. Every solution uses the same employee record.",
+    "industries": "Solutions by industry",
+    "processes": "Solutions by process",
+    "product_link": "Discover {product}",
+    "siblings": "More GestiaHR solutions",
+    "faq": "Before you start",
+    "spanish_only": "These pages are in Spanish.",
+    "from_product": "Processes it covers",
+    "cta_title": "Try GestiaHR with sample data or your own company",
+    "cta_text": "Create your account in minutes, no card needed."
+  },
+  "social": {
+    "title": "Companies already working with GestiaHR"
+  },
+  "footer_more": {
+    "resources": "Resources",
+    "blog": "Blog",
+    "solutions": "Solutions",
+    "legal": "Legal"
   }
 }

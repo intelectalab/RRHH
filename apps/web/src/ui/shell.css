@@ -996,3 +996,8 @@ button.portal-nav-i { background: none; border: 0; font: inherit; cursor: pointe
 .cal-eq.turnos .turno .quitar { border: 0; background: none; padding: 0 2px; line-height: 1; cursor: pointer; color: inherit; }
 .mi-horario li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--bd2); }
 .mi-horario li.libre { color: var(--tx2); }
+/* WEB-13 · Consola → Sitio web: ficha de un lead o un reclamo. */
+.dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0 0 16px; }
+.dl-grid dt { font-size: var(--fs-s); color: var(--tx2); font-weight: 400; }
+.dl-grid dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .dl-grid { grid-template-columns: 1fr; } }

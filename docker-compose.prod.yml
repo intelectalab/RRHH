@@ -44,6 +44,9 @@ x-api-env: &api-env
   MAIL_FROM_NAME: ${MAIL_FROM_NAME:-GestiaHR}
   DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
   PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+  # WEB-10 · El chatbot del sitio lee el contenido publicado del sitio por la red interna.
+  SITE_KNOWLEDGE_DRIVER: http
+  SITE_INTERNAL_URL: http://site:3001
 
 x-api: &api
   build:
@@ -152,6 +155,10 @@ services:
       SITE_URL: https://${BASE_DOMAIN}
       SITE_API_URL: http://api:8000/api
       SITE_APP_URL: https://{slug}.${BASE_DOMAIN}
+      # WEB-12 · Datos del proveedor en el libro de reclamaciones (razón social, RUC y domicilio).
+      SITE_LEGAL_NAME: ${SITE_LEGAL_NAME:-}
+      SITE_LEGAL_RUC: ${SITE_LEGAL_RUC:-}
+      SITE_LEGAL_ADDRESS: ${SITE_LEGAL_ADDRESS:-}
     depends_on: [api]
     networks: [interna]
 

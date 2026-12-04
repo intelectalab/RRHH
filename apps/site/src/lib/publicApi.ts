@@ -13,6 +13,13 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'POST', pattern: /^demo-bookings$/ },
   { method: 'GET', pattern: /^demo-bookings\/[A-Za-z0-9_-]{20,200}$/ },
   { method: 'POST', pattern: /^demo-bookings\/[A-Za-z0-9_-]{20,200}\/cancel$/ },
+  // WEB-8 · WEB-10 · WEB-12 · Boletín, comentarios, libro de reclamaciones y chatbot.
+  { method: 'POST', pattern: /^newsletter-subscriptions$/ },
+  { method: 'POST', pattern: /^newsletter-subscriptions\/[A-Za-z0-9]{20,200}\/(confirm|unsubscribe)$/ },
+  { method: 'GET', pattern: /^articles\/[a-z0-9-]{1,200}\/comments$/ },
+  { method: 'POST', pattern: /^articles\/[a-z0-9-]{1,200}\/comments$/ },
+  { method: 'POST', pattern: /^complaints$/ },
+  { method: 'POST', pattern: /^chat\/messages$/ },
 ]
 
 export function isAllowedPublicCall(method: string, path: string): boolean {

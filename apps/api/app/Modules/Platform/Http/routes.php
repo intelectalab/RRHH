@@ -18,6 +18,7 @@ use App\Modules\Platform\Http\Controllers\TenantController;
 use App\Modules\Platform\Http\Controllers\TenantModuleController;
 use App\Modules\Platform\Http\Controllers\UsageController;
 use App\Modules\Platform\Http\Controllers\WebLeadController;
+use App\Modules\Platform\Http\Controllers\WebSiteConsoleController;
 use App\Modules\Platform\Http\Middleware\ConsoleBoundary;
 use App\Modules\Platform\Http\Middleware\EnsureConsoleSecondFactor;
 use Illuminate\Support\Facades\Route;
@@ -65,6 +66,43 @@ Route::prefix('api/v1/platform')->middleware(['api', ConsoleBoundary::ALIAS])->g
             Route::get('/web-leads/{id}', [WebLeadController::class, 'show'])->middleware('platform.permission:platform.web_leads.view');
             Route::get('/web-waitlist', [WebLeadController::class, 'waitlist'])->middleware('platform.permission:platform.web_leads.view');
             Route::get('/web-demo-bookings', [WebLeadController::class, 'demos'])->middleware('platform.permission:platform.web_demo_bookings.view');
+            // WEB-13 · Seguimiento de leads: responsable, estado por acción, notas e historial.
+            Route::patch('/web-leads/{id}', [WebLeadController::class, 'update'])->middleware('platform.permission:platform.web_leads.update');
+            Route::get('/web-leads/{id}/events', [WebLeadController::class, 'events'])->middleware('platform.permission:platform.web_leads.view');
+            Route::post('/web-leads/{id}/assign', [WebLeadController::class, 'assign'])->middleware('platform.permission:platform.web_leads.assign');
+            Route::post('/web-leads/{id}/contact', [WebLeadController::class, 'contact'])->middleware('platform.permission:platform.web_leads.update');
+            Route::post('/web-leads/{id}/qualify', [WebLeadController::class, 'qualify'])->middleware('platform.permission:platform.web_leads.update');
+            Route::post('/web-leads/{id}/convert', [WebLeadController::class, 'convert'])->middleware('platform.permission:platform.web_leads.convert');
+            Route::post('/web-leads/{id}/discard', [WebLeadController::class, 'discard'])->middleware('platform.permission:platform.web_leads.discard');
+            Route::post('/web-leads/{id}/reopen', [WebLeadController::class, 'reopen'])->middleware('platform.permission:platform.web_leads.update');
+            // WEB-8 · WEB-10 a WEB-13 · Resumen, ajustes, popups, comentarios, boletín, prueba social, chatbot y reclamos.
+            Route::get('/web-metrics', [WebSiteConsoleController::class, 'metrics'])->middleware('platform.permission:platform.web_leads.view');
+            Route::get('/web-settings', [WebSiteConsoleController::class, 'settings'])->middleware('platform.permission:platform.web_settings.view');
+            Route::patch('/web-settings', [WebSiteConsoleController::class, 'updateSettings'])->middleware('platform.permission:platform.web_settings.update');
+            Route::get('/web-popups', [WebSiteConsoleController::class, 'popups'])->middleware('platform.permission:platform.web_settings.view');
+            Route::post('/web-popups', [WebSiteConsoleController::class, 'storePopup'])->middleware('platform.permission:platform.web_settings.update');
+            Route::get('/web-popups/{id}', [WebSiteConsoleController::class, 'showPopup'])->middleware('platform.permission:platform.web_settings.view');
+            Route::patch('/web-popups/{id}', [WebSiteConsoleController::class, 'updatePopup'])->middleware('platform.permission:platform.web_settings.update');
+            Route::post('/web-popups/{id}/pause', [WebSiteConsoleController::class, 'pausePopup'])->middleware('platform.permission:platform.web_settings.update');
+            Route::post('/web-popups/{id}/activate', [WebSiteConsoleController::class, 'activatePopup'])->middleware('platform.permission:platform.web_settings.update');
+            Route::post('/web-popups/{id}/archive', [WebSiteConsoleController::class, 'archivePopup'])->middleware('platform.permission:platform.web_settings.update');
+            Route::get('/web-comments', [WebSiteConsoleController::class, 'comments'])->middleware('platform.permission:platform.web_settings.view');
+            Route::post('/web-comments/{id}/approve', [WebSiteConsoleController::class, 'approveComment'])->middleware('platform.permission:platform.web_settings.update');
+            Route::post('/web-comments/{id}/reject', [WebSiteConsoleController::class, 'rejectComment'])->middleware('platform.permission:platform.web_settings.update');
+            Route::get('/web-newsletter-subscriptions', [WebSiteConsoleController::class, 'newsletter'])->middleware('platform.permission:platform.web_settings.view');
+            Route::get('/web-testimonials', [WebSiteConsoleController::class, 'testimonials'])->middleware('platform.permission:platform.web_settings.view');
+            Route::post('/web-testimonials', [WebSiteConsoleController::class, 'storeTestimonial'])->middleware('platform.permission:platform.web_settings.update');
+            Route::patch('/web-testimonials/{id}', [WebSiteConsoleController::class, 'updateTestimonial'])->middleware('platform.permission:platform.web_settings.update');
+            Route::post('/web-testimonials/{id}/confirm-permission', [WebSiteConsoleController::class, 'confirmTestimonialPermission'])->middleware('platform.permission:platform.web_settings.update');
+            Route::post('/web-testimonials/{id}/publish', [WebSiteConsoleController::class, 'publishTestimonial'])->middleware('platform.permission:platform.web_settings.update');
+            Route::post('/web-testimonials/{id}/archive', [WebSiteConsoleController::class, 'archiveTestimonial'])->middleware('platform.permission:platform.web_settings.update');
+            Route::get('/web-chat-sessions', [WebSiteConsoleController::class, 'chatSessions'])->middleware('platform.permission:platform.web_settings.view');
+            Route::get('/web-chat-sessions/{id}', [WebSiteConsoleController::class, 'chatSession'])->middleware('platform.permission:platform.web_settings.view');
+            Route::get('/web-complaints', [WebSiteConsoleController::class, 'complaints'])->middleware('platform.permission:platform.web_complaints.view');
+            Route::get('/web-complaints/{id}', [WebSiteConsoleController::class, 'complaint'])->middleware('platform.permission:platform.web_complaints.view');
+            Route::post('/web-complaints/{id}/review', [WebSiteConsoleController::class, 'reviewComplaint'])->middleware('platform.permission:platform.web_complaints.answer');
+            Route::post('/web-complaints/{id}/answer', [WebSiteConsoleController::class, 'answerComplaint'])->middleware('platform.permission:platform.web_complaints.answer');
+            Route::post('/web-complaints/{id}/close', [WebSiteConsoleController::class, 'closeComplaint'])->middleware('platform.permission:platform.web_complaints.close');
 
             // SAS-3 · Planes comerciales (versionados) y complementos.
             // WEB-2 · Módulos a la venta: el sitio muestra «Disponible» o «Próximamente» según esta marca.
@@ -207,6 +245,12 @@ Route::prefix('api/v1/public')->middleware(['api', ConsoleBoundary::ALIAS, 'thro
     Route::get('/subdomains/{slug}', [PublicSiteController::class, 'subdomain']);
     Route::get('/demo-slots', [PublicSiteController::class, 'demoSlots']);
     Route::get('/demo-bookings/{token}', [PublicSiteController::class, 'showDemo']);
+    // WEB-8 · WEB-11 · WEB-13 · Ajustes del sitio, comentarios aprobados y prueba social publicada.
+    Route::get('/site-settings', [PublicSiteController::class, 'siteSettings']);
+    Route::get('/articles/{slug}/comments', [PublicSiteController::class, 'articleComments']);
+    Route::get('/testimonials', [PublicSiteController::class, 'testimonials']);
+    Route::post('/newsletter-subscriptions/{token}/confirm', [PublicSiteController::class, 'confirmSubscription']);
+    Route::post('/newsletter-subscriptions/{token}/unsubscribe', [PublicSiteController::class, 'unsubscribe']);
     Route::middleware('throttle:public-forms')->group(function (): void {
         Route::post('/signups', [PublicSiteController::class, 'startSignup']);
         Route::patch('/signups/{token}', [PublicSiteController::class, 'updateSignup']);
@@ -214,5 +258,12 @@ Route::prefix('api/v1/public')->middleware(['api', ConsoleBoundary::ALIAS, 'thro
         Route::post('/leads', [PublicSiteController::class, 'storeLead']);
         Route::post('/demo-bookings', [PublicSiteController::class, 'bookDemo']);
         Route::post('/demo-bookings/{token}/cancel', [PublicSiteController::class, 'manageDemo']);
+        // WEB-8 · WEB-10 · WEB-12 · Boletín, comentarios, libro de reclamaciones y chatbot.
+        Route::post('/newsletter-subscriptions', [PublicSiteController::class, 'subscribe']);
+        Route::post('/articles/{slug}/comments', [PublicSiteController::class, 'storeComment']);
+        Route::post('/complaints', [PublicSiteController::class, 'storeComplaint']);
+    });
+    Route::middleware('throttle:public-chat')->group(function (): void {
+        Route::post('/chat/messages', [PublicSiteController::class, 'chat']);
     });
 });

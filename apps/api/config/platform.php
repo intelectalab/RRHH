@@ -9,6 +9,8 @@ return [
     // WEB-5 a WEB-7 · Dirección del sitio comercial para los enlaces de los correos (demo, lista de espera).
     'site_url' => env('SITE_URL', 'http://localhost:3001'),
     'public_form_attempts_per_minute' => (int) env('PUBLIC_FORM_ATTEMPTS_PER_MINUTE', 20),
+    // WEB-10 · Mensajes por minuto e IP al chatbot del sitio.
+    'public_chat_messages_per_minute' => (int) env('PUBLIC_CHAT_MESSAGES_PER_MINUTE', 12),
     // Cookie propia: una sesión de organización nunca abre la consola, ni al revés.
     'session_cookie' => env('PLATFORM_SESSION_COOKIE', 'gestia_console_session'),
     'xsrf_cookie' => 'CONSOLE-XSRF-TOKEN',
@@ -81,6 +83,24 @@ return [
         'web.demo_weekdays' => [1, 2, 3, 4, 5],
         // WEB-7 · Cupón de lanzamiento por módulo que va en el aviso de la lista de espera (código del módulo => cupón).
         'web.launch_coupons' => [],
+        // WEB-11 · Cookies: versión de la política (cambiarla vuelve a pedir el consentimiento), días que vale la
+        // elección del visitante y categorías opcionales que el sitio ofrece (las necesarias siempre están).
+        'web.cookies' => ['policy_version' => '2026-12-05', 'consent_days' => 180, 'categories' => ['analytics' => true, 'marketing' => false]],
+        // WEB-11 · Identificadores de medición; el sitio los carga solo con el consentimiento de su categoría.
+        'web.measurement' => ['ga4_id' => null, 'meta_pixel_id' => null],
+        // WEB-10 · Chatbot comercial: encendido, saludo por idioma (vacío = el del sitio), WhatsApp de ventas, días que
+        // se guarda cada conversación y tope de mensajes por conversación.
+        'web.chatbot' => ['enabled' => true, 'greeting' => ['es' => null, 'en' => null, 'pt' => null], 'whatsapp_number' => null, 'retention_days' => 90, 'max_messages_per_session' => 30],
+        // WEB-13 · Prueba social: el sitio la muestra solo si está encendida y hay elementos publicados con permiso.
+        'web.social_proof' => ['enabled' => false],
+    ],
+
+    // WEB-10 · Contenido público del sitio para el chatbot (preguntas frecuentes, artículos y guías). «fake» usa un
+    // conjunto fijo (desarrollo y pruebas); «http» lo pide al sitio por su red interna.
+    'site_knowledge' => [
+        'driver' => env('SITE_KNOWLEDGE_DRIVER', 'fake'),
+        'url' => env('SITE_INTERNAL_URL'),
+        'timeout' => 3,
     ],
 
     'roles' => [

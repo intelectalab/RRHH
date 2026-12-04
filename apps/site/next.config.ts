@@ -7,6 +7,24 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // WEB-9 · Redirecciones permanentes desde las rutas del diseño de referencia (y sus versiones .html) a las publicadas.
+  async redirects() {
+    const solutions = ['legajo-digital', 'vacaciones-y-record-vacacional', 'control-de-asistencia', 'boletas-de-pago-electronicas', 'calculo-de-cts',
+      'calculo-de-gratificaciones', 'liquidacion-de-beneficios-sociales', 'plame-y-t-registro', 'software-de-planillas', 'retail', 'agroindustria',
+      'empresas-de-servicios', 'estudios-contables']
+    const legal = ['terminos', 'privacidad', 'cookies', 'tratamiento-de-datos']
+    const map: [string, string][] = [
+      ...solutions.map((s): [string, string] => [s, `/soluciones/${s}`]),
+      ...legal.map((s): [string, string] => [s, `/legal/${s}`]),
+      ['libro-reclamaciones', '/libro-de-reclamaciones'],
+      ['reclamo-confirmado', '/libro-de-reclamaciones'],
+    ]
+    return map.flatMap(([from, to]) => [
+      { source: `/${from}`, destination: to, permanent: true },
+      { source: `/${from}.html`, destination: to, permanent: true },
+      { source: '/:lang(en|pt)/' + from, destination: `/:lang${to}`, permanent: true },
+    ])
+  },
   async headers() {
     return [
       {

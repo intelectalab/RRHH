@@ -113,7 +113,7 @@
   snapshot_date date! ; metric_code text! ; dimension text= ; value numeric(18,2)! ; uniq snapshot_date, metric_code, dimension
 
 #E WEB | Sitio comercial gestiahr.com: productos, leads, demos, registros, chatbot y libro de reclamaciones
-#N Páginas, blog, comentarios, popups y testimonios viven en el CMS del sitio (`apps/site`), no en esta base. Aquí solo lo que la plataforma necesita para vender y crear organizaciones.
+#N El contenido editorial (páginas, artículos del blog, páginas SEO y legales) vive en el CMS del sitio (`apps/site`), no en esta base. Aquí va lo que la plataforma necesita para vender y crear organizaciones y lo que la consola configura o modera (WEB-8 a WEB-13): comentarios, boletín, popups, prueba social e historial de los leads; los ajustes del chatbot y de cookies van en `platform_settings`.
 @web_products P cat main | Productos de la web (Personas, Tiempo, Planilla, Talento, Formación y Suite) según docs/01 §4.1; agrupan módulos comerciales.
   code ; name ; acronym text! ; slug text! ; tagline ; is_suite bool=f ; sold_standalone bool=f ; sort_order integer=0 ; status enum(draft,published,hidden)=published ; uniq code ; uniq slug
 @web_product_modules P cat | Módulos comerciales que agrupa cada producto de la web.
@@ -137,9 +137,28 @@
   idx status ; idx ref_type, ref_id
 @web_chat_sessions P | Conversaciones del chatbot comercial (solo contenido público), con borrado por retención.
   visitor_ref text! ; started_at ts! ; ended_at ; transcript j ; handoff enum(none,sales,whatsapp,lead)=none ; web_lead_id ?=> web_leads ; delete_after_on
+  locale ; source_page ; message_count integer=0 ; input_tokens integer=0 ; output_tokens integer=0 ; model ; idx visitor_ref
 @web_complaints P lock | Libro de reclamaciones virtual del sitio.
   code text! ; kind enum(claim,complaint)! ; consumer_name text! ; consumer_doc ; consumer_email text! ; consumer_phone ; detail text! ; request text!
   status enum(received,in_review,answered,closed)=received ; answer ; answered_at ; due_on ; assigned_platform_user_id ?=> platform_users ; uniq code
+  consumer_doc_type enum(dni,ce,passport,ruc) ; consumer_address ; is_minor bool=f ; guardian_name ; good_type enum(product,service)=service ; good_description
+  claimed_amount money ; claimed_currency cur? ; locale ; closed_at ; idempotency_key ; uniq idempotency_key
+@web_lead_events P ao | WEB-13 · Historial de cada lead: cambios de estado y de responsable, con quién y cuándo.
+  web_lead_id => web_leads ; action text! ; from_status ; to_status ; assigned_platform_user_id ?=> platform_users ; platform_user_id ?=> platform_users ; note ; occurred_at ts!
+  idx web_lead_id, occurred_at
+@web_popups P lock | WEB-11 · Popups del sitio (salida, desplazamiento o tiempo en página) con reglas de páginas, dispositivo y frecuencia.
+  name text! ; trigger enum(exit,scroll,time)! ; trigger_value integer=0 ; pages text[] ; excluded_pages text[] ; device enum(all,desktop,mobile)=all ; frequency_days integer=7
+  locale ; title text! ; body text! ; cta_label ; cta_href ; status enum(active,paused,archived)=active
+@web_newsletter_subscriptions P lock | WEB-8 · Suscripciones al boletín con doble confirmación y baja en un clic (solo los hashes de los enlaces).
+  email text! ; locale ; status enum(pending,confirmed,unsubscribed)=pending ; confirm_token_hash text! ; unsubscribe_token_hash text! ; confirmed_at ; unsubscribed_at
+  source_page ; utm j ; consent_purpose text! ; consent_at ts! ; uniq email ; uniq confirm_token_hash ; uniq unsubscribe_token_hash
+@web_comments P lock | WEB-8 · Comentarios de los artículos del blog; solo se publican después de moderarlos.
+  article_slug text! ; locale ; author_name text! ; author_email text! ; body text! ; status enum(pending,approved,rejected)=pending
+  moderated_by_platform_user_id ?=> platform_users ; moderated_at ; consent_at ts! ; idx article_slug, status
+@web_testimonials P lock | WEB-13 · Prueba social del sitio (testimonios, logos y cifras); solo se publica con el permiso del cliente confirmado (RN-WEB-12).
+  kind enum(testimonial,logo,figure)! ; client_name text! ; quote ; author_name ; author_role ; logo_url ; figure_value ; figure_label ; locale
+  permission_confirmed bool=f ; permission_note ; permission_confirmed_at ; permission_confirmed_by_platform_user_id ?=> platform_users
+  status enum(draft,published,archived)=draft ; sort_order integer=0
 #E PLT | Plataforma técnica: archivos, eventos, idempotencia
 @stored_files soft | Archivo en almacenamiento compatible con S3 (solo metadatos; el binario vive fuera de la base).
   storage_key text! ; original_name text! ; mime_type text! ; size_bytes bigint! ; sha256 text!

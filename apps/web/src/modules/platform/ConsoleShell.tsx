@@ -23,13 +23,15 @@ export function useConsoleTabs(): Tab[] {
   const { t } = useT()
   const me = useConsole()
   const pathname = usePathname()
-  const tabs: Array<Tab & { perm: string }> = [
+  const tabs: Array<Tab & { perm: string | string[] }> = [
     { href: '/plataforma', label: t('console.tab_dashboard'), active: pathname === '/plataforma', perm: 'platform.metrics.view' },
     { href: '/plataforma/organizaciones', label: t('console.tab_tenants'), active: pathname.startsWith('/plataforma/organizaciones'), perm: 'platform.tenants.view' },
     { href: '/plataforma/planes', label: t('console.tab_plans'), active: pathname.startsWith('/plataforma/planes'), perm: 'platform.plans.view' },
     { href: '/plataforma/suscripciones', label: t('console.tab_subscriptions'), active: pathname.startsWith('/plataforma/suscripciones'), perm: 'platform.subscriptions.view' },
     { href: '/plataforma/cobros', label: t('console.tab_billing'), active: pathname.startsWith('/plataforma/cobros'), perm: 'platform.billing.view' },
     { href: '/plataforma/funciones', label: t('console.tab_flags'), active: pathname.startsWith('/plataforma/funciones'), perm: 'platform.feature_flags.view' },
+    // WEB-13 · Sitio web: se ve con cualquiera de los permisos de sus secciones.
+    { href: '/plataforma/sitio-web', label: t('console.tab_web'), active: pathname.startsWith('/plataforma/sitio-web'), perm: ['platform.web_leads.view', 'platform.web_complaints.view', 'platform.web_settings.view', 'platform.web_demo_bookings.view'] },
     { href: '/plataforma/ayuda', label: t('console.tab_help'), active: pathname.startsWith('/plataforma/ayuda'), perm: 'platform.help_articles.view' },
     { href: '/plataforma/soporte', label: t('console.tab_support'), active: pathname.startsWith('/plataforma/soporte'), perm: 'platform.support_sessions.view' },
     { href: '/plataforma/monitoreo', label: t('console.tab_health'), active: pathname.startsWith('/plataforma/monitoreo'), perm: 'platform.health.view' },
@@ -38,7 +40,7 @@ export function useConsoleTabs(): Tab[] {
     { href: '/plataforma/auditoria', label: t('console.tab_audit'), active: pathname.startsWith('/plataforma/auditoria'), perm: 'platform.audit.view' },
     { href: '/plataforma/registros', label: t('console.tab_records'), active: pathname.startsWith('/plataforma/registros'), perm: 'platform.logs.view' },
   ]
-  return tabs.filter((tab) => me.permissions.includes(tab.perm)).map(({ perm: _perm, ...tab }) => tab)
+  return tabs.filter((tab) => (Array.isArray(tab.perm) ? tab.perm : [tab.perm]).some((p) => me.permissions.includes(p))).map(({ perm: _perm, ...tab }) => tab)
 }
 
 function Frame({ me, children }: { me: ConsoleMe; children: ReactNode }) {

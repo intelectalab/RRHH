@@ -1,10 +1,13 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { CatalogNotice, Faq, PlanCard } from '@/components/Blocks'
+import { JsonLd } from '@/components/Prose'
 import { SiteShell } from '@/components/Shell'
 import { fetchCatalog } from '@/lib/catalog'
 import { content, href, isLocale, type Locale } from '@/lib/i18n'
-import { pageMetadata } from '@/lib/seo'
+import { softwareLd } from '@/lib/pages'
+import { pageMetadata, siteUrl } from '@/lib/seo'
+import { fetchTestimonials } from '@/lib/siteSettings'
 import '../home.css'
 
 export const revalidate = 60
@@ -29,9 +32,15 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const catalog = await fetchCatalog()
   const onSale = new Set((catalog?.products ?? []).filter((p) => !p.is_suite && p.status !== 'coming_soon').map((p) => p.slug))
   const modules = catalog ? h.modules.filter((m) => onSale.has(m.slug)) : h.modules
+  // WEB-13 · Prueba social: solo lo publicado con el permiso del cliente (vacío si la consola la tiene apagada).
+  const proof = await fetchTestimonials(lang)
+  const quotes = proof.filter((p) => p.kind === 'testimonial' && p.quote)
+  const logos = proof.filter((p) => p.kind === 'logo' && p.logo_url)
+  const figures = proof.filter((p) => p.kind === 'figure' && p.figure_value)
 
   return (
     <SiteShell lang={lang} catalog={catalog} path="/">
+      <JsonLd data={softwareLd('GestiaHR', t.meta.home.description, `${siteUrl()}${href(lang, '/')}`)} />
       <section className="hx">
         <div className="wrap hx-grid">
           <div className="hx-txt">
@@ -151,6 +160,32 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           )}
         </div>
       </section>
+
+      {proof.length > 0 && (
+        <section className="social">
+          <div className="wrap">
+            <h2 className="hs-h hs-h-sm">{t.social.title}</h2>
+            {figures.length > 0 && (
+              <dl className="hguard quotes-row">
+                {figures.map((f) => <div key={f.id}><dt>{f.figure_value}</dt><dd>{f.figure_label}{' · '}{f.client_name}</dd></div>)}
+              </dl>
+            )}
+            {quotes.length > 0 && (
+              <div className="quotes-row">
+                {quotes.map((q) => (
+                  <blockquote key={q.id}>{q.quote}<cite>{[q.author_name, q.author_role, q.client_name].filter(Boolean).join(' · ')}</cite></blockquote>
+                ))}
+              </div>
+            )}
+            {logos.length > 0 && (
+              <div className="logos-row">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {logos.map((l) => <img key={l.id} src={l.logo_url ?? ''} alt={l.client_name} loading="lazy" />)}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <Faq title={h.faq_title} items={h.faq} />
 

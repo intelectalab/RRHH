@@ -31,6 +31,22 @@
     "login": {
       "title": "Ingresar · GestiaHR",
       "description": "Entra a tu organización en GestiaHR."
+    },
+    "blog": {
+      "title": "Blog de GestiaHR: guías de planilla y gestión de personas",
+      "description": "Guías prácticas sobre planilla, beneficios sociales y gestión de personas en el Perú."
+    },
+    "solutions": {
+      "title": "Soluciones de GestiaHR por industria y por proceso",
+      "description": "Elige tu industria o el proceso de RR. HH. que quieres ordenar con GestiaHR."
+    },
+    "complaints": {
+      "title": "Libro de reclamaciones · GestiaHR",
+      "description": "Registra un reclamo o una queja sobre el servicio de GestiaHR."
+    },
+    "newsletter": {
+      "title": "Boletín de GestiaHR",
+      "description": "Confirma o cancela tu suscripción al boletín de GestiaHR."
     }
   },
   "nav": {
@@ -496,5 +512,169 @@
     "not_found": "No encontramos una organización con esa dirección.",
     "no_account": "¿Aún no tienes cuenta?",
     "trial": "Crea una prueba"
+  },
+  "cookies": {
+    "title": "Usamos cookies",
+    "text": "Las necesarias hacen funcionar el sitio. Con tu permiso, también medimos visitas y campañas para mejorar.",
+    "accept": "Aceptar todas",
+    "reject": "Solo necesarias",
+    "configure": "Configurar",
+    "save": "Guardar mi elección",
+    "necessary": "Necesarias",
+    "necessary_d": "Mantienen tu elección y protegen los formularios. Siempre activas.",
+    "analytics": "Medición",
+    "analytics_d": "Cuentan visitas y páginas vistas de forma agregada.",
+    "marketing": "Publicidad",
+    "marketing_d": "Miden campañas de GestiaHR en otros sitios.",
+    "preferences": "Preferencias de cookies",
+    "policy": "Política de cookies"
+  },
+  "popup": {
+    "close": "Cerrar"
+  },
+  "chat": {
+    "open": "¿Tienes dudas?",
+    "title": "Asistente de GestiaHR",
+    "intro": "Respondo con lo publicado en este sitio: productos, planes, preguntas frecuentes y guías.",
+    "placeholder": "Escribe tu pregunta",
+    "send": "Enviar",
+    "sending": "Buscando…",
+    "sources": "Fuentes",
+    "error": "No pude responder ahora. Inténtalo de nuevo o escríbenos desde Contacto.",
+    "lead_title": "Déjanos tus datos y te escribimos",
+    "lead_sent": "Gracias. Una persona del equipo te escribirá pronto.",
+    "lead_purpose": "Responder la consulta hecha en el asistente del sitio",
+    "close": "Cerrar el asistente"
+  },
+  "legal": {
+    "updated": "Última actualización: {date}",
+    "print": "Descargar en PDF",
+    "pending_note": "Este documento está en revisión legal: los textos entre corchetes se completan antes de su entrada en vigor.",
+    "spanish_only": "Este documento rige en español. Puedes leerlo aquí:",
+    "validate_note": "* Dato por confirmar con la norma vigente.",
+    "title": "Legal"
+  },
+  "complaints": {
+    "title": "Libro de reclamaciones",
+    "text": "Conforme al Código de Protección y Defensa del Consumidor. Te responderemos dentro del plazo que fija la norma.",
+    "provider": "Proveedor",
+    "date": "Fecha",
+    "s1": "1. Tus datos",
+    "s2": "2. Lo contratado",
+    "s3": "3. Tu reclamo o queja",
+    "name": "Nombres y apellidos",
+    "doc_type": "Tipo de documento",
+    "doc": "Número de documento",
+    "doc_types": {
+      "dni": "DNI",
+      "ce": "Carné de extranjería",
+      "passport": "Pasaporte",
+      "ruc": "RUC"
+    },
+    "address": "Domicilio",
+    "minor": "Soy menor de edad",
+    "guardian": "Nombre del padre, madre o apoderado",
+    "good_type": "Tipo",
+    "good_types": {
+      "service": "Servicio",
+      "product": "Producto"
+    },
+    "good_description": "Descripción de lo contratado",
+    "amount": "Monto reclamado",
+    "currency": "Moneda",
+    "kind": "Tipo de registro",
+    "kinds": {
+      "claim": "Reclamo",
+      "complaint": "Queja"
+    },
+    "kind_help": {
+      "claim": "Disconformidad con el servicio contratado.",
+      "complaint": "Malestar con la atención recibida."
+    },
+    "detail": "Detalle",
+    "request": "Pedido",
+    "consent_text": "Declaro que los datos son correctos y acepto que se usen para atender mi registro.",
+    "send": "Registrar",
+    "done_title": "Registramos tu {kind}",
+    "done_text": "Tu código es {code}. Enviamos la copia de tu hoja a {email}.",
+    "due": "Te responderemos a más tardar el {date}.",
+    "due_pending": "Te responderemos dentro del plazo que fija la norma.",
+    "footer": "Libro de reclamaciones"
+  },
+  "blog": {
+    "title": "Blog de GestiaHR",
+    "lead": "Guías prácticas sobre planilla, beneficios sociales y gestión de personas en el Perú.",
+    "all": "Todo",
+    "search": "Buscar en el blog",
+    "search_button": "Buscar",
+    "none": "No encontramos artículos con esa búsqueda.",
+    "categories": {
+      "calendar": "Calendario",
+      "payroll": "Planilla",
+      "cts": "CTS",
+      "vacations": "Vacaciones",
+      "sunat": "SUNAT",
+      "management": "Gestión"
+    },
+    "types": {
+      "guide": "Guía",
+      "article": "Artículo",
+      "template": "Plantilla",
+      "normative": "Novedad normativa"
+    },
+    "reading": "{n} min de lectura",
+    "updated": "Actualizado el {date}",
+    "by": "Por {author}",
+    "related": "Más guías del blog",
+    "solution_link": "Mira cómo se resuelve en GestiaHR",
+    "spanish_only": "Por ahora publicamos las guías en español.",
+    "review_note": "Guía en revisión legal: los datos marcados con * se confirman con la norma vigente antes de aplicarlos.",
+    "home": "Inicio"
+  },
+  "newsletter": {
+    "title": "Recibe las guías en tu correo",
+    "text": "Una vez al mes, con las fechas importantes.",
+    "email": "Tu correo",
+    "send": "Suscribirme",
+    "sent": "Te enviamos un correo para confirmar la suscripción.",
+    "purpose": "Recibir el boletín mensual de GestiaHR",
+    "confirm_title": "Confirmar suscripción",
+    "confirm_ok": "Listo: tu suscripción quedó confirmada.",
+    "confirm_bad": "El enlace no es válido o ya venció.",
+    "confirm_gone": "Ese correo se dio de baja. Suscríbete de nuevo desde el blog.",
+    "unsub_title": "Cancelar suscripción",
+    "unsub_ok": "Te diste de baja. No recibirás más el boletín.",
+    "working": "Un momento…"
+  },
+  "comments": {
+    "title": "Comentarios",
+    "none": "Aún no hay comentarios.",
+    "name": "Nombre",
+    "email": "Correo (no se publica)",
+    "body": "Tu comentario",
+    "send": "Publicar comentario",
+    "sent": "Gracias. Tu comentario se publicará cuando lo revisemos."
+  },
+  "solutions": {
+    "title": "GestiaHR para tu industria y para cada proceso de RR. HH.",
+    "lead": "Elige tu industria o el proceso que quieres ordenar. Todas las soluciones usan la misma ficha del colaborador.",
+    "industries": "Soluciones por industria",
+    "processes": "Soluciones por proceso",
+    "product_link": "Conoce {product}",
+    "siblings": "Más soluciones de GestiaHR",
+    "faq": "Antes de empezar",
+    "spanish_only": "Estas páginas están en español.",
+    "from_product": "Procesos que resuelve",
+    "cta_title": "Prueba GestiaHR con datos de ejemplo o con tu propia empresa",
+    "cta_text": "Creas tu cuenta en minutos y sin tarjeta."
+  },
+  "social": {
+    "title": "Empresas que ya trabajan con GestiaHR"
+  },
+  "footer_more": {
+    "resources": "Recursos",
+    "blog": "Blog",
+    "solutions": "Soluciones",
+    "legal": "Legal"
   }
 }

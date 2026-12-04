@@ -1,0 +1,846 @@
+{
+ "hub": {
+  "title": "GestiaHR para tu industria y para cada proceso de RR. HH.",
+  "lead": "Elige tu industria o el proceso que quieres ordenar. Todas las soluciones usan la misma ficha del colaborador."
+ },
+ "pages": [
+  {
+   "slug": "legajo-digital",
+   "kind": "process",
+   "product": "personas",
+   "title": "Legajo digital: la ficha completa de cada colaborador",
+   "lead": "Datos personales y laborales, contratos, adendas y documentos firmados en un solo lugar. Sin archivadores ni carpetas compartidas.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Legajo digital sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Documentos dispersos"
+    },
+    {
+     "type": "p",
+     "text": "Cada documento queda en la ficha de la persona, con su tipo, su fecha y quién lo cargó."
+    },
+    {
+     "type": "h3",
+     "text": "Vencimientos que se pasan"
+    },
+    {
+     "type": "p",
+     "text": "Contratos, exámenes y documentos con fecha de vencimiento te avisan antes de que venzan."
+    },
+    {
+     "type": "h3",
+     "text": "Datos desactualizados"
+    },
+    {
+     "type": "p",
+     "text": "El colaborador revisa sus datos desde el portal y RR. HH. aprueba cada cambio."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Ficha con datos personales, laborales y bancarios",
+      "Derechohabientes y contactos de emergencia",
+      "Contratos, adendas y avisos de vencimiento",
+      "Documentos con firma electrónica",
+      "Historial de cambios con fecha de vigencia",
+      "Exportación del legajo completo"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿Qué documentos puedo guardar en el legajo digital?",
+     "a": "Contratos, adendas, constancias, certificados, exámenes y cualquier documento que definas como tipo de documento, con o sin fecha de vencimiento."
+    },
+    {
+     "q": "¿Quién puede ver el legajo?",
+     "a": "Solo los roles que tú autorizas. Los datos sensibles, como los bancarios o de salud, tienen permisos propios."
+    },
+    {
+     "q": "¿Puedo descargar el legajo de un colaborador?",
+     "a": "Sí, completo y con sus documentos, por ejemplo para una inspección o cuando la persona lo solicita."
+    }
+   ],
+   "name": "Legajo digital",
+   "summary": "Digitaliza el legajo de cada colaborador: datos, contratos, documentos firmados y vencimientos en una sola ficha, con permisos por rol."
+  },
+  {
+   "slug": "vacaciones-y-record-vacacional",
+   "kind": "process",
+   "product": "tiempo",
+   "title": "Control de vacaciones y récord vacacional sin hojas de cálculo",
+   "lead": "Cada colaborador ve su saldo y pide sus días desde el portal. El jefe aprueba en línea y RR. HH. tiene el récord vacacional por periodo siempre al día.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Vacaciones y récord vacacional sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Saldos que nadie confía"
+    },
+    {
+     "type": "p",
+     "text": "El récord se calcula desde la fecha de ingreso y según el régimen de cada persona."
+    },
+    {
+     "type": "h3",
+     "text": "Aprobaciones por correo"
+    },
+    {
+     "type": "p",
+     "text": "La solicitud llega al jefe, que aprueba desde el celular y ve quién más sale esos días."
+    },
+    {
+     "type": "h3",
+     "text": "Vacaciones que no llegan a la planilla"
+    },
+    {
+     "type": "p",
+     "text": "Lo aprobado pasa al periodo de planilla si también usas Gestia Planilla."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Récord vacacional por periodo",
+      "Solicitudes de vacaciones, permisos y licencias",
+      "Flujo de aprobación por jefe y RR. HH.",
+      "Calendario del equipo",
+      "Programación anual de vacaciones",
+      "Alertas de periodos por vencer"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿El récord vacacional se calcula solo?",
+     "a": "Sí. Se calcula desde la fecha de ingreso y según el régimen laboral de cada colaborador, con los parámetros vigentes."
+    },
+    {
+     "q": "¿Puedo cargar los saldos que ya tengo?",
+     "a": "Sí, con una plantilla de Excel al empezar. Después el sistema los mantiene al día."
+    },
+    {
+     "q": "¿Las vacaciones aprobadas pasan a la planilla?",
+     "a": "Sí, si usas Gestia Planilla. Entran al periodo que corresponde sin volver a digitarlas."
+    }
+   ],
+   "name": "Vacaciones y récord vacacional",
+   "summary": "Saldos de vacaciones al día, solicitudes desde el celular, aprobación del jefe y récord vacacional por periodo para cada colaborador."
+  },
+  {
+   "slug": "control-de-asistencia",
+   "kind": "process",
+   "product": "tiempo",
+   "title": "Control de asistencia y turnos conectado con tu planilla",
+   "lead": "Marcación desde el celular o un kiosko, turnos por sede y equipo, y tardanzas, faltas y horas extra que llegan a la planilla sin digitarlas.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Control de asistencia sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Marcaciones en papel"
+    },
+    {
+     "type": "p",
+     "text": "Cada marcación queda registrada con la hora, el lugar y el dispositivo."
+    },
+    {
+     "type": "h3",
+     "text": "Turnos difíciles de armar"
+    },
+    {
+     "type": "p",
+     "text": "Programa los turnos por sede y equipo, y ve quién cubre cada horario."
+    },
+    {
+     "type": "h3",
+     "text": "Horas extra sin control"
+    },
+    {
+     "type": "p",
+     "text": "Las horas extra se registran, se aprueban y pasan a la planilla."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Marcación desde el celular y kiosko",
+      "Turnos y horarios por sede",
+      "Tardanzas, faltas y justificaciones",
+      "Horas extra y bolsa de horas",
+      "Reportes de asistencia por periodo",
+      "Conexión con Gestia Planilla"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿Cuándo estará disponible el control de asistencia?",
+     "a": "Está en camino. Déjanos tu correo en la lista de espera y te avisamos apenas se publique."
+    },
+    {
+     "q": "¿Mientras tanto puedo usar las vacaciones?",
+     "a": "Sí. Vacaciones y permisos ya están disponibles en Gestia Tiempo."
+    }
+   ],
+   "name": "Control de asistencia",
+   "summary": "Marcación desde el celular o un kiosko, turnos por sede, tardanzas, faltas y horas extra conectadas con la planilla. Únete a la lista de espera."
+  },
+  {
+   "slug": "boletas-de-pago-electronicas",
+   "kind": "process",
+   "product": "planilla",
+   "title": "Boletas de pago electrónicas, firmadas y con acuse de recepción",
+   "lead": "Al cerrar la planilla, cada colaborador recibe su boleta firmada en el celular o el correo, con el detalle de cada ingreso, descuento y aporte.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Boletas de pago electrónicas sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Imprimir y hacer firmar"
+    },
+    {
+     "type": "p",
+     "text": "La boleta se firma electrónicamente y la entrega queda registrada."
+    },
+    {
+     "type": "h3",
+     "text": "Consultas repetidas"
+    },
+    {
+     "type": "p",
+     "text": "Cada persona ve el detalle de cada concepto y descarga sus boletas anteriores."
+    },
+    {
+     "type": "h3",
+     "text": "Sin constancia de entrega"
+    },
+    {
+     "type": "p",
+     "text": "El sistema guarda el acuse de recepción de cada boleta."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Boleta con el detalle de cada concepto",
+      "Firma electrónica en lote",
+      "Entrega al portal, correo o celular",
+      "Acuse de recepción",
+      "Historial de boletas por colaborador",
+      "Boletas de gratificación, CTS y liquidación"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿La boleta electrónica tiene validez?",
+     "a": "La boleta se emite y entrega según la norma vigente para boletas de pago electrónicas. El detalle legal lo revisa el especialista laboral de GestiaHR."
+    },
+    {
+     "q": "¿El colaborador necesita correo de la empresa?",
+     "a": "No. Puede entrar al portal con su documento o recibirla en su correo personal o en el celular."
+    },
+    {
+     "q": "¿Puedo volver a enviar una boleta?",
+     "a": "Sí, desde la ficha del colaborador, y queda registrado el nuevo envío."
+    }
+   ],
+   "name": "Boletas de pago electrónicas",
+   "summary": "Entrega las boletas de pago firmadas al celular de cada colaborador, con acuse de recepción y el detalle de cada concepto."
+  },
+  {
+   "slug": "calculo-de-cts",
+   "kind": "process",
+   "product": "planilla",
+   "title": "Cálculo de CTS listo para depositar",
+   "lead": "GestiaHR calcula la CTS de cada colaborador con su remuneración computable y su tiempo de servicio, genera la hoja de liquidación y el archivo para el banco.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Cálculo de CTS sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Cálculos a mano"
+    },
+    {
+     "type": "p",
+     "text": "La remuneración computable sale de la planilla: no se vuelve a digitar nada."
+    },
+    {
+     "type": "h3",
+     "text": "Errores por régimen"
+    },
+    {
+     "type": "p",
+     "text": "El cálculo respeta el régimen laboral de cada colaborador."
+    },
+    {
+     "type": "h3",
+     "text": "Depósitos uno por uno"
+    },
+    {
+     "type": "p",
+     "text": "Genera el archivo para el banco con todos los depósitos del periodo."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Remuneración computable desde la planilla",
+      "Cálculo por régimen laboral",
+      "Hoja de liquidación de CTS por colaborador",
+      "Archivo de depósito para el banco",
+      "CTS trunca en la liquidación",
+      "Historial de depósitos"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿Qué conceptos entran en la CTS?",
+     "a": "Los que la norma define como remuneración computable. En GestiaHR cada concepto de planilla indica si afecta a la CTS y el especialista laboral lo valida."
+    },
+    {
+     "q": "¿Funciona para pequeña empresa?",
+     "a": "Sí. El cálculo sigue el régimen laboral de cada colaborador."
+    },
+    {
+     "q": "¿Puedo revisar antes de depositar?",
+     "a": "Sí. El periodo pasa por revisión y aprobación antes de generar el archivo."
+    }
+   ],
+   "name": "Cálculo de CTS",
+   "summary": "Calcula la CTS de cada colaborador con su remuneración computable, genera la hoja de liquidación y el archivo para el depósito en el banco."
+  },
+  {
+   "slug": "calculo-de-gratificaciones",
+   "kind": "process",
+   "product": "planilla",
+   "title": "Gratificaciones de julio y diciembre calculadas sin errores",
+   "lead": "GestiaHR calcula la gratificación de cada colaborador con su remuneración computable, los meses trabajados y la bonificación extraordinaria, y entrega la boleta firmada.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Cálculo de gratificaciones sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Prorrateos a mano"
+    },
+    {
+     "type": "p",
+     "text": "Los meses y días trabajados salen del historial de cada colaborador."
+    },
+    {
+     "type": "h3",
+     "text": "Bonificación olvidada"
+    },
+    {
+     "type": "p",
+     "text": "La bonificación extraordinaria se calcula junto con la gratificación."
+    },
+    {
+     "type": "h3",
+     "text": "Quinta mal proyectada"
+    },
+    {
+     "type": "p",
+     "text": "La gratificación entra en la proyección de quinta categoría del mes."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Gratificación de julio y diciembre",
+      "Bonificación extraordinaria",
+      "Prorrateo por meses trabajados",
+      "Gratificación trunca en la liquidación",
+      "Boleta firmada por colaborador",
+      "Efecto en la quinta categoría"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿Se calcula la gratificación trunca?",
+     "a": "Sí, en la liquidación de beneficios sociales cuando un colaborador cesa."
+    },
+    {
+     "q": "¿Considera el régimen laboral?",
+     "a": "Sí. Cada colaborador se calcula según su régimen, con los parámetros vigentes que valida el especialista laboral."
+    }
+   ],
+   "name": "Cálculo de gratificaciones",
+   "summary": "Calcula las gratificaciones de julio y diciembre con la bonificación extraordinaria, el prorrateo por meses y la boleta de cada colaborador."
+  },
+  {
+   "slug": "liquidacion-de-beneficios-sociales",
+   "kind": "process",
+   "product": "planilla",
+   "title": "Liquidación de beneficios sociales en minutos, no en días",
+   "lead": "Al registrar el cese, GestiaHR calcula la CTS, la gratificación y las vacaciones truncas y pendientes, y genera la hoja de liquidación lista para firmar.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Liquidación de beneficios sociales sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Reunir datos de todos lados"
+    },
+    {
+     "type": "p",
+     "text": "Fechas, sueldos y saldos ya están en la ficha y en la planilla."
+    },
+    {
+     "type": "h3",
+     "text": "Errores en los truncos"
+    },
+    {
+     "type": "p",
+     "text": "Los meses y días se calculan desde el historial del colaborador."
+    },
+    {
+     "type": "h3",
+     "text": "Ceses sin cerrar"
+    },
+    {
+     "type": "p",
+     "text": "El cese genera sus tareas: liquidación, baja en T-Registro y entrega de documentos."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "CTS trunca",
+      "Gratificación trunca",
+      "Vacaciones truncas y pendientes",
+      "Descuentos de préstamos pendientes",
+      "Hoja de liquidación y boleta",
+      "Lista de tareas del cese"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿Qué incluye la liquidación?",
+     "a": "La CTS, la gratificación y las vacaciones truncas, las vacaciones pendientes y los descuentos que correspondan, según el régimen del colaborador."
+    },
+    {
+     "q": "¿Se puede revisar antes de pagar?",
+     "a": "Sí. La liquidación pasa por revisión y aprobación como cualquier periodo de planilla."
+    }
+   ],
+   "name": "Liquidación de beneficios sociales",
+   "summary": "Calcula la liquidación de beneficios sociales al cese: CTS, gratificación y vacaciones truncas y pendientes, con su hoja y su boleta."
+  },
+  {
+   "slug": "plame-y-t-registro",
+   "kind": "process",
+   "product": "planilla",
+   "title": "PLAME y T-Registro desde el mismo cálculo de tu planilla",
+   "lead": "Los archivos de la Planilla Electrónica salen del periodo aprobado, con validaciones previas para que no tengas que corregir después de subirlos.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "PLAME y T-Registro sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Digitar dos veces"
+    },
+    {
+     "type": "p",
+     "text": "Lo que calculaste en la planilla es lo que se declara."
+    },
+    {
+     "type": "h3",
+     "text": "Rechazos al subir"
+    },
+    {
+     "type": "p",
+     "text": "El sistema valida los datos antes de generar los archivos."
+    },
+    {
+     "type": "h3",
+     "text": "Altas y bajas olvidadas"
+    },
+    {
+     "type": "p",
+     "text": "Cada ingreso y cese genera su movimiento para el T-Registro."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Archivos de la PLAME por periodo",
+      "Altas, bajas y modificaciones del T-Registro",
+      "Validaciones antes de generar",
+      "Archivo para AFPnet",
+      "Constancias guardadas en el periodo",
+      "Historial de envíos"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿GestiaHR presenta la PLAME por mí?",
+     "a": "GestiaHR genera los archivos listos para subir. La presentación la hace tu empresa en SUNAT, con su clave SOL."
+    },
+    {
+     "q": "¿Se actualiza cuando cambia el formato?",
+     "a": "Sí. Los formatos se mantienen como parte del paquete Perú y se publican con su fecha de vigencia."
+    }
+   ],
+   "name": "PLAME y T-Registro",
+   "summary": "Genera los archivos de la PLAME y del T-Registro desde el mismo cálculo de la planilla, con validaciones antes de subirlos a SUNAT."
+  },
+  {
+   "slug": "software-de-planillas",
+   "kind": "process",
+   "product": "planilla",
+   "title": "Software de planillas para empresas peruanas",
+   "lead": "Calcula la planilla de régimen general, MYPE y agrario, entrega boletas firmadas y genera PLAME y T-Registro desde un solo sistema.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Qué es un software de planillas"
+    },
+    {
+     "type": "p",
+     "text": "Es el sistema que calcula lo que cada colaborador recibe al mes y lo que la empresa paga por él: remuneraciones, descuentos, aportes y beneficios. En el Perú, además, debe preparar la información para la Planilla Electrónica (PLAME y T-Registro) y la boleta de pago."
+    },
+    {
+     "type": "h2",
+     "text": "Qué calcula GestiaHR"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Remuneración, horas extra, asignación familiar y conceptos variables.",
+      "Aportes al sistema de pensiones y a EsSalud.",
+      "Retenciones de quinta categoría.",
+      "Gratificaciones, CTS, vacaciones y liquidaciones.",
+      "Préstamos y adelantos."
+     ]
+    },
+    {
+     "type": "h2",
+     "text": "Regímenes que soporta"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "General — 30 días — Sí",
+      "Pequeña empresa — 15 días — Mitad",
+      "Microempresa — 15 días — No",
+      "Agrario — Según su ley — Según su ley"
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Tabla referencial, por validar con el especialista laboral."
+    },
+    {
+     "type": "h2",
+     "text": "Cómo elegir un software de planillas"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Que soporte tus regímenes laborales.",
+      "Que genere los archivos que pide SUNAT.",
+      "Que puedas revisar el cálculo antes de cerrar.",
+      "Que te acompañen en la migración.",
+      "Que tus datos estén protegidos y separados de otras empresas."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿Cuánto cuesta?",
+     "a": "Gestia Planilla está en el plan Profesional y en el Corporativo. Revisa los precios."
+    },
+    {
+     "q": "¿Necesito instalar algo?",
+     "a": "No. Funciona en el navegador, en tu propio subdominio."
+    }
+   ],
+   "name": "Software de planillas",
+   "summary": "Qué es, qué calcula y cómo elegirlo."
+  },
+  {
+   "slug": "retail",
+   "kind": "industry",
+   "product": "personas",
+   "title": "Gestión de personas para tiendas, sedes y equipos grandes",
+   "lead": "Muchas sedes, rotación alta y horarios distintos. GestiaHR ordena los ingresos y ceses, las vacaciones por tienda y la planilla de todas tus razones sociales.",
+   "blocks": [
+    {
+     "type": "h3",
+     "text": "Altas y ceses rápidos"
+    },
+    {
+     "type": "p",
+     "text": "Contrata y da de baja desde la tienda, con los documentos y el registro para T-Registro."
+    },
+    {
+     "type": "h3",
+     "text": "Vacaciones por sede"
+    },
+    {
+     "type": "p",
+     "text": "Cada jefe de tienda aprueba a su equipo y ve quién sale antes de aprobar."
+    },
+    {
+     "type": "h3",
+     "text": "Varias razones sociales"
+    },
+    {
+     "type": "p",
+     "text": "Una planilla por empresa y una vista consolidada para el grupo."
+    },
+    {
+     "type": "h2",
+     "text": "Cada jefe gestiona a su equipo"
+    },
+    {
+     "type": "p",
+     "text": "Los permisos por rol permiten que cada jefe vea solo a su gente, y que RR. HH. tenga la vista completa."
+    }
+   ],
+   "faq": [],
+   "name": "Retail y cadenas",
+   "summary": "Muchas tiendas, rotación alta y varias razones sociales."
+  },
+  {
+   "slug": "agroindustria",
+   "kind": "industry",
+   "product": "planilla",
+   "title": "Planilla y gestión de personas para la agroindustria",
+   "lead": "Campañas con cientos de ingresos y ceses, varios fundos y el régimen agrario. GestiaHR lo ordena en una sola planilla por razón social.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Agroindustria sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Ingresos masivos por campaña"
+    },
+    {
+     "type": "p",
+     "text": "Importa a todo el personal de la campaña desde Excel, con su contrato y su alta en T-Registro."
+    },
+    {
+     "type": "h3",
+     "text": "Régimen agrario"
+    },
+    {
+     "type": "p",
+     "text": "El cálculo sigue los parámetros del régimen agrario vigentes, validados por el especialista laboral."
+    },
+    {
+     "type": "h3",
+     "text": "Varios fundos"
+    },
+    {
+     "type": "p",
+     "text": "Organiza al personal por fundo, sede y cuadrilla, cada uno con su jefe."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Régimen agrario",
+      "Ingresos y ceses masivos",
+      "Organización por fundo y cuadrilla",
+      "Contratos por campaña",
+      "Liquidaciones en lote",
+      "Varias razones sociales"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿Soporta el régimen agrario?",
+     "a": "Sí. El régimen agrario está en el paquete Perú y sus parámetros se publican con su fecha de vigencia."
+    },
+    {
+     "q": "¿Puedo registrar a cientos de personas a la vez?",
+     "a": "Sí, con el importador de Excel, que valida los datos antes de crear a nadie."
+    }
+   ],
+   "name": "Agroindustria",
+   "summary": "Planilla del régimen agrario, campañas, altas y ceses masivos y vacaciones por fundo para empresas agroexportadoras y agroindustriales."
+  },
+  {
+   "slug": "empresas-de-servicios",
+   "kind": "industry",
+   "product": "personas",
+   "title": "Gestión de personas para empresas de servicios y tercerización",
+   "lead": "Personal en las sedes de tus clientes, rotación alta y contratos que vencen cada mes. GestiaHR te muestra dónde está cada persona y qué vence.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Empresas de servicios sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Personal en muchos clientes"
+    },
+    {
+     "type": "p",
+     "text": "Asigna cada colaborador a su cliente y sede, con su jefe responsable."
+    },
+    {
+     "type": "h3",
+     "text": "Contratos que vencen"
+    },
+    {
+     "type": "p",
+     "text": "Avisos antes de cada vencimiento, filtrados por cliente."
+    },
+    {
+     "type": "h3",
+     "text": "Rotación alta"
+    },
+    {
+     "type": "p",
+     "text": "Ingresos y ceses rápidos con su lista de tareas y sus documentos."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Estructura por cliente y sede",
+      "Avisos de vencimiento de contratos",
+      "Altas y ceses con su lista de tareas",
+      "Costo de planilla por centro de costo",
+      "Portal del colaborador",
+      "Varias razones sociales"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿Puedo ver el costo de planilla por cliente?",
+     "a": "Sí, asignando el centro de costo del cliente a cada colaborador o a cada periodo."
+    },
+    {
+     "q": "¿Los supervisores pueden ver solo a su personal?",
+     "a": "Sí. Los permisos por alcance limitan a cada jefe a su equipo, sede o cliente."
+    }
+   ],
+   "name": "Empresas de servicios",
+   "summary": "Personal destacado en varios clientes y sedes, rotación alta y varias razones sociales: GestiaHR para empresas de servicios y tercerización."
+  },
+  {
+   "slug": "estudios-contables",
+   "kind": "industry",
+   "product": "planilla",
+   "title": "La planilla de todos tus clientes desde un solo acceso",
+   "lead": "Cambia de empresa sin cerrar sesión, cierra la planilla de cada cliente con su propio calendario y entrega boletas y archivos de SUNAT sin hojas de cálculo.",
+   "blocks": [
+    {
+     "type": "h2",
+     "text": "Estudios contables sin trabajo repetido"
+    },
+    {
+     "type": "h3",
+     "text": "Un archivo por cliente"
+    },
+    {
+     "type": "p",
+     "text": "Cada cliente tiene su espacio, y tú entras a todos con el mismo usuario."
+    },
+    {
+     "type": "h3",
+     "text": "Fechas que se cruzan"
+    },
+    {
+     "type": "p",
+     "text": "Ve los periodos de todos tus clientes y en qué paso está cada uno."
+    },
+    {
+     "type": "h3",
+     "text": "Clientes que piden todo"
+    },
+    {
+     "type": "p",
+     "text": "Cada cliente puede entrar a ver sus boletas y reportes sin pedírtelos."
+    },
+    {
+     "type": "h2",
+     "text": "Todo lo que incluye"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Un acceso para todas tus empresas",
+      "Información separada por cliente",
+      "Tablero de periodos de todos los clientes",
+      "Boletas firmadas y archivos de SUNAT",
+      "Acceso de solo lectura para el cliente",
+      "Programa de partners"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "¿Cada cliente ve la información de los otros?",
+     "a": "No. Cada empresa cliente tiene su información aislada; solo tú, como partner, entras a las que atiendes."
+    },
+    {
+     "q": "¿Cómo funciona el programa de partners?",
+     "a": "Revisa el programa de partners y déjanos tus datos."
+    }
+   ],
+   "name": "Estudios contables",
+   "summary": "Lleva la planilla de todas las empresas que atiendes desde un solo acceso, con la información de cada cliente separada y segura."
+  }
+ ]
+}
