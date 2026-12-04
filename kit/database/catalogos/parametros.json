@@ -1174,6 +1174,68 @@
       "opciones": null
     },
     {
+      "codigo": "asistencia.ventana_duplicado_segundos",
+      "modulo": "attendance",
+      "nombre": "Ventana de marca duplicada (s)",
+      "tipo": "integer",
+      "valor_por_defecto": 60,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Dos marcas del mismo tipo dentro de esta ventana: la segunda queda como duplicada y no entra al cálculo (RN-ASI-14).",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.tolerancia_reloj_minutos",
+      "modulo": "attendance",
+      "nombre": "Tolerancia del reloj del dispositivo (min)",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Diferencia máxima entre la hora del dispositivo y la del servidor; si se supera, la marca queda observada.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.qr_vigencia_segundos",
+      "modulo": "attendance",
+      "nombre": "Vigencia del QR personal (s)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Segundos que dura el QR personal para marcar en el kiosko; cada código sirve una sola vez.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.pin_intentos_maximos",
+      "modulo": "attendance",
+      "nombre": "Intentos de PIN antes del bloqueo",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "PIN incorrectos seguidos antes de bloquear la marcación con PIN en el kiosko.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.pin_bloqueo_minutos",
+      "modulo": "attendance",
+      "nombre": "Bloqueo del PIN (min)",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Minutos que el PIN queda bloqueado tras superar los intentos.",
+      "opciones": null
+    },
+    {
       "codigo": "vacaciones.anticipacion_minima_dias",
       "modulo": "time_off",
       "nombre": "Anticipación mínima",

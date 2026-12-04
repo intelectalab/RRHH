@@ -1635,6 +1635,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attendance-networks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar AttendanceNetwork */
+        get: operations["getAttendanceNetworks"];
+        put?: never;
+        /** Crear AttendanceNetwork */
+        post: operations["postAttendanceNetworks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-networks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver AttendanceNetwork */
+        get: operations["getAttendanceNetworksId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar AttendanceNetwork */
+        patch: operations["patchAttendanceNetworksId"];
+        trace?: never;
+    };
     "/attendance-periods/{period}/close": {
         parameters: {
             query?: never;
@@ -1646,6 +1682,57 @@ export interface paths {
         put?: never;
         /** Cerrar la asistencia de un periodo para planilla */
         post: operations["postAttendancePeriodsPeriodClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-unmatched-punches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-7 · Bandeja de marcas de reloj con identificador sin mapear (por defecto, pendientes) */
+        get: operations["getAttendanceUnmatchedPunches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-unmatched-punches/{id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-7 · Descartar una marca sin mapear (reason opcional). Solo pendientes (409) */
+        post: operations["postAttendanceUnmatchedPunchesIdDiscard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-unmatched-punches/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-7 · Resolver una marca sin mapear asignándole la relación laboral (employment_id); con remember=true guarda el mapeo y resuelve las demás pendientes del mismo identificador. Solo pendientes (409) */
+        post: operations["postAttendanceUnmatchedPunchesIdResolve"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8389,7 +8476,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Entrada de marcaciones desde un reloj biométrico */
+        /** ASI-7 · Entrada de marcas desde un reloj o conector (sin sesión, credencial del dispositivo en X-Device-Token): JSON punches: [{device_user_id, punched_at (ISO 8601; sin zona = hora local del reloj), kind?}] o archivo del reloj (multipart file). Idempotente por dispositivo, identificador y hora; sin mapeo va a la bandeja. Formato en docs/integraciones/relojes-biometricos.md */
         post: operations["postIntegrationsBiometricDeviceIdPunches"];
         delete?: never;
         options?: never;
@@ -9025,6 +9112,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/kiosk/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-4 · Kiosko (sin sesión, credencial del dispositivo en X-Device-Token): nombre, sede, zona horaria y hora del servidor. Dispositivo de otra organización → 404; credencial inválida → 401; deshabilitado o módulo apagado → 403 */
+        get: operations["getKioskDeviceId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kiosk/{device_id}/punches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-4 · Marcar en el kiosko con QR (qr_token) o con documento y PIN (document_type, document_number, pin); kind opcional (se alterna). Responde solo nombre de pila, tipo y hora. PIN bloqueado tras intentos → 409 pin_locked */
+        post: operations["postKioskDeviceIdPunches"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/legal-entities": {
         parameters: {
             query?: never;
@@ -9434,6 +9555,57 @@ export interface paths {
         };
         /** Usuario actual, permisos efectivos, alcance y módulos activos */
         get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/attendance/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** ASI-4 · Definir o cambiar el PIN propio del kiosko (pin y pin_confirmation, 4 a 8 dígitos); se guarda solo su hash */
+        put: operations["putMeAttendancePin"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/attendance/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-4 · QR personal rotativo para el kiosko: token firmado que vence en asistencia.qr_vigencia_segundos y sirve una sola vez */
+        get: operations["getMeAttendanceQr"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/attendance/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-2 · Marcas propias del día local, tiempo trabajado calculado por la API, siguiente tipo de marca sugerido y si la red actual está permitida */
+        get: operations["getMeAttendanceToday"];
         put?: never;
         post?: never;
         delete?: never;
@@ -16326,6 +16498,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/punch-devices/{id}/punch-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-7 · Cargar el archivo de marcas descargado del reloj (multipart file, formato del conector del dispositivo): mismo resultado que la API; resumen received, recorded, already_received, duplicates, unmatched y rejected */
+        post: operations["postPunchDevicesIdPunchFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/punch-devices/{id}/rotate-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-4 · ASI-7 · Rotar la credencial del dispositivo: devuelve device_token una sola vez; la anterior deja de servir */
+        post: operations["postPunchDevicesIdRotateToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/punch-devices/{id}/user-maps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-7 · Identificadores del reloj mapeados a relaciones laborales */
+        get: operations["getPunchDevicesIdUserMaps"];
+        put?: never;
+        /** ASI-7 · Mapear (o cambiar) un identificador del reloj (device_user_id) a una relación laboral (employment_id) */
+        post: operations["postPunchDevicesIdUserMaps"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/push-devices": {
         parameters: {
             query?: never;
@@ -19799,7 +20023,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sincronizar marcaciones sin conexión o de un dispositivo (idempotente por client_id) */
+        /** ASI-6 · Sincronizar marcas propias hechas sin conexión (device_now y punches: [{client_id, kind, recorded_at, method?}]): conservan la hora del dispositivo, se deduplican por client_id (already_synced) y un desfase de reloj mayor que asistencia.tolerancia_reloj_minutos las deja observadas (clock_skew) */
         post: operations["postTimePunchesBatch"];
         delete?: never;
         options?: never;
@@ -19818,6 +20042,23 @@ export interface paths {
         get: operations["getTimePunchesId"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/time-punches/{id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-1 · RN-ASI-01 · Corregir (punched_at, kind) o anular (annul=true) una marca con motivo (reason): crea otra marca enlazada a la original, que no cambia. Solo la última versión: una marca reemplazada, una anulación o una duplicada → 409 */
+        post: operations["postTimePunchesIdCorrect"];
         delete?: never;
         options?: never;
         head?: never;
@@ -22359,6 +22600,30 @@ export interface components {
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
+        };
+        AttendanceNetwork: {
+            /** @description Identificador opaco */
+            id: string;
+            name: string;
+            cidr: string;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        AttendanceNetworkInput: {
+            name?: string;
+            cidr?: string;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            is_active?: boolean;
         };
         AuditArchive: {
             /** @description Identificador opaco */
@@ -26168,28 +26433,48 @@ export interface components {
         PunchDevice: {
             /** @description Identificador opaco */
             id: string;
+            code: string;
             name: string;
             /** @enum {string} */
-            kind: "kiosk" | "biometric" | "tablet";
+            kind: "biometric_clock" | "kiosk" | "tablet" | "mobile" | "qr_station" | "api";
             /** @description Identificador opaco */
-            site_id: string;
-            connector?: string | null;
-            /** Format: date-time */
-            last_seen_at?: string | null;
+            site_id?: string | null;
+            site_name?: string | null;
+            serial_number?: string | null;
+            timezone?: string | null;
             /** @enum {string} */
-            status: "active" | "disabled";
+            connector: "generic_csv" | "zk_attlog" | "api_json";
+            /** @enum {string} */
+            status: "active" | "inactive" | "lost";
+            /** Format: date-time */
+            last_sync_at?: string | null;
+            /** Format: date-time */
+            token_rotated_at?: string | null;
+            pending_unmatched?: number | null;
+            device_token?: string | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         PunchDeviceInput: {
+            code?: string;
             name?: string;
             /** @enum {string} */
-            kind?: "kiosk" | "biometric" | "tablet";
+            kind?: "biometric_clock" | "kiosk" | "tablet" | "mobile" | "qr_station" | "api";
             /** @description Identificador opaco */
-            site_id?: string;
-            connector?: string | null;
+            site_id?: string | null;
+            serial_number?: string | null;
+            timezone?: string | null;
+            /** @enum {string} */
+            connector?: "generic_csv" | "zk_attlog" | "api_json";
+            /** Format: date-time */
+            last_sync_at?: string | null;
+            /** Format: date-time */
+            token_rotated_at?: string | null;
+            pending_unmatched?: number | null;
+            device_token?: string | null;
         };
         Recognition: {
             /** @description Identificador opaco */
@@ -27933,23 +28218,46 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
+            employee_name?: string | null;
+            employee_code?: string | null;
             /** Format: date-time */
             punched_at: string;
+            /** Format: date */
+            local_date: string;
+            local_time: string;
+            timezone: string;
             /** @enum {string} */
             kind: "in" | "out" | "break_start" | "break_end";
             /** @enum {string} */
-            method: "web" | "app" | "kiosk" | "qr" | "pin" | "crew" | "biometric" | "whatsapp";
+            method: "web" | "app" | "qr" | "kiosk" | "pin" | "biometric" | "crew" | "api" | "import" | "manual" | "whatsapp";
+            /** @enum {string} */
+            entry_type: "original" | "correction" | "annulment";
+            /** @enum {string} */
+            status: "registered" | "with_incident" | "validated" | "replaced" | "duplicate";
             /** @description Identificador opaco */
             site_id?: string | null;
-            geo?: {
-                [key: string]: unknown;
-            } | null;
             /** @description Identificador opaco */
             device_id?: string | null;
-            offline: boolean;
+            is_offline: boolean;
+            /** Format: date-time */
+            device_recorded_at?: string | null;
+            client_id?: string | null;
             /** @description Identificador opaco */
-            corrects_id?: string | null;
-            reason?: string | null;
+            corrects_punch_id?: string | null;
+            correction_reason?: string | null;
+            /** @description Identificador opaco */
+            registered_by_user_id?: string | null;
+            observations: string[];
+            is_duplicate: boolean;
+            source_ref?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            employer_name?: string | null;
+            employer_tax_id?: string | null;
+            registered_by_name?: string | null;
+            history?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -27958,23 +28266,43 @@ export interface components {
         TimePunchInput: {
             /** @description Identificador opaco */
             employment_id?: string;
+            employee_name?: string | null;
             /** Format: date-time */
             punched_at?: string;
+            /** Format: date */
+            local_date?: string;
+            local_time?: string;
+            timezone?: string;
             /** @enum {string} */
             kind?: "in" | "out" | "break_start" | "break_end";
             /** @enum {string} */
-            method?: "web" | "app" | "kiosk" | "qr" | "pin" | "crew" | "biometric" | "whatsapp";
+            method?: "web" | "app" | "qr" | "kiosk" | "pin" | "biometric" | "crew" | "api" | "import" | "manual" | "whatsapp";
+            /** @enum {string} */
+            entry_type?: "original" | "correction" | "annulment";
             /** @description Identificador opaco */
             site_id?: string | null;
-            geo?: {
-                [key: string]: unknown;
-            } | null;
             /** @description Identificador opaco */
             device_id?: string | null;
-            offline?: boolean;
+            is_offline?: boolean;
+            /** Format: date-time */
+            device_recorded_at?: string | null;
+            client_id?: string | null;
             /** @description Identificador opaco */
-            corrects_id?: string | null;
-            reason?: string | null;
+            corrects_punch_id?: string | null;
+            correction_reason?: string | null;
+            /** @description Identificador opaco */
+            registered_by_user_id?: string | null;
+            observations?: string[];
+            is_duplicate?: boolean;
+            source_ref?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            employer_name?: string | null;
+            employer_tax_id?: string | null;
+            registered_by_name?: string | null;
+            history?: {
+                [key: string]: unknown;
+            }[] | null;
         };
         Timesheet: {
             /** @description Identificador opaco */
@@ -32666,6 +32994,152 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getAttendanceNetworks: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceNetwork"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAttendanceNetworks: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceNetworkInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceNetwork"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAttendanceNetworksId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceNetwork"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchAttendanceNetworksId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versión del registro (ETag) para control de concurrencia. */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceNetworkInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceNetwork"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     postAttendancePeriodsPeriodClose: {
         parameters: {
             query?: never;
@@ -32697,6 +33171,106 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAttendanceUnmatchedPunches: {
+        parameters: {
+            query?: {
+                /** @description pending (por defecto), resolved o discarded */
+                "filter[status]"?: string;
+                /** @description Dispositivo (uuid) */
+                "filter[device_id]"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postAttendanceUnmatchedPunchesIdDiscard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAttendanceUnmatchedPunchesIdResolve: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
@@ -49319,7 +49893,19 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["GenericInput"];
+                "application/json": {
+                    punches: {
+                        device_user_id: string;
+                        /** @description ISO 8601; sin zona = hora local del reloj */
+                        punched_at: string;
+                        /** @enum {string|null} */
+                        kind?: "in" | "out" | "break_start" | "break_end" | null;
+                    }[];
+                };
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
             };
         };
         responses: {
@@ -50980,6 +51566,67 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getKioskDeviceId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postKioskDeviceIdPunches: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getLegalEntities: {
         parameters: {
             query?: {
@@ -52012,6 +52659,79 @@ export interface operations {
         };
     };
     getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    putMeAttendancePin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMeAttendanceQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getMeAttendanceToday: {
         parameters: {
             query?: never;
             header?: never;
@@ -67655,6 +68375,139 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postPunchDevicesIdPunchFile: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postPunchDevicesIdRotateToken: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPunchDevicesIdUserMaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postPunchDevicesIdUserMaps: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getPushDevices: {
         parameters: {
             query?: never;
@@ -76731,6 +77584,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
@@ -76765,6 +77619,42 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    postTimePunchesIdCorrect: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getTimesheets: {

@@ -20,27 +20,27 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 536 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 469 |
+| Tablas | 540 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 473 |
 | Tablas de plataforma (sin RLS de organización) | 67 |
-| Políticas RLS | 472 |
-| Claves foráneas | 1761 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1171 |
-| — simples `tenant_id` → `tenants(id)` | 482 |
+| Políticas RLS | 476 |
+| Claves foráneas | 1770 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1176 |
+| — simples `tenant_id` → `tenants(id)` | 486 |
 | — resto (hacia catálogos y tablas de plataforma) | 108 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2480 |
-| — creados con `CREATE INDEX` | 1272 |
-| Triggers | 561 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2493 |
+| — creados con `CREATE INDEX` | 1275 |
+| Triggers | 565 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 30 |
-| Restricciones `CHECK` | 664 |
-| Restricciones `UNIQUE` | 642 |
-| Columnas | 7364 |
+| Restricciones `CHECK` | 663 |
+| Restricciones `UNIQUE` | 648 |
+| Columnas | 7395 |
 | Columnas marcadas `-- SENSIBLE` | 173 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 62 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 44 |
 | Tablas inalterables (solo inserción, por trigger) | 28 |
-| Tablas con borrado lógico (`deleted_at`) | 175 |
-| Tablas con concurrencia optimista (`lock_version`) | 257 |
+| Tablas con borrado lógico (`deleted_at`) | 176 |
+| Tablas con concurrencia optimista (`lock_version`) | 260 |
 | Funciones | 32 |
 | Vistas | 1 |
 | Permisos en el catálogo | 924 |
@@ -74,7 +74,7 @@ Tablas por épica:
 | 1 | MSS | Portal del manager | 0 |
 | 1 | IMP | Importador y puesta en marcha | 4 |
 | 1 | AYU | Centro de ayuda | 10 |
-| 2 | ASI | Asistencia y marcación | 8 |
+| 2 | ASI | Asistencia y marcación | 12 |
 | 2 | TUR | Horarios, jornadas y turnos | 10 |
 | 2 | VAC | Vacaciones | 8 |
 | 2 | AUS | Ausencias y permisos | 6 |
@@ -1705,9 +1705,37 @@ erDiagram
 #### `attendance_devices`
 
 - **Propósito:** Dispositivos de marcación: reloj biométrico, kiosko, tableta, estación QR o conector por API (E-07).
-- **Columnas clave:** `code`, `name`, `kind`, `serial_number`, `device_token_hash`, `timezone`, `status`, `last_sync_at`.
+- **Columnas clave:** `code`, `name`, `kind`, `serial_number`, `device_token_hash`, `timezone`, `status`, `last_sync_at`, `connector`, `token_rotated_at`.
 - **Relaciones:** `site_id` → `sites` (opcional); `integration_id` → `integrations` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
+
+#### `attendance_allowed_networks`
+
+- **Propósito:** Redes desde las que se acepta la marcación web (ASI-2): por empresa o sede; fuera de ellas la marca queda observada.
+- **Columnas clave:** `name`, `cidr`, `is_active`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
+
+#### `attendance_pins`
+
+- **Propósito:** PIN personal para marcar en el kiosko (ASI-4): guardado con hash; se bloquea tras intentos fallidos (parámetros asistencia.pin_intentos_maximos y asistencia.pin_bloqueo_minutos).
+- **Columnas clave:** `pin_hash`, `failed_attempts`, `locked_until`, `set_at`.
+- **Relaciones:** `employment_id` → `employments`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `employment_id`.
+
+#### `attendance_device_user_maps`
+
+- **Propósito:** Mapeo del identificador de un reloj biométrico a la relación laboral (ASI-7).
+- **Columnas clave:** `device_user_id`.
+- **Relaciones:** `attendance_device_id` → `attendance_devices`; `employment_id` → `employments`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `attendance_device_id`, `device_user_id`.
+
+#### `attendance_unmatched_punches`
+
+- **Propósito:** Bandeja de marcas de reloj o archivo con identificador sin mapear (ASI-7): se resuelven asignando la relación laboral o se descartan.
+- **Columnas clave:** `device_user_id`, `punched_at`, `kind`, `source`, `raw_payload`, `client_id`, `status`, `resolved_at`.
+- **Relaciones:** `attendance_device_id` → `attendance_devices` (opcional); `resolved_employment_id` → `employments` (opcional); `resolved_punch_id` → `attendance_punches` (opcional); `resolved_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `attendance_geofences`
 
@@ -1726,7 +1754,7 @@ erDiagram
 #### `attendance_punches`
 
 - **Propósito:** Marcación de asistencia inalterable (C-07, DS 004-2006-TR). Una corrección es una fila nueva que apunta a la original e indica el motivo. client_id deduplica las marcaciones sin conexión.
-- **Columnas clave:** `punched_at`, `kind`, `method`, `latitude` (S), `longitude` (S), `accuracy_m`, `within_geofence`, `liveness_score`, `is_offline`, `device_recorded_at`, `client_id`, `source_hash`, `entry_type`, `correction_reason`, `ip`.
+- **Columnas clave:** `punched_at`, `kind`, `method`, `latitude` (S), `longitude` (S), `accuracy_m`, `within_geofence`, `liveness_score`, `is_offline`, `device_recorded_at`, `client_id`, `source_hash`, `entry_type`, `correction_reason`, `ip`, `observations`, `is_duplicate`, `source_ref`.
 - **Relaciones:** `employment_id` → `employments`; `attendance_device_id` → `attendance_devices` (opcional); `site_id` → `sites` (opcional); `geofence_id` → `attendance_geofences` (opcional); `selfie_file_id` → `stored_files` (opcional); `registered_by_user_id` → `users` (opcional); `sync_batch_id` → `attendance_sync_batches` (opcional); `corrects_punch_id` → `attendance_punches` (opcional); `correction_request_id` → `attendance_correction_requests` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **inalterable**: solo inserción; UPDATE, DELETE y TRUNCATE fallan (AY001); contiene columnas sensibles (S); `CHECK (entry_type = 'original' OR (corrects_punch_id IS NOT NULL AND correction_reason IS NOT NULL))`; las correcciones son filas nuevas (`entry_type`, `corrects_punch_id`, `correction_reason`).
 
@@ -1778,7 +1806,7 @@ erDiagram
 #### `work_schedules`
 
 - **Propósito:** Jornada u horario tipo: horas semanales, tolerancia, descansos; admite jornadas atípicas por ciclo.
-- **Columnas clave:** `code`, `name`, `kind`, `weekly_hours`, `tolerance_minutes`, `break_minutes`, `break_is_paid`, `is_night`, `cycle_days`, `flex_window_minutes`, `status`, `archived_at`.
+- **Columnas clave:** `code`, `name`, `kind`, `weekly_hours`, `tolerance_minutes`, `break_minutes`, `break_is_paid`, `is_night`, `cycle_days`.
 - **Relaciones:** `holiday_calendar_id` → `holiday_calendars` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
 
@@ -1792,29 +1820,29 @@ erDiagram
 #### `shifts`
 
 - **Propósito:** Turnos (mañana, tarde, noche, partido, rotativo).
-- **Columnas clave:** `code`, `name`, `kind`, `start_time`, `end_time`, `crosses_midnight`, `break_minutes`, `color`, `second_start_time`, `second_end_time`, `generates_night_hours`, `status`, `archived_at`.
-- **Relaciones:** `site_id` → `sites` (opcional).
+- **Columnas clave:** `code`, `name`, `kind`, `start_time`, `end_time`, `crosses_midnight`, `break_minutes`, `color`, `second_start_time`, `second_end_time`.
+- **Relaciones:** ninguna además de la organización.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
 
 #### `shift_patterns`
 
 - **Propósito:** Patrones de rotación de turnos.
-- **Columnas clave:** `code`, `name`, `cycle_length`, `pattern`, `status`.
+- **Columnas clave:** `code`, `name`, `cycle_length`, `pattern`.
 - **Relaciones:** ninguna además de la organización.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); único: `code`.
 
 #### `shift_assignments`
 
 - **Propósito:** Turno planificado por colaborador y día (calendario de turnos, asignación masiva).
-- **Columnas clave:** `work_date`, `is_rest_day`, `status`, `notes`, `published_at`, `changed_at`.
-- **Relaciones:** `employment_id` → `employments`; `shift_id` → `shifts` (opcional); `site_id` → `sites` (opcional); `shift_pattern_id` → `shift_patterns` (opcional); `assigned_by_user_id` → `users` (opcional); `published_by_user_id` → `users` (opcional).
+- **Columnas clave:** `work_date`, `is_rest_day`, `status`, `notes`.
+- **Relaciones:** `employment_id` → `employments`; `shift_id` → `shifts` (opcional); `site_id` → `sites` (opcional); `shift_pattern_id` → `shift_patterns` (opcional); `assigned_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `employment_id`, `work_date`.
 
 #### `shift_swap_requests`
 
 - **Propósito:** Intercambio de turno entre dos colaboradores, con aprobación.
-- **Columnas clave:** `status`, `reason`, `accepted_at`, `decided_at`, `decision_reason`.
-- **Relaciones:** `requester_employment_id` → `employments`; `counterpart_employment_id` → `employments`; `requester_assignment_id` → `shift_assignments`; `counterpart_assignment_id` → `shift_assignments` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `requested_by_user_id` → `users` (opcional).
+- **Columnas clave:** `status`.
+- **Relaciones:** `requester_employment_id` → `employments`; `counterpart_employment_id` → `employments`; `requester_assignment_id` → `shift_assignments`; `counterpart_assignment_id` → `shift_assignments` (opcional); `workflow_instance_id` → `workflow_instances` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `employment_work_schedules`
@@ -1827,8 +1855,8 @@ erDiagram
 #### `time_policies`
 
 - **Propósito:** Política de tiempo por empresa, sede o unidad con vigencia: tolerancia, redondeo, sobretiempo, métodos de marcación.
-- **Columnas clave:** `name`, `tolerance_minutes`, `rounding_minutes`, `overtime_requires_approval`, `overtime_compensation`, `time_bank_expiry_days`, `night_start`, `night_end`, `min_overtime_minutes`, `allowed_punch_methods`, `require_geofence`, `require_selfie`, `offline_allowed`, `limits_mode`, `min_coverage`, `valid_from`, `valid_to`.
-- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `work_schedule_id` → `work_schedules` (opcional).
+- **Columnas clave:** `name`, `tolerance_minutes`, `rounding_minutes`, `overtime_requires_approval`, `overtime_compensation`, `time_bank_expiry_days`, `night_start`, `night_end`, `min_overtime_minutes`, `allowed_punch_methods`, `require_geofence`, `require_selfie`, `offline_allowed`, `valid_from`, `valid_to`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **vigencia** (`valid_from`/`valid_to`); se admiten filas simultáneas con distinto alcance; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 

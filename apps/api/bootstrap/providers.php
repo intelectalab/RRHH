@@ -2,6 +2,7 @@
 
 use App\Modules\Absences\AbsencesServiceProvider;
 use App\Modules\Ai\AiServiceProvider;
+use App\Modules\Attendance\AttendanceServiceProvider;
 use App\Modules\Audit\AuditServiceProvider;
 use App\Modules\Certificates\CertificatesServiceProvider;
 use App\Modules\Contracts\ContractsServiceProvider;
@@ -46,4 +47,5 @@ return [
     DocumentsServiceProvider::class,
     PayrollServiceProvider::class,
     SchedulingServiceProvider::class,
+    AttendanceServiceProvider::class,
 ];

@@ -89,6 +89,12 @@ final class TenantCache
         return $this->getStore()->forget($this->scopedKey($key));
     }
 
+    /** Guarda solo si la clave no existe (atómico en el almacén): ASI-4 usa nonces de un solo uso. */
+    public function add(string $key, mixed $value, DateTimeInterface|DateInterval|int|null $ttl = null): bool
+    {
+        return $this->getStore()->add($this->scopedKey($key), $value, $ttl);
+    }
+
     /** Suma 1 a un contador de la organización (SAS-6: llamadas a la API). */
     public function increment(string $key): int
     {

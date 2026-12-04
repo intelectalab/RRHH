@@ -6,6 +6,10 @@ use App\Modules\Absences\Infrastructure\Models\AbsenceRequest;
 use App\Modules\Absences\Infrastructure\Models\AbsenceSubsidyCase;
 use App\Modules\Absences\Infrastructure\Models\AbsenceType;
 use App\Modules\Ai\Infrastructure\Models\AiInteraction;
+use App\Modules\Attendance\Infrastructure\Models\AttendanceAllowedNetwork;
+use App\Modules\Attendance\Infrastructure\Models\AttendanceDevice;
+use App\Modules\Attendance\Infrastructure\Models\AttendancePunch;
+use App\Modules\Attendance\Infrastructure\Models\AttendanceUnmatchedPunch;
 use App\Modules\Certificates\Infrastructure\Models\CertificateRequest;
 use App\Modules\Contracts\Infrastructure\Models\Contract;
 use App\Modules\Contracts\Infrastructure\Models\ContractAddendum;
@@ -330,6 +334,17 @@ final class CrossTenantHarness
         '/settlements/{id}/deliver-documents' => Settlement::class,
         '/settlements/{id}/void' => Settlement::class,
         // IAR-2 · IAR-11: la bitácora de IA de A y la valoración de una respuesta de A.
+        // ASI-1 · ASI-2 · ASI-4 · ASI-7 · Marcas, dispositivos, redes y bandeja de A; las rutas del dispositivo (kiosko y
+        // reloj) buscan el dispositivo en la organización del host: uno de A responde 404 desde B.
+        'TimePunch' => AttendancePunch::class,
+        'PunchDevice' => AttendanceDevice::class,
+        'AttendanceNetwork' => AttendanceAllowedNetwork::class,
+        '/attendance-unmatched-punches' => AttendanceUnmatchedPunch::class,
+        '/attendance-unmatched-punches/{id}/resolve' => AttendanceUnmatchedPunch::class,
+        '/attendance-unmatched-punches/{id}/discard' => AttendanceUnmatchedPunch::class,
+        '/kiosk/{device_id}' => AttendanceDevice::class,
+        '/kiosk/{device_id}/punches' => AttendanceDevice::class,
+        '/integrations/biometric/{device_id}/punches' => AttendanceDevice::class,
         'AiUsageLog' => AiInteraction::class,
         '/ai/help-assistant/answers/{id}/feedback' => AiInteraction::class,
     ];
@@ -340,7 +355,7 @@ final class CrossTenantHarness
      *
      * @var array<int, string>
      */
-    public const AGGREGATING_COLLECTIONS = ['/search', '/notifications', '/notification-deliveries', '/catalogs', '/directory', '/org-chart', '/insurance-policies', '/health-providers', '/personnel-actions', '/absence-subsidies', '/documents/expiring'];
+    public const AGGREGATING_COLLECTIONS = ['/search', '/notifications', '/notification-deliveries', '/catalogs', '/directory', '/org-chart', '/insurance-policies', '/health-providers', '/personnel-actions', '/absence-subsidies', '/documents/expiring', '/attendance-unmatched-punches'];
 
     /**
      * AYU-2 · AYU-3: la ayuda del producto es contenido de la plataforma, el mismo para todas las

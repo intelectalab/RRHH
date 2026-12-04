@@ -57,6 +57,8 @@ const MENU: NavLink[] = [
   { href: '/tiempo/vacaciones', key: 'shell.modules_vacations', group: 'time', icon: 'calendar', module: 'time_off', visible: (can) => can('time.vacation_requests.view') },
   { href: '/tiempo/vacaciones/programacion', key: 'shell.modules_vacation_planning', group: 'time', icon: 'calendar', module: 'time_off', visible: (can) => can('time.vacation_requests.view') },
   { href: '/tiempo/vacaciones/acuerdos', key: 'shell.modules_vacation_agreements', group: 'time', icon: 'file', module: 'time_off', visible: (can) => can('time.vacation_balances.adjust') },
+  { href: '/tiempo/marcaciones', key: 'shell.modules_punches', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.punches.view') && (can('time.attendance_corrections.approve') || can('time.devices.view')) },
+  { href: '/tiempo/dispositivos', key: 'shell.modules_punch_devices', group: 'time', icon: 'sliders', module: 'attendance', visible: (can) => can('time.devices.view') },
   { href: '/tiempo/subsidios', key: 'shell.modules_subsidies', group: 'time', icon: 'file', module: 'time_off', visible: (can) => can('time.absences.manage_subsidy') },
   // TUR-1 a TUR-6 · Horarios, políticas de tiempo y planificador de turnos (módulo attendance).
   { href: '/tiempo/turnos', key: 'shell.modules_shifts', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.shift_assignments.create') || can('time.shifts.create') },
