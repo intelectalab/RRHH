@@ -151,6 +151,47 @@ final class PensionFundRates
     }
 
     /**
+     * PAR-2 · QA-17 · Carga un CSV de tablas de AFP (fund_code, valid_from, tasas, max_insurable_remuneration, source,
+     * verified opcional). Todo o nada: si una fila falla, no se guarda ninguna y el error indica la fila (rows.N.campo).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function importCsv(string $path, ?string $source = null): array
+    {
+        $handle = is_readable($path) ? fopen($path, 'r') : false;
+        if ($handle === false) {
+            throw ValidationException::withMessages(['file' => trans('payroll.parameters.invalid_file')]);
+        }
+        $header = fgetcsv($handle);
+        $header = $header === false ? [] : array_map(fn ($h) => strtolower(trim((string) $h, " \t\n\r\0\x0B\u{FEFF}")), $header);
+        if (! in_array('fund_code', $header, true) || ! in_array('valid_from', $header, true)) {
+            fclose($handle);
+            throw ValidationException::withMessages(['file' => trans('payroll.parameters.invalid_file')]);
+        }
+        $rows = [];
+        while (($line = fgetcsv($handle)) !== false) {
+            if ($line === [null]) {
+                continue;
+            }
+            $rows[] = array_combine($header, array_pad(array_slice($line, 0, count($header)), count($header), null));
+        }
+        fclose($handle);
+
+        return DB::transaction(function () use ($rows, $source): array {
+            $out = [];
+            foreach ($rows as $i => $row) {
+                try {
+                    $out[] = $this->store($row + ['source' => $source]);
+                } catch (ValidationException $e) {
+                    throw ValidationException::withMessages(collect($e->errors())->mapWithKeys(fn ($m, $k) => ['rows.'.($i + 2).'.'.$k => $m])->all());
+                }
+            }
+
+            return $out;
+        });
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private static function present(\stdClass $r): array

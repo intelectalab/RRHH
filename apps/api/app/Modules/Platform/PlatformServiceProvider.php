@@ -4,6 +4,7 @@ namespace App\Modules\Platform;
 
 use App\Modules\Platform\Application\Console\ConsoleSessions;
 use App\Modules\Platform\Console\CreatePlatformAdminCommand;
+use App\Modules\Platform\Console\ImportPensionFundRatesCommand;
 use App\Modules\Platform\Console\ResetPlatformMfaCommand;
 use App\Modules\Platform\Console\RunBackupsCommand;
 use App\Modules\Platform\Console\RunBillingDunningCommand;
@@ -70,7 +71,7 @@ final class PlatformServiceProvider extends ServiceProvider
         $router->aliasMiddleware(RequirePlatformPermission::ALIAS, RequirePlatformPermission::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreatePlatformAdminCommand::class, ResetPlatformMfaCommand::class, RunTrialLifecycleCommand::class, SnapshotUsageCommand::class, SyncBundledHelpCommand::class, RunBackupsCommand::class, RunBillingDunningCommand::class, RunWebSiteTasksCommand::class]);
+            $this->commands([CreatePlatformAdminCommand::class, ImportPensionFundRatesCommand::class, ResetPlatformMfaCommand::class, RunTrialLifecycleCommand::class, SnapshotUsageCommand::class, SyncBundledHelpCommand::class, RunBackupsCommand::class, RunBillingDunningCommand::class, RunWebSiteTasksCommand::class]);
             // SAS-4 · RN-SAS-04: vencimiento de pruebas y fin de la gracia, una vez al día.
             $this->app->booted(function (): void {
                 $schedule = $this->app->make(Schedule::class);

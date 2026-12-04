@@ -334,3 +334,27 @@ test('PAR-7 · las novedades muestran valor anterior y nuevo, norma y los period
     expect(TenancyScope::runAs(PAR_TENANT, fn () => DB::table('notifications')->where('recipient_user_id', $this->payroll->id)->where('category', 'payroll.legal_update_open_period')->count()))->toBe(1)
         ->and(TenancyScope::runAs(PAR_TENANT, fn () => DB::table('notifications')->where('recipient_user_id', $this->employee->id)->count()))->toBe(0);
 });
+
+test('QA-17 · el comando del servidor carga las tablas de AFP por CSV, deja «por validar» las que lo indican y es todo o nada', function (): void {
+    $dir = storage_path('framework/testing');
+    @mkdir($dir, 0775, true);
+    $ok = $dir.'/afp-ok.csv';
+    file_put_contents($ok, "fund_code,valid_from,contribution_rate,commission_flow_rate,commission_mixed_rate,insurance_premium_rate,max_insurable_remuneration,source,verified\n"
+        ."pe_afp_habitat,2031-10-01,10.00,1.47,0.00,1.37,12732.70,SBS por validar,0\n"
+        ."pe_afp_prima,2031-10-01,10.00,1.60,0.00,1.37,12732.70,SBS por validar,0\n");
+    $this->artisan('gestia:pension-rates:import', ['file' => $ok])->assertSuccessful()->expectsOutputToContain('2 tablas de AFP cargadas');
+
+    $row = DB::table('pension_fund_rates AS r')->join('pension_funds AS f', 'f.id', '=', 'r.pension_fund_id')
+        ->where('f.code', 'pe_afp_habitat')->where('r.valid_from', '2031-10-01')->first(['r.verified', 'r.commission_flow_rate']);
+    expect($row)->not->toBeNull()->and((bool) $row->verified)->toBeFalse()->and((float) $row->commission_flow_rate)->toBe(1.47);
+    expect(DB::table('platform_audit_events')->where('action', 'pension_fund_rate.imported')->exists())->toBeTrue();
+
+    // Una fila inválida (tasa > 100) anula el archivo entero.
+    $bad = $dir.'/afp-bad.csv';
+    file_put_contents($bad, "fund_code,valid_from,contribution_rate,source\npe_afp_integra,2031-11-01,10,SBS\npe_afp_profuturo,2031-11-01,140,SBS\n");
+    $this->artisan('gestia:pension-rates:import', ['file' => $bad])->assertFailed();
+    expect(DB::table('pension_fund_rates AS r')->join('pension_funds AS f', 'f.id', '=', 'r.pension_fund_id')
+        ->where('f.code', 'pe_afp_integra')->where('r.valid_from', '2031-11-01')->exists())->toBeFalse();
+    @unlink($ok);
+    @unlink($bad);
+});

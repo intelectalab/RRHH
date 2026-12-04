@@ -153,6 +153,22 @@ Postgres y Redis de GestiaHR quedan dentro de Docker, sin puertos, así que no c
    ```
    Cada organización nueva que crees en este ambiente necesita su nombre en el certificado. Agrégalo con `certbot --nginx --expand` y la lista completa de `-d`. Para no hacerlo a mano habría que usar un certificado comodín (`*.rrhh…`), que exige validar por DNS con la API del proveedor del dominio.
 
+## 6c. Tablas de las AFP
+
+Sin las tasas de cada AFP no se calcula a los trabajadores afiliados a una AFP. Para cargarlas:
+
+1. Prepara un CSV con estas columnas: `fund_code`, `valid_from`, `contribution_rate`, `commission_flow_rate`, `commission_mixed_rate`, `insurance_premium_rate`, `max_insurable_remuneration`, `source` y `verified`.
+   - Las tasas van en porcentaje.
+   - `verified=0` deja la fila «por validar».
+2. Cópialo al servidor y cárgalo:
+   ```bash
+   docker compose -f docker-compose.prod.yml run --rm -v "$PWD/tasas_afp.csv:/tmp/tasas_afp.csv:ro" api php artisan gestia:pension-rates:import /tmp/tasas_afp.csv
+   ```
+
+La carga es todo o nada. Si alguna fila está mal, no se guarda ninguna.
+
+Las filas «por validar» se usan en el cálculo, pero con aviso, y el periodo no se cierra hasta que alguien confirme el parámetro. Las tasas las publica la SBS cada mes (Comisiones y primas del SPP); la remuneración máxima asegurable se actualiza cada trimestre.
+
 ## 7. Actualizar a una versión nueva
 
 Por SSH, como `deploy`, en `/opt/gestiahr`:

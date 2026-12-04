@@ -95,37 +95,9 @@ final class LegalUpdatesController extends Controller
         if ($file === null || ! $file->isValid()) {
             throw ValidationException::withMessages(['file' => trans('payroll.parameters.invalid_file')]);
         }
-        $handle = fopen($file->getRealPath(), 'r');
-        if ($handle === false) {
-            throw ValidationException::withMessages(['file' => trans('payroll.parameters.invalid_file')]);
-        }
-        $header = fgetcsv($handle);
-        $header = $header === false ? [] : array_map(fn ($h) => strtolower(trim((string) $h, " \t\n\r\0\x0B\u{FEFF}")), $header);
-        if (! in_array('fund_code', $header, true) || ! in_array('valid_from', $header, true)) {
-            fclose($handle);
-            throw ValidationException::withMessages(['file' => trans('payroll.parameters.invalid_file')]);
-        }
-        $rows = [];
-        while (($line = fgetcsv($handle)) !== false) {
-            if ($line === [null]) {
-                continue;
-            }
-            $rows[] = array_combine($header, array_pad(array_slice($line, 0, count($header)), count($header), null));
-        }
-        fclose($handle);
         $actor = $this->actor($request);
-        $loaded = DB::transaction(function () use ($rows, $request): array {
-            $out = [];
-            foreach ($rows as $i => $row) {
-                try {
-                    $out[] = $this->rates->store($row + ['source' => $request->input('source')]);
-                } catch (ValidationException $e) {
-                    throw ValidationException::withMessages(collect($e->errors())->mapWithKeys(fn ($m, $k) => ['rows.'.($i + 2).'.'.$k => $m])->all());
-                }
-            }
-
-            return $out;
-        });
+        $source = $request->input('source');
+        $loaded = $this->rates->importCsv((string) $file->getRealPath(), is_string($source) ? $source : null);
         $this->audit->record('pension_fund_rate.imported', $actor, 'pension_fund_rate', null, null, ['rows' => count($loaded)]);
 
         return response()->json(['data' => ['loaded' => count($loaded), 'rates' => $loaded]], 201);
