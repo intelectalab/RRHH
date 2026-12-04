@@ -3,7 +3,7 @@
 Jornadas, horarios, políticas de tiempo, turnos y planificación visual.
 
 - **Fase:** Fase 2 · Tiempo. **Módulo comercial:** Asistencia y turnos.
-- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 21.
+- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 52.
 - **Especificación:** `kit/docs/modulos/M-TUR.md`.
 
 ## Prompt para una sesión nueva de Claude Code

@@ -2,7 +2,7 @@
 
 Lista de trabajo para el especialista laboral (decisiones D-15 y D-36). Se genera con `kit/tools/esquema/gen_pendientes.py` desde `database/catalogos/parametros_legales_pe.json`; no se edita a mano.
 
-Hay **60 parámetros sin valor verificado**; **53** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
+Hay **59 parámetros sin valor verificado**; **52** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
 
 Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y la norma oficial (no una fuente secundaria). Luego se carga en `catalogos.py` con `verified=True` y se regenera.
 
@@ -17,7 +17,6 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `asignacion_familiar_edad_max_estudios` | Asignación familiar: edad máxima del hijo que cursa estudios superiores | Todos | years | Ley 25129 art. 2 | Sí | Hijos mayores de edad que cursan estudios superiores hasta los 24 años; por confirmar. Sin valor, los hijos mayores que estudian no dan asignación familiar. | |
 | `boletas_conservacion_anios` | Conservación de documentos de pago | Todos | years | DL 1310 | Sí | Citado de memoria en la investigación; validar con el texto vigente. | |
 | `contrato_modalidad_tope_acumulado_anios` | Tope acumulado de contratos a modalidad | Todos | years | DS 003-97-TR | Sí | El tope general no consta en la investigación. | |
-| `descanso_minimo_entre_jornadas_horas` | Descanso mínimo entre el fin de una jornada y el inicio de la siguiente | Todos | hours | DS 007-2002-TR | Sí | TUR-4 · RN-TUR-02 · No consta en la investigación; por validar. | |
 | `discapacidad_cuota_minimo_trabajadores` | Trabajadores desde los que aplica la cuota | Todos | count | Ley 29973 | Sí | No confirmado en el texto. | |
 | `discapacidad_cuota_pct` | Cuota de empleo de personas con discapacidad | Todos | percent | Ley 29973 | Sí | No confirmado en el texto. | |
 | `eps_credito_pct` | Crédito por EPS contra el aporte de salud | Todos | percent | Ley 26790 | Sí | Porcentaje no verificado. | |
@@ -25,7 +24,6 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `host_alegatos_dias` | Hostigamiento: plazo interno de alegatos | Todos | days | DS 014-2019-MIMP art. 29.6 | Sí | Dentro de los 10 días de la decisión; por confirmar. | |
 | `host_descargos_dias` | Hostigamiento: plazo interno de descargos | Todos | days | DS 014-2019-MIMP art. 29.5 | Sí | Lo fija el comité dentro de sus 15 días; por confirmar. | |
 | `igv_tasa_pct` | Tasa del impuesto general a las ventas del comprobante del SaaS (%) | Todos | percent | TUO de la Ley del IGV (DS 055-99-EF) art. 17 | Sí | SAS-11: tasa total que se aplica al emitir el comprobante del SaaS a una organización peruana. Por confirmar con el contador (IGV más IPM) antes del primer cobro real; sin valor validado no se emite ningún comprobante. | |
-| `jornada_maxima_diaria_horas` | Jornada máxima diaria | Todos | hours | DS 007-2002-TR | Sí | TUR-1 · RN-TUR-01 · No consta en la investigación; por validar. | |
 | `jornada_maxima_semanal_horas` | Jornada máxima semanal | Todos | hours | DS 007-2002-TR | Sí | No consta en la investigación. | |
 | `lactario_minimo_mujeres_edad_fertil` | Mujeres en edad fértil por centro de trabajo que obligan a lactario | Todos | count | Ley 29896 | Sí | Umbral no verificado. | |
 | `licencia_fallecimiento_familiar_dias` | Licencia por fallecimiento de un familiar directo (días) | Todos | days | Por confirmar | Sí | Por confirmar si existe licencia general en el régimen privado o solo por convenio. | |
@@ -42,6 +40,7 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `nocturnidad_sobretasa_pct` | Sobretasa por trabajo nocturno | Todos | percent | DS 007-2002-TR | Sí | No consta en la investigación. | |
 | `periodo_prueba_meses` | Periodo de prueba por tipo de puesto | Todos | scale | DS 003-97-TR | Sí | No verificado. | |
 | `plame_vencimiento_dia_habil` | PLAME: día hábil de vencimiento del mes siguiente | Todos | business_days | Cronograma de obligaciones mensuales SUNAT | Sí | Depende del último dígito del RUC según el cronograma anual de SUNAT; por cargar. | |
+| `planilla_descuento_tope_pct` | Tope de descuentos de préstamos y adelantos sobre el neto del periodo | Todos | percent | DS 001-97-TR · Ley 9463 (descuentos autorizados) | Sí | PRE-3 · RN-PRE-03 · RN-PRE-04 · Porcentaje máximo del neto del periodo que pueden absorber las cuotas de préstamos y los adelantos; lo que excede se reprograma. Por validar con el asesor legal. Sin valor, el descuento llega como máximo al neto y se advierte. | |
 | `planilla_semanal_criterio_mes` | Criterio para asignar una semana de pago al mes tributario | Todos | text | R.S. 183-2011/SUNAT | Sí | fecha_pago, fin_periodo o dividir; por confirmar. | |
 | `quinta_devuelve_exceso` | El empleador devuelve el exceso de retención de quinta en la regularización o el cese | Todos | count | Reglamento LIR art. 40 y 45 | Sí | Por confirmar el procedimiento y si se devuelve en la boleta o se informa a SUNAT. | |
 | `quinta_fraccionamiento_semanal` | Fraccionamiento de la retención en pagos semanales o quincenales | Todos | text | Reglamento LIR art. 40 | Sí | proporcional o ultimo_pago; por confirmar. | |

@@ -3,7 +3,7 @@
 Registro inalterable de marcaciones por múltiples medios, cálculo diario, incidencias y reportes legales.
 
 - **Fase:** Fase 2 · Tiempo. **Módulo comercial:** Asistencia y turnos.
-- **Actividades:** 11 (7 historias y 4 tareas); 0 del MVP. **Operaciones de API:** 20.
+- **Actividades:** 11 (7 historias y 4 tareas); 0 del MVP. **Operaciones de API:** 37.
 - **Especificación:** `kit/docs/modulos/M-ASI.md`.
 
 ## Prompt para una sesión nueva de Claude Code
@@ -30,7 +30,7 @@ Trabaja las actividades en este orden, cada una con /historia <clave>, en su pro
 Antes de cada actividad comprueba que sus dependencias ya estén en main
 (git log --oneline --grep "\[<clave>\]"). Si falta alguna, sáltala, anótala y sigue con la
 siguiente que esté libre.
-Decisiones abiertas que pueden tocarla: A-06, A-12, D-16. Si una actividad depende de una de ellas,
+Decisiones abiertas que pueden tocarla: ninguna asignada. Si una actividad depende de una de ellas,
 aplica la recomendación de kit/docs/13 detrás de un parámetro o interfaz y dilo en el pull request;
 si la recomendación no alcanza, detente y pregunta.
 Al terminar cada actividad: make test lint en verde, /revisar, y un resumen con los criterios
@@ -58,11 +58,3 @@ cumplidos uno por uno y lo que quedó fuera. Al final, dime qué actividades que
 Deben estar integradas antes de las actividades que las piden:
 
 `AUD-1`, `AUS-6`, `ESS-1`, `ESS-6`, `HIS-1`, `IMP-1`, `ORG-2`, `PLT-8`, `PLT-13`, `SEG-2`, `SEG-10`, `TUR-2`, `UI-11`, `WFL-2`
-
-## Decisiones abiertas
-
-| Código | Decisión | Cerrar antes de | Recomendación del kit |
-|---|---|---|---|
-| A-06 | Particionado de tablas grandes | Fase 2 | (a). Particionar después, con datos, es mucho más costoso; además facilita la retención (se descartan particiones). |
-| A-12 | App móvil: web instalable o nativa | Fase 2 | (c). La API ya lo permite; la PWA cubre los flujos del colaborador. |
-| D-16 | Biometría y reconocimiento facial en marcación | Fase 2 | (a) al inicio; (b) opcional por organización, con evaluación de impacto aprobada, consentimiento y método alternativo. Evitar (c) mientras no haya una necesidad clara. |

@@ -1225,6 +1225,10 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/salary-advances` | `payroll.salary_advances.{view,create}` | 3 |
 | GET | `/salary-advances/{id}` | `payroll.salary_advances.view` | 3 |
 | POST | `/salary-advances/{id}/{approve,reject,pay,cancel}` | `payroll.salary_advances.{approve,reject,pay,cancel}` | 3 |
+| POST | `/loans/{id}/refinance` | `payroll.loans.update` | 3 |
+| POST | `/loans/{id}/prepay` | `payroll.loans.update` | 3 |
+| GET | `/employments/{employment_id}/advance-balance` | `payroll.salary_advances.view` | 3 |
+| GET | `/payroll-periods/{id}/loan-deductions` | `payroll.loans.view` | 3 |
 
 **DEC · Declaraciones y archivos**
 
@@ -1278,10 +1282,23 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
+| GET | `/provision-runs` | `payroll.provisions.view` | 3 |
+| GET | `/provision-runs/{id}` | `payroll.provisions.view` | 3 |
 | GET | `/provisions` | `payroll.provisions.view` | 3 |
 | GET, POST | `/accounting-entries` | `payroll.accounting_entries.{view,create}` | 3 |
 | GET | `/accounting-entries/{id}` | `payroll.accounting_entries.view` | 3 |
 | POST | `/accounting-entries/{id}/{post,export}` | `payroll.accounting_entries.{post,export}` | 3 |
+| POST | `/provision-runs` | `payroll.accounting_entries.create` | 3 |
+| GET | `/provision-runs/{id}/reconciliation` | `payroll.provisions.view` | 3 |
+| GET | `/accounting-entries/{id}/drilldown` | `payroll.accounting_entries.view` | 3 |
+| POST | `/accounting-entries/{id}/reverse` | `payroll.accounting_entries.create` | 3 |
+| GET | `/accounting-entries/{id}/exports` | `payroll.accounting_entries.view` | 3 |
+| GET | `/accounting-exports/{id}/download` | `payroll.accounting_entries.export` | 3 |
+| GET | `/accounting-export-templates` | `payroll.accounting_entries.view` | 3 |
+| POST | `/accounting-export-templates` | `payroll.accounting_accounts.update` | 3 |
+| PATCH | `/accounting-export-templates/{id}` | `payroll.accounting_accounts.update` | 3 |
+| GET | `/labor-cost` | `payroll.accounting_entries.view` | 3 |
+| POST | `/public/labor-cost-simulations` | público | 3 |
 
 **LIQ · Liquidaciones**
 

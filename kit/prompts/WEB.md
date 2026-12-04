@@ -3,7 +3,7 @@
 Sitio público de GestiaHR: inicio, páginas de producto, Suite, precios, registro de prueba y suscripción, demo, blog, SEO, chatbot comercial y su administración en la consola.
 
 - **Fase:** Fase 0 · Cimientos. **Módulo comercial:** —.
-- **Actividades:** 13 (10 historias y 3 tareas); 0 del MVP. **Operaciones de API:** 41.
+- **Actividades:** 13 (10 historias y 3 tareas); 0 del MVP. **Operaciones de API:** 72.
 - **Especificación:** `kit/docs/modulos/M-WEB.md`.
 - **Ya avanzado en el kit:** Sitio de referencia de 47 pantallas en `kit/docs/web/sitio/`, con SEO, textos legales y blog (`kit/tools/sitio/`).
 
@@ -33,7 +33,7 @@ Trabaja las actividades en este orden, cada una con /historia <clave>, en su pro
 Antes de cada actividad comprueba que sus dependencias ya estén en main
 (git log --oneline --grep "\[<clave>\]"). Si falta alguna, sáltala, anótala y sigue con la
 siguiente que esté libre.
-Decisiones abiertas que pueden tocarla: D-39, D-40, D-41. Si una actividad depende de una de ellas,
+Decisiones abiertas que pueden tocarla: ninguna asignada. Si una actividad depende de una de ellas,
 aplica la recomendación de kit/docs/13 detrás de un parámetro o interfaz y dilo en el pull request;
 si la recomendación no alcanza, detente y pregunta.
 Al terminar cada actividad: make test lint en verde, /revisar, y un resumen con los criterios
@@ -63,11 +63,3 @@ cumplidos uno por uno y lo que quedó fuera. Al final, dime qué actividades que
 Deben estar integradas antes de las actividades que las piden:
 
 `NOT-3`, `PLT-1`, `PLT-5`, `PLT-9`, `PLT-13`, `SAS-1`, `SAS-2`, `SAS-3`, `SAS-4`, `SAS-5`, `SAS-11`, `SAS-13`, `SEG-5`, `SEG-6`
-
-## Decisiones abiertas
-
-| Código | Decisión | Cerrar antes de | Recomendación del kit |
-|---|---|---|---|
-| D-39 | Qué se publica en el sitio al abrir la venta y si asistencia (fase 2) entra antes | Antes de abrir la venta | (b). Asistencia es lo que más se compra junto con planilla y vacaciones; las fases 4 a 9 casi nunca son requisito para cambiar de sistema. El sitio se publica antes (blog, SEO, calculadora y lista de espera) porque el posicionamiento tarda en llegar. |
-| D-40 | Dominio propio por organización (WLB-2) en el lanzamiento | Antes de abrir la venta | (a), salvo que ventas lo pida como condición. El subdominio cubre el lanzamiento y WLB-2 exige verificación de dominio y certificados por organización. |
-| D-41 | CMS del sitio comercial | Antes de WEB-1 | (a). Reutiliza el conocimiento del área, deja editar a contenido y marketing sin desplegar y mantiene el sitio separado de la base de las organizaciones. |

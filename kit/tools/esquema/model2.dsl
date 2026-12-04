@@ -415,10 +415,12 @@
   status enum(requested,approved,rejected,active,paid,cancelled,settled_on_termination,disbursed,refinanced)=requested ; balance money #S
   payroll_concept_id ?-> payroll_concepts ; workflow_instance_id ?-> workflow_instances ; approved_by_user_id ?-> users
   disbursed_on ; document_id ?-> documents ; uniq number
+  purpose ; requested_by_user_id ?-> users ; refinanced_from_loan_id ?-> loans ; closed_on date ; closed_reason
 @loan_installments lock | Cuotas del préstamo y su descuento en un periodo.
   loan_id -> loans ; installment_number smallint! ; due_on date! ; amount money! ; principal_part money ; interest_part money
   currency cur ; status enum(pending,scheduled,deducted,paid_direct,skipped,cancelled)=pending
   payroll_period_id ?-> payroll_periods ; payroll_incident_id ?-> payroll_incidents ; uniq loan_id, installment_number
+  deducted_amount money ; rescheduled_from_installment_id ?-> loan_installments ; notes
 @advance_policies soft lock | Política de adelantos con vigencia: tope sobre lo devengado, número de solicitudes, antigüedad mínima, canales de pago (E-09).
   name ; legal_entity_id ?-> legal_entities ; max_percentage_of_earned numeric(5,2) ; max_amount money ; currency cur?
   max_requests_per_period smallint ; min_tenure_days integer ; requires_approval bool=f ; payout_channels text[] ; vigcols
@@ -427,6 +429,8 @@
   kind enum(scheduled_advance,earned_wage)=earned_wage ; requested_amount money! ; approved_amount money
   earned_to_date money #S ; currency cur ; status enum(requested,approved,rejected,paid,deducted,cancelled)=requested
   payout_channel enum(bank,wallet)=bank ; payroll_payment_item_id ?-> payroll_payment_items
+  period_code text ; requested_by_user_id ?-> users ; decided_by_user_id ?-> users
+  decided_at ; decision_reason ; payment_reference
   payroll_incident_id ?-> payroll_incidents ; requested_at ts=now ; paid_at
 @judicial_withholdings soft lock sens | Retenciones por mandato judicial (alimentos, embargos); datos del expediente y del beneficiario cifrados.
   employment_id -> employments ; court_reference_enc ; kind enum(alimony,garnishment,other)!
@@ -509,22 +513,30 @@
 @provision_runs lock | Cálculo mensual de provisiones (CTS, gratificaciones, vacaciones) por empresa (E-03).
   legal_entity_id -> legal_entities ; payroll_period_id ?-> payroll_periods ; period_code text!
   status enum(draft,calculated,approved,posted)=draft ; calculated_at
+  currency cur? ; totals j ; created_by_user_id ?-> users ; uniq legal_entity_id, period_code
 @provision_lines sens | Provisión por trabajador y tipo, con base, monto del mes, acumulado y traza.
   provision_run_id -> provision_runs ; employment_id -> employments
   kind enum(cts,gratification,vacation,extraordinary_bonus,other)! ; base_amount money #S ; amount money! #S
   accumulated_amount money #S ; currency cur ; cost_center_id ?-> cost_centers ; trace j
+  previous_accumulated money #S ; paid_amount money #S ; adjustment_amount money #S
 @journal_entries main lock | Asiento contable generado desde planilla, provisiones, liquidaciones, locadores o gastos.
   legal_entity_id -> legal_entities ; source enum(payroll,provision,settlement,contractor,expense,manual)!
   payroll_period_id ?-> payroll_periods ; provision_run_id ?-> provision_runs ; period_code text! ; entry_date date!
-  description ; status enum(draft,approved,exported,voided)=draft ; total_debit money ; total_credit money ; currency cur
+  description ; status enum(draft,approved,exported,posted,voided)=draft ; total_debit money ; total_credit money ; currency cur
+  balanced bool=f ; missing_rules j ; external_reference ; resend_required bool=f ; exported_at ; posted_at
+  reverses_entry_id ?-> journal_entries ; created_by_user_id ?-> users ; void_reason
 @journal_entry_lines | Líneas del asiento por cuenta y centro de costo.
   journal_entry_id -> journal_entries ; accounting_account_id ?-> accounting_accounts ; account_code text!
   cost_center_id ?-> cost_centers ; debit money=0 ; credit money=0 ; currency cur ; description
   payroll_concept_id ?-> payroll_concepts ; employment_id ?-> employments
+@accounting_export_templates soft lock | Formato de exportación contable definido sin programar (PRV-3): columnas, separador, decimales, fechas y nivel de detalle.
+  legal_entity_id ?-> legal_entities ; name text! ; format enum(csv,txt)=csv ; delimiter text! ; decimal_separator text!
+  date_format text! ; include_header bool=t ; layout enum(detail,summary)=summary ; columns j! ; is_default bool=f
 @accounting_exports | Exportación de asientos al ERP o a archivo contable.
   legal_entity_id -> legal_entities ; journal_entry_id ?-> journal_entries ; format text! ; integration_id ?-> integrations
   stored_file_id ?-> stored_files ; status enum(generated,sent,acknowledged,failed)=generated
   exported_by_user_id ?-> users ; external_reference ; error
+  accounting_export_template_id ?-> accounting_export_templates ; channel enum(file,api)=file ; idempotency_key ; entry_snapshot_hash
 
 #E LIQ | Liquidación de beneficios
 @settlements main soft lock sens | Liquidación de beneficios sociales al cese o su simulación (E-04). LIQ-1 a LIQ-4: inputs guarda los descuentos ingresados; totals, periods, errors y warnings el resultado del motor con tipo de periodo «settlement»; due_alerted_at recuerda el aviso de plazo de pago; cada cálculo suma calculation_number y sus líneas lo llevan (las de cálculos anteriores se conservan).

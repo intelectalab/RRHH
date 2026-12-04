@@ -3,7 +3,7 @@
 Provisiones mensuales, asiento por centro de costo y exportación a ERP.
 
 - **Fase:** Fase 3 · Nómina Perú. **Módulo comercial:** Nómina Perú.
-- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 6.
+- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 19.
 - **Especificación:** `kit/docs/modulos/M-PRV.md`.
 
 ## Prompt para una sesión nueva de Claude Code

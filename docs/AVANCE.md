@@ -1,13 +1,13 @@
 # AVANCE — GestiaHR
 
-Actualizado el **2026-11-21** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
+Actualizado el **2026-12-04** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
 
 > **Leyenda de estado:** `pendiente` · `en_curso` · `hecha` · `bloqueada`. La columna MVP marca el primer corte comercial (`kit/backlog/ruta-mvp.md`).
 
 | Medida | Actividades | Hechas | En curso | Avance |
 |---|---|---|---|---|
 | Primer corte comercial (MVP) | 241 | 240 | 1 | 99,6 % |
-| Backlog completo | 512 | 247 | 1 | 48,2 % |
+| Backlog completo | 512 | 272 | 2 | 53,1 % |
 
 <!-- TABLE_START -->
 | Código | Título | Épica | Fase | Tipo | MVP | Estado | Fecha | Nota |
@@ -106,12 +106,12 @@ Actualizado el **2026-11-21** con `python3 scripts/gen_avance.py` desde `kit/bac
 | WEB-5 | Registro de prueba y suscripción en tres pasos | WEB | Fase 0 · Cimientos | Story | — | hecha | 2026-11-20 | Registro de prueba en 3 pasos (código al correo, RUC y subdominio, plan desde /precios), alta de la organización en prueba sin pago, antiabuso e idempotencia. |
 | WEB-6 | Agendar demo, contacto y partners | WEB | Fase 0 · Cimientos | Story | — | hecha | 2026-11-20 | Agenda de demo con confirmación, reprogramar o cancelar por enlace y recordatorio; formularios de contacto y partners. |
 | WEB-7 | Lista de espera de lo que está en «Próximamente» | WEB | Fase 0 · Cimientos | Story | — | hecha | 2026-11-20 | Lista de espera de lo «Próximamente» con aviso único al publicar, vista en consola y enlace «Ingresar». |
-| WEB-8 | Blog, boletín y comentarios moderados | WEB | Fase 0 · Cimientos | Story | — | pendiente | — |  |
-| WEB-9 | SEO técnico y páginas por módulo e industria | WEB | Fase 0 · Cimientos | Task | — | pendiente | — |  |
-| WEB-10 | Chatbot comercial del sitio | WEB | Fase 0 · Cimientos | Story | — | pendiente | — |  |
-| WEB-11 | Popups, banner de cookies y medición | WEB | Fase 0 · Cimientos | Story | — | pendiente | — |  |
-| WEB-12 | Páginas legales y libro de reclamaciones virtual | WEB | Fase 0 · Cimientos | Story | — | pendiente | — |  |
-| WEB-13 | Sección «Sitio web» de la consola | WEB | Fase 0 · Cimientos | Story | — | pendiente | — |  |
+| WEB-8 | Blog, boletín y comentarios moderados | WEB | Fase 0 · Cimientos | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| WEB-9 | SEO técnico y páginas por módulo e industria | WEB | Fase 0 · Cimientos | Task | — | hecha | 2026-12-05 | Tanda 25 |
+| WEB-10 | Chatbot comercial del sitio | WEB | Fase 0 · Cimientos | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| WEB-11 | Popups, banner de cookies y medición | WEB | Fase 0 · Cimientos | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| WEB-12 | Páginas legales y libro de reclamaciones virtual | WEB | Fase 0 · Cimientos | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| WEB-13 | Sección «Sitio web» de la consola | WEB | Fase 0 · Cimientos | Story | — | hecha | 2026-12-05 | Tanda 25 |
 | ORG-1 | Empresas y razones sociales | ORG | Fase 1 · Core HR | Story | sí | hecha | 2026-11-12 | Empresas con RUC validado y único, régimen con vigencia y archivado en lugar de borrado; GET /legal-entities/{id}/regimes con la historia del régimen en la ficha; una empresa desactivada no admite nuevas relaciones laborales (StructureAvailability). Pendiente: que COL use esa comprobación en el alta. |
 | ORG-2 | Sedes, sucursales y ubicaciones | ORG | Fase 1 · Core HR | Story | sí | hecha | 2026-11-12 | Sedes por empresa o compartidas: código, tipo, dirección, ubigeo, coordenadas y radio de geocerca, zona horaria efectiva (sede → empresa → organización), calendario de feriados, código de establecimiento y marca SCTR; /sites con archive/restore, alcance por empresa y auditoría; RN-ORG-05; pantalla Organización → Sedes. Pendiente: que asignaciones y marcación usen StructureAvailability y la geocerca. |
 | ORG-3 | Árbol de unidades organizacionales | ORG | Fase 1 · Core HR | Story | sí | hecha | 2026-11-12 | Árbol de unidades con vigencia: niveles propios por organización (seis precargados), versiones con fecha en org_unit_versions (superior, nombre, nivel, responsable, centro de costo); reorganizar con fecha futura sin alterar el pasado, ?as_of= y org:apply-structure-changes diario que actualiza estructura y alcance; sin ciclos (RN-ORG-02); archivar exige no tener subunidades ni posiciones activas (RN-ORG-01); historia, impacto y eventos por outbox; pantalla Organización → Unidades. Pendiente: responsables con posiciones (POS-1), reasignar aprobaciones (RN-ORG-03), organigrama (ORG-6). |
@@ -182,23 +182,23 @@ Actualizado el **2026-11-21** con `python3 scripts/gen_avance.py` desde `kit/bac
 | AYU-5 | Buscador de ayuda y valoración de artículos | AYU | Fase 1 · Core HR | Story | sí | hecha | 2026-11-19 | Búsqueda de texto completo en ayuda del producto y de la organización; «¿Te sirvió?»; uso de la ayuda con búsquedas sin resultado, sin datos de la persona. |
 | AYU-6 | Derivar la consulta a RRHH o a soporte | AYU | Fase 1 · Core HR | Story | sí | hecha | 2026-11-19 | «Mis consultas» deriva la duda a RRHH como solicitud con pregunta, pantalla y artículos vistos; el administrador escribe al soporte de GestiaHR. |
 | AYU-7 | Recorridos guiados y novedades de versión | AYU | Fase 1 · Core HR | Story | sí | hecha | 2026-11-19 | Recorrido de primer ingreso por rol (saltable y reabrible) y novedades de versión solo de módulos contratados. |
-| ASI-1 | Registro de marcaciones inalterable | ASI | Fase 2 · Tiempo | Task | — | pendiente | — |  |
-| ASI-2 | Marcación web | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
+| ASI-1 | Registro de marcaciones inalterable | ASI | Fase 2 · Tiempo | Task | — | hecha | 2026-12-05 | Tanda 25 |
+| ASI-2 | Marcación web | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
 | ASI-3 | Marcación desde la app con selfie y geocerca | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| ASI-4 | Kiosko con QR y PIN | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
+| ASI-4 | Kiosko con QR y PIN | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
 | ASI-5 | Marcación de cuadrilla | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| ASI-6 | Marcación sin conexión | ASI | Fase 2 · Tiempo | Task | — | pendiente | — |  |
-| ASI-7 | Conectores abiertos a relojes biométricos | ASI | Fase 2 · Tiempo | Task | — | pendiente | — |  |
+| ASI-6 | Marcación sin conexión | ASI | Fase 2 · Tiempo | Task | — | en_curso | 2026-12-05 | Servidor listo (lote idempotente por client_id, desfase de reloj); falta el guardado cifrado en el dispositivo (depende de ASI-3/PLT-8). |
+| ASI-7 | Conectores abiertos a relojes biométricos | ASI | Fase 2 · Tiempo | Task | — | hecha | 2026-12-05 | Tanda 25 |
 | ASI-8 | Cálculo diario de asistencia | ASI | Fase 2 · Tiempo | Task | — | pendiente | — |  |
 | ASI-9 | Incidencias y regularización | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
 | ASI-10 | Tablero y reporte legal de asistencia | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| ASI-11 | Importación de asistencia | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| TUR-1 | Jornadas y horarios | TUR | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| TUR-2 | Políticas de tiempo por empresa, sede o grupo | TUR | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| TUR-3 | Catálogo de turnos | TUR | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| TUR-4 | Calendario de turnos con arrastrar y soltar | TUR | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| TUR-5 | Asignación masiva y patrones rotativos | TUR | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| TUR-6 | Publicación de turnos y cambios entre compañeros | TUR | Fase 2 · Tiempo | Story | — | pendiente | — |  |
+| ASI-11 | Importación de asistencia | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| TUR-1 | Jornadas y horarios | TUR | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| TUR-2 | Políticas de tiempo por empresa, sede o grupo | TUR | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| TUR-3 | Catálogo de turnos | TUR | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| TUR-4 | Calendario de turnos con arrastrar y soltar | TUR | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| TUR-5 | Asignación masiva y patrones rotativos | TUR | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| TUR-6 | Publicación de turnos y cambios entre compañeros | TUR | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
 | VAC-1 | Política de vacaciones por régimen | VAC | Fase 2 · Tiempo | Task | sí | hecha | 2026-11-13 | Políticas por empresa, régimen y categoría con reglas con vigencia; los días salen del parámetro legal del régimen si la política no los fija (lo verificado bloquea con 422, lo por validar avisa); archivar y restaurar por acción; Configuración → Políticas de vacaciones. Por validar: días del régimen general, récord vacacional, venta, fraccionamiento y adelanto. |
 | VAC-2 | Devengo y saldos de vacaciones | VAC | Fase 2 · Tiempo | Task | sí | hecha | 2026-11-13 | Periodos por año vacacional anclados a la antigüedad reconocida o el ingreso, prorrateados si cambia régimen o política; libro inmutable e idempotente y saldo como suma del libro; vencidos y adelanto posible; ajustes con motivo y sustento auditados; al cesar lo pendiente pasa a liquidación; devengo diario y por eventos; pestaña Vacaciones en la ficha; contrato VacationBalances para VAC-3. Pendiente: descontar faltas del récord (asistencia) y regla de reingreso en el mismo año. |
 | VAC-3 | Solicitud y aprobación de vacaciones | VAC | Fase 2 · Tiempo | Story | sí | hecha | 2026-11-13 | Borrador → simulación → envío al flujo vacation_request → aprobación (reserva en el libro) → en goce (consume) → gozada; RRHH registra directo con motivo; cancelar devuelve los días; días según política con feriados de la sede; saldo, adelanto, anticipación, fraccionamiento (por validar), solapes con vacaciones y ausencias (409 y exclusión en base) y planilla cerrada; pantalla /tiempo/vacaciones y acción en la pestaña Vacaciones. Pendiente: interrumpir goce. |
@@ -270,9 +270,9 @@ Actualizado el **2026-11-21** con `python3 scripts/gen_avance.py` desde `kit/bac
 | BSO-3 | Utilidades | BSO | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Utilidades por días laborados y remuneraciones, cesados incluidos, con aprobación y monto al proceso de planilla; tope individual por validar. |
 | BSO-4 | Asignación familiar | BSO | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Asignación familiar por derechohabientes con sustento vigente; edad máxima por estudios «por validar». |
 | BSO-5 | Remuneración vacacional e indemnización vacacional | BSO | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Remuneración vacacional por días gozados, venta e indemnización vacacional (con visto bueno); caso dorado MOTOR-VACACIONES-001. |
-| PRE-1 | Préstamos con cronograma | PRE | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
-| PRE-2 | Adelantos | PRE | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
-| PRE-3 | Descuento automático en planilla | PRE | Fase 3 · Nómina Perú | Task | — | pendiente | — |  |
+| PRE-1 | Préstamos con cronograma | PRE | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| PRE-2 | Adelantos | PRE | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| PRE-3 | Descuento automático en planilla | PRE | Fase 3 · Nómina Perú | Task | — | hecha | 2026-12-05 | Tanda 25 |
 | PRE-4 | Adelanto de sueldo sobre lo devengado | PRE | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
 | PRE-5 | Pago por billeteras digitales | PRE | Fase 3 · Nómina Perú | Task | — | pendiente | — |  |
 | DEC-1 | Mapeo de conceptos a tablas SUNAT | DEC | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Verificación del mapeo de conceptos a la Tabla 22 por periodo con historia; bloquea la PLAME e informa el concepto. |
@@ -286,11 +286,11 @@ Actualizado el **2026-11-21** con `python3 scripts/gen_avance.py` desde `kit/bac
 | DEC-9 | Declaración jurada de rentas de otros empleadores | DEC | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Declaración jurada de rentas de otros empleadores desde el portal que alimenta la quinta, sin sobrescribir. |
 | DEC-10 | Generador de archivos con estructuras versionadas | DEC | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Estructuras de archivos como datos versionados, verificadas desde la consola; borrador mientras no estén verificadas. |
 | DEC-11 | Devolución de retenciones de quinta en exceso | DEC | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Devoluciones de quinta en exceso con segregación, asiento en el libro y compensación parcial con saldo. |
-| PRV-1 | Provisiones mensuales | PRV | Fase 3 · Nómina Perú | Task | — | pendiente | — |  |
-| PRV-2 | Asiento contable de planilla | PRV | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
-| PRV-3 | Exportación contable configurable | PRV | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
-| PRV-4 | Reporte de costo laboral | PRV | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
-| PRV-5 | Simulador público de costo laboral | PRV | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
+| PRV-1 | Provisiones mensuales | PRV | Fase 3 · Nómina Perú | Task | — | hecha | 2026-12-05 | Tanda 25 |
+| PRV-2 | Asiento contable de planilla | PRV | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| PRV-3 | Exportación contable configurable | PRV | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| PRV-4 | Reporte de costo laboral | PRV | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-05 | Tanda 25 |
+| PRV-5 | Simulador público de costo laboral | PRV | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-05 | Tanda 25 |
 | LIQ-1 | Cálculo de la liquidación | LIQ | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Cálculo de la liquidación: truncos, vacaciones no gozadas y vencidas, indemnización con tope del régimen, descuentos con tope y ajuste final de quinta; explicación por línea; caso dorado LIQ-001. |
 | LIQ-2 | Simulador de liquidación | LIQ | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Simulador de liquidación sin guardar con una o dos fechas de cese y comparación del neto. |
 | LIQ-3 | Aprobación, pago y plazo de la liquidación | LIQ | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Aprobación por flujo con segregación, devolución, plazo de pago como parámetro con aviso, pago y anulación. |

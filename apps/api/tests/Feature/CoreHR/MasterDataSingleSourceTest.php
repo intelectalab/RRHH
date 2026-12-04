@@ -52,7 +52,10 @@ test('HIS-6 · los módulos leen el jefe y el sueldo vigentes del servicio, no d
     // sueldo vigente se pide a MasterData. La lista de excepciones conocidas queda explícita.
     $allowed = ['CoreHR'];
     // Archivos que escriben la fuente con vigencia (cerrar e insertar), no que la copian.
-    $writers = ['Contracts/Application/AmendmentService.php' => 'CON-3 · RN-CON-08: la adenda de sueldo firmada inserta la nueva fila de compensación.'];
+    $writers = [
+        'Contracts/Application/AmendmentService.php' => 'CON-3 · RN-CON-08: la adenda de sueldo firmada inserta la nueva fila de compensación.',
+        'Payroll/Application/Accounting/LaborCostSimulator.php' => 'PRV-5: arma el caso del simulador público dentro de una transacción que siempre se revierte; no lee sueldos.',
+    ];
     $offenders = [];
     $base = dirname(__DIR__, 3).'/app/Modules';
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS)) as $file) {

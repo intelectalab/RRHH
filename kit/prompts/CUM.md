@@ -28,7 +28,7 @@ Trabaja las actividades en este orden, cada una con /historia <clave>, en su pro
 Antes de cada actividad comprueba que sus dependencias ya estén en main
 (git log --oneline --grep "\[<clave>\]"). Si falta alguna, sáltala, anótala y sigue con la
 siguiente que esté libre.
-Decisiones abiertas que pueden tocarla: D-34, D-37. Si una actividad depende de una de ellas,
+Decisiones abiertas que pueden tocarla: ninguna asignada. Si una actividad depende de una de ellas,
 aplica la recomendación de kit/docs/13 detrás de un parámetro o interfaz y dilo en el pull request;
 si la recomendación no alcanza, detente y pregunta.
 Al terminar cada actividad: make test lint en verde, /revisar, y un resumen con los criterios
@@ -54,10 +54,3 @@ cumplidos uno por uno y lo que quedó fuera. Al final, dime qué actividades que
 Deben estar integradas antes de las actividades que las piden:
 
 `ASI-10`, `AUD-1`, `BOL-3`, `BSO-2`, `CFG-3`, `CFG-8`, `COL-4`, `COL-7`, `COM-7`, `CON-2`, `CON-4`, `DEC-3`, `DEC-4`, `DEN-7`, `NOT-2`, `ORG-1`, `SST-7`, `SST-8`
-
-## Decisiones abiertas
-
-| Código | Decisión | Cerrar antes de | Recomendación del kit |
-|---|---|---|---|
-| D-34 | Sello de tiempo externo y forma canónica del libro de cumplimiento | Fase 7 | RFC 8785 en la aplicación, ancla diaria y al exportar, proveedor detrás de un adaptador con implementación falsa. Sin proveedor, el libro prueba orden e integridad, no fecha cierta ante terceros. |
-| D-37 | Plantillas de obligaciones de cumplimiento del paquete Perú | Fase 7 | (a). Queda pendiente: no hay hoy un catálogo de plantillas en el kit donde aplicarlo. |

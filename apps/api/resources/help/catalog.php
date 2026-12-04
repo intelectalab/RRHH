@@ -69,6 +69,8 @@ return [
     'pantalla-retenciones-quinta' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.fifth_ledger']],
     'pantalla-planilla-paralelo' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.parallel']],
     'pantalla-obligaciones-planilla' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.obligations']],
+    'pantalla-contabilidad-planilla' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.accounting']],
+    'pantalla-prestamos-adelantos' => ['kind' => 'screen', 'module' => 'advances', 'roles' => [], 'screens' => ['payroll.loans']],
     'pantalla-declaraciones' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.declarations']],
     'pantalla-bitacora-declaraciones' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.declaration_log']],
     'pantalla-registro-laboral' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.registry_profiles']],

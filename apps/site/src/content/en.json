@@ -47,6 +47,10 @@
     "newsletter": {
       "title": "GestiaHR newsletter",
       "description": "Confirm or cancel your subscription to the GestiaHR newsletter."
+    },
+    "simulator": {
+      "title": "Labor cost simulator · GestiaHR",
+      "description": "Find out what an employee costs on payroll under current Peruvian rules."
     }
   },
   "nav": {
@@ -676,5 +680,41 @@
     "blog": "Blog",
     "solutions": "Solutions",
     "legal": "Legal"
+  },
+  "simulator": {
+    "title": "Labor cost simulator",
+    "text": "Enter the salary and the regime: the calculation is done by the same GestiaHR payroll engine with the current legal parameters. We do not ask for or store personal data.",
+    "salary": "Monthly salary",
+    "regime": "Labor regime",
+    "pension": "Pension system",
+    "family": "Receives family allowance",
+    "submit": "Calculate",
+    "regime_pe_general": "General regime",
+    "regime_pe_pequena": "Small business",
+    "regime_pe_micro": "Micro business",
+    "pension_onp": "ONP",
+    "pension_afp": "AFP",
+    "monthly": "Every month",
+    "gross": "Gross pay",
+    "deductions": "Employee deductions",
+    "net": "Net pay",
+    "employer": "Employer contributions",
+    "employer_cost": "Monthly employer cost",
+    "annual": "Per year",
+    "gratifications": "Bonuses",
+    "cts": "CTS",
+    "annual_total": "Annual cost",
+    "average": "Average monthly cost",
+    "detail": "Detail by concept",
+    "parameter": "Parameter",
+    "source": "Legal basis",
+    "pending": "to be validated",
+    "as_of": "Calculated with the parameters in force in {month}.",
+    "error": "We could not calculate. Check the salary and try again.",
+    "limit": "You ran many simulations in a row. Wait a minute.",
+    "loading": "Calculating…",
+    "process_regular": "Month",
+    "process_gratification": "Bonus",
+    "process_cts": "CTS"
   }
 }
