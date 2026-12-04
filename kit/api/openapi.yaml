@@ -34892,6 +34892,136 @@ paths:
         required: true
         schema:
           type: string
+  /platform/web-chat-sessions:
+    get:
+      summary: WEB-10 · Conversaciones del chatbot (mensajes, derivación, consumo del modelo y fecha de borrado)
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.view
+      operationId: getPlatformWebChatSessions
+  /platform/web-chat-sessions/{id}:
+    get:
+      summary: WEB-10 · Una conversación del chatbot con su transcripción y las fuentes citadas
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.view
+      operationId: getPlatformWebChatSessionsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /platform/web-comments:
+    get:
+      summary: WEB-8 · Comentarios del blog por moderar (filter[status], filter[article_slug])
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.view
+      operationId: getPlatformWebComments
+  /platform/web-comments/{id}/approve:
+    post:
+      summary: 'WEB-8 · Aprobar un comentario: se publica en el artículo'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebCommentsIdApprove
+  /platform/web-comments/{id}/reject:
+    post:
+      summary: WEB-8 · Rechazar o retirar un comentario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebCommentsIdReject
   /platform/web-complaints:
     get:
       summary: Listar WebComplaint
@@ -35039,6 +35169,41 @@ paths:
       x-phase: 0
       x-permission: platform.web_complaints.close
       operationId: postPlatformWebComplaintsIdClose
+  /platform/web-complaints/{id}/review:
+    post:
+      summary: WEB-12 · Tomar una hoja del libro de reclamaciones para revisarla (queda asignada a quien la toma)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_complaints.answer
+      operationId: postPlatformWebComplaintsIdReview
   /platform/web-demo-bookings:
     get:
       summary: Listar WebDemoBooking
@@ -35370,6 +35535,41 @@ paths:
       x-phase: 0
       x-permission: platform.web_leads.assign
       operationId: postPlatformWebLeadsIdAssign
+  /platform/web-leads/{id}/contact:
+    post:
+      summary: WEB-13 · Marcar el lead como contactado (note opcional); queda en su historial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_leads.update
+      operationId: postPlatformWebLeadsIdContact
   /platform/web-leads/{id}/convert:
     post:
       summary: Acción «convert» sobre WebLead
@@ -35448,9 +35648,9 @@ paths:
       x-phase: 0
       x-permission: platform.web_leads.discard
       operationId: postPlatformWebLeadsIdDiscard
-  /platform/web-metrics:
+  /platform/web-leads/{id}/events:
     get:
-      summary: 'Embudo del sitio: visitas, registros, demos, pagos y lista de espera'
+      summary: 'WEB-13 · Historial del lead: cambios de estado y de responsable, con quién, cuándo y la nota'
       responses:
         '200':
           description: Correcto
@@ -35465,7 +35665,332 @@ paths:
       - WEB
       x-phase: 0
       x-permission: platform.web_leads.view
+      operationId: getPlatformWebLeadsIdEvents
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /platform/web-leads/{id}/qualify:
+    post:
+      summary: WEB-13 · Marcar el lead como calificado (note opcional); queda en su historial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_leads.update
+      operationId: postPlatformWebLeadsIdQualify
+  /platform/web-leads/{id}/reopen:
+    post:
+      summary: WEB-13 · Retomar un lead descartado (vuelve a nuevo); queda en su historial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_leads.update
+      operationId: postPlatformWebLeadsIdReopen
+  /platform/web-metrics:
+    get:
+      summary: 'WEB-13 · Embudo del sitio en un rango (from, to): leads por tipo y estado, registros iniciados y completados,
+        demos agendadas y realizadas, lista de espera, suscripciones al boletín, conversaciones del chatbot con derivación
+        y reclamos abiertos o vencidos'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '422': *id006
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_leads.view
       operationId: getPlatformWebMetrics
+  /platform/web-newsletter-subscriptions:
+    get:
+      summary: WEB-8 · Suscripciones al boletín con su estado (pendiente, confirmada o dada de baja), origen y consentimiento
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.view
+      operationId: getPlatformWebNewsletterSubscriptions
+  /platform/web-popups:
+    get:
+      summary: WEB-11 · Popups del sitio con su disparador (salida, desplazamiento o tiempo), páginas, dispositivo, frecuencia
+        y estado
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.view
+      operationId: getPlatformWebPopups
+    post:
+      summary: WEB-11 · Crear un popup (name, trigger, trigger_value, pages, excluded_pages, device, frequency_days, locale,
+        title, body, cta_label, cta_href). Nunca se muestra en el registro ni en el pago
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebPopups
+  /platform/web-popups/{id}:
+    get:
+      summary: WEB-11 · Ver un popup con sus acciones permitidas
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.view
+      operationId: getPlatformWebPopupsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      summary: WEB-11 · Cambiar un popup; 409 si está archivado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: patchPlatformWebPopupsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /platform/web-popups/{id}/activate:
+    post:
+      summary: WEB-11 · Volver a mostrar un popup pausado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebPopupsIdActivate
+  /platform/web-popups/{id}/archive:
+    post:
+      summary: WEB-11 · Archivar un popup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebPopupsIdArchive
+  /platform/web-popups/{id}/pause:
+    post:
+      summary: WEB-11 · Pausar un popup (deja de mostrarse)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebPopupsIdPause
   /platform/web-products:
     get:
       summary: Listar WebProduct
@@ -35653,7 +36178,9 @@ paths:
       operationId: postPlatformWebProductsIdPublish
   /platform/web-settings:
     get:
-      summary: 'Ajustes del sitio: chatbot, popups, cookies y prueba social'
+      summary: 'WEB-10 · WEB-11 · Ajustes del sitio: cookies (versión de la política, categorías y vigencia del consentimiento),
+        medición (identificadores que se cargan solo con consentimiento), chatbot (encendido, saludo por idioma, WhatsApp
+        de ventas, retención y tope de mensajes) y prueba social'
       responses:
         '200':
           description: Correcto
@@ -35670,7 +36197,8 @@ paths:
       x-permission: platform.web_settings.view
       operationId: getPlatformWebSettings
     patch:
-      summary: Cambiar los ajustes del sitio
+      summary: Cambiar los ajustes del sitio (cookies, measurement, chatbot, social_proof); cambiar la versión de la política
+        vuelve a pedir el consentimiento. Queda en la auditoría de la consola
       requestBody:
         required: true
         content:
@@ -35695,6 +36223,192 @@ paths:
       x-phase: 0
       x-permission: platform.web_settings.update
       operationId: patchPlatformWebSettings
+  /platform/web-testimonials:
+    get:
+      summary: WEB-13 · Prueba social (testimonios, logos y cifras) con el permiso del cliente y su estado
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.view
+      operationId: getPlatformWebTestimonials
+    post:
+      summary: WEB-13 · Crear un testimonio, logo o cifra en borrador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebTestimonials
+  /platform/web-testimonials/{id}:
+    patch:
+      summary: WEB-13 · Cambiar un testimonio; si cambia lo que se publica, el permiso del cliente se vuelve a confirmar y
+        deja de mostrarse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: patchPlatformWebTestimonialsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /platform/web-testimonials/{id}/archive:
+    post:
+      summary: WEB-13 · Retirar del sitio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebTestimonialsIdArchive
+  /platform/web-testimonials/{id}/confirm-permission:
+    post:
+      summary: 'WEB-13 · RN-WEB-12 · Registrar que el cliente autorizó publicarlo (permission_note: cómo y cuándo lo autorizó)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebTestimonialsIdConfirmPermission
+  /platform/web-testimonials/{id}/publish:
+    post:
+      summary: WEB-13 · Publicar en el sitio; 409 permission_required sin el permiso del cliente confirmado (RN-WEB-12)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: platform.web_settings.update
+      operationId: postPlatformWebTestimonialsIdPublish
   /platform/web-waitlist:
     get:
       summary: WEB-7 · Cuántas empresas esperan cada módulo en «Próximamente» y cuántas ya fueron avisadas
@@ -38189,6 +38903,63 @@ paths:
       x-phase: 3
       x-permission: payroll.provisions.view
       operationId: getProvisions
+  /public/articles/{slug}/comments:
+    get:
+      summary: 'WEB-8 · Sitio: comentarios aprobados de un artículo del blog (sin el correo de quien comenta)'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '404': *id004
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: public
+      operationId: getPublicArticlesSlugComments
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      summary: 'WEB-8 · Sitio: comentar un artículo (author_name, author_email, body, consent). Queda pendiente hasta que
+        la consola lo apruebe; antiabuso como los demás formularios'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: public
+      operationId: postPublicArticlesSlugComments
+      security: []
   /public/catalog:
     get:
       summary: 'Sitio: productos, planes públicos con módulos, límites y complementos, y estado de cada módulo'
@@ -38207,7 +38978,11 @@ paths:
       security: []
   /public/chat/messages:
     post:
-      summary: 'Sitio: mensaje al chatbot comercial (solo contenido público)'
+      summary: 'WEB-10 · Sitio: mensaje al chatbot comercial (message, session_ref opcional, locale, source_page). Responde
+        solo con contenido público (catálogo, preguntas frecuentes, artículos y guías) por el puerto de IA, con las fuentes
+        citadas, respuestas rápidas y la derivación a ventas, WhatsApp o formulario (handoff) cuando no sabe o hay intención
+        de compra; nunca da precios que no estén en el catálogo publicado. Guarda la conversación con borrado por retención.
+        409 chat_disabled si la consola lo apagó'
       requestBody:
         required: true
         content:
@@ -38224,6 +38999,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/GenericEnvelope'
         '400': *id003
+        '409': *id005
         '422': *id006
         '429': *id007
       tags:
@@ -38234,7 +39010,10 @@ paths:
       security: []
   /public/complaints:
     post:
-      summary: 'Sitio: registrar un reclamo o queja en el libro de reclamaciones virtual'
+      summary: 'WEB-12 · Sitio: registrar una hoja del libro de reclamaciones virtual (reclamo o queja) con los datos del
+        consumidor, el bien contratado, el monto reclamado {amount, currency} si aplica, el detalle y el pedido. Devuelve
+        el código correlativo y la fecha límite de respuesta (parámetro libro_reclamaciones_plazo_respuesta_dias, por validar)
+        y envía la copia por correo. Antiabuso como los demás formularios; con Idempotency-Key no crea otra hoja'
       requestBody:
         required: true
         content:
@@ -38244,8 +39023,8 @@ paths:
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
       responses:
-        '200':
-          description: Correcto
+        '201':
+          description: Creado
           content:
             application/json:
               schema:
@@ -38556,6 +39335,101 @@ paths:
       x-permission: public
       operationId: postPublicLeads
       security: []
+  /public/newsletter-subscriptions:
+    post:
+      summary: 'WEB-8 · Sitio: suscribirse al boletín (email, locale, consent, consent_purpose, source_page, utm). Doble confirmación:
+        envía el enlace por correo y queda pendiente; repetir con un correo ya confirmado no envía nada nuevo'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: public
+      operationId: postPublicNewsletterSubscriptions
+      security: []
+  /public/newsletter-subscriptions/{token}/confirm:
+    post:
+      summary: 'WEB-8 · Sitio: confirmar la suscripción desde el enlace del correo; 409 si se dio de baja'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: public
+      operationId: postPublicNewsletterSubscriptionsTokenConfirm
+      security: []
+  /public/newsletter-subscriptions/{token}/unsubscribe:
+    post:
+      summary: 'WEB-8 · Sitio: darse de baja en un clic desde el enlace de cualquier correo del boletín'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '404': *id004
+        '422': *id006
+        '429': *id007
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: public
+      operationId: postPublicNewsletterSubscriptionsTokenUnsubscribe
+      security: []
   /public/quote:
     get:
       summary: 'Sitio: cotización de un plan con complementos para cierta cantidad de colaboradores (WEB-4): subtotal, impuesto
@@ -38724,6 +39598,24 @@ paths:
       x-permission: public
       operationId: postPublicSignupsTokenComplete
       security: []
+  /public/site-settings:
+    get:
+      summary: 'WEB-11 · Sitio: lo que el sitio necesita al cargar: política de cookies vigente (versión y categorías), identificadores
+        de medición (solo se cargan con consentimiento), popups activos, si el chatbot está encendido con su saludo y si se
+        muestra la prueba social'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: public
+      operationId: getPublicSiteSettings
+      security: []
   /public/subdomains/{slug}:
     get:
       summary: 'Sitio: disponibilidad de un subdominio'
@@ -38747,6 +39639,23 @@ paths:
         required: true
         schema:
           type: string
+  /public/testimonials:
+    get:
+      summary: 'WEB-13 · Sitio: prueba social publicada (testimonios, logos y cifras) del idioma pedido; solo la que tiene
+        el permiso del cliente confirmado (RN-WEB-12)'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+      tags:
+      - WEB
+      x-phase: 0
+      x-permission: public
+      operationId: getPublicTestimonials
+      security: []
   /punch-devices:
     get:
       summary: Listar PunchDevice
@@ -63491,6 +64400,7 @@ components:
       - kind
       - consumer_name
       - consumer_email
+      - good_type
       - detail
       - request
       - status
@@ -63507,8 +64417,41 @@ components:
           - complaint
         consumer_name:
           type: string
+        consumer_doc_type:
+          type: string
+          enum:
+          - dni
+          - ce
+          - passport
+          - ruc
+          nullable: true
+        consumer_doc:
+          type: string
+          nullable: true
         consumer_email:
           type: string
+        consumer_phone:
+          type: string
+          nullable: true
+        consumer_address:
+          type: string
+          nullable: true
+        is_minor:
+          type: boolean
+          nullable: true
+        guardian_name:
+          type: string
+          nullable: true
+        good_type:
+          type: string
+          enum:
+          - product
+          - service
+        good_description:
+          type: string
+          nullable: true
+        claimed_amount:
+          $ref: '#/components/schemas/Money'
         detail:
           type: string
         request:
@@ -63524,6 +64467,14 @@ components:
           type: string
           nullable: true
         answered_at:
+          type: string
+          format: date-time
+          nullable: true
+        due_on:
+          type: string
+          format: date
+          nullable: true
+        closed_at:
           type: string
           format: date-time
           nullable: true
@@ -63650,7 +64601,10 @@ components:
           type: string
           description: Identificador opaco
           nullable: true
-        notified_at: &id1148
+        notes: &id1148
+          type: string
+          nullable: true
+        notified_at: &id1149
           type: string
           format: date-time
           nullable: true
@@ -63673,7 +64627,8 @@ components:
         source_page: *id1145
         utm: *id1146
         assigned_platform_user_id: *id1147
-        notified_at: *id1148
+        notes: *id1148
+        notified_at: *id1149
     WebProduct:
       type: object
       required:
@@ -63690,23 +64645,23 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id1149
+        code: &id1150
           type: string
-        name: &id1150
+        name: &id1151
           type: string
-        acronym: &id1151
+        acronym: &id1152
           type: string
-        slug: &id1152
+        slug: &id1153
           type: string
-        tagline: &id1153
+        tagline: &id1154
           type: string
           nullable: true
-        module_codes: &id1154
+        module_codes: &id1155
           type: array
           items: *id009
-        is_suite: &id1155
+        is_suite: &id1156
           type: boolean
-        sort_order: &id1156
+        sort_order: &id1157
           type: integer
         status:
           type: string
@@ -63723,14 +64678,14 @@ components:
     WebProductInput:
       type: object
       properties:
-        code: *id1149
-        name: *id1150
-        acronym: *id1151
-        slug: *id1152
-        tagline: *id1153
-        module_codes: *id1154
-        is_suite: *id1155
-        sort_order: *id1156
+        code: *id1150
+        name: *id1151
+        acronym: *id1152
+        slug: *id1153
+        tagline: *id1154
+        module_codes: *id1155
+        is_suite: *id1156
+        sort_order: *id1157
     WebhookDelivery:
       type: object
       required:
@@ -63786,12 +64741,12 @@ components:
         id:
           type: string
           description: Identificador opaco
-        url: &id1157
+        url: &id1158
           type: string
-        events: &id1158
+        events: &id1159
           type: array
           items: *id009
-        secret_hint: &id1159
+        secret_hint: &id1160
           type: string
         status:
           type: string
@@ -63808,9 +64763,9 @@ components:
     WebhookEndpointInput:
       type: object
       properties:
-        url: *id1157
-        events: *id1158
-        secret_hint: *id1159
+        url: *id1158
+        events: *id1159
+        secret_hint: *id1160
     WorkSchedule:
       type: object
       required:
@@ -63825,16 +64780,16 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1160
+        name: &id1161
           type: string
-        weekly_hours: &id1161
+        weekly_hours: &id1162
           type: number
         days:
           type: object
           additionalProperties: true
-        tolerance_minutes: &id1162
+        tolerance_minutes: &id1163
           type: integer
-        break_minutes: &id1163
+        break_minutes: &id1164
           type: integer
         status:
           type: string
@@ -63850,10 +64805,10 @@ components:
     WorkScheduleInput:
       type: object
       properties:
-        name: *id1160
-        weekly_hours: *id1161
-        tolerance_minutes: *id1162
-        break_minutes: *id1163
+        name: *id1161
+        weekly_hours: *id1162
+        tolerance_minutes: *id1163
+        break_minutes: *id1164
     Workflow:
       type: object
       required:
@@ -63871,14 +64826,14 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1164
+        name: &id1165
           type: string
-        trigger_event: &id1165
+        trigger_event: &id1166
           type: string
-        conditions: &id1166
+        conditions: &id1167
           type: object
           additionalProperties: true
-        actions: &id1167
+        actions: &id1168
           type: array
           items: *id008
         status:
@@ -63891,7 +64846,7 @@ components:
         allowed_actions:
           type: array
           items: *id009
-        last_run_at: &id1168
+        last_run_at: &id1169
           type: string
           format: date-time
           nullable: true
@@ -63899,7 +64854,7 @@ components:
           type: string
           format: date-time
           nullable: true
-        owner_user_id: &id1169
+        owner_user_id: &id1170
           type: string
           description: Identificador opaco
           nullable: true
@@ -63930,12 +64885,12 @@ components:
     WorkflowInput:
       type: object
       properties:
-        name: *id1164
-        trigger_event: *id1165
-        conditions: *id1166
-        actions: *id1167
-        last_run_at: *id1168
-        owner_user_id: *id1169
+        name: *id1165
+        trigger_event: *id1166
+        conditions: *id1167
+        actions: *id1168
+        last_run_at: *id1169
+        owner_user_id: *id1170
     WorkflowRun:
       type: object
       required:

@@ -980,3 +980,8 @@ button.portal-nav-i { background: none; border: 0; font: inherit; cursor: pointe
 .vf-path { margin: 8px 0 0; padding-left: 18px; }
 .run-detail { margin-top: 8px; }
 @media (max-width: 899px) { .vf-layout { grid-template-columns: 1fr; } .vf-cond { grid-template-columns: 1fr 1fr; } }
+/* WEB-13 · Consola → Sitio web: ficha de un lead o un reclamo. */
+.dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0 0 16px; }
+.dl-grid dt { font-size: var(--fs-s); color: var(--tx2); font-weight: 400; }
+.dl-grid dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .dl-grid { grid-template-columns: 1fr; } }

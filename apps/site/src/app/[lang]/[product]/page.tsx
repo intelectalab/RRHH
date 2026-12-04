@@ -3,11 +3,13 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CatalogNotice, Faq, PlanCard, StatusBadge, productText } from '@/components/Blocks'
 import { LeadForm } from '@/components/Forms'
+import { JsonLd } from '@/components/Prose'
 import { SiteShell } from '@/components/Shell'
 import { PRODUCT_COLOR, PRODUCT_SLUGS, addonForProduct, fetchCatalog, plansIncluding, productBySlug } from '@/lib/catalog'
 import { LOCALES, content, href, isLocale, type Locale } from '@/lib/i18n'
 import { formatMoney } from '@/lib/money'
-import { pageMetadata } from '@/lib/seo'
+import { breadcrumbLd, faqLd, productLd, solutionsForProduct } from '@/lib/pages'
+import { pageMetadata, siteUrl } from '@/lib/seo'
 
 export const revalidate = 60
 export const dynamicParams = false
@@ -38,9 +40,17 @@ export default async function ProductPage({ params }: { params: Params }) {
   const plans = product ? plansIncluding(catalog, product) : []
   const addon = product ? addonForProduct(catalog, product) : null
   const pending = product?.modules.filter((m) => !m.published) ?? []
+  // WEB-9 · Cada producto enlaza a sus páginas de proceso.
+  const processes = solutionsForProduct(slug)
+  const name = product?.name ?? text.headline
 
   return (
     <SiteShell lang={lang} catalog={catalog} path={`/${slug}`}>
+      <JsonLd data={[
+        productLd(name, text.description, `${siteUrl()}${href(lang, `/${slug}`)}`),
+        faqLd(text.faq),
+        breadcrumbLd(lang, [{ name: t.blog.home, path: '/' }, { name, path: `/${slug}` }]),
+      ]} />
       <div className="phero" style={{ ['--c' as string]: product ? PRODUCT_COLOR[product.acronym] : undefined }}>
         <div className="wrap">
           {product && <div className="kick">{product.name} {' · '} {product.acronym}</div>}
@@ -98,6 +108,19 @@ export default async function ProductPage({ params }: { params: Params }) {
           <p className="note">{t.price.tax_note}</p>
         </div>
       </section>
+
+      {processes.length > 0 && (
+        <section className="sec-sm alt">
+          <div className="wrap">
+            <h2 className="h2">{t.solutions.from_product}</h2>
+            <ul className="rows">
+              {processes.map((p) => (
+                <li key={p.slug}><h3><Link href={href(lang, `/soluciones/${p.slug}`)}>{p.name}</Link></h3><p>{p.summary}</p></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <Faq title={t.product_page.faq_title} items={text.faq} />
 

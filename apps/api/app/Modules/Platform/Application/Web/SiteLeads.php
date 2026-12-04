@@ -195,6 +195,7 @@ final class SiteLeads
             'consent_at' => (string) $row->consent_at,
             'message' => $row->message ?? null,
             'status' => (string) $row->status,
+            'assigned_platform_user_id' => $row->assigned_platform_user_id ?? null,
             'signup_step' => $signup?->step,
             'notified_at' => $row->notified_at,
             'created_at' => (string) $row->created_at,

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import '../site.css'
 import '../extras.css'
+import '../pages.css'
 import { LOCALES, isLocale } from '@/lib/i18n'
 import { isIndexable } from '@/lib/seo'
 

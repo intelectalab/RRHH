@@ -916,7 +916,7 @@ CREATE TRIGGER trg_platform_usage_snapshots_touch BEFORE UPDATE ON platform_usag
 -- --------------------------------------------------------------------------------------------------
 -- WEB · Sitio comercial gestiahr.com: productos, leads, demos, registros, chatbot y libro de reclamaciones
 -- --------------------------------------------------------------------------------------------------
--- Páginas, blog, comentarios, popups y testimonios viven en el CMS del sitio (`apps/site`), no en esta base. Aquí solo lo que la plataforma necesita para vender y crear organizaciones.
+-- El contenido editorial (páginas, artículos del blog, páginas SEO y legales) vive en el CMS del sitio (`apps/site`), no en esta base. Aquí va lo que la plataforma necesita para vender y crear organizaciones y lo que la consola configura o modera (WEB-8 a WEB-13): comentarios, boletín, popups, prueba social e historial de los leads; los ajustes del chatbot y de cookies van en `platform_settings`.
 
 CREATE TABLE web_products (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -1084,12 +1084,19 @@ CREATE TABLE web_chat_sessions (
   handoff text NOT NULL DEFAULT 'none' CHECK (handoff IN ('none','sales','whatsapp','lead')),
   web_lead_id uuid,
   delete_after_on date,
+  locale text,
+  source_page text,
+  message_count integer NOT NULL DEFAULT 0,
+  input_tokens integer NOT NULL DEFAULT 0,
+  output_tokens integer NOT NULL DEFAULT 0,
+  model text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT fk_web_chat_sessions_web_lead_id FOREIGN KEY (web_lead_id) REFERENCES web_leads (id)
 );
 COMMENT ON TABLE web_chat_sessions IS 'Conversaciones del chatbot comercial (solo contenido público), con borrado por retención.';
 CREATE INDEX ix_web_chat_sessions_web_lead_id ON web_chat_sessions (web_lead_id);
+CREATE INDEX ix_web_chat_sessions_visitor_ref ON web_chat_sessions (visitor_ref);
 CREATE TRIGGER trg_web_chat_sessions_touch BEFORE UPDATE ON web_chat_sessions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE web_complaints (
@@ -1107,15 +1114,139 @@ CREATE TABLE web_complaints (
   answered_at timestamptz,
   due_on date,
   assigned_platform_user_id uuid,
+  consumer_doc_type text CHECK (consumer_doc_type IN ('dni','ce','passport','ruc')),
+  consumer_address text,
+  is_minor boolean NOT NULL DEFAULT false,
+  guardian_name text,
+  good_type text NOT NULL DEFAULT 'service' CHECK (good_type IN ('product','service')),
+  good_description text,
+  claimed_amount numeric(14,2),
+  claimed_currency char(3),
+  locale text,
+  closed_at timestamptz,
+  idempotency_key text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_web_complaints_code UNIQUE (code),
+  CONSTRAINT uq_web_complaints_idempotency_key UNIQUE (idempotency_key),
   CONSTRAINT fk_web_complaints_assigned_platform_user_id FOREIGN KEY (assigned_platform_user_id) REFERENCES platform_users (id)
 );
 COMMENT ON TABLE web_complaints IS 'Libro de reclamaciones virtual del sitio.';
 CREATE INDEX ix_web_complaints_assigned_platform_user_id ON web_complaints (assigned_platform_user_id);
 CREATE TRIGGER trg_web_complaints_touch BEFORE UPDATE ON web_complaints FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE web_lead_events (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  web_lead_id uuid NOT NULL,
+  action text NOT NULL,
+  from_status text,
+  to_status text,
+  assigned_platform_user_id uuid,
+  platform_user_id uuid,
+  note text,
+  occurred_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT fk_web_lead_events_web_lead_id FOREIGN KEY (web_lead_id) REFERENCES web_leads (id),
+  CONSTRAINT fk_web_lead_events_assigned_platform_user_id FOREIGN KEY (assigned_platform_user_id) REFERENCES platform_users (id),
+  CONSTRAINT fk_web_lead_events_platform_user_id FOREIGN KEY (platform_user_id) REFERENCES platform_users (id)
+);
+COMMENT ON TABLE web_lead_events IS 'WEB-13 · Historial de cada lead: cambios de estado y de responsable, con quién y cuándo.';
+CREATE INDEX ix_web_lead_events_assigned_platform_user_id ON web_lead_events (assigned_platform_user_id);
+CREATE INDEX ix_web_lead_events_platform_user_id ON web_lead_events (platform_user_id);
+CREATE INDEX ix_web_lead_events_web_lead_id_occurred_at ON web_lead_events (web_lead_id, occurred_at);
+
+CREATE TABLE web_popups (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  name text NOT NULL,
+  trigger text NOT NULL CHECK (trigger IN ('exit','scroll','time')),
+  trigger_value integer NOT NULL DEFAULT 0,
+  pages text[],
+  excluded_pages text[],
+  device text NOT NULL DEFAULT 'all' CHECK (device IN ('all','desktop','mobile')),
+  frequency_days integer NOT NULL DEFAULT 7,
+  locale text,
+  title text NOT NULL,
+  body text NOT NULL,
+  cta_label text,
+  cta_href text,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused','archived')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1
+);
+COMMENT ON TABLE web_popups IS 'WEB-11 · Popups del sitio (salida, desplazamiento o tiempo en página) con reglas de páginas, dispositivo y frecuencia.';
+CREATE TRIGGER trg_web_popups_touch BEFORE UPDATE ON web_popups FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE web_newsletter_subscriptions (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  email text NOT NULL,
+  locale text,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','unsubscribed')),
+  confirm_token_hash text NOT NULL,
+  unsubscribe_token_hash text NOT NULL,
+  confirmed_at timestamptz,
+  unsubscribed_at timestamptz,
+  source_page text,
+  utm jsonb,
+  consent_purpose text NOT NULL,
+  consent_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_web_newsletter_subscriptions_email UNIQUE (email),
+  CONSTRAINT uq_web_newsletter_subscriptions_confirm_token_hash UNIQUE (confirm_token_hash),
+  CONSTRAINT uq_web_newsletter_subscriptions_unsubscribe_token_hash UNIQUE (unsubscribe_token_hash)
+);
+COMMENT ON TABLE web_newsletter_subscriptions IS 'WEB-8 · Suscripciones al boletín con doble confirmación y baja en un clic (solo los hashes de los enlaces).';
+CREATE TRIGGER trg_web_newsletter_subscriptions_touch BEFORE UPDATE ON web_newsletter_subscriptions FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE web_comments (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  article_slug text NOT NULL,
+  locale text,
+  author_name text NOT NULL,
+  author_email text NOT NULL,
+  body text NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  moderated_by_platform_user_id uuid,
+  moderated_at timestamptz,
+  consent_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT fk_web_comments_moderated_by_platform_user_id FOREIGN KEY (moderated_by_platform_user_id) REFERENCES platform_users (id)
+);
+COMMENT ON TABLE web_comments IS 'WEB-8 · Comentarios de los artículos del blog; solo se publican después de moderarlos.';
+CREATE INDEX ix_web_comments_moderated_by_platform_user_id ON web_comments (moderated_by_platform_user_id);
+CREATE INDEX ix_web_comments_article_slug_status ON web_comments (article_slug, status);
+CREATE TRIGGER trg_web_comments_touch BEFORE UPDATE ON web_comments FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE web_testimonials (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  kind text NOT NULL CHECK (kind IN ('testimonial','logo','figure')),
+  client_name text NOT NULL,
+  quote text,
+  author_name text,
+  author_role text,
+  logo_url text,
+  figure_value text,
+  figure_label text,
+  locale text,
+  permission_confirmed boolean NOT NULL DEFAULT false,
+  permission_note text,
+  permission_confirmed_at timestamptz,
+  permission_confirmed_by_platform_user_id uuid,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','archived')),
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT fk_web_testimonials_permission_confirmed_by_platform_user_id FOREIGN KEY (permission_confirmed_by_platform_user_id) REFERENCES platform_users (id)
+);
+COMMENT ON TABLE web_testimonials IS 'WEB-13 · Prueba social del sitio (testimonios, logos y cifras); solo se publica con el permiso del cliente confirmado (RN-WEB-12).';
+CREATE INDEX ix_web_testimonials_permission_confirmed_by_platform_user_id ON web_testimonials (permission_confirmed_by_platform_user_id);
+CREATE TRIGGER trg_web_testimonials_touch BEFORE UPDATE ON web_testimonials FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 -- --------------------------------------------------------------------------------------------------
 -- PLT · Plataforma técnica: archivos, eventos, idempotencia
@@ -20030,7 +20161,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO gestia_ap
 -- Catálogos de plataforma: solo lectura para la aplicación.
 REVOKE INSERT, UPDATE, DELETE ON compliance_obligation_templates, countries, country_concept_templates, country_document_templates, country_holidays, country_pack_versions, country_packs, currencies, feature_flag_rules, feature_flags, help_article_versions, help_articles, integration_connectors, labor_regimes, legal_parameter_changes, legal_parameters, master_catalog_items, master_catalogs, metric_definitions, module_dependencies, modules, parameter_definitions, pe_parametric_items, pe_parametric_tables, pension_fund_rates, pension_funds, permissions, platform_notices, statutory_file_layouts, system_role_permissions, system_roles, web_product_modules, web_products FROM gestia_app;
 -- Tablas internas de la plataforma: sin acceso para la aplicación.
-REVOKE ALL ON addon_modules, addons, backup_restores, backup_runs, legal_parameter_publications, partner_firm_tenants, partner_firm_users, partner_firms, plan_features, plan_limits, plan_modules, plans, platform_audit_events, platform_incidents, platform_sessions, platform_settings, platform_usage_snapshots, platform_users, saas_invoice_lines, saas_invoices, saas_payments, subscription_addons, subscriptions, support_ticket_messages, support_tickets, tenant_domains, tenant_status_events, tenants, web_chat_sessions, web_complaints, web_demo_bookings, web_leads, web_messages, web_signups FROM gestia_app;
+REVOKE ALL ON addon_modules, addons, backup_restores, backup_runs, legal_parameter_publications, partner_firm_tenants, partner_firm_users, partner_firms, plan_features, plan_limits, plan_modules, plans, platform_audit_events, platform_incidents, platform_sessions, platform_settings, platform_usage_snapshots, platform_users, saas_invoice_lines, saas_invoices, saas_payments, subscription_addons, subscriptions, support_ticket_messages, support_tickets, tenant_domains, tenant_status_events, tenants, web_chat_sessions, web_comments, web_complaints, web_demo_bookings, web_lead_events, web_leads, web_messages, web_newsletter_subscriptions, web_popups, web_signups, web_testimonials FROM gestia_app;
 GRANT SELECT ON current_tenant TO gestia_app;
 REVOKE INSERT, UPDATE, DELETE ON current_tenant FROM gestia_app, gestia_platform;
 

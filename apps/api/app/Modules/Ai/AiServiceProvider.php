@@ -5,6 +5,8 @@ namespace App\Modules\Ai;
 use App\Modules\Ai\Console\PurgeAiInteractions;
 use App\Modules\Ai\Domain\Ports\AiProvider;
 use App\Modules\Ai\Infrastructure\FakeAiProvider;
+use App\Modules\Ai\Infrastructure\PublicContentAnswererAdapter;
+use App\Shared\Ai\PublicContentAnswerer;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,6 +21,8 @@ final class AiServiceProvider extends ServiceProvider
     {
         $this->app->singleton(FakeAiProvider::class);
         $this->app->singleton(AiProvider::class, FakeAiProvider::class);
+        // WEB-10 · Respuestas con contenido público para el chatbot del sitio.
+        $this->app->bind(PublicContentAnswerer::class, PublicContentAnswererAdapter::class);
     }
 
     public function boot(): void

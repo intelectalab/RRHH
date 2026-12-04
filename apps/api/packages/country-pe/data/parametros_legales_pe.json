@@ -36,8 +36,8 @@
     }
   ],
   "totales": {
-    "parametros": 192,
-    "verificados": 134,
+    "parametros": 193,
+    "verificados": 135,
     "sin_verificar": 58
   },
   "parametros": [
@@ -160,6 +160,21 @@
       "verificado": true,
       "base_legal": "DS 001-97-TR",
       "nota": "Remuneración diaria = mensual ÷ 30; el mes completo cuenta 30 días. Confirmar con el especialista. Vigencia extendida al 1-1-2025 para periodos de 2025: el valor no cambió entre 2025 y 2026; su fecha real de inicio es anterior."
+    },
+    {
+      "codigo": "libro_reclamaciones_plazo_respuesta_dias",
+      "nombre": "Libro de reclamaciones: plazo para responder un reclamo o queja",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "business_days",
+      "valor": 15,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": true,
+      "base_legal": "DS 011-2011-PCM, modificado por DS 101-2022-PCM",
+      "nota": "WEB-12: días hábiles desde el registro de la hoja (se descuentan sábados, domingos y los feriados nacionales del catálogo). Valor aprobado el 2026-12-04 (ADR 0021): por validar con el asesor legal antes de producción."
     },
     {
       "codigo": "onp_aporte_pct",

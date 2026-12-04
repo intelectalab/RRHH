@@ -2,10 +2,17 @@
 
 namespace App\Modules\Platform\Http\Controllers;
 
+use App\Modules\Platform\Application\Web\ArticleComments;
+use App\Modules\Platform\Application\Web\ComplaintsBook;
 use App\Modules\Platform\Application\Web\DemoScheduling;
+use App\Modules\Platform\Application\Web\Newsletter;
+use App\Modules\Platform\Application\Web\SiteChatbot;
 use App\Modules\Platform\Application\Web\SiteLeads;
+use App\Modules\Platform\Application\Web\SitePopups;
 use App\Modules\Platform\Application\Web\SiteSignups;
+use App\Modules\Platform\Application\Web\SocialProof;
 use App\Modules\Platform\Application\Web\WebMessages;
+use App\Modules\Platform\Application\Web\WebSiteSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,7 +21,8 @@ use Illuminate\Validation\Rule;
  * WEB-5 a WEB-7 · Formularios públicos del sitio gestiahr.com (sin sesión): registro de prueba en tres pasos,
  * leads y lista de espera, y demos. El sitio los llama desde su servidor; las rutas limitan peticiones por IP.
  * Los correos que dispara cada formulario se entregan al terminar la respuesta (y si fallan, los reintenta la
- * tarea web:deliver).
+ * tarea web:run). WEB-8 a WEB-12: ajustes del sitio (cookies, medición y popups), boletín con doble confirmación,
+ * comentarios moderados, prueba social, libro de reclamaciones y chatbot comercial.
  */
 final class PublicSiteController
 {
@@ -23,7 +31,120 @@ final class PublicSiteController
         private readonly SiteLeads $leads,
         private readonly DemoScheduling $demos,
         private readonly WebMessages $messages,
+        private readonly WebSiteSettings $settings,
+        private readonly SitePopups $popups,
+        private readonly Newsletter $newsletter,
+        private readonly ArticleComments $comments,
+        private readonly SocialProof $proof,
+        private readonly ComplaintsBook $complaints,
+        private readonly SiteChatbot $chatbot,
     ) {}
+
+    public function siteSettings(): JsonResponse
+    {
+        return response()->json(['data' => $this->settings->forSite($this->popups->forSite())]);
+    }
+
+    public function testimonials(Request $request): JsonResponse
+    {
+        $locale = $request->query('locale');
+
+        return response()->json(['data' => $this->proof->published(in_array($locale, ['es', 'en', 'pt'], true) ? (string) $locale : null)]);
+    }
+
+    public function subscribe(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:254'],
+            'locale' => ['sometimes', Rule::in(['es', 'en', 'pt'])],
+            'consent' => ['required', 'boolean'],
+            'consent_purpose' => ['required', 'string', 'max:200'],
+            'source_page' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'utm' => ['sometimes', 'nullable', 'array', 'max:10'],
+            'utm.*' => ['nullable', 'string', 'max:200'],
+            'captcha_token' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'website' => ['sometimes', 'nullable', 'string', 'max:200'],
+        ]);
+        $result = $this->newsletter->subscribe($data, $request->ip());
+        $this->deliverAfterResponse();
+
+        return response()->json(['data' => $result], 201);
+    }
+
+    public function confirmSubscription(string $token): JsonResponse
+    {
+        return response()->json(['data' => $this->newsletter->confirm($token)]);
+    }
+
+    public function unsubscribe(string $token): JsonResponse
+    {
+        return response()->json(['data' => $this->newsletter->unsubscribe($token)]);
+    }
+
+    public function articleComments(string $slug): JsonResponse
+    {
+        abort_unless((bool) preg_match('/^[a-z0-9-]{1,200}$/', $slug), 404);
+
+        return response()->json(['data' => $this->comments->approved($slug)]);
+    }
+
+    public function storeComment(Request $request, string $slug): JsonResponse
+    {
+        abort_unless((bool) preg_match('/^[a-z0-9-]{1,200}$/', $slug), 404);
+        $data = $request->validate([
+            'author_name' => ['required', 'string', 'min:2', 'max:120'],
+            'author_email' => ['required', 'email', 'max:254'],
+            'body' => ['required', 'string', 'min:3', 'max:3000'],
+            'locale' => ['sometimes', Rule::in(['es', 'en', 'pt'])],
+            'consent' => ['required', 'boolean'],
+            'captcha_token' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'website' => ['sometimes', 'nullable', 'string', 'max:200'],
+        ]);
+
+        return response()->json(['data' => $this->comments->submit($slug, $data, $request->ip())], 201);
+    }
+
+    public function storeComplaint(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'kind' => ['required', Rule::in(['claim', 'complaint'])],
+            'consumer_name' => ['required', 'string', 'min:3', 'max:200'],
+            'consumer_doc_type' => ['required', Rule::in(['dni', 'ce', 'passport', 'ruc'])],
+            'consumer_doc' => ['required', 'string', 'min:6', 'max:20', 'regex:/^[A-Za-z0-9-]+$/'],
+            'consumer_email' => ['required', 'email', 'max:254'],
+            'consumer_phone' => ['sometimes', 'nullable', 'string', 'max:30'],
+            'consumer_address' => ['required', 'string', 'min:5', 'max:300'],
+            'is_minor' => ['sometimes', 'boolean'],
+            'guardian_name' => ['required_if:is_minor,true', 'nullable', 'string', 'max:200'],
+            'good_type' => ['required', Rule::in(['product', 'service'])],
+            'good_description' => ['required', 'string', 'min:3', 'max:500'],
+            'claimed_amount' => ['sometimes', 'nullable', 'array'],
+            'claimed_amount.amount' => ['required_with:claimed_amount', 'string', 'regex:/^\d{1,12}(\.\d{1,2})?$/'],
+            'claimed_amount.currency' => ['required_with:claimed_amount', 'string', 'size:3', Rule::exists('currencies', 'code')],
+            'detail' => ['required', 'string', 'min:10', 'max:5000'],
+            'request' => ['required', 'string', 'min:5', 'max:3000'],
+            'locale' => ['sometimes', Rule::in(['es', 'en', 'pt'])],
+            'consent' => ['required', 'boolean'],
+            'captcha_token' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'website' => ['sometimes', 'nullable', 'string', 'max:200'],
+        ]);
+        $result = $this->complaints->register($data, $request->ip(), $this->key($request));
+        $this->deliverAfterResponse();
+
+        return response()->json(['data' => $result], 201);
+    }
+
+    public function chat(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'message' => ['required', 'string', 'min:1', 'max:1000'],
+            'session_ref' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'locale' => ['sometimes', Rule::in(['es', 'en', 'pt'])],
+            'source_page' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
+
+        return response()->json(['data' => $this->chatbot->reply($data)]);
+    }
 
     public function ruc(string $ruc): JsonResponse
     {

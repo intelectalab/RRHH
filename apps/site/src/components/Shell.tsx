@@ -2,10 +2,19 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { PRODUCT_SLUGS, type Catalog } from '@/lib/catalog'
 import { LOCALES, content, href, type Locale } from '@/lib/i18n'
+import { LEGAL_DOCS, organizationLd } from '@/lib/pages'
+import { fetchSiteSettings } from '@/lib/siteSettings'
+import { JsonLd } from './Prose'
+import { CookiePreferencesLink, SiteExtras } from './SiteExtras'
 
-/** Cabecera y pie del sitio: los productos se leen del catálogo; los textos, del contenido del idioma. */
-export function SiteShell({ lang, catalog, path, children }: { lang: Locale; catalog: Catalog | null; path: string; children: ReactNode }) {
+/**
+ * Cabecera y pie del sitio: los productos se leen del catálogo; los textos, del contenido del idioma. WEB-10 a WEB-12:
+ * el pie enlaza al blog, las soluciones, los documentos legales y el libro de reclamaciones, y cada página monta el
+ * banner de cookies, los popups y el chatbot según los ajustes de la consola.
+ */
+export async function SiteShell({ lang, catalog, path, children }: { lang: Locale; catalog: Catalog | null; path: string; children: ReactNode }) {
   const t = content(lang)
+  const settings = await fetchSiteSettings()
   // Solo los productos que ya están a la venta (los «Próximamente» no ocupan el menú; su página sigue existiendo).
   const products = (catalog?.products ?? []).filter((p) => (PRODUCT_SLUGS as readonly string[]).includes(p.slug) && p.status !== 'coming_soon')
   return (
@@ -63,6 +72,19 @@ export function SiteShell({ lang, catalog, path, children }: { lang: Locale; cat
             </ul>
           </div>
           <div>
+            <b>{t.footer_more.resources}</b>
+            <ul>
+              <li><Link href={href(lang, '/soluciones')}>{t.footer_more.solutions}</Link></li>
+              <li><Link href={href(lang, '/blog')}>{t.footer_more.blog}</Link></li>
+            </ul>
+            <b className="foot-sub">{t.footer_more.legal}</b>
+            <ul>
+              {LEGAL_DOCS.map((d) => <li key={d.slug}><Link href={href(lang, `/legal/${d.slug}`)}>{d.title}</Link></li>)}
+              <li><CookiePreferencesLink label={t.cookies.preferences} /></li>
+              <li><Link className="lr-link" href={href(lang, '/libro-de-reclamaciones')}>{t.complaints.footer}</Link></li>
+            </ul>
+          </div>
+          <div>
             <b>{t.nav.contact}</b>
             <ul>
               <li><Link href={href(lang, '/demo')}>{t.nav.demo}</Link></li>
@@ -74,6 +96,8 @@ export function SiteShell({ lang, catalog, path, children }: { lang: Locale; cat
           <p className="fine">{t.footer.rights}</p>
         </div>
       </footer>
+      <JsonLd data={organizationLd()} />
+      <SiteExtras t={t} lang={lang} settings={settings} />
     </>
   )
 }
