@@ -15,57 +15,57 @@ Decisiones que el negocio o el área de desarrollo deben cerrar. Mientras una de
 | A-02 | Modelo de aislamiento multiempresa | Cerrada el 2026-11-05 (ADR 0005) |
 | A-03 | Tipo de identificador | Cerrada el 2026-11-05 (ADR 0001) |
 | A-04 | Estrategia de sesión y autenticación entre web y API | Cerrada el 2026-11-05 (ADR 0006) |
-| A-05 | Motor de búsqueda | Fase 1 (revisable en fase 8) |
-| A-06 | Particionado de tablas grandes | Fase 2 |
-| A-07 | Réplica de lectura y almacén analítico | Fase 8 |
+| A-05 | Motor de búsqueda | Cerrada el 2026-12-04 (ADR 0025) |
+| A-06 | Particionado de tablas grandes | Cerrada el 2026-12-04 (ADR 0026) |
+| A-07 | Réplica de lectura y almacén analítico | Cerrada el 2026-12-04 (ADR 0027) |
 | A-08 | Región de alojamiento y transferencia internacional | Cerrada el 2026-11-05 (ADR 0007) |
-| A-09 | Proveedor de IA y condiciones de datos | Fase 8 |
-| A-10 | Cifrado de campo para sueldos | Fase 1 |
-| A-11 | Generación de PDF | Fase 1 |
-| A-12 | App móvil: web instalable o nativa | Fase 2 |
-| A-13 | Objetivos de recuperación y restauración por organización | Fase 0 (salida a producción) |
+| A-09 | Proveedor de IA y condiciones de datos | Cerrada el 2026-12-04 (ADR 0028) |
+| A-10 | Cifrado de campo para sueldos | Cerrada el 2026-12-04 (ADR 0029) |
+| A-11 | Generación de PDF | Cerrada el 2026-12-04 (ADR 0030) |
+| A-12 | App móvil: web instalable o nativa | Cerrada el 2026-12-04 (ADR 0031) |
+| A-13 | Objetivos de recuperación y restauración por organización | Cerrada el 2026-12-04 (ADR 0032) |
 | A-14 | Lenguaje de fórmulas del motor de nómina | Cerrada el 2026-11-20 (ADR 0015) |
 | D-01 | Composición de planes y módulos | Cerrada el 2026-11-05 (ADR 0008) |
 | D-02 | Nombre y marca definitivos | Cerrada el 2026-11-05 (ADR 0014) |
 | D-03 | Qué cuenta para el límite de colaboradores | Cerrada el 2026-11-05 (ADR 0009) |
 | D-04 | Cobro de la suscripción | Cerrada el 2026-11-05 (ADR 0010) |
-| D-05 | Política «no contratar sin posición aprobada» | Fase 1 |
+| D-05 | Política «no contratar sin posición aprobada» | Cerrada el 2026-12-04 (ADR 0033) |
 | D-06 | Regímenes laborales del primer lanzamiento | Cerrada el 2026-11-20 (ADR 0016) |
 | D-07 | Reapertura de planilla cerrada y retroactivos | Cerrada el 2026-11-20 (ADR 0017) |
 | D-08 | MFA obligatorio: para quién | Cerrada el 2026-11-05 (ADR 0011) |
 | D-09 | Presentación ante SUNAT y AFPnet | Cerrada el 2026-11-20 (ADR 0018) |
 | D-10 | Firma electrónica: validez por tipo de documento | Cerrada el 2026-11-20 (ADR 0019) |
-| D-11 | Proveedor de WhatsApp y alcance del autoservicio | Segunda ola (notificaciones: fase 0) |
+| D-11 | Proveedor de WhatsApp y alcance del autoservicio | Cerrada el 2026-12-04 (ADR 0034) |
 | D-12 | Bancos, billeteras y ERP del primer lanzamiento | Cerrada el 2026-11-20 (ADR 0020) |
 | D-13 | Datos al desactivar un módulo o dar de baja una organización | Cerrada el 2026-11-05 (ADR 0012) |
-| D-14 | Privacidad: qué va en la base y qué en el módulo de cumplimiento | Fase 1 |
+| D-14 | Privacidad: qué va en la base y qué en el módulo de cumplimiento | Cerrada el 2026-12-04 (ADR 0035) |
 | D-15 | Validación legal de plazos, retenciones y rol de encargado | Cerrada el 2026-11-20 (ADR 0021) |
-| D-16 | Biometría y reconocimiento facial en marcación | Fase 2 |
-| D-17 | Eventos públicos: `employee.created` frente a `employee.hired` | Fase 1 |
-| D-18 | Política de versiones y retirada de la API | Fase 9 |
-| D-19 | Límites de uso de API por plan | Fase 9 |
-| D-20 | Método del riesgo de rotación | Fase 8 |
-| D-21 | Herramientas del servidor MCP | Fase 9 |
-| D-22 | Presupuestos de rendimiento | Fase 1 |
-| D-23 | Acceso del colaborador tras el cese | Fase 1 |
-| D-24 | Certificaciones de seguridad objetivo | Fase 0 (salida a producción) |
+| D-16 | Biometría y reconocimiento facial en marcación | Cerrada el 2026-12-04 (ADR 0036) |
+| D-17 | Eventos públicos: `employee.created` frente a `employee.hired` | Cerrada el 2026-12-04 (ADR 0037) |
+| D-18 | Política de versiones y retirada de la API | Cerrada el 2026-12-04 (ADR 0038) |
+| D-19 | Límites de uso de API por plan | Cerrada el 2026-12-04 (ADR 0039) |
+| D-20 | Método del riesgo de rotación | Cerrada el 2026-12-04 (ADR 0040) |
+| D-21 | Herramientas del servidor MCP | Cerrada el 2026-12-04 (ADR 0041) |
+| D-22 | Presupuestos de rendimiento | Cerrada el 2026-12-04 (ADR 0042) |
+| D-23 | Acceso del colaborador tras el cese | Cerrada el 2026-12-04 (ADR 0043) |
+| D-24 | Certificaciones de seguridad objetivo | Cerrada el 2026-12-04 (ADR 0044) |
 | D-25 | Adelanto de sueldo: quién financia y con qué tope | Cerrada el 2026-11-20 (ADR 0022) |
-| D-26 | Anonimato: umbral mínimo y denuncias anónimas | Fase 6 (encuestas) y fase 7 (denuncias) |
+| D-26 | Anonimato: umbral mínimo y denuncias anónimas | Cerrada el 2026-12-04 (ADR 0045) |
 | D-27 | Responsable y proceso de actualización de parámetros legales | Cerrada el 2026-11-20 (ADR 0023) |
-| D-28 | Modo estudio contable: propiedad de los datos y permisos del socio | Fase 9 |
+| D-28 | Modo estudio contable: propiedad de los datos y permisos del socio | Cerrada el 2026-12-04 (ADR 0046) |
 | D-29 | Idioma de los códigos de permiso | Cerrada el 2026-11-05 (ADR 0002) |
 | D-30 | Ubicación de los códigos SUNAT derivables (perfil T-Registro) | Cerrada el 2026-11-20 (ADR 0024) |
-| D-31 | Hora en los plazos y en el libro de una denuncia | Fase 7 |
-| D-32 | Bitácora del caso de denuncia: `complaint_events` frente al libro encadenado | Fase 7 |
-| D-33 | Comités por razón social o por centro de trabajo, y paridad | Fase 7 |
-| D-34 | Sello de tiempo externo y forma canónica del libro de cumplimiento | Fase 7 |
-| D-35 | Enumerados ampliados de documento, derechohabiente y novedad del registro laboral | Fase 3 |
-| D-36 | Qué fuente secundaria basta para marcar un parámetro legal como verificado | Fase 3 |
-| D-37 | Plantillas de obligaciones de cumplimiento del paquete Perú | Fase 7 |
-| D-38 | Asistente de ayuda: estado por defecto, proveedor y forma de búsqueda | Fase 1 (MVP) |
-| D-39 | Qué se publica en el sitio al abrir la venta y si asistencia (fase 2) entra antes | Antes de abrir la venta |
-| D-40 | Dominio propio por organización (WLB-2) en el lanzamiento | Antes de abrir la venta |
-| D-41 | CMS del sitio comercial | Antes de WEB-1 |
+| D-31 | Hora en los plazos y en el libro de una denuncia | Cerrada el 2026-12-04 (ADR 0047) |
+| D-32 | Bitácora del caso de denuncia: `complaint_events` frente al libro encadenado | Cerrada el 2026-12-04 (ADR 0048) |
+| D-33 | Comités por razón social o por centro de trabajo, y paridad | Cerrada el 2026-12-04 (ADR 0049) |
+| D-34 | Sello de tiempo externo y forma canónica del libro de cumplimiento | Cerrada el 2026-12-04 (ADR 0050) |
+| D-35 | Enumerados ampliados de documento, derechohabiente y novedad del registro laboral | Cerrada el 2026-12-04 (ADR 0051) |
+| D-36 | Qué fuente secundaria basta para marcar un parámetro legal como verificado | Cerrada el 2026-12-04 (ADR 0052) |
+| D-37 | Plantillas de obligaciones de cumplimiento del paquete Perú | Cerrada el 2026-12-04 (ADR 0053) |
+| D-38 | Asistente de ayuda: estado por defecto, proveedor y forma de búsqueda | Cerrada el 2026-12-04 (ADR 0054) |
+| D-39 | Qué se publica en el sitio al abrir la venta y si asistencia (fase 2) entra antes | Cerrada el 2026-12-04 (ADR 0055) |
+| D-40 | Dominio propio por organización (WLB-2) en el lanzamiento | Cerrada el 2026-12-04 (ADR 0056) |
+| D-41 | CMS del sitio comercial | Cerrada el 2026-12-04 (ADR 0057) |
 
 ---
 
