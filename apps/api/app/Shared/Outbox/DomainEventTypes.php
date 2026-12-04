@@ -112,6 +112,18 @@ final class DomainEventTypes
 
     public const LEAVE_PERIOD_EXPIRING = 'leave.period_expiring.v1';
 
+    // TUR-1 · TUR-4 · TUR-6 · Horarios y turnos: horario asignado con vigencia, planificación publicada, turno
+    // publicado cambiado o retirado (RN-TUR-05) e intercambio entre compañeros.
+    public const SCHEDULE_ASSIGNED = 'schedule.assigned.v1';
+
+    public const SHIFTS_PUBLISHED = 'shifts.published.v1';
+
+    public const SHIFT_CHANGED = 'shift.changed.v1';
+
+    public const SHIFT_SWAP_REQUESTED = 'shift.swap_requested.v1';
+
+    public const SHIFT_SWAP_APPROVED = 'shift.swap_approved.v1';
+
     public const ATTENDANCE_PUNCHED = 'attendance.punched.v1';
 
     public const ATTENDANCE_PERIOD_CLOSED = 'attendance.period_closed.v1';
@@ -530,6 +542,11 @@ final class DomainEventTypes
             'required_fields' => ['employment_id', 'period_id', 'enjoy_by', 'available_days'],
             'description' => 'Un periodo vacacional venció sin gozarse por completo (RN-VAC-09)',
         ],
+        self::SCHEDULE_ASSIGNED => ['version' => 1, 'required_fields' => ['employment_id', 'work_schedule_id', 'effective_from'], 'description' => 'Horario del trabajador asignado desde una fecha (TUR-1)'],
+        self::SHIFTS_PUBLISHED => ['version' => 1, 'required_fields' => ['employment_id', 'from', 'to', 'days'], 'description' => 'Turnos de un trabajador publicados: rigen para asistencia (RN-TUR-04)'],
+        self::SHIFT_CHANGED => ['version' => 1, 'required_fields' => ['shift_assignment_id', 'employment_id', 'date', 'status', 'shift_id'], 'description' => 'Turno publicado cambiado o retirado (RN-TUR-05)'],
+        self::SHIFT_SWAP_REQUESTED => ['version' => 1, 'required_fields' => ['shift_swap_request_id', 'requester_employment_id', 'counterpart_employment_id', 'date'], 'description' => 'Intercambio de turno propuesto a un compañero (TUR-6)'],
+        self::SHIFT_SWAP_APPROVED => ['version' => 1, 'required_fields' => ['shift_swap_request_id', 'requester_employment_id', 'counterpart_employment_id', 'date'], 'description' => 'Intercambio de turno aprobado: ambos turnos actualizados (TUR-6)'],
         self::ATTENDANCE_PUNCHED => [
             'version' => 1,
             'required_fields' => ['punch_id', 'employee_id', 'punch_time', 'direction'],

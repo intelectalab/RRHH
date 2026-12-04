@@ -50,23 +50,27 @@
 @work_schedules main soft lock | Jornada u horario tipo: horas semanales, tolerancia, descansos; admite jornadas atípicas por ciclo.
   code ; name ; kind enum(fixed,flexible,rotating,shift_based,atypical)=fixed ; weekly_hours numeric(5,2)!
   tolerance_minutes smallint=0 ; break_minutes smallint=0 ; break_is_paid bool=f ; holiday_calendar_id ?-> holiday_calendars
-  is_night ; cycle_days smallint ; uniq code
+  is_night ; cycle_days smallint ; flex_window_minutes smallint ; status enum(active,archived)=active ; archived_at ts ; uniq code
 @work_schedule_days | Detalle por día del horario (entrada, salida, descanso).
   work_schedule_id -> work_schedules ; day_index smallint! ; is_working bool=t ; start_time time ; end_time time
   break_start time ; break_end time ; crosses_midnight bool=f ; expected_minutes integer ; uniq work_schedule_id, day_index
 @shifts soft lock | Turnos (mañana, tarde, noche, partido, rotativo).
   code ; name ; kind enum(morning,afternoon,night,split,rotating,custom)! ; start_time time! ; end_time time!
-  crosses_midnight bool=f ; break_minutes smallint=0 ; color ; second_start_time time ; second_end_time time ; uniq code
+  crosses_midnight bool=f ; break_minutes smallint=0 ; color ; second_start_time time ; second_end_time time
+  site_id ?-> sites ; generates_night_hours bool=f ; status enum(active,archived)=active ; archived_at ts ; uniq code
 @shift_patterns soft | Patrones de rotación de turnos.
-  code ; name ; cycle_length smallint! ; pattern j! ; uniq code
+  code ; name ; cycle_length smallint! ; pattern j! ; status enum(active,archived)=active ; uniq code
 @shift_assignments lock | Turno planificado por colaborador y día (calendario de turnos, asignación masiva).
   employment_id -> employments ; work_date date! ; shift_id ?-> shifts ; is_rest_day ; site_id ?-> sites
   shift_pattern_id ?-> shift_patterns ; status enum(planned,published,changed,cancelled)=planned
-  assigned_by_user_id ?-> users ; notes ; uniq employment_id, work_date
+  assigned_by_user_id ?-> users ; notes ; published_at ts ; published_by_user_id ?-> users ; changed_at ts
+  uniq employment_id, work_date
 @shift_swap_requests lock | Intercambio de turno entre dos colaboradores, con aprobación.
   requester_employment_id -> employments ; counterpart_employment_id -> employments
   requester_assignment_id -> shift_assignments ; counterpart_assignment_id ?-> shift_assignments
   status enum(pending,accepted,approved,rejected,cancelled)=pending ; workflow_instance_id ?-> workflow_instances
+  requested_by_user_id ?-> users ; reason ; accepted_at ts ; decided_at ts
+  decision_reason
 @employment_work_schedules lock | Horario del trabajador con vigencia (C-03).
   employment_id -> employments ; work_schedule_id ?-> work_schedules ; shift_pattern_id ?-> shift_patterns
   attendance_exempt bool=f ; personnel_action_id ?-> personnel_actions ; vig employment_id
@@ -75,7 +79,8 @@
   tolerance_minutes smallint ; rounding_minutes smallint ; overtime_requires_approval bool=t
   overtime_compensation enum(pay,time_bank,choice)=pay ; time_bank_expiry_days integer ; night_start time ; night_end time
   min_overtime_minutes smallint ; allowed_punch_methods text[] ; require_geofence bool=f ; require_selfie bool=f
-  offline_allowed bool=t ; vigcols
+  offline_allowed bool=t ; work_schedule_id ?-> work_schedules ; limits_mode enum(warn,block)=warn ; min_coverage smallint
+  vigcols
 
 #E VAC | Vacaciones
 @vacation_policies soft lock | Política de vacaciones (VAC-1): identidad y alcance por empresa, régimen y categoría laboral. Las reglas viven en vacation_policy_rules con vigencia; la más específica que aplica a la relación manda.

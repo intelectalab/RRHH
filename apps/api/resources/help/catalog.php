@@ -84,6 +84,11 @@ return [
     'pantalla-mis-documentos' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['portal.documents']],
     'pantalla-mi-perfil' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['portal.profile']],
     'pantalla-mis-tramites' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['portal.requests']],
+    // TUR-1 a TUR-6 · Horarios y turnos.
+    'pantalla-turnos' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.shifts']],
+    'pantalla-horarios' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.schedules']],
+    'pantalla-politicas-tiempo' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.time_policies']],
+    'pantalla-mi-horario' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['portal.schedule']],
     // Ayudas de campo.
     'campo.time.vacations.dates' => ['kind' => 'field', 'module' => 'time_off', 'roles' => [], 'screens' => ['time.vacations']],
     'campo.time.absences.absence_type' => ['kind' => 'field', 'module' => 'time_off', 'roles' => [], 'screens' => ['time.absences']],

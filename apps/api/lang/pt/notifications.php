@@ -154,6 +154,22 @@ return [
             'in_app' => ['subject' => 'Sua {certificate} não foi emitida', 'body' => 'Recursos Humanos não emitiu sua {certificate}: {reason}'],
             'email' => ['subject' => 'Sua {certificate} não foi emitida', 'body' => "Olá {name}:\n\nEm {organization}, Recursos Humanos não emitiu sua {certificate}: {reason}\n\nVeja suas solicitações aqui: {link}"],
         ],
+        'shifts.published' => [
+            'in_app' => ['subject' => 'Seu horário de {from} a {to} foi publicado', 'body' => 'Seus turnos de {from} a {to} ({days} dias) já estão disponíveis.'],
+            'email' => ['subject' => 'Seu horário de {from} a {to} foi publicado', 'body' => "Olá {name}:\n\nEm {organization}, seus turnos de {from} a {to} ({days} dias) foram publicados.\n\nVeja aqui: {link}"],
+        ],
+        'shifts.changed' => [
+            'in_app' => ['subject' => 'Seu turno de {date} mudou', 'body' => 'Seu turno de {date} agora é: {shift}. {reason}'],
+            'email' => ['subject' => 'Seu turno de {date} mudou', 'body' => "Olá {name}:\n\nEm {organization}, seu turno de {date} mudou. Agora é: {shift}. {reason}\n\nVeja seu horário aqui: {link}"],
+        ],
+        'shifts.swap_requested' => [
+            'in_app' => ['subject' => '{employee} propõe trocar o turno de {date}', 'body' => '{employee} quer trocar o turno de {date} com você. Aceite ou recuse no seu horário.'],
+            'email' => ['subject' => '{employee} propõe trocar o turno de {date}', 'body' => "Olá {name}:\n\nEm {organization}, {employee} propõe trocar o turno de {date} com você.\n\nResponda aqui: {link}"],
+        ],
+        'shifts.swap_decided' => [
+            'in_app' => ['subject' => 'Troca de turno de {date}: {outcome}', 'body' => 'A troca de turno de {date} foi {outcome}.'],
+            'email' => ['subject' => 'Troca de turno de {date}: {outcome}', 'body' => "Olá {name}:\n\nEm {organization}, a troca de turno de {date} foi {outcome}.\n\nVeja seu horário aqui: {link}"],
+        ],
         'vacations.accumulation' => [
             'in_app' => ['subject' => 'Férias acumuladas de {employee}', 'body' => '{explanation}'],
             'email' => ['subject' => 'Férias acumuladas de {employee}', 'body' => "Olá {name}:\n\nEm {organization}, {employee} tem férias a gozar: {explanation}\n\nVeja aqui: {link}"],
@@ -231,6 +247,7 @@ return [
         'job_requisition' => 'requisição de pessoal',
         'position_request' => 'nova posição',
         'compensation_change' => 'alteração de remuneração',
+        'shift_swap' => 'troca de turno',
         'certificate_request' => 'declaração',
         'other' => 'solicitação',
     ],

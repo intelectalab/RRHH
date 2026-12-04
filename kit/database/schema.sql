@@ -5166,6 +5166,9 @@ CREATE TABLE work_schedules (
   holiday_calendar_id uuid,
   is_night boolean NOT NULL DEFAULT false,
   cycle_days smallint,
+  flex_window_minutes smallint,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  archived_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -5218,14 +5221,20 @@ CREATE TABLE shifts (
   color text,
   second_start_time time,
   second_end_time time,
+  site_id uuid,
+  generates_night_hours boolean NOT NULL DEFAULT false,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  archived_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
-  CONSTRAINT uq_shifts_tenant_id UNIQUE (tenant_id, id)
+  CONSTRAINT uq_shifts_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_shifts_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id)
 );
 COMMENT ON TABLE shifts IS 'Turnos (mañana, tarde, noche, partido, rotativo).';
 CREATE UNIQUE INDEX uq_shifts_code ON shifts (tenant_id, code) WHERE deleted_at IS NULL;
+CREATE INDEX ix_shifts_site_id ON shifts (tenant_id, site_id);
 ALTER TABLE shifts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE shifts FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON shifts USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -5238,6 +5247,7 @@ CREATE TABLE shift_patterns (
   name text NOT NULL,
   cycle_length smallint NOT NULL,
   pattern jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -5262,6 +5272,9 @@ CREATE TABLE shift_assignments (
   status text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','published','changed','cancelled')),
   assigned_by_user_id uuid,
   notes text,
+  published_at timestamptz,
+  published_by_user_id uuid,
+  changed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -5271,13 +5284,15 @@ CREATE TABLE shift_assignments (
   CONSTRAINT fk_shift_assignments_shift_id FOREIGN KEY (tenant_id, shift_id) REFERENCES shifts (tenant_id, id),
   CONSTRAINT fk_shift_assignments_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
   CONSTRAINT fk_shift_assignments_shift_pattern_id FOREIGN KEY (tenant_id, shift_pattern_id) REFERENCES shift_patterns (tenant_id, id),
-  CONSTRAINT fk_shift_assignments_assigned_by_user_id FOREIGN KEY (tenant_id, assigned_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_shift_assignments_assigned_by_user_id FOREIGN KEY (tenant_id, assigned_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_shift_assignments_published_by_user_id FOREIGN KEY (tenant_id, published_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE shift_assignments IS 'Turno planificado por colaborador y día (calendario de turnos, asignación masiva).';
 CREATE INDEX ix_shift_assignments_shift_id ON shift_assignments (tenant_id, shift_id);
 CREATE INDEX ix_shift_assignments_site_id ON shift_assignments (tenant_id, site_id);
 CREATE INDEX ix_shift_assignments_shift_pattern_id ON shift_assignments (tenant_id, shift_pattern_id);
 CREATE INDEX ix_shift_assignments_assigned_by_user_id ON shift_assignments (tenant_id, assigned_by_user_id);
+CREATE INDEX ix_shift_assignments_published_by_user_id ON shift_assignments (tenant_id, published_by_user_id);
 ALTER TABLE shift_assignments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE shift_assignments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON shift_assignments USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -5292,6 +5307,11 @@ CREATE TABLE shift_swap_requests (
   counterpart_assignment_id uuid,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','accepted','approved','rejected','cancelled')),
   workflow_instance_id uuid,
+  requested_by_user_id uuid,
+  reason text,
+  accepted_at timestamptz,
+  decided_at timestamptz,
+  decision_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -5300,7 +5320,8 @@ CREATE TABLE shift_swap_requests (
   CONSTRAINT fk_shift_swap_requests_counterpart_employment_id FOREIGN KEY (tenant_id, counterpart_employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_shift_swap_requests_requester_assignment_id FOREIGN KEY (tenant_id, requester_assignment_id) REFERENCES shift_assignments (tenant_id, id),
   CONSTRAINT fk_shift_swap_requests_counterpart_assignment_id FOREIGN KEY (tenant_id, counterpart_assignment_id) REFERENCES shift_assignments (tenant_id, id),
-  CONSTRAINT fk_shift_swap_requests_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id)
+  CONSTRAINT fk_shift_swap_requests_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
+  CONSTRAINT fk_shift_swap_requests_requested_by_user_id FOREIGN KEY (tenant_id, requested_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE shift_swap_requests IS 'Intercambio de turno entre dos colaboradores, con aprobación.';
 CREATE INDEX ix_shift_swap_requests_requester_employment_id ON shift_swap_requests (tenant_id, requester_employment_id);
@@ -5308,6 +5329,7 @@ CREATE INDEX ix_shift_swap_requests_counterpart_employment_id ON shift_swap_requ
 CREATE INDEX ix_shift_swap_requests_requester_assignment_id ON shift_swap_requests (tenant_id, requester_assignment_id);
 CREATE INDEX ix_shift_swap_requests_counterpart_assignment_id ON shift_swap_requests (tenant_id, counterpart_assignment_id);
 CREATE INDEX ix_shift_swap_requests_workflow_instance_id ON shift_swap_requests (tenant_id, workflow_instance_id);
+CREATE INDEX ix_shift_swap_requests_requested_by_user_id ON shift_swap_requests (tenant_id, requested_by_user_id);
 ALTER TABLE shift_swap_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE shift_swap_requests FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON shift_swap_requests USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -5362,6 +5384,9 @@ CREATE TABLE time_policies (
   require_geofence boolean NOT NULL DEFAULT false,
   require_selfie boolean NOT NULL DEFAULT false,
   offline_allowed boolean NOT NULL DEFAULT true,
+  work_schedule_id uuid,
+  limits_mode text NOT NULL DEFAULT 'warn' CHECK (limits_mode IN ('warn','block')),
+  min_coverage smallint,
   valid_from date NOT NULL,
   valid_to date,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -5372,12 +5397,14 @@ CREATE TABLE time_policies (
   CONSTRAINT ck_time_policies_vigencia CHECK (valid_to IS NULL OR valid_to >= valid_from),
   CONSTRAINT fk_time_policies_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_time_policies_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
-  CONSTRAINT fk_time_policies_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id)
+  CONSTRAINT fk_time_policies_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
+  CONSTRAINT fk_time_policies_work_schedule_id FOREIGN KEY (tenant_id, work_schedule_id) REFERENCES work_schedules (tenant_id, id)
 );
 COMMENT ON TABLE time_policies IS 'Política de tiempo por empresa, sede o unidad con vigencia: tolerancia, redondeo, sobretiempo, métodos de marcación.';
 CREATE INDEX ix_time_policies_legal_entity_id ON time_policies (tenant_id, legal_entity_id);
 CREATE INDEX ix_time_policies_site_id ON time_policies (tenant_id, site_id);
 CREATE INDEX ix_time_policies_org_unit_id ON time_policies (tenant_id, org_unit_id);
+CREATE INDEX ix_time_policies_work_schedule_id ON time_policies (tenant_id, work_schedule_id);
 ALTER TABLE time_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE time_policies FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON time_policies USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);

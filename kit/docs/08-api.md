@@ -867,12 +867,39 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/shifts` | `time.shifts.{view,create}` | 2 |
 | GET, PATCH | `/shifts/{id}` | `time.shifts.{view,update}` | 2 |
 | POST | `/shifts/{id}/archive` | `time.shifts.archive` | 2 |
+| GET, POST | `/shift-patterns` | `time.shifts.{view,create}` | 2 |
+| GET, PATCH | `/shift-patterns/{id}` | `time.shifts.{view,update}` | 2 |
+| POST | `/shift-patterns/{id}/archive` | `time.shifts.archive` | 2 |
 | GET, POST | `/shift-assignments` | `time.shift_assignments.{view,create}` | 2 |
 | GET, PATCH, DELETE | `/shift-assignments/{id}` | `time.shift_assignments.{view,update,delete}` | 2 |
 | POST | `/shift-assignments/{id}/publish` | `time.shift_assignments.publish` | 2 |
+| GET, POST | `/time-policies` | `time.schedules.{view,create}` | 2 |
+| GET, PATCH | `/time-policies/{id}` | `time.schedules.{view,update}` | 2 |
+| POST | `/time-policies/{id}/archive` | `time.schedules.archive` | 2 |
+| GET | `/shift-swap-requests` | `time.shift_assignments.view` | 2 |
+| GET | `/shift-swap-requests/{id}` | `time.shift_assignments.view` | 2 |
 | GET, POST | `/holiday-calendars` | `time.holiday_calendars.{view,create}` | 2 |
 | GET, PATCH | `/holiday-calendars/{id}` | `time.holiday_calendars.{view,update}` | 2 |
+| POST | `/work-schedules/{id}/restore` | `time.schedules.archive` | 2 |
+| GET | `/work-schedule-legal-limits` | `time.schedules.view` | 2 |
+| GET | `/employments/{employment_id}/work-schedules` | `time.schedules.view` | 2 |
+| POST | `/employments/{employment_id}/work-schedules` | `time.schedules.update` | 2 |
+| GET | `/employments/{employment_id}/time-policy` | `time.schedules.view` | 2 |
+| GET | `/employments/{employment_id}/expected-days` | `time.schedules.view` | 2 |
+| GET | `/time-policies/{id}/versions` | `time.schedules.view` | 2 |
+| POST | `/shifts/{id}/restore` | `time.shifts.archive` | 2 |
+| POST | `/shift-patterns/{id}/restore` | `time.shifts.archive` | 2 |
+| POST | `/shift-patterns/{id}/apply` | `time.shift_assignments.create` | 2 |
+| GET | `/shift-planner` | `time.shift_assignments.view` | 2 |
 | POST | `/shift-assignments/bulk` | `time.shift_assignments.create` | 2 |
+| POST | `/shift-assignments/copy` | `time.shift_assignments.create` | 2 |
+| POST | `/shift-assignments/publish` | `time.shift_assignments.publish` | 2 |
+| GET | `/me/schedule` | `time.shift_assignments.view` | 2 |
+| GET | `/me/schedule/swap-candidates` | `time.shift_assignments.swap` | 2 |
+| POST | `/shift-swap-requests` | `time.shift_assignments.swap` | 2 |
+| POST | `/shift-swap-requests/{id}/accept` | `time.shift_assignments.swap` | 2 |
+| POST | `/shift-swap-requests/{id}/decline` | `time.shift_assignments.swap` | 2 |
+| POST | `/shift-swap-requests/{id}/cancel` | `time.shift_assignments.swap` | 2 |
 
 **VAC · Vacaciones**
 

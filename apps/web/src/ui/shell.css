@@ -980,3 +980,19 @@ button.portal-nav-i { background: none; border: 0; font: inherit; cursor: pointe
 .vf-path { margin: 8px 0 0; padding-left: 18px; }
 .run-detail { margin-top: 8px; }
 @media (max-width: 899px) { .vf-layout { grid-template-columns: 1fr; } .vf-cond { grid-template-columns: 1fr 1fr; } }
+
+/* TUR-4 · Planificador de turnos: paleta para arrastrar y celdas persona × día. */
+.turnos-paleta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.turno-chip { display: inline-flex; gap: 4px; align-items: center; padding: 4px 10px; border: 2px solid var(--pe-500); border-radius: 999px; background: var(--sup); font-size: 12px; cursor: grab; touch-action: none; user-select: none; min-height: 32px; }
+.turno-chip.descanso { border-style: dashed; border-color: var(--bd); }
+.turno-chip.arrastrando { opacity: .5; }
+.turno-color { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }
+.cal-eq.turnos td.dia { min-width: 56px; height: 36px; }
+.cal-eq.turnos td.dia.encima { background: var(--pe-50); outline: 2px dashed var(--pe-500); }
+.cal-eq.turnos td.dia.alerta { box-shadow: inset 0 -3px 0 var(--wa); }
+.cal-eq.turnos td.dia.feriado { background: var(--in-50); }
+.cal-eq.turnos th.fin { color: var(--tx3, var(--tx2)); }
+.cal-eq.turnos .turno { display: inline-flex; align-items: center; gap: 2px; border-width: 1px; border-style: solid; padding: 0 4px; font-size: 11px; }
+.cal-eq.turnos .turno .quitar { border: 0; background: none; padding: 0 2px; line-height: 1; cursor: pointer; color: inherit; }
+.mi-horario li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--bd2); }
+.mi-horario li.libre { color: var(--tx2); }

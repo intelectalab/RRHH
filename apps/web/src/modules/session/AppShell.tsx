@@ -58,6 +58,10 @@ const MENU: NavLink[] = [
   { href: '/tiempo/vacaciones/programacion', key: 'shell.modules_vacation_planning', group: 'time', icon: 'calendar', module: 'time_off', visible: (can) => can('time.vacation_requests.view') },
   { href: '/tiempo/vacaciones/acuerdos', key: 'shell.modules_vacation_agreements', group: 'time', icon: 'file', module: 'time_off', visible: (can) => can('time.vacation_balances.adjust') },
   { href: '/tiempo/subsidios', key: 'shell.modules_subsidies', group: 'time', icon: 'file', module: 'time_off', visible: (can) => can('time.absences.manage_subsidy') },
+  // TUR-1 a TUR-6 · Horarios, políticas de tiempo y planificador de turnos (módulo attendance).
+  { href: '/tiempo/turnos', key: 'shell.modules_shifts', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.shift_assignments.create') || can('time.shifts.create') },
+  { href: '/tiempo/horarios', key: 'shell.modules_schedules', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.schedules.create') || can('time.schedules.update') },
+  { href: '/tiempo/politicas', key: 'shell.modules_time_policies', group: 'time', icon: 'file', module: 'attendance', visible: (can) => can('time.schedules.update') },
   { href: '/tiempo/resumen-periodo', key: 'shell.modules_period_summary', group: 'time', icon: 'calendar', module: 'time_off', visible: (can) => can('time.absences.create_for_others') },
   { href: '/nomina/periodos', key: 'shell.modules_payroll_periods', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.periods.view') },
   { href: '/nomina/conceptos', key: 'shell.modules_payroll_concepts', group: 'payroll', icon: 'sliders', module: 'payroll', visible: (can) => can('payroll.concepts.view') },

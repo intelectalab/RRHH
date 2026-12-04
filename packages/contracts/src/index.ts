@@ -5768,6 +5768,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employments/{employment_id}/expected-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lo que se espera del trabajador cada día del rango (?from, ?to): turno publicado, horario con vigencia o el de su política (RN-TUR-07); tramos, minutos, descanso, feriado (RN-TUR-08) y tolerancia. Es el mismo puerto ScheduledWork que usa asistencia */
+        get: operations["getEmploymentsEmploymentIdExpectedDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employments/{employment_id}/fifth-category-summary": {
         parameters: {
             query?: never;
@@ -6085,6 +6102,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employments/{employment_id}/time-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Política de tiempo aplicable al trabajador en una fecha (?date) y el nivel del que se hereda: unidad (y sus padres), sede, empresa u organización (TUR-2) */
+        get: operations["getEmploymentsEmploymentIdTimePolicy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employments/{employment_id}/timeline": {
         parameters: {
             query?: never;
@@ -6096,6 +6130,24 @@ export interface paths {
         get: operations["getEmploymentsEmploymentIdTimeline"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employments/{employment_id}/work-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Historia de horarios del trabajador con vigencia (más reciente primero), con la exención de marcación */
+        get: operations["getEmploymentsEmploymentIdWorkSchedules"];
+        put?: never;
+        /** Asignar un horario al trabajador desde una fecha (work_schedule_id, effective_from, attendance_exempt, reason): cierra el vigente el día anterior (regla 2); 409 si ya hay un cambio en esa fecha o uno futuro */
+        post: operations["postEmploymentsEmploymentIdWorkSchedules"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9657,6 +9709,40 @@ export interface paths {
         put?: never;
         /** Activar o cambiar el reingreso con PIN en este teléfono (pin y pin_confirmation, 4 a 8 dígitos no triviales); deja la cookie HttpOnly del dispositivo. 422 si la organización lo desactivó */
         post: operations["postMeQuickUnlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mi horario (?from, ?to; por defecto dos semanas): por día, el turno publicado o el horario, tramos, descanso y feriado. Los borradores no se muestran (RN-TUR-04) */
+        get: operations["getMeSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/schedule/swap-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compañeros de mi unidad con un turno publicado distinto el día de mi turno (?shift_assignment_id), para proponer un intercambio */
+        get: operations["getMeScheduleSwapCandidates"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -17480,8 +17566,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Asignación masiva de turnos */
+        /** Asignación masiva de un turno (o descanso) a un grupo en un rango, opcionalmente solo ciertos días de la semana (weekdays). Sin confirm informa personas, días y conflictos; con confirm=true lo deja en borrador */
         post: operations["postShiftAssignmentsBulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-assignments/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copiar lo planificado de un periodo (source_from, source_to) a partir de target_from para un grupo, en borrador, con la misma vista previa (confirm) */
+        post: operations["postShiftAssignmentsCopy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-assignments/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publicar los borradores del rango (from, to) de un grupo: rigen para asistencia (RN-TUR-04) y cada trabajador recibe su aviso */
+        post: operations["postShiftAssignmentsPublish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17521,6 +17641,199 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postShiftAssignmentsIdPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-patterns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar ShiftPattern */
+        get: operations["getShiftPatterns"];
+        put?: never;
+        /** Crear ShiftPattern */
+        post: operations["postShiftPatterns"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-patterns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver ShiftPattern */
+        get: operations["getShiftPatternsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar ShiftPattern */
+        patch: operations["patchShiftPatternsId"];
+        trace?: never;
+    };
+    "/shift-patterns/{id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aplicar el patrón a un grupo en un rango (from, to, start_day, employment_ids | org_unit_id | site_id). Sin confirm informa personas, días, asignaciones y conflictos; con confirm=true lo deja en borrador. Los días con turno publicado no se tocan */
+        post: operations["postShiftPatternsIdApply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-patterns/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «archive» sobre ShiftPattern
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postShiftPatternsIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-patterns/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restaurar un patrón archivado */
+        post: operations["postShiftPatternsIdRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-planner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Planificador por personas y días (?from, ?to, ?filter[org_unit_id], ?filter[site_id], ?filter[employment_id]): turno de cada día, ausencias y vacaciones aprobadas, feriados, alertas de jornada y descanso, horas planificadas frente a la jornada y cobertura frente al mínimo de la unidad (RN-TUR-01 a RN-TUR-08) */
+        get: operations["getShiftPlanner"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-swap-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar ShiftSwapRequest */
+        get: operations["getShiftSwapRequests"];
+        put?: never;
+        /** Proponer a un compañero intercambiar mi turno publicado por el suyo del mismo día (requester_assignment_id, counterpart_assignment_id, reason); 409 si alguno ya tiene un intercambio en curso */
+        post: operations["postShiftSwapRequests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-swap-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver ShiftSwapRequest */
+        get: operations["getShiftSwapRequestsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-swap-requests/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** El compañero acepta: se validan ausencias, jornada y descanso con los turnos intercambiados y entra al flujo de aprobación «shift_swap» (WFL-2) */
+        post: operations["postShiftSwapRequestsIdAccept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-swap-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quien lo pidió retira el intercambio (también anula la aprobación en curso) */
+        post: operations["postShiftSwapRequestsIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shift-swap-requests/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** El compañero declina el intercambio (reason) */
+        post: operations["postShiftSwapRequestsIdDecline"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17577,6 +17890,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postShiftsIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shifts/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restaurar un turno archivado */
+        post: operations["postShiftsIdRestore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -19369,6 +19699,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/time-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar TimePolicy */
+        get: operations["getTimePolicies"];
+        put?: never;
+        /** Crear TimePolicy */
+        post: operations["postTimePolicies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/time-policies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver TimePolicy */
+        get: operations["getTimePoliciesId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar TimePolicy */
+        patch: operations["patchTimePoliciesId"];
+        trace?: never;
+    };
+    "/time-policies/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «archive» sobre TimePolicy
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postTimePoliciesIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/time-policies/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vigencias de la política de ese nivel, de la más reciente a la más antigua */
+        get: operations["getTimePoliciesIdVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/time-punches": {
         parameters: {
             query?: never;
@@ -21002,6 +21405,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/work-schedule-legal-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Jornada máxima diaria y semanal y descanso mínimo entre jornadas a una fecha (?as_of, ?labor_regime_code), en minutos, cada uno con su estado de validación (parámetros legales, RN-TUR-01, RN-TUR-02) */
+        get: operations["getWorkScheduleLegalLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/work-schedules": {
         parameters: {
             query?: never;
@@ -21052,6 +21472,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postWorkSchedulesIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/work-schedules/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restaurar un horario archivado */
+        post: operations["postWorkSchedulesIdRestore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -22187,8 +22624,6 @@ export interface components {
             union_id?: string;
             /** Format: date */
             valid_from?: string;
-            /** Format: date */
-            valid_to?: string;
             clauses?: {
                 [key: string]: unknown;
             };
@@ -22497,8 +22932,6 @@ export interface components {
             specialty_code?: string | null;
             /** Format: date */
             valid_from?: string;
-            /** Format: date */
-            valid_to?: string | null;
         };
         ConstructionWork: {
             /** @description Identificador opaco */
@@ -22876,7 +23309,6 @@ export interface components {
             title?: string;
             category?: string | null;
             mandatory?: boolean;
-            duration_minutes?: number;
             content?: {
                 [key: string]: unknown;
             };
@@ -23003,8 +23435,6 @@ export interface components {
             due_on?: string | null;
             overdue?: boolean;
             external_reference?: string | null;
-            /** Format: date-time */
-            accepted_at?: string | null;
             observation?: string | null;
             rectification_reason?: string | null;
             /** @description Identificador opaco */
@@ -23321,8 +23751,6 @@ export interface components {
             page_settings?: {
                 [key: string]: unknown;
             } | null;
-            /** Format: date-time */
-            published_at?: string | null;
             versions?: {
                 [key: string]: unknown;
             }[] | null;
@@ -24088,8 +24516,6 @@ export interface components {
             product_version?: string;
             version_number?: number | null;
             has_unpublished_changes?: boolean | null;
-            /** Format: date-time */
-            published_at?: string | null;
             versions?: {
                 [key: string]: unknown;
             }[] | null;
@@ -24142,8 +24568,6 @@ export interface components {
             review_on?: string | null;
             has_unpublished_changes?: boolean | null;
             review_due?: boolean | null;
-            /** Format: date-time */
-            published_at?: string | null;
             helpful_count?: number | null;
             not_helpful_count?: number | null;
             versions?: {
@@ -24928,8 +25352,6 @@ export interface components {
             /** Format: date */
             valid_from?: string | null;
             /** Format: date */
-            valid_to?: string | null;
-            /** Format: date */
             effective_from?: string | null;
             reason?: string | null;
             scheduled_change?: {
@@ -24961,7 +25383,6 @@ export interface components {
             employment_id?: string;
             /** Format: date */
             date?: string;
-            minutes?: number;
             /** @enum {string} */
             compensation?: "pay" | "time_bank";
             reason?: string;
@@ -25121,8 +25542,6 @@ export interface components {
             version_id?: string | null;
             /** Format: date */
             valid_from?: string | null;
-            /** Format: date */
-            valid_to?: string | null;
             draft?: {
                 [key: string]: unknown;
             } | null;
@@ -25576,8 +25995,6 @@ export interface components {
             seats?: number;
             /** Format: date */
             valid_from?: string;
-            /** Format: date */
-            valid_to?: string | null;
             budget?: components["schemas"]["Money"];
         };
         PpeDelivery: {
@@ -25877,8 +26294,6 @@ export interface components {
             missing_fields?: string[];
             /** Format: date */
             valid_from?: string;
-            /** Format: date */
-            valid_to?: string | null;
             validation?: {
                 [key: string]: unknown;
             } | null;
@@ -26181,8 +26596,6 @@ export interface components {
             max?: number;
             /** Format: date */
             valid_from?: string;
-            /** Format: date */
-            valid_to?: string | null;
         };
         SavedView: {
             /** @description Identificador opaco */
@@ -26377,13 +26790,27 @@ export interface components {
         Shift: {
             /** @description Identificador opaco */
             id: string;
+            code: string;
             name: string;
-            starts_at: string;
-            ends_at: string;
+            /** @enum {string} */
+            kind: "morning" | "afternoon" | "night" | "split" | "rotating" | "custom";
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            site_name?: string | null;
+            start_time: string;
+            end_time: string;
+            second_start_time?: string | null;
+            second_end_time?: string | null;
             crosses_midnight: boolean;
+            break_minutes: number;
+            duration_minutes: number;
+            generates_night_hours: boolean;
             color?: string | null;
             /** @enum {string} */
             status: "active" | "archived";
+            /** Format: date-time */
+            archived_at?: string | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -26394,12 +26821,32 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
-            /** @description Identificador opaco */
-            shift_id: string;
             /** Format: date */
             date: string;
+            /** @description Identificador opaco */
+            shift_id?: string | null;
+            shift_name?: string | null;
+            shift_code?: string | null;
+            color?: string | null;
+            start_time?: string | null;
+            end_time?: string | null;
+            segments: {
+                [key: string]: unknown;
+            }[];
+            minutes: number;
+            is_rest_day: boolean;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            /** @description Identificador opaco */
+            shift_pattern_id?: string | null;
             /** @enum {string} */
-            status: "draft" | "published" | "swapped" | "cancelled";
+            status: "planned" | "published" | "changed" | "cancelled";
+            notes?: string | null;
+            /** Format: date-time */
+            published_at?: string | null;
+            /** Format: date-time */
+            changed_at?: string | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -26408,17 +26855,95 @@ export interface components {
         ShiftAssignmentInput: {
             /** @description Identificador opaco */
             employment_id?: string;
-            /** @description Identificador opaco */
-            shift_id?: string;
             /** Format: date */
             date?: string;
+            /** @description Identificador opaco */
+            shift_id?: string | null;
+            color?: string | null;
+            start_time?: string | null;
+            end_time?: string | null;
+            is_rest_day?: boolean;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            /** @description Identificador opaco */
+            shift_pattern_id?: string | null;
+            notes?: string | null;
         };
         ShiftInput: {
+            code?: string;
             name?: string;
-            starts_at?: string;
-            ends_at?: string;
-            crosses_midnight?: boolean;
+            /** @enum {string} */
+            kind?: "morning" | "afternoon" | "night" | "split" | "rotating" | "custom";
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            start_time?: string;
+            end_time?: string;
+            second_start_time?: string | null;
+            second_end_time?: string | null;
+            break_minutes?: number;
+            generates_night_hours?: boolean;
             color?: string | null;
+        };
+        ShiftPattern: {
+            /** @description Identificador opaco */
+            id: string;
+            code: string;
+            name: string;
+            cycle_length: number;
+            days: {
+                [key: string]: unknown;
+            }[];
+            /** @enum {string} */
+            status: "active" | "archived";
+            allowed_actions: string[];
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        ShiftPatternInput: {
+            code?: string;
+            name?: string;
+        };
+        ShiftSwapRequest: {
+            /** @description Identificador opaco */
+            id: string;
+            /** @description Identificador opaco */
+            requester_employment_id: string;
+            requester_name?: string | null;
+            /** @description Identificador opaco */
+            counterpart_employment_id: string;
+            counterpart_name?: string | null;
+            /** @description Identificador opaco */
+            requester_assignment_id: string;
+            /** @description Identificador opaco */
+            counterpart_assignment_id?: string | null;
+            /** Format: date */
+            date?: string | null;
+            requester_shift?: {
+                [key: string]: unknown;
+            } | null;
+            counterpart_shift?: {
+                [key: string]: unknown;
+            } | null;
+            /** @enum {string} */
+            status: "pending" | "accepted" | "approved" | "rejected" | "cancelled";
+            reason?: string | null;
+            /** Format: date-time */
+            accepted_at?: string | null;
+            /** Format: date-time */
+            decided_at?: string | null;
+            decision_reason?: string | null;
+            /** @description Identificador opaco */
+            approval_request_id?: string | null;
+            approval?: {
+                [key: string]: unknown;
+            } | null;
+            allowed_actions: string[];
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
         };
         SignatureRequest: {
             /** @description Identificador opaco */
@@ -26589,9 +27114,6 @@ export interface components {
             term_start?: string;
             /** Format: date */
             term_end?: string;
-            minutes?: {
-                [key: string]: unknown;
-            };
         };
         SstCommitteeMeeting: {
             /** @description Identificador opaco */
@@ -27279,7 +27801,6 @@ export interface components {
             employment_id?: string | null;
             /** @description Identificador opaco */
             requester_user_id?: string;
-            requester_name?: string | null;
             subject?: string;
             description?: string | null;
             /** @enum {string} */
@@ -27329,9 +27850,83 @@ export interface components {
             employment_id?: string;
             /** Format: date */
             date?: string;
-            minutes?: number;
             /** @enum {string} */
             kind?: "credit" | "debit" | "expiry" | "adjustment";
+        };
+        TimePolicy: {
+            /** @description Identificador opaco */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            scope_level: "organization" | "legal_entity" | "site" | "org_unit";
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            legal_entity_name?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            site_name?: string | null;
+            /** @description Identificador opaco */
+            org_unit_id?: string | null;
+            org_unit_name?: string | null;
+            tolerance_minutes?: number | null;
+            rounding_minutes?: number | null;
+            overtime_requires_approval: boolean;
+            /** @enum {string} */
+            overtime_compensation: "pay" | "time_bank" | "choice";
+            time_bank_expiry_days?: number | null;
+            night_start?: string | null;
+            night_end?: string | null;
+            min_overtime_minutes?: number | null;
+            allowed_punch_methods?: string[] | null;
+            require_geofence: boolean;
+            require_selfie: boolean;
+            offline_allowed: boolean;
+            /** @description Identificador opaco */
+            work_schedule_id?: string | null;
+            work_schedule_name?: string | null;
+            /** @enum {string} */
+            limits_mode: "warn" | "block";
+            min_coverage?: number | null;
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_to?: string | null;
+            /** @enum {string} */
+            status: "active" | "archived";
+            resolved_from?: string | null;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        TimePolicyInput: {
+            name?: string;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            /** @description Identificador opaco */
+            org_unit_id?: string | null;
+            tolerance_minutes?: number | null;
+            rounding_minutes?: number | null;
+            overtime_requires_approval?: boolean;
+            /** @enum {string} */
+            overtime_compensation?: "pay" | "time_bank" | "choice";
+            time_bank_expiry_days?: number | null;
+            night_start?: string | null;
+            night_end?: string | null;
+            min_overtime_minutes?: number | null;
+            allowed_punch_methods?: string[] | null;
+            require_geofence?: boolean;
+            require_selfie?: boolean;
+            offline_allowed?: boolean;
+            /** @description Identificador opaco */
+            work_schedule_id?: string | null;
+            /** @enum {string} */
+            limits_mode?: "warn" | "block";
+            min_coverage?: number | null;
+            /** Format: date */
+            valid_from?: string;
         };
         TimePunch: {
             /** @description Identificador opaco */
@@ -27504,8 +28099,6 @@ export interface components {
             employment_id?: string;
             /** Format: date */
             valid_from?: string;
-            /** Format: date */
-            valid_to?: string | null;
             role?: string | null;
         };
         User: {
@@ -27770,8 +28363,6 @@ export interface components {
                 [key: string]: unknown;
             };
             /** Format: date-time */
-            published_at?: string | null;
-            /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
@@ -27943,25 +28534,48 @@ export interface components {
         WorkSchedule: {
             /** @description Identificador opaco */
             id: string;
+            code: string;
             name: string;
-            weekly_hours: number;
-            days: {
-                [key: string]: unknown;
-            };
+            /** @enum {string} */
+            kind: "fixed" | "flexible" | "rotating" | "shift_based" | "atypical";
+            weekly_hours: string;
             tolerance_minutes: number;
             break_minutes: number;
+            break_is_paid: boolean;
+            flex_window_minutes?: number | null;
+            /** @description Identificador opaco */
+            holiday_calendar_id?: string | null;
+            is_night: boolean;
+            cycle_days?: number | null;
+            days: {
+                [key: string]: unknown;
+            }[];
+            working_days?: number | null;
             /** @enum {string} */
             status: "active" | "archived";
+            /** Format: date-time */
+            archived_at?: string | null;
+            in_use?: boolean | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         WorkScheduleInput: {
+            code?: string;
             name?: string;
-            weekly_hours?: number;
+            /** @enum {string} */
+            kind?: "fixed" | "flexible" | "rotating" | "shift_based" | "atypical";
+            weekly_hours?: string;
             tolerance_minutes?: number;
             break_minutes?: number;
+            break_is_paid?: boolean;
+            flex_window_minutes?: number | null;
+            /** @description Identificador opaco */
+            holiday_calendar_id?: string | null;
+            is_night?: boolean;
+            cycle_days?: number | null;
         };
         Workflow: {
             /** @description Identificador opaco */
@@ -42519,6 +43133,37 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getEmploymentsEmploymentIdExpectedDays: {
+        parameters: {
+            query: {
+                /** @description Desde (AAAA-MM-DD) */
+                from: string;
+                /** @description Hasta (AAAA-MM-DD; máximo 93 días) */
+                to: string;
+            };
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getEmploymentsEmploymentIdFifthCategorySummary: {
         parameters: {
             query: {
@@ -43368,6 +44013,35 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getEmploymentsEmploymentIdTimePolicy: {
+        parameters: {
+            query?: {
+                /** @description Fecha (AAAA-MM-DD); por defecto hoy */
+                date?: string;
+            };
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getEmploymentsEmploymentIdTimeline: {
         parameters: {
             query?: never;
@@ -43391,6 +44065,67 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getEmploymentsEmploymentIdWorkSchedules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postEmploymentsEmploymentIdWorkSchedules: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getEmploymentsId: {
@@ -51788,6 +52523,60 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMeSchedule: {
+        parameters: {
+            query?: {
+                /** @description Desde (AAAA-MM-DD); por defecto el lunes de esta semana */
+                from?: string;
+                /** @description Hasta (AAAA-MM-DD; máximo 93 días) */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getMeScheduleSwapCandidates: {
+        parameters: {
+            query: {
+                /** @description Mi turno publicado (uuid) */
+                shift_assignment_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getMeSessions: {
@@ -70069,6 +70858,70 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    postShiftAssignmentsCopy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postShiftAssignmentsPublish: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getShiftAssignmentsId: {
         parameters: {
             query?: {
@@ -70196,6 +71049,508 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getShiftPatterns: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftPattern"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postShiftPatterns: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftPatternInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftPattern"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getShiftPatternsId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftPattern"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchShiftPatternsId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versión del registro (ETag) para control de concurrencia. */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftPatternInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftPattern"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postShiftPatternsIdApply: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postShiftPatternsIdArchive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftPattern"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postShiftPatternsIdRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getShiftPlanner: {
+        parameters: {
+            query: {
+                /** @description Desde (AAAA-MM-DD) */
+                from: string;
+                /** @description Hasta (AAAA-MM-DD; máximo 93 días) */
+                to: string;
+                /** @description Unidad (incluye sus unidades hijas) */
+                "filter[org_unit_id]"?: string;
+                /** @description Sede */
+                "filter[site_id]"?: string;
+                /** @description Relación laboral */
+                "filter[employment_id]"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getShiftSwapRequests: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftSwapRequest"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postShiftSwapRequests: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getShiftSwapRequestsId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftSwapRequest"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postShiftSwapRequestsIdAccept: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postShiftSwapRequestsIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postShiftSwapRequestsIdDecline: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getShifts: {
@@ -70378,6 +71733,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postShiftsIdRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getSignatureRequests: {
@@ -75028,6 +76419,213 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getTimePolicies: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TimePolicy"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postTimePolicies: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimePolicyInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TimePolicy"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTimePoliciesId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TimePolicy"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchTimePoliciesId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versión del registro (ETag) para control de concurrencia. */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimePolicyInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TimePolicy"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postTimePoliciesIdArchive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TimePolicy"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getTimePoliciesIdVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getTimePunches: {
         parameters: {
             query?: {
@@ -79026,6 +80624,34 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getWorkScheduleLegalLimits: {
+        parameters: {
+            query?: {
+                /** @description Fecha (AAAA-MM-DD); por defecto hoy */
+                as_of?: string;
+                /** @description Régimen laboral */
+                labor_regime_code?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getWorkSchedules: {
         parameters: {
             query?: {
@@ -79206,6 +80832,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postWorkSchedulesIdRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getWorkflowRuns: {

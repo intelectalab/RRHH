@@ -36,9 +36,9 @@
     }
   ],
   "totales": {
-    "parametros": 192,
+    "parametros": 194,
     "verificados": 134,
-    "sin_verificar": 58
+    "sin_verificar": 60
   },
   "parametros": [
     {
@@ -1023,6 +1023,36 @@
       "verificado": false,
       "base_legal": "DS 007-2002-TR",
       "nota": "No consta en la investigación."
+    },
+    {
+      "codigo": "jornada_maxima_diaria_horas",
+      "nombre": "Jornada máxima diaria",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "hours",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 007-2002-TR",
+      "nota": "TUR-1 · RN-TUR-01 · No consta en la investigación; por validar."
+    },
+    {
+      "codigo": "descanso_minimo_entre_jornadas_horas",
+      "nombre": "Descanso mínimo entre el fin de una jornada y el inicio de la siguiente",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "hours",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 007-2002-TR",
+      "nota": "TUR-4 · RN-TUR-02 · No consta en la investigación; por validar."
     },
     {
       "codigo": "periodo_prueba_meses",

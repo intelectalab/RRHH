@@ -16,6 +16,7 @@ use App\Modules\Organization\OrganizationServiceProvider;
 use App\Modules\Payroll\PayrollServiceProvider;
 use App\Modules\Platform\PlatformServiceProvider;
 use App\Modules\Reports\ReportsServiceProvider;
+use App\Modules\Scheduling\SchedulingServiceProvider;
 use App\Modules\SelfService\SelfServiceServiceProvider;
 use App\Modules\Settings\SettingsServiceProvider;
 use App\Modules\Vacations\VacationsServiceProvider;
@@ -44,4 +45,5 @@ return [
     AiServiceProvider::class,
     DocumentsServiceProvider::class,
     PayrollServiceProvider::class,
+    SchedulingServiceProvider::class,
 ];

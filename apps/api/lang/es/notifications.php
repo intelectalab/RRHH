@@ -154,6 +154,22 @@ return [
             'in_app' => ['subject' => 'Tu {certificate} no se emitió', 'body' => 'Recursos Humanos no emitió tu {certificate}: {reason}'],
             'email' => ['subject' => 'Tu {certificate} no se emitió', 'body' => "Hola {name}:\n\nEn {organization}, Recursos Humanos no emitió tu {certificate}: {reason}\n\nRevisa tus solicitudes aquí: {link}"],
         ],
+        'shifts.published' => [
+            'in_app' => ['subject' => 'Tu horario del {from} al {to} está publicado', 'body' => 'Ya puedes ver tus turnos del {from} al {to} ({days} días).'],
+            'email' => ['subject' => 'Tu horario del {from} al {to} está publicado', 'body' => "Hola {name}:\n\nEn {organization} se publicaron tus turnos del {from} al {to} ({days} días).\n\nRevísalos aquí: {link}"],
+        ],
+        'shifts.changed' => [
+            'in_app' => ['subject' => 'Cambió tu turno del {date}', 'body' => 'Tu turno del {date} ahora es: {shift}. {reason}'],
+            'email' => ['subject' => 'Cambió tu turno del {date}', 'body' => "Hola {name}:\n\nEn {organization} cambió tu turno del {date}. Ahora es: {shift}. {reason}\n\nRevisa tu horario aquí: {link}"],
+        ],
+        'shifts.swap_requested' => [
+            'in_app' => ['subject' => '{employee} te propone cambiar el turno del {date}', 'body' => '{employee} quiere intercambiar contigo el turno del {date}. Acéptalo o declínalo desde tu horario.'],
+            'email' => ['subject' => '{employee} te propone cambiar el turno del {date}', 'body' => "Hola {name}:\n\nEn {organization}, {employee} te propone intercambiar el turno del {date}.\n\nRespóndele aquí: {link}"],
+        ],
+        'shifts.swap_decided' => [
+            'in_app' => ['subject' => 'Intercambio de turno del {date}: {outcome}', 'body' => 'El intercambio de turno del {date} fue {outcome}.'],
+            'email' => ['subject' => 'Intercambio de turno del {date}: {outcome}', 'body' => "Hola {name}:\n\nEn {organization}, el intercambio de turno del {date} fue {outcome}.\n\nRevisa tu horario aquí: {link}"],
+        ],
         'vacations.accumulation' => [
             'in_app' => ['subject' => 'Vacaciones acumuladas de {employee}', 'body' => '{explanation}'],
             'email' => ['subject' => 'Vacaciones acumuladas de {employee}', 'body' => "Hola {name}:\n\nEn {organization}, {employee} tiene vacaciones por gozar: {explanation}\n\nRevísalo aquí: {link}"],
@@ -231,6 +247,7 @@ return [
         'job_requisition' => 'requerimiento de personal',
         'position_request' => 'nueva posición',
         'compensation_change' => 'cambio de compensación',
+        'shift_swap' => 'intercambio de turno',
         'certificate_request' => 'constancia',
         'other' => 'trámite',
     ],

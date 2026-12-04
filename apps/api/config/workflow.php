@@ -18,5 +18,7 @@ return [
         'certificate_request' => ['bulk_safe' => true],
         // PER-8 · Aprobación del periodo de planilla (nunca en masa: se revisa el resumen y las anomalías).
         'payroll_period' => ['bulk_safe' => false],
+        // TUR-6 · Intercambio de turnos entre compañeros (lo aprueba el jefe tras aceptar el compañero).
+        'shift_swap' => ['bulk_safe' => true],
     ],
 ];

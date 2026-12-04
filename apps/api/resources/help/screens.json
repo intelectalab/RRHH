@@ -382,6 +382,32 @@
     "portal.external_income": {
       "module": "payroll",
       "permissions": []
+    },
+    "time.shifts": {
+      "module": "attendance",
+      "permissions": [
+        "time.shift_assignments.create",
+        "time.shifts.create"
+      ]
+    },
+    "time.schedules": {
+      "module": "attendance",
+      "permissions": [
+        "time.schedules.create",
+        "time.schedules.update"
+      ]
+    },
+    "time.time_policies": {
+      "module": "attendance",
+      "permissions": [
+        "time.schedules.update"
+      ]
+    },
+    "portal.schedule": {
+      "module": "attendance",
+      "permissions": [
+        "time.shift_assignments.view"
+      ]
     }
   }
 }

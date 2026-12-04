@@ -154,6 +154,22 @@ return [
             'in_app' => ['subject' => 'Your {certificate} was not issued', 'body' => 'Human Resources did not issue your {certificate}: {reason}'],
             'email' => ['subject' => 'Your {certificate} was not issued', 'body' => "Hi {name}:\n\nAt {organization}, Human Resources did not issue your {certificate}: {reason}\n\nCheck your requests here: {link}"],
         ],
+        'shifts.published' => [
+            'in_app' => ['subject' => 'Your schedule from {from} to {to} is published', 'body' => 'Your shifts from {from} to {to} ({days} days) are now available.'],
+            'email' => ['subject' => 'Your schedule from {from} to {to} is published', 'body' => "Hello {name}:\n\nAt {organization}, your shifts from {from} to {to} ({days} days) were published.\n\nReview them here: {link}"],
+        ],
+        'shifts.changed' => [
+            'in_app' => ['subject' => 'Your shift on {date} changed', 'body' => 'Your shift on {date} is now: {shift}. {reason}'],
+            'email' => ['subject' => 'Your shift on {date} changed', 'body' => "Hello {name}:\n\nAt {organization}, your shift on {date} changed. It is now: {shift}. {reason}\n\nReview your schedule here: {link}"],
+        ],
+        'shifts.swap_requested' => [
+            'in_app' => ['subject' => '{employee} proposes swapping your shift on {date}', 'body' => '{employee} wants to swap shifts with you on {date}. Accept or decline it from your schedule.'],
+            'email' => ['subject' => '{employee} proposes swapping your shift on {date}', 'body' => "Hello {name}:\n\nAt {organization}, {employee} proposes swapping shifts with you on {date}.\n\nRespond here: {link}"],
+        ],
+        'shifts.swap_decided' => [
+            'in_app' => ['subject' => 'Shift swap on {date}: {outcome}', 'body' => 'The shift swap on {date} was {outcome}.'],
+            'email' => ['subject' => 'Shift swap on {date}: {outcome}', 'body' => "Hello {name}:\n\nAt {organization}, the shift swap on {date} was {outcome}.\n\nReview your schedule here: {link}"],
+        ],
         'vacations.accumulation' => [
             'in_app' => ['subject' => '{employee} has accumulated vacation', 'body' => '{explanation}'],
             'email' => ['subject' => '{employee} has accumulated vacation', 'body' => "Hello {name}:\n\nAt {organization}, {employee} has vacation to take: {explanation}\n\nReview it here: {link}"],
@@ -231,6 +247,7 @@ return [
         'job_requisition' => 'job requisition',
         'position_request' => 'new position',
         'compensation_change' => 'compensation change',
+        'shift_swap' => 'shift swap',
         'certificate_request' => 'certificate',
         'other' => 'request',
     ],

@@ -301,6 +301,10 @@ final class CrossTenantHarness
         '/document-templates/{id}/generate' => DocumentTemplate::class,
         // COL-5: historia y movimientos de la asignación de una relación laboral de A.
         '/employments/{employment_id}/assignments' => Employment::class,
+        // TUR-1 · TUR-2: horario con vigencia, política aplicable y días esperados de una relación de A.
+        '/employments/{employment_id}/work-schedules' => Employment::class,
+        '/employments/{employment_id}/time-policy' => Employment::class,
+        '/employments/{employment_id}/expected-days' => Employment::class,
         '/employments/{employment_id}/assignments/{id}' => Employment::class,
         // HIS-2 · HIS-4: movimientos de personal de una relación de A (programados, en aprobación) y sus acciones.
         '/employments/{employment_id}/personnel-actions' => PersonnelAction::class,
