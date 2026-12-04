@@ -6,6 +6,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi', key: 'portal.nav_home', icon: 'home', exact: true, permission: null, module: 'core' },
   { href: '/tiempo/vacaciones', key: 'portal.nav_vacations', icon: 'calendar', exact: false, permission: 'time.vacation_requests.view', module: 'time_off' },
   { href: '/tiempo/ausencias', key: 'portal.nav_absences', icon: 'file', exact: false, permission: 'time.absences.view', module: 'time_off' },
+  // ASI-2 · ASI-4: marcar asistencia desde la web, QR y PIN del kiosko.
+  { href: '/mi/asistencia', key: 'portal.nav_attendance', icon: 'checkSquare', exact: true, permission: 'time.punches.create', module: 'attendance' },
   // ESS-3 · ESS-4 · ESS-5: documentos y trámites (constancias y solicitudes a RRHH).
   { href: '/mi/documentos', key: 'portal.nav_documents', icon: 'file', exact: true, permission: 'documents.documents.view', module: 'core' },
   // BOL-2 · BOL-3: mis boletas de pago.

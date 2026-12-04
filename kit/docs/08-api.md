@@ -851,10 +851,25 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/punch-devices` | `time.devices.{view,create}` | 2 |
 | GET, PATCH | `/punch-devices/{id}` | `time.devices.{view,update}` | 2 |
 | POST | `/punch-devices/{id}/{disable,enable}` | `time.devices.{disable,enable}` | 2 |
+| GET, POST | `/attendance-networks` | `time.devices.{view,create}` | 2 |
+| GET, PATCH | `/attendance-networks/{id}` | `time.devices.{view,update}` | 2 |
 | GET, POST | `/geofences` | `time.geofences.{view,create}` | 2 |
 | GET, PATCH | `/geofences/{id}` | `time.geofences.{view,update}` | 2 |
 | POST | `/geofences/{id}/archive` | `time.geofences.archive` | 2 |
 | POST | `/time-punches/batch` | `time.punches.create` | 2 |
+| POST | `/time-punches/{id}/correct` | `time.attendance_corrections.approve` | 2 |
+| GET | `/me/attendance/today` | `time.punches.view` | 2 |
+| GET | `/me/attendance/qr` | `time.punches.create` | 2 |
+| PUT | `/me/attendance/pin` | `time.punches.create` | 2 |
+| POST | `/punch-devices/{id}/rotate-token` | `time.devices.update` | 2 |
+| GET | `/punch-devices/{id}/user-maps` | `time.devices.view` | 2 |
+| POST | `/punch-devices/{id}/user-maps` | `time.devices.update` | 2 |
+| POST | `/punch-devices/{id}/punch-file` | `time.devices.update` | 2 |
+| GET | `/attendance-unmatched-punches` | `time.devices.view` | 2 |
+| POST | `/attendance-unmatched-punches/{id}/resolve` | `time.attendance_corrections.approve` | 2 |
+| POST | `/attendance-unmatched-punches/{id}/discard` | `time.attendance_corrections.approve` | 2 |
+| GET | `/kiosk/{device_id}` | público | 2 |
+| POST | `/kiosk/{device_id}/punches` | público | 2 |
 | POST | `/attendance-periods/{period}/close` | `time.attendance_days.close` | 2 |
 
 **TUR · Horarios y turnos**
@@ -971,6 +986,12 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 |---|---|---|---|
 | GET | `/payroll-obligations` | `payroll.periods.view` | 2 |
 | PUT | `/payroll-obligations/{code}/responsible` | `payroll.payroll_groups.update` | 2 |
+
+**INT · Integraciones**
+
+| Método | Ruta | Permiso | Fase |
+|---|---|---|---|
+| POST | `/integrations/biometric/{device_id}/punches` | público | 2 |
 
 ### Fase 3 · Nómina Perú
 
@@ -1622,7 +1643,6 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, PATCH | `/integrations/{id}` | `integrations.connections.{view,update}` | 9 |
 | POST | `/integrations/{id}/{test,disconnect,sync}` | `integrations.connections.{test,disconnect,sync}` | 9 |
 | GET | `/integrations/health` | `integrations.connections.view` | 9 |
-| POST | `/integrations/biometric/{device_id}/punches` | `integrations.biometric.push` | 9 |
 
 **WHA · WhatsApp**
 

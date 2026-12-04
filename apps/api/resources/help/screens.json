@@ -382,6 +382,24 @@
     "portal.external_income": {
       "module": "payroll",
       "permissions": []
+    },
+    "time.punches": {
+      "module": "attendance",
+      "permissions": [
+        "time.punches.view"
+      ]
+    },
+    "time.punch_devices": {
+      "module": "attendance",
+      "permissions": [
+        "time.devices.view"
+      ]
+    },
+    "portal.attendance": {
+      "module": "attendance",
+      "permissions": [
+        "time.punches.create"
+      ]
     }
   }
 }

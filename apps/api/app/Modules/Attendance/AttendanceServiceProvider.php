@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Modules\Attendance;
+
+use App\Modules\Attendance\Application\EmploymentClock;
+use App\Modules\Attendance\Infrastructure\Imports\AttendancePunchesImporter;
+use App\Shared\Imports\ImportRegistry;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Módulo ASI · Asistencia y marcación (kit/docs/modulos/M-ASI.md). Módulo comercial attendance.
+ * Marcaciones inalterables (ASI-1), marcación web (ASI-2), kiosko con QR y PIN (ASI-4), sincronización sin
+ * conexión (ASI-6), conectores de relojes (ASI-7) e importación (ASI-11).
+ */
+final class AttendanceServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->scoped(EmploymentClock::class);
+    }
+
+    public function boot(): void
+    {
+        // ASI-11 · Marcaciones importables con el motor de IMP-1.
+        $this->app->make(ImportRegistry::class)->register($this->app->make(AttendancePunchesImporter::class));
+        $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
+    }
+}

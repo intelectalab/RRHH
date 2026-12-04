@@ -4,7 +4,18 @@
 @attendance_devices soft lock | Dispositivos de marcación: reloj biométrico, kiosko, tableta, estación QR o conector por API (E-07).
   code ; name ; kind enum(biometric_clock,kiosk,tablet,mobile,qr_station,api)! ; site_id ?-> sites
   integration_id ?-> integrations ; serial_number ; device_token_hash ; timezone ; status enum(active,inactive,lost)=active
-  last_sync_at ; uniq code
+  last_sync_at ; connector enum(generic_csv,zk_attlog,api_json)=api_json ; token_rotated_at ; uniq code
+@attendance_allowed_networks soft | Redes desde las que se acepta la marcación web (ASI-2): por empresa o sede; fuera de ellas la marca queda observada.
+  legal_entity_id ?-> legal_entities ; site_id ?-> sites ; name ; cidr text! ; is_active bool=t
+@attendance_pins lock | PIN personal para marcar en el kiosko (ASI-4): guardado con hash; se bloquea tras intentos fallidos (parámetros asistencia.pin_intentos_maximos y asistencia.pin_bloqueo_minutos).
+  employment_id -> employments ; pin_hash text! ; failed_attempts smallint=0 ; locked_until ts ; set_at ts=now ; uniq employment_id
+@attendance_device_user_maps lock | Mapeo del identificador de un reloj biométrico a la relación laboral (ASI-7).
+  attendance_device_id -> attendance_devices ; device_user_id text! ; employment_id -> employments
+  uniq attendance_device_id, device_user_id
+@attendance_unmatched_punches lock | Bandeja de marcas de reloj o archivo con identificador sin mapear (ASI-7): se resuelven asignando la relación laboral o se descartan.
+  attendance_device_id ?-> attendance_devices ; device_user_id text! ; punched_at ts! ; kind ; source enum(api,file,import)!
+  raw_payload j ; client_id ; status enum(pending,resolved,discarded)=pending ; resolved_employment_id ?-> employments
+  resolved_punch_id ?-> attendance_punches ; resolved_by_user_id ?-> users ; resolved_at ; idx attendance_device_id, status
 @attendance_geofences soft | Geocercas válidas para marcar desde la app.
   site_id ?-> sites ; name ; latitude numeric(9,6)! ; longitude numeric(9,6)! ; radius_m integer! ; is_active bool=t
 @attendance_sync_batches | Lotes sincronizados por dispositivos o app en modo sin conexión; evita duplicar marcaciones.
@@ -19,6 +30,7 @@
   registered_by_user_id ?-> users ; is_offline ; device_recorded_at ts ; sync_batch_id ?-> attendance_sync_batches ; client_id ; source_hash
   entry_type enum(original,correction,annulment)=original ; corrects_punch_id ?-> attendance_punches ; correction_reason
   correction_request_id ?-> attendance_correction_requests ; ip inet
+  observations text[] ; is_duplicate bool=f ; source_ref
   check entry_type = 'original' OR (corrects_punch_id IS NOT NULL AND correction_reason IS NOT NULL)
   idx employment_id, punched_at ; raw UNIQUE (tenant_id, client_id)
 @attendance_correction_requests lock | Solicitud de corrección de marcación; al aprobarse genera una marcación nueva, nunca modifica la original.
