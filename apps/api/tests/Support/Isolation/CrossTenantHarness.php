@@ -48,6 +48,8 @@ use App\Modules\Organization\Infrastructure\Models\OrgUnitType;
 use App\Modules\Organization\Infrastructure\Models\Position;
 use App\Modules\Organization\Infrastructure\Models\PositionRequest;
 use App\Modules\Payroll\Infrastructure\Models\AccountingAccount;
+use App\Modules\Payroll\Infrastructure\Models\AccountingExport;
+use App\Modules\Payroll\Infrastructure\Models\AccountingExportTemplate;
 use App\Modules\Payroll\Infrastructure\Models\BankFileTemplate;
 use App\Modules\Payroll\Infrastructure\Models\CtsDeposit;
 use App\Modules\Payroll\Infrastructure\Models\FifthCategoryLedgerEntry;
@@ -59,6 +61,7 @@ use App\Modules\Payroll\Infrastructure\Models\PayrollRunLine;
 use App\Modules\Payroll\Infrastructure\Models\PayrollVarianceThreshold;
 use App\Modules\Payroll\Infrastructure\Models\Payslip;
 use App\Modules\Payroll\Infrastructure\Models\ProfitSharingDistribution;
+use App\Modules\Payroll\Infrastructure\Models\SalaryAdvance;
 use App\Modules\Payroll\Infrastructure\Models\Settlement;
 use App\Modules\Payroll\Infrastructure\Models\StatutoryFiling;
 use App\Modules\Payroll\Infrastructure\Models\WithholdingCertificate;
@@ -325,6 +328,10 @@ final class CrossTenantHarness
         '/settlements/{id}/documents' => Settlement::class,
         '/settlements/{id}/deliver-documents' => Settlement::class,
         '/settlements/{id}/void' => Settlement::class,
+        // PRV-3 · Formato y archivo de exportación contable de A; PRE-2 · saldo de una relación de A.
+        '/accounting-export-templates/{id}' => AccountingExportTemplate::class,
+        '/accounting-exports/{id}/download' => AccountingExport::class,
+        '/employments/{employment_id}/advance-balance' => SalaryAdvance::class,
         // IAR-2 · IAR-11: la bitácora de IA de A y la valoración de una respuesta de A.
         'AiUsageLog' => AiInteraction::class,
         '/ai/help-assistant/answers/{id}/feedback' => AiInteraction::class,

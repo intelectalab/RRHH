@@ -2,7 +2,7 @@
 
 Lista de trabajo para el especialista laboral (decisiones D-15 y D-36). Se genera con `kit/tools/esquema/gen_pendientes.py` desde `database/catalogos/parametros_legales_pe.json`; no se edita a mano.
 
-Hay **55 parámetros sin valor verificado**; **48** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
+Hay **59 parámetros sin valor verificado**; **52** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
 
 Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y la norma oficial (no una fuente secundaria). Luego se carga en `catalogos.py` con `verified=True` y se regenera.
 
@@ -33,11 +33,14 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `licencia_paternidad_dias` | Licencia por paternidad (días naturales consecutivos) | Todos | days | Ley 29409 y Ley 30807 | Sí | Por confirmar la duración vigente y los supuestos con más días. | |
 | `licencia_paternidad_dias_complicaciones` | Licencia por paternidad: duración por enfermedad grave, discapacidad del hijo o complicaciones de la madre | Todos | days | Ley 29409 modificada por Ley 30807 | Sí | Duración total (no se suma a la general); por confirmar. | |
 | `licencia_paternidad_dias_prematuro_multiple` | Licencia por paternidad: duración por parto prematuro o múltiple | Todos | days | Ley 29409 modificada por Ley 30807 | Sí | Duración total (no se suma a la general); por confirmar. | |
-| `liquidacion_plazo_pago_horas` | Plazo de pago de la liquidación | Todos | hours | DS 001-97-TR | Sí | Las 48 horas no fueron verificadas. | |
+| `liquidacion_descuento_tope_pct` | Tope de descuentos de préstamos y adelantos en la liquidación | Todos | percent | DS 001-97-TR · DL 650 | Sí | LIQ-1 · RN-LIQ-05 · Porcentaje del neto de la liquidación que pueden absorber los saldos de préstamos y adelantos (el remanente se documenta); por confirmar. Sin valor, el descuento llega como máximo al neto y se advierte. | |
+| `liquidacion_plazo_pago_horas` | Plazo de pago de la liquidación | Todos | hours | DS 001-97-TR | Sí | Las 48 horas no fueron verificadas. LIQ-3 · Mientras no tenga valor (o la organización no fije el suyo) la liquidación no muestra plazo y lo advierte. | |
 | `mype_recontratacion_meses` | Meses sin recontratación para aplicar el régimen especial a un extrabajador | Todos | months | Ley 32353 | Sí | Por confirmar con el TUO vigente. | |
 | `mype_sis_aporte` | Aporte al SIS de la microempresa | Microempresa | amount | DS 013-2013-PRODUCE | Sí | Lo fija el SIS; por confirmar. | |
 | `nocturnidad_sobretasa_pct` | Sobretasa por trabajo nocturno | Todos | percent | DS 007-2002-TR | Sí | No consta en la investigación. | |
 | `periodo_prueba_meses` | Periodo de prueba por tipo de puesto | Todos | scale | DS 003-97-TR | Sí | No verificado. | |
+| `plame_vencimiento_dia_habil` | PLAME: día hábil de vencimiento del mes siguiente | Todos | business_days | Cronograma de obligaciones mensuales SUNAT | Sí | Depende del último dígito del RUC según el cronograma anual de SUNAT; por cargar. | |
+| `planilla_descuento_tope_pct` | Tope de descuentos de préstamos y adelantos sobre el neto del periodo | Todos | percent | DS 001-97-TR · Ley 9463 (descuentos autorizados) | Sí | PRE-3 · RN-PRE-03 · RN-PRE-04 · Porcentaje máximo del neto del periodo que pueden absorber las cuotas de préstamos y los adelantos; lo que excede se reprograma. Por validar con el asesor legal. Sin valor, el descuento llega como máximo al neto y se advierte. | |
 | `planilla_semanal_criterio_mes` | Criterio para asignar una semana de pago al mes tributario | Todos | text | R.S. 183-2011/SUNAT | Sí | fecha_pago, fin_periodo o dividir; por confirmar. | |
 | `quinta_devuelve_exceso` | El empleador devuelve el exceso de retención de quinta en la regularización o el cese | Todos | count | Reglamento LIR art. 40 y 45 | Sí | Por confirmar el procedimiento y si se devuelve en la boleta o se informa a SUNAT. | |
 | `quinta_fraccionamiento_semanal` | Fraccionamiento de la retención en pagos semanales o quincenales | Todos | text | Reglamento LIR art. 40 | Sí | proporcional o ultimo_pago; por confirmar. | |
@@ -53,6 +56,7 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `sunafil_pas_informe_final_dias_habiles` | Procedimiento sancionador: descargos al informe final | Todos | business_days | DS 019-2006-TR | Sí | Por confirmar. | |
 | `treg_baja_dias` | T-Registro: baja | Todos | days | DS 018-2007-TR art. 4-A | Sí | SUNAT: al día siguiente; otras fuentes: primer día hábil siguiente. Tipo de día por confirmar; alertar con día calendario. | |
 | `utilidades_pct_otros_sectores` | Participación en utilidades: demás sectores de la norma | Todos | scale | DL 892 | Sí | La norma tiene más sectores que los citados; verificar. | |
+| `utilidades_tope_remuneraciones` | Tope individual de la participación en utilidades (remuneraciones mensuales) | Todos | count | DL 892 art. 5 | Sí | Sin valor validado no se aplica tope y el cálculo lo advierte. | |
 | `vacaciones_adelanto_max_dias` | Días de vacaciones que se pueden adelantar antes de cumplir el récord | Todos | days | DL 1405 art. 3 · DS 013-2019-TR | Sí | Adelanto a cuenta de días generados en proporción al tiempo trabajado; por confirmar. | |
 | `vacaciones_fraccion_minima_dias` | Bloque mínimo al fraccionar las vacaciones | Todos | days | DL 1405 art. 2 · DS 013-2019-TR | Sí | Fraccionamiento del descanso en bloques; por confirmar. | |
 | `vacaciones_record_dias_jornada_5` | Récord vacacional: días efectivos con jornada de 5 días a la semana | Todos | days | DL 713 art. 10 | Sí | Se espera 210 días de labor efectiva; por confirmar. | |
@@ -68,7 +72,7 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 
 ## 2. Con valor, pero con fecha de inicio no verificada
 
-107 parámetros tienen valor verificado y una fecha «vigente_desde» de referencia. Basta con confirmar que el valor regía en esa fecha.
+110 parámetros tienen valor verificado y una fecha «vigente_desde» de referencia. Basta con confirmar que el valor regía en esa fecha.
 
 | Código | Parámetro | Régimen | Valor | Vigente desde | Base legal citada |
 |---|---|---|---|---|---|
@@ -96,6 +100,7 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `contrato_reconversion_max_anios` | Plazo máximo: contrato por reconversión empresarial | Todos | 2 | 2026-01-01 | DS 003-97-TR |
 | `cts_aplica` | Corresponde CTS | Todos | 1 | 2025-01-01 | DS 001-97-TR |
 | `cts_aplica` | Corresponde CTS | Microempresa | 0 | 2025-01-01 | DS 013-2013-PRODUCE |
+| `cts_deposito_dia_limite` | CTS: último día del mes de depósito | Todos | 15 | 2026-01-01 | DS 001-97-TR art. 22 |
 | `cts_dias_por_anio` | Días de remuneración de CTS por año | Todos | 30 | 2025-01-01 | DS 001-97-TR |
 | `cts_dias_por_anio` | Días de remuneración de CTS por año | Pequeña empresa | 15 | 2025-01-01 | DS 013-2013-PRODUCE |
 | `cts_fraccion_gratificacion` | Fracción de la gratificación en la remuneración computable de CTS | Todos | 0.166667 | 2025-01-01 | DS 001-97-TR |
@@ -110,6 +115,7 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `gratificacion_factor` | Factor de gratificación | Todos | 1 | 2025-01-01 | Ley 27735 |
 | `gratificacion_factor` | Factor de gratificación | Pequeña empresa | 0.5 | 2025-01-01 | DS 013-2013-PRODUCE |
 | `gratificacion_meses` | Meses de pago de gratificaciones | Todos | [7, 12] | 2025-01-01 | Ley 27735 |
+| `gratificacion_pago_dia_limite` | Gratificación: último día del mes de pago | Todos | 15 | 2026-01-01 | Ley 27735 art. 5 |
 | `host_atencion_dias_habiles` | Hostigamiento: plazo para ofrecer atención médica y psicológica | Todos | 1 | 2019-07-23 | DS 014-2019-MIMP art. 17 y 29.1 |
 | `host_comunicacion_mtpe_decision_dias_habiles` | Hostigamiento: plazo para comunicar la decisión al MTPE | Todos | 6 | 2019-07-23 | DS 014-2019-MIMP art. 29.6 |
 | `host_comunicacion_mtpe_queja_dias_habiles` | Hostigamiento: plazo para comunicar al MTPE la queja y las medidas | Todos | 6 | 2019-07-23 | DS 014-2019-MIMP art. 29.3 |
@@ -174,6 +180,7 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `utilidades_pct_comercio_restaurantes` | Participación en utilidades: comercio y restaurantes | Todos | 8 | 2025-01-01 | DL 892 |
 | `utilidades_pct_industria` | Participación en utilidades: industria | Todos | 10 | 2025-01-01 | DL 892 |
 | `utilidades_pct_otras_actividades` | Participación en utilidades: otras actividades | Todos | 5 | 2025-01-01 | DL 892 |
+| `utilidades_pct_por_dias` | Parte de la participación en utilidades que se reparte por días laborados | Todos | 50 | 2025-01-01 | DL 892 art. 2 |
 | `vacaciones_dias` | Días de vacaciones por año | Régimen general | 30 | 2025-01-01 | DL 713 art. 10 |
 | `vacaciones_dias` | Días de vacaciones por año | Microempresa | 15 | 2025-01-01 | DS 013-2013-PRODUCE |
 | `vacaciones_dias` | Días de vacaciones por año | Pequeña empresa | 15 | 2025-01-01 | DS 013-2013-PRODUCE |

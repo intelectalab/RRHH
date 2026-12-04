@@ -20,28 +20,28 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 531 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 464 |
+| Tablas | 537 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 470 |
 | Tablas de plataforma (sin RLS de organización) | 67 |
-| Políticas RLS | 467 |
-| Claves foráneas | 1734 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1149 |
-| — simples `tenant_id` → `tenants(id)` | 477 |
+| Políticas RLS | 473 |
+| Claves foráneas | 1768 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1177 |
+| — simples `tenant_id` → `tenants(id)` | 483 |
 | — resto (hacia catálogos y tablas de plataforma) | 108 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2448 |
-| — creados con `CREATE INDEX` | 1253 |
-| Triggers | 555 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2488 |
+| — creados con `CREATE INDEX` | 1277 |
+| Triggers | 562 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 30 |
-| Restricciones `CHECK` | 656 |
-| Restricciones `UNIQUE` | 634 |
-| Columnas | 7258 |
-| Columnas marcadas `-- SENSIBLE` | 169 |
+| Restricciones `CHECK` | 663 |
+| Restricciones `UNIQUE` | 644 |
+| Columnas | 7394 |
+| Columnas marcadas `-- SENSIBLE` | 176 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 62 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 44 |
-| Tablas inalterables (solo inserción, por trigger) | 27 |
-| Tablas con borrado lógico (`deleted_at`) | 174 |
-| Tablas con concurrencia optimista (`lock_version`) | 256 |
-| Funciones | 30 |
+| Tablas inalterables (solo inserción, por trigger) | 28 |
+| Tablas con borrado lógico (`deleted_at`) | 176 |
+| Tablas con concurrencia optimista (`lock_version`) | 258 |
+| Funciones | 32 |
 | Vistas | 1 |
 | Permisos en el catálogo | 924 |
 | — de campo / marcados sensibles | 28 / 108 |
@@ -83,12 +83,12 @@ Tablas por épica:
 | 3 | NOM | Motor de nómina | 10 |
 | 3 | CPT | Conceptos y fórmulas | 4 |
 | 3 | PAR | Parámetros legales con vigencia | 6 |
-| 3 | PER | Periodos, incidencias, cálculo, simulación y cierre | 11 |
+| 3 | PER | Periodos, incidencias, cálculo, simulación y cierre | 16 |
 | 3 | BOL | Boletas | 2 |
 | 3 | BSO | Beneficios sociales, seguros y derechohabientes | 6 |
 | 3 | PRE | Préstamos, adelantos y adelanto de sueldo | 5 |
 | 3 | DEC | Declaraciones y archivos | 10 |
-| 3 | PRV | Provisiones y asientos | 7 |
+| 3 | PRV | Provisiones y asientos | 8 |
 | 3 | LIQ | Liquidación de beneficios | 3 |
 | 3 | LOC | Locadores | 3 |
 | 4 | ATS | Reclutamiento, portal de empleos y base de talento | 14 |
@@ -215,7 +215,7 @@ EXCLUDE USING gist (tenant_id WITH =, employment_id WITH =,
 
 ### 2.4 Registros inalterables y auditoría (C-07)
 
-- Tablas de solo inserción, protegidas por trigger (`reject_mutation`, SQLSTATE `AY001`) contra `UPDATE`, `DELETE` y `TRUNCATE`, y además sin esos privilegios para `gestia_app` y `gestia_platform`: `absence_period_closings`, `ai_interactions`, `application_stage_events`, `asset_events`, `attendance_punches`, `audit_events`, `calibration_adjustments`, `complaint_events`, `compliance_ledger_anchors`, `compliance_ledger_entries`, `data_access_logs`, `employment_status_events`, `evidence_exports`, `fifth_category_ledger`, `help_article_versions`, `job_profile_versions`, `kb_article_versions`, `legal_parameter_confirmations`, `payroll_period_time_cutoffs`, `platform_audit_events`, `position_status_events`, `signature_events`, `tenant_status_events`, `time_bank_entries`, `vacation_ledger_entries`, `wage_table_verifications`, `workflow_decisions`.
+- Tablas de solo inserción, protegidas por trigger (`reject_mutation`, SQLSTATE `AY001`) contra `UPDATE`, `DELETE` y `TRUNCATE`, y además sin esos privilegios para `gestia_app` y `gestia_platform`: `absence_period_closings`, `ai_interactions`, `application_stage_events`, `asset_events`, `attendance_punches`, `audit_events`, `calibration_adjustments`, `complaint_events`, `compliance_ledger_anchors`, `compliance_ledger_entries`, `data_access_logs`, `employment_status_events`, `evidence_exports`, `fifth_category_ledger`, `help_article_versions`, `job_profile_versions`, `kb_article_versions`, `legal_parameter_confirmations`, `payroll_obligation_alerts`, `payroll_period_time_cutoffs`, `platform_audit_events`, `position_status_events`, `signature_events`, `tenant_status_events`, `time_bank_entries`, `vacation_ledger_entries`, `wage_table_verifications`, `workflow_decisions`.
 - Los saldos (vacaciones, bolsa de horas) son libros de movimientos: el saldo es la suma y un error se corrige con un contraasiento.
 - Una marcación (`attendance_punches`) no se edita: la corrección es otra fila con `entry_type = 'correction'`, `corrects_punch_id` y `correction_reason`.
 - Boletas y corridas de planilla se pueden modificar mientras son borrador; cerradas (`closed_at`), cualquier cambio falla con `AY002`.
@@ -234,7 +234,7 @@ Códigos de error propios del esquema:
 - `-- SENSIBLE` en `schema.sql` y **(S)** en este documento marcan columnas que exigen permiso por campo y cuyo acceso se registra en `data_access_logs`.
 - Las columnas `_enc` guardan texto cifrado por la aplicación (la base nunca ve el dato en claro). Cuando hay que buscar por valor exacto existe una columna `_hash` con una huella con clave (documento de identidad, teléfono, RUC del locador).
 - Los montos de sueldo y de planilla se marcan sensibles pero **no** van cifrados por campo, porque la planilla, las provisiones y la analítica necesitan operar con ellos en SQL; los protege el permiso por campo, RLS y el cifrado del almacenamiento. Es una decisión a confirmar (sección final).
-- Tablas completas tratadas como sensibles: `absence_medical_certificates`, `ai_interactions`, `attrition_risk_scores`, `background_checks`, `biometric_enrollments`, `compensation_review_proposals`, `complaint_attachments`, `complaint_events`, `complaint_identities`, `complaint_messages`, `complaint_protection_measures`, `complaints`, `compliance_ledger_entries`, `cts_deposits`, `disciplinary_case_events`, `disciplinary_cases`, `disciplinary_sanctions`, `employment_compensation_items`, `employment_compensations`, `exit_interviews`, `external_income_declarations`, `fifth_category_ledger`, `fifth_category_refunds`, `insurance_beneficiaries`, `job_offers`, `judicial_withholdings`, `loans`, `occupational_exams`, `pay_equity_report_lines`, `payroll_opening_balances`, `payroll_payment_items`, `payroll_run_employments`, `payroll_run_lines`, `payslips`, `person_bank_accounts`, `person_sensitive_data`, `peruvian_dependent_profiles`, `peruvian_employee_profiles`, `peruvian_person_addresses`, `preboarding_submissions`, `privacy_incidents`, `profit_sharing_items`, `provision_lines`, `salary_advances`, `salary_bands`, `settlement_lines`, `settlements`, `sst_incident_people`, `sst_incidents`, `talent_assessments`, `union_memberships`, `withholding_certificates`.
+- Tablas completas tratadas como sensibles: `absence_medical_certificates`, `ai_interactions`, `attrition_risk_scores`, `background_checks`, `biometric_enrollments`, `compensation_review_proposals`, `complaint_attachments`, `complaint_events`, `complaint_identities`, `complaint_messages`, `complaint_protection_measures`, `complaints`, `compliance_ledger_entries`, `cts_deposits`, `disciplinary_case_events`, `disciplinary_cases`, `disciplinary_sanctions`, `employment_compensation_items`, `employment_compensations`, `exit_interviews`, `external_income_declarations`, `fifth_category_ledger`, `fifth_category_refunds`, `insurance_beneficiaries`, `job_offers`, `judicial_withholdings`, `loans`, `occupational_exams`, `pay_equity_report_lines`, `payroll_legacy_results`, `payroll_opening_balances`, `payroll_parallel_differences`, `payroll_payment_items`, `payroll_run_employments`, `payroll_run_lines`, `payslips`, `person_bank_accounts`, `person_sensitive_data`, `peruvian_dependent_profiles`, `peruvian_employee_profiles`, `peruvian_person_addresses`, `preboarding_submissions`, `privacy_incidents`, `profit_sharing_items`, `provision_lines`, `salary_advances`, `salary_bands`, `settlement_lines`, `settlements`, `sst_incident_people`, `sst_incidents`, `talent_assessments`, `union_memberships`, `withholding_certificates`.
 - **Denuncias (C-06).** `complaints` no tiene columnas de usuario, persona, IP, agente de navegador ni marcas de hora: solo fecha, huellas del código de seguimiento y contenido cifrado. La identidad, cuando la denuncia es identificada, vive cifrada en `complaint_identities`, sin clave foránea a persona, y un trigger impide crearla en una denuncia anónima.
 - **Encuestas (C-06).** `survey_responses` y `survey_answers` no tienen clave foránea a persona ni marcas de hora. Quién respondió se sabe por `survey_participations`, que no enlaza con la respuesta. El umbral mínimo por segmento está en `surveys.min_responses_per_segment` y se aplica al mostrar resultados.
 
@@ -2032,6 +2032,7 @@ erDiagram
   documents |o--o{ statutory_filings : "submission_document_id"
   legal_entities ||--o{ journal_entries : "legal_entity_id"
   payroll_periods |o--o{ journal_entries : "payroll_period_id"
+  users |o--o{ journal_entries : "created_by_user_id"
   employments ||--o{ settlements : "employment_id"
   payroll_runs |o--o{ settlements : "payroll_run_id"
   documents |o--o{ settlements : "document_id"
@@ -2269,6 +2270,41 @@ erDiagram
 - **Relaciones:** `payroll_payment_batch_id` → `payroll_payment_batches`; `employment_id` → `employments` (opcional); `person_bank_account_id` → `person_bank_accounts` (opcional); `payslip_id` → `payslips` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **sensible**: permiso por campo y acceso registrado.
 
+#### `payroll_legacy_results`
+
+- **Propósito:** PER-13 · Resultado del sistema anterior por trabajador y concepto, importado (perfil de origen de IMP-7) para la planilla en paralelo durante la migración.
+- **Columnas clave:** `concept_code`, `amount` (S), `currency`.
+- **Relaciones:** `payroll_period_id` → `payroll_periods`; `employment_id` → `employments`; `import_job_id` → `import_jobs` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); **sensible**: permiso por campo y acceso registrado.
+
+#### `payroll_parallel_comparisons`
+
+- **Propósito:** PER-13 · Comparación de una corrida del periodo con el resultado del sistema anterior: tolerancia de redondeo, estado (abierta o lista para salir), resumen e informe guardado en el legajo de la migración.
+- **Columnas clave:** `legacy_system`, `tolerance`, `currency`, `status`, `summary`, `ready_at`, `ready_note`.
+- **Relaciones:** `payroll_period_id` → `payroll_periods`; `payroll_run_id` → `payroll_runs`; `report_document_id` → `documents` (opcional); `created_by_user_id` → `users` (opcional); `ready_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
+
+#### `payroll_parallel_differences`
+
+- **Propósito:** PER-13 · Diferencia por trabajador y concepto entre el sistema anterior y el producto, clasificada (dato de entrada, parámetro, regla o redondeo) y explicada con comentario.
+- **Columnas clave:** `concept_code`, `legacy_amount` (S), `product_amount` (S), `difference` (S), `currency`, `classification`, `explained`, `comment`, `explained_at`.
+- **Relaciones:** `payroll_parallel_comparison_id` → `payroll_parallel_comparisons`; `employment_id` → `employments`; `explained_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **sensible**: permiso por campo y acceso registrado; único: `payroll_parallel_comparison_id`, `employment_id`, `concept_code`.
+
+#### `payroll_obligation_assignments`
+
+- **Propósito:** CUM-9 · Responsable de cada obligación de planilla por empresa (T-Registro, PLAME, AFPnet, CTS, gratificación, contratos por vencer, comité de SST).
+- **Columnas clave:** `obligation_code`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `responsible_user_id` → `users`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `legal_entity_id`, `obligation_code`.
+
+#### `payroll_obligation_alerts`
+
+- **Propósito:** CUM-9 · Avisos enviados por obligación y vencimiento (antes de vencer y al vencer sin cumplir), solo inserción, para no repetirlos.
+- **Columnas clave:** `obligation_code`, `period_key`, `kind`, `sent_at`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **inalterable**: solo inserción; UPDATE, DELETE y TRUNCATE fallan (AY001); único: `legal_entity_id`, `obligation_code`, `period_key`, `kind`.
+
 
 ### BOL · Boletas
 
@@ -2337,15 +2373,15 @@ erDiagram
 #### `loans`
 
 - **Propósito:** Préstamo al trabajador con cronograma y descuento automático en planilla.
-- **Columnas clave:** `number`, `principal` (S), `interest_rate`, `currency`, `installments_count`, `first_due_on`, `status`, `balance` (S), `disbursed_on`.
-- **Relaciones:** `employment_id` → `employments`; `payroll_concept_id` → `payroll_concepts` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `approved_by_user_id` → `users` (opcional); `document_id` → `documents` (opcional).
+- **Columnas clave:** `number`, `principal` (S), `interest_rate`, `currency`, `installments_count`, `first_due_on`, `status`, `balance` (S), `disbursed_on`, `purpose`, `closed_on`, `closed_reason`.
+- **Relaciones:** `employment_id` → `employments`; `payroll_concept_id` → `payroll_concepts` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `approved_by_user_id` → `users` (opcional); `document_id` → `documents` (opcional); `requested_by_user_id` → `users` (opcional); `refinanced_from_loan_id` → `loans` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; único: `number`.
 
 #### `loan_installments`
 
 - **Propósito:** Cuotas del préstamo y su descuento en un periodo.
-- **Columnas clave:** `installment_number`, `due_on`, `amount`, `principal_part`, `interest_part`, `currency`, `status`.
-- **Relaciones:** `loan_id` → `loans`; `payroll_period_id` → `payroll_periods` (opcional); `payroll_incident_id` → `payroll_incidents` (opcional).
+- **Columnas clave:** `installment_number`, `due_on`, `amount`, `principal_part`, `interest_part`, `currency`, `status`, `deducted_amount`, `notes`.
+- **Relaciones:** `loan_id` → `loans`; `payroll_period_id` → `payroll_periods` (opcional); `payroll_incident_id` → `payroll_incidents` (opcional); `rescheduled_from_installment_id` → `loan_installments` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `loan_id`, `installment_number`.
 
 #### `advance_policies`
@@ -2358,8 +2394,8 @@ erDiagram
 #### `salary_advances`
 
 - **Propósito:** Adelanto programado o adelanto de sueldo sobre lo ya devengado (E-09); se descuenta solo en la planilla.
-- **Columnas clave:** `kind`, `requested_amount`, `approved_amount`, `earned_to_date` (S), `currency`, `status`, `payout_channel`, `requested_at`, `paid_at`.
-- **Relaciones:** `employment_id` → `employments`; `payroll_period_id` → `payroll_periods` (opcional); `advance_policy_id` → `advance_policies` (opcional); `payroll_payment_item_id` → `payroll_payment_items` (opcional); `payroll_incident_id` → `payroll_incidents` (opcional).
+- **Columnas clave:** `kind`, `requested_amount`, `approved_amount`, `earned_to_date` (S), `currency`, `status`, `payout_channel`, `period_code`, `decided_at`, `decision_reason`, `payment_reference`, `requested_at`, `paid_at`.
+- **Relaciones:** `employment_id` → `employments`; `payroll_period_id` → `payroll_periods` (opcional); `advance_policy_id` → `advance_policies` (opcional); `payroll_payment_item_id` → `payroll_payment_items` (opcional); `requested_by_user_id` → `users` (opcional); `decided_by_user_id` → `users` (opcional); `payroll_incident_id` → `payroll_incidents` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado.
 
 #### `judicial_withholdings`
@@ -2462,22 +2498,22 @@ erDiagram
 #### `provision_runs`
 
 - **Propósito:** Cálculo mensual de provisiones (CTS, gratificaciones, vacaciones) por empresa (E-03).
-- **Columnas clave:** `period_code`, `status`, `calculated_at`.
-- **Relaciones:** `legal_entity_id` → `legal_entities`; `payroll_period_id` → `payroll_periods` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
+- **Columnas clave:** `period_code`, `status`, `calculated_at`, `currency`, `totals`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `payroll_period_id` → `payroll_periods` (opcional); `created_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `legal_entity_id`, `period_code`.
 
 #### `provision_lines`
 
 - **Propósito:** Provisión por trabajador y tipo, con base, monto del mes, acumulado y traza.
-- **Columnas clave:** `kind`, `base_amount` (S), `amount` (S), `accumulated_amount` (S), `currency`, `trace`.
+- **Columnas clave:** `kind`, `base_amount` (S), `amount` (S), `accumulated_amount` (S), `currency`, `trace`, `previous_accumulated` (S), `paid_amount` (S), `adjustment_amount` (S).
 - **Relaciones:** `provision_run_id` → `provision_runs`; `employment_id` → `employments`; `cost_center_id` → `cost_centers` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **sensible**: permiso por campo y acceso registrado.
 
 #### `journal_entries`
 
 - **Propósito:** Asiento contable generado desde planilla, provisiones, liquidaciones, locadores o gastos.
-- **Columnas clave:** `source`, `period_code`, `entry_date`, `description`, `status`, `total_debit`, `total_credit`, `currency`.
-- **Relaciones:** `legal_entity_id` → `legal_entities`; `payroll_period_id` → `payroll_periods` (opcional); `provision_run_id` → `provision_runs` (opcional).
+- **Columnas clave:** `source`, `period_code`, `entry_date`, `description`, `status`, `total_debit`, `total_credit`, `currency`, `balanced`, `missing_rules`, `external_reference`, `resend_required`, `exported_at`, `posted_at`, `void_reason`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `payroll_period_id` → `payroll_periods` (opcional); `provision_run_id` → `provision_runs` (opcional); `reverses_entry_id` → `journal_entries` (opcional); `created_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `journal_entry_lines`
@@ -2487,11 +2523,18 @@ erDiagram
 - **Relaciones:** `journal_entry_id` → `journal_entries`; `accounting_account_id` → `accounting_accounts` (opcional); `cost_center_id` → `cost_centers` (opcional); `payroll_concept_id` → `payroll_concepts` (opcional); `employment_id` → `employments` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
+#### `accounting_export_templates`
+
+- **Propósito:** Formato de exportación contable definido sin programar (PRV-3): columnas, separador, decimales, fechas y nivel de detalle.
+- **Columnas clave:** `name`, `format`, `delimiter`, `decimal_separator`, `date_format`, `include_header`, `layout`, `columns`, `is_default`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
+
 #### `accounting_exports`
 
 - **Propósito:** Exportación de asientos al ERP o a archivo contable.
-- **Columnas clave:** `format`, `status`, `external_reference`, `error`.
-- **Relaciones:** `legal_entity_id` → `legal_entities`; `journal_entry_id` → `journal_entries` (opcional); `integration_id` → `integrations` (opcional); `stored_file_id` → `stored_files` (opcional); `exported_by_user_id` → `users` (opcional).
+- **Columnas clave:** `format`, `status`, `external_reference`, `error`, `channel`, `idempotency_key`, `entry_snapshot_hash`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `journal_entry_id` → `journal_entries` (opcional); `integration_id` → `integrations` (opcional); `stored_file_id` → `stored_files` (opcional); `exported_by_user_id` → `users` (opcional); `accounting_export_template_id` → `accounting_export_templates` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 
@@ -2499,23 +2542,23 @@ erDiagram
 
 #### `settlements`
 
-- **Propósito:** Liquidación de beneficios sociales al cese o su simulación (E-04).
-- **Columnas clave:** `is_simulation`, `termination_date`, `reason_code`, `status`, `total_amount` (S), `currency`, `due_on`, `paid_on`, `parameters_snapshot`.
-- **Relaciones:** `employment_id` → `employments`; `termination_id` → `terminations` (opcional); `payroll_run_id` → `payroll_runs` (opcional); `document_id` → `documents` (opcional); `approved_by_user_id` → `users` (opcional).
+- **Propósito:** Liquidación de beneficios sociales al cese o su simulación (E-04). LIQ-1 a LIQ-4: inputs guarda los descuentos ingresados; totals, periods, errors y warnings el resultado del motor con tipo de periodo «settlement»; due_alerted_at recuerda el aviso de plazo de pago; cada cálculo suma calculation_number y sus líneas lo llevan (las de cálculos anteriores se conservan).
+- **Columnas clave:** `is_simulation`, `termination_date`, `reason_code`, `status`, `total_amount` (S), `currency`, `due_on`, `paid_on`, `parameters_snapshot`, `severance_applies`, `include_pending_salary`, `inputs`, `totals`, `periods`, `errors`, `warnings`, `calculated_at`, `submitted_at`, `approved_at`, `return_reason`, `void_reason`, `payment_reference`, `due_alerted_at`, `documents_delivered_at`, `calculation_number`.
+- **Relaciones:** `employment_id` → `employments`; `termination_id` → `terminations` (opcional); `payroll_run_id` → `payroll_runs` (opcional); `document_id` → `documents` (opcional); `approved_by_user_id` → `users` (opcional); `calculated_by_user_id` → `users` (opcional); `submitted_by_user_id` → `users` (opcional); `paid_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado.
 
 #### `settlement_lines`
 
 - **Propósito:** Líneas de la liquidación (truncos, vacaciones no gozadas, indemnización, saldos por descontar), con traza.
-- **Columnas clave:** `kind`, `base_amount`, `quantity`, `amount` (S), `currency`, `trace`.
+- **Columnas clave:** `kind`, `base_amount`, `quantity`, `amount` (S), `currency`, `trace`, `concept_code`, `concept_name`, `concept_kind`, `explanation`, `calculation_number`.
 - **Relaciones:** `settlement_id` → `settlements`; `payroll_concept_id` → `payroll_concepts` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **sensible**: permiso por campo y acceso registrado.
 
 #### `termination_documents`
 
 - **Propósito:** Documentos de cese entregados (certificado de trabajo, carta de liberación de CTS, constancia de cese).
-- **Columnas clave:** `kind`, `delivered_at`, `delivery_method`.
-- **Relaciones:** `employment_id` → `employments`; `settlement_id` → `settlements` (opcional); `document_id` → `documents`.
+- **Columnas clave:** `kind`, `delivered_at`, `delivery_method`, `title`, `status`, `signed_at`.
+- **Relaciones:** `employment_id` → `employments`; `settlement_id` → `settlements` (opcional); `document_id` → `documents`; `signature_request_id` → `signature_requests` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 

@@ -31,6 +31,10 @@
     "login": {
       "title": "Entrar · GestiaHR",
       "description": "Entre na sua organização no GestiaHR."
+    },
+    "simulator": {
+      "title": "Simulador de custo de pessoal · GestiaHR",
+      "description": "Calcule quanto custa um colaborador na folha com as normas peruanas vigentes."
     }
   },
   "nav": {
@@ -496,5 +500,41 @@
     "not_found": "Não encontramos uma organização com esse endereço.",
     "no_account": "Ainda não tem conta?",
     "trial": "Crie um teste"
+  },
+  "simulator": {
+    "title": "Simulador de custo de pessoal",
+    "text": "Informe o salário e o regime: o cálculo é feito pelo mesmo motor de folha do GestiaHR com os parâmetros legais vigentes. Não pedimos nem guardamos dados pessoais.",
+    "salary": "Salário mensal",
+    "regime": "Regime trabalhista",
+    "pension": "Sistema de previdência",
+    "family": "Recebe abono familiar",
+    "submit": "Calcular",
+    "regime_pe_general": "Regime geral",
+    "regime_pe_pequena": "Pequena empresa",
+    "regime_pe_micro": "Microempresa",
+    "pension_onp": "ONP",
+    "pension_afp": "AFP",
+    "monthly": "Todo mês",
+    "gross": "Remuneração bruta",
+    "deductions": "Descontos do colaborador",
+    "net": "Líquido a pagar",
+    "employer": "Encargos do empregador",
+    "employer_cost": "Custo mensal do empregador",
+    "annual": "No ano",
+    "gratifications": "Gratificações",
+    "cts": "CTS",
+    "annual_total": "Custo anual",
+    "average": "Custo mensal médio",
+    "detail": "Detalhe por conceito",
+    "parameter": "Parâmetro",
+    "source": "Norma",
+    "pending": "a validar",
+    "as_of": "Calculado com os parâmetros vigentes em {month}.",
+    "error": "Não conseguimos calcular. Revise o salário e tente novamente.",
+    "limit": "Você fez muitas simulações seguidas. Aguarde um minuto.",
+    "loading": "Calculando…",
+    "process_regular": "Mês",
+    "process_gratification": "Gratificação",
+    "process_cts": "CTS"
   }
 }

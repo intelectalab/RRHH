@@ -31,6 +31,10 @@
     "login": {
       "title": "Ingresar · GestiaHR",
       "description": "Entra a tu organización en GestiaHR."
+    },
+    "simulator": {
+      "title": "Simulador de costo laboral · GestiaHR",
+      "description": "Calcula cuánto cuesta un trabajador en planilla con las normas peruanas vigentes."
     }
   },
   "nav": {
@@ -496,5 +500,41 @@
     "not_found": "No encontramos una organización con esa dirección.",
     "no_account": "¿Aún no tienes cuenta?",
     "trial": "Crea una prueba"
+  },
+  "simulator": {
+    "title": "Simulador de costo laboral",
+    "text": "Indica el sueldo y el régimen: el cálculo lo hace el mismo motor de planilla de GestiaHR con los parámetros legales vigentes. No pedimos ni guardamos datos personales.",
+    "salary": "Sueldo mensual",
+    "regime": "Régimen laboral",
+    "pension": "Sistema de pensiones",
+    "family": "Tiene asignación familiar",
+    "submit": "Calcular",
+    "regime_pe_general": "Régimen general",
+    "regime_pe_pequena": "Pequeña empresa",
+    "regime_pe_micro": "Microempresa",
+    "pension_onp": "ONP",
+    "pension_afp": "AFP",
+    "monthly": "Cada mes",
+    "gross": "Remuneración bruta",
+    "deductions": "Descuentos del trabajador",
+    "net": "Neto a pagar",
+    "employer": "Aportes del empleador",
+    "employer_cost": "Costo mensual del empleador",
+    "annual": "En el año",
+    "gratifications": "Gratificaciones",
+    "cts": "CTS",
+    "annual_total": "Costo anual",
+    "average": "Costo mensual promedio",
+    "detail": "Detalle por concepto",
+    "parameter": "Parámetro",
+    "source": "Norma",
+    "pending": "por validar",
+    "as_of": "Calculado con los parámetros vigentes a {month}.",
+    "error": "No pudimos calcular. Revisa el sueldo e inténtalo de nuevo.",
+    "limit": "Hiciste muchas simulaciones seguidas. Espera un minuto.",
+    "loading": "Calculando…",
+    "process_regular": "Mes",
+    "process_gratification": "Gratificación",
+    "process_cts": "CTS"
   }
 }

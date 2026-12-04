@@ -36,9 +36,9 @@
     }
   ],
   "totales": {
-    "parametros": 192,
+    "parametros": 193,
     "verificados": 134,
-    "sin_verificar": 58
+    "sin_verificar": 59
   },
   "parametros": [
     {
@@ -1158,6 +1158,21 @@
       "verificado": false,
       "base_legal": "DS 001-97-TR · DL 650",
       "nota": "LIQ-1 · RN-LIQ-05 · Porcentaje del neto de la liquidación que pueden absorber los saldos de préstamos y adelantos (el remanente se documenta); por confirmar. Sin valor, el descuento llega como máximo al neto y se advierte."
+    },
+    {
+      "codigo": "planilla_descuento_tope_pct",
+      "nombre": "Tope de descuentos de préstamos y adelantos sobre el neto del periodo",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "percent",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 001-97-TR · Ley 9463 (descuentos autorizados)",
+      "nota": "PRE-3 · RN-PRE-03 · RN-PRE-04 · Porcentaje máximo del neto del periodo que pueden absorber las cuotas de préstamos y los adelantos; lo que excede se reprograma. Por validar con el asesor legal. Sin valor, el descuento llega como máximo al neto y se advierte."
     },
     {
       "codigo": "asistencia_conservacion_anios",

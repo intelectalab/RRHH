@@ -445,6 +445,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounting-entries/{id}/drilldown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRV-2 · Abrir una línea del asiento (account_code, cost_center_id) hasta los conceptos y, con permiso de sueldos, los trabajadores */
+        get: operations["getAccountingEntriesIdDrilldown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounting-entries/{id}/export": {
         parameters: {
             query?: never;
@@ -465,6 +482,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounting-entries/{id}/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRV-3 · Exportaciones del asiento (archivo o API) con su estado y referencia del ERP */
+        get: operations["getAccountingEntriesIdExports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounting-entries/{id}/post": {
         parameters: {
             query?: never;
@@ -479,6 +513,75 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postAccountingEntriesIdPost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-entries/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PRV-2 · RN-PRV-06 · Revertir un asiento exportado o contabilizado con otro asiento de debe y haber invertidos (reason). 409 si ya se revirtió o no está exportado */
+        post: operations["postAccountingEntriesIdReverse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-export-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRV-3 · Formatos de exportación contable (columnas, separador, decimales, fecha, cabecera, detalle o resumen) */
+        get: operations["getAccountingExportTemplates"];
+        put?: never;
+        /** PRV-3 · Definir un formato de exportación contable sin programar (name, format csv|txt, delimiter , ; | tab, decimal_separator, date_format, include_header, layout detail|summary, columns [{field, header}], is_default) */
+        post: operations["postAccountingExportTemplates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-export-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** PRV-3 · Cambiar un formato de exportación contable */
+        patch: operations["patchAccountingExportTemplatesId"];
+        trace?: never;
+    };
+    "/accounting-exports/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRV-3 · Descargar el archivo contable generado con el formato elegido */
+        get: operations["getAccountingExportsIdDownload"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5452,6 +5555,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employments/{employment_id}/advance-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRE-2 · Saldo pendiente del trabajador: préstamos vigentes con su próxima cuota y adelantos aún no descontados */
+        get: operations["getEmploymentsEmploymentIdAdvanceBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employments/{employment_id}/assignments": {
         parameters: {
             query?: never;
@@ -8973,6 +9093,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/labor-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRV-4 · Costo laboral del mes (legal_entity_id, period AAAA-MM) por unidad; por centro de costo y trabajador solo con permiso de sueldos. Se lee de los asientos vigentes del mes: coincide con ellos */
+        get: operations["getLaborCost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/legal-entities": {
         parameters: {
             query?: never;
@@ -9330,6 +9467,40 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postLoansIdDisburse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/prepay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PRE-1 · Pago anticipado total con registro (payment_reference, reason): las cuotas pendientes quedan pagadas y el préstamo pagado */
+        post: operations["postLoansIdPrepay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/refinance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PRE-1 · RN-PRE-08 · Refinanciar: cierra el cronograma pendiente y crea un préstamo nuevo enlazado por el saldo (installments, first_due_on, reason) */
+        post: operations["postLoansIdRefinance"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11778,6 +11949,23 @@ export interface paths {
         put?: never;
         /** Carga masiva de incidencias del periodo (rows: employment_id o employee_code, concept_code, quantity, rate, amount, notes); todo o nada, con el error de cada fila */
         post: operations["postPayrollPeriodsIdIncidentsBulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll-periods/{id}/loan-deductions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRE-3 · Cuotas y adelantos descontados en el periodo y cuotas reprogramadas por superar el tope de descuentos (RN-PRE-04) */
+        get: operations["getPayrollPeriodsIdLoanDeductions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -15807,6 +15995,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/provision-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar ProvisionRun */
+        get: operations["getProvisionRuns"];
+        put?: never;
+        /** PRV-1 · Calcular (o recalcular mientras no esté contabilizada) la provisión mensual de una empresa (legal_entity_id, period_code AAAA-MM): acumulado de gratificación, bonificación extraordinaria, CTS y vacaciones con los conceptos truncos del paquete (RN-PRV-03), gasto del mes y aplicación contra lo pagado (RN-PRV-04); genera su asiento. 409 provision_posted si ya se contabilizó */
+        post: operations["postProvisionRuns"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provision-runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver ProvisionRun */
+        get: operations["getProvisionRunsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provision-runs/{id}/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRV-1 · Conciliación provisión frente a pago por tipo (acumulado anterior, pagado, ajuste); el detalle por trabajador solo con permiso de sueldos */
+        get: operations["getProvisionRunsIdReconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/provisions": {
         parameters: {
             query?: never;
@@ -16039,6 +16279,23 @@ export interface paths {
         put?: never;
         /** Postular a una vacante (con consentimiento) */
         post: operations["postPublicJobsSlugApplications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/labor-cost-simulations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PRV-5 · Sitio: simulador público de costo laboral (monthly_salary, labor_regime, pension_system, family_allowance, captcha_token). Corre el motor de planilla sobre un caso que se revierte (no guarda datos); cada monto trae el parámetro y la norma. Límite por dirección de red */
+        post: operations["postPublicLaborCostSimulations"];
         delete?: never;
         options?: never;
         head?: never;
@@ -21461,18 +21718,47 @@ export interface components {
             /** Format: date */
             effective_from?: string | null;
         };
-        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): lines */
         AccountingEntry: {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
             legal_entity_id: string;
-            period: string;
-            lines?: {
-                [key: string]: unknown;
-            };
             /** @enum {string} */
-            status: "draft" | "posted" | "exported";
+            source: "payroll" | "provision" | "settlement" | "contractor" | "expense" | "manual";
+            period: string;
+            /** Format: date */
+            entry_date: string;
+            description?: string | null;
+            /** @description Identificador opaco */
+            payroll_period_id?: string | null;
+            /** @description Identificador opaco */
+            provision_run_id?: string | null;
+            /** @enum {string} */
+            status: "draft" | "approved" | "exported" | "posted" | "voided";
+            balanced: boolean;
+            complete: boolean;
+            missing_rules: {
+                [key: string]: unknown;
+            }[];
+            total_debit: components["schemas"]["Money"];
+            total_credit: components["schemas"]["Money"];
+            currency: string;
+            external_reference?: string | null;
+            resend_required: boolean;
+            /** Format: date-time */
+            exported_at?: string | null;
+            /** Format: date-time */
+            posted_at?: string | null;
+            /** @description Identificador opaco */
+            reverses_entry_id?: string | null;
+            void_reason?: string | null;
+            lines: {
+                [key: string]: unknown;
+            }[];
+            export?: {
+                [key: string]: unknown;
+            } | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -21481,10 +21767,39 @@ export interface components {
         AccountingEntryInput: {
             /** @description Identificador opaco */
             legal_entity_id?: string;
+            /** @enum {string} */
+            source?: "payroll" | "provision" | "settlement" | "contractor" | "expense" | "manual";
             period?: string;
+            /** Format: date */
+            entry_date?: string;
+            description?: string | null;
+            /** @description Identificador opaco */
+            payroll_period_id?: string | null;
+            /** @description Identificador opaco */
+            provision_run_id?: string | null;
+            balanced?: boolean;
+            complete?: boolean;
+            missing_rules?: {
+                [key: string]: unknown;
+            }[];
+            total_debit?: components["schemas"]["Money"];
+            total_credit?: components["schemas"]["Money"];
+            currency?: string;
+            external_reference?: string | null;
+            resend_required?: boolean;
+            /** Format: date-time */
+            exported_at?: string | null;
+            /** Format: date-time */
+            posted_at?: string | null;
+            /** @description Identificador opaco */
+            reverses_entry_id?: string | null;
+            void_reason?: string | null;
             lines?: {
                 [key: string]: unknown;
-            };
+            }[];
+            export?: {
+                [key: string]: unknown;
+            } | null;
         };
         ActionPlan: {
             /** @description Identificador opaco */
@@ -24593,14 +24908,28 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
+            number: string;
+            employee_name?: string | null;
             principal?: components["schemas"]["Money"];
+            interest_rate?: string | null;
             installments: number;
+            /** Format: date */
+            first_due_on?: string | null;
+            purpose?: string | null;
             schedule?: {
                 [key: string]: unknown;
-            };
+            }[] | null;
             balance?: components["schemas"]["Money"];
             /** @enum {string} */
-            status: "requested" | "approved" | "rejected" | "active" | "settled" | "cancelled";
+            status: "requested" | "approved" | "rejected" | "disbursed" | "active" | "paid" | "refinanced" | "cancelled" | "settled_on_termination";
+            /** @description Identificador opaco */
+            refinanced_from_loan_id?: string | null;
+            /** Format: date */
+            disbursed_on?: string | null;
+            /** Format: date */
+            closed_on?: string | null;
+            closed_reason?: string | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -24609,12 +24938,25 @@ export interface components {
         LoanInput: {
             /** @description Identificador opaco */
             employment_id?: string;
+            number?: string;
+            employee_name?: string | null;
             principal?: components["schemas"]["Money"];
+            interest_rate?: string | null;
             installments?: number;
+            /** Format: date */
+            first_due_on?: string | null;
+            purpose?: string | null;
             schedule?: {
                 [key: string]: unknown;
-            };
+            }[] | null;
             balance?: components["schemas"]["Money"];
+            /** @description Identificador opaco */
+            refinanced_from_loan_id?: string | null;
+            /** Format: date */
+            disbursed_on?: string | null;
+            /** Format: date */
+            closed_on?: string | null;
+            closed_reason?: string | null;
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): fitness, restrictions, file_id */
         MedicalExam: {
@@ -25731,18 +26073,55 @@ export interface components {
             cost_center_id?: string | null;
             billable?: boolean;
         };
-        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): amount */
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): amount, accumulated_amount, previous_accumulated, paid_amount, adjustment_amount */
         Provision: {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
+            provision_run_id: string;
+            /** @description Identificador opaco */
             legal_entity_id: string;
             period: string;
             /** @enum {string} */
-            kind: "cts" | "gratification" | "vacation";
+            kind: "cts" | "gratification" | "vacation" | "extraordinary_bonus" | "other";
             /** @description Identificador opaco */
             employment_id: string;
+            employee_name?: string | null;
+            employee_code?: string | null;
+            /** @description Identificador opaco */
+            cost_center_id?: string | null;
             amount?: components["schemas"]["Money"];
+            accumulated_amount?: components["schemas"]["Money"];
+            previous_accumulated?: components["schemas"]["Money"];
+            paid_amount?: components["schemas"]["Money"];
+            adjustment_amount?: components["schemas"]["Money"];
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        ProvisionRun: {
+            /** @description Identificador opaco */
+            id: string;
+            /** @description Identificador opaco */
+            legal_entity_id: string;
+            period_code: string;
+            /** @description Identificador opaco */
+            payroll_period_id?: string | null;
+            /** @enum {string} */
+            status: "draft" | "calculated" | "approved" | "posted";
+            currency?: string | null;
+            totals: {
+                [key: string]: unknown;
+            };
+            employments: number;
+            warnings: {
+                [key: string]: unknown;
+            }[];
+            /** Format: date-time */
+            calculated_at?: string | null;
+            /** @description Identificador opaco */
+            journal_entry_id?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -26132,12 +26511,23 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
+            /** @enum {string} */
+            kind: "scheduled_advance" | "earned_wage";
             amount?: components["schemas"]["Money"];
             accrued_basis?: components["schemas"]["Money"];
             /** @enum {string} */
             channel: "bank" | "wallet";
+            period_code: string;
+            /** @description Identificador opaco */
+            payroll_period_id?: string | null;
             /** @enum {string} */
             status: "requested" | "approved" | "rejected" | "paid" | "deducted" | "cancelled";
+            decision_reason?: string | null;
+            payment_reference?: string | null;
+            /** Format: date-time */
+            paid_at?: string | null;
+            moved_to_next_period?: boolean | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -26146,10 +26536,19 @@ export interface components {
         SalaryAdvanceInput: {
             /** @description Identificador opaco */
             employment_id?: string;
+            /** @enum {string} */
+            kind?: "scheduled_advance" | "earned_wage";
             amount?: components["schemas"]["Money"];
             accrued_basis?: components["schemas"]["Money"];
             /** @enum {string} */
             channel?: "bank" | "wallet";
+            period_code?: string;
+            /** @description Identificador opaco */
+            payroll_period_id?: string | null;
+            payment_reference?: string | null;
+            /** Format: date-time */
+            paid_at?: string | null;
+            moved_to_next_period?: boolean | null;
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): min, mid, max */
         SalaryBand: {
@@ -29246,6 +29645,37 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getAccountingEntriesIdDrilldown: {
+        parameters: {
+            query?: {
+                /** @description Cuenta contable */
+                account_code?: string;
+                /** @description Centro de costo (uuid) */
+                cost_center_id?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     postAccountingEntriesIdExport: {
         parameters: {
             query?: never;
@@ -29282,6 +29712,31 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getAccountingEntriesIdExports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     postAccountingEntriesIdPost: {
         parameters: {
             query?: never;
@@ -29316,6 +29771,154 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postAccountingEntriesIdReverse: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAccountingExportTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postAccountingExportTemplates: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchAccountingExportTemplatesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAccountingExportsIdDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getActionPlans: {
@@ -41634,6 +42237,31 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getEmploymentsEmploymentIdAdvanceBalance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getEmploymentsEmploymentIdAssignments: {
         parameters: {
             query?: {
@@ -50245,6 +50873,35 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getLaborCost: {
+        parameters: {
+            query: {
+                /** @description Empresa (uuid) */
+                legal_entity_id: string;
+                /** @description Mes AAAA-MM */
+                period: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getLegalEntities: {
         parameters: {
             query?: {
@@ -51206,6 +51863,78 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postLoansIdPrepay: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postLoansIdRefinance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postLoansIdReject: {
@@ -56694,6 +57423,31 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPayrollPeriodsIdLoanDeductions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     postPayrollPeriodsIdMarkPaid: {
@@ -66049,6 +66803,138 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getProvisionRuns: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProvisionRun"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postProvisionRuns: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getProvisionRunsId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProvisionRun"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getProvisionRunsIdReconciliation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getProvisions: {
         parameters: {
             query?: {
@@ -66442,6 +67328,36 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postPublicLaborCostSimulations: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };

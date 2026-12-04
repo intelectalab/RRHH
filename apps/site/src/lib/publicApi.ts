@@ -13,6 +13,8 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'POST', pattern: /^demo-bookings$/ },
   { method: 'GET', pattern: /^demo-bookings\/[A-Za-z0-9_-]{20,200}$/ },
   { method: 'POST', pattern: /^demo-bookings\/[A-Za-z0-9_-]{20,200}\/cancel$/ },
+  // PRV-5 · Simulador de costo laboral (el cálculo lo hace la API).
+  { method: 'POST', pattern: /^labor-cost-simulations$/ },
 ]
 
 export function isAllowedPublicCall(method: string, path: string): boolean {

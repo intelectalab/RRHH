@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payroll\Application;
 
+use App\Modules\Payroll\Application\Loans\LoanDeductions;
 use App\Modules\Payroll\Domain\Engine\CalculationEngine;
 use App\Modules\Payroll\Domain\Engine\Explanation;
 use App\Shared\Audit\AuditLogger;
@@ -35,6 +36,7 @@ final class PayrollRuns
         private readonly OutboxService $outbox,
         private readonly AuditLogger $audit,
         private readonly PayrollReview $review,
+        private readonly LoanDeductions $deductions,
     ) {}
 
     /**
@@ -278,6 +280,10 @@ final class PayrollRuns
         $tenant = TenancyScope::requireTenant();
         $failure = [];
         try {
+            // PRE-3 · Cuotas de préstamos y adelantos del periodo como incidencias, dentro del tope (idempotente).
+            if ($periodKind === 'regular') {
+                $this->deductions->prepare($employmentId, $periodId);
+            }
             $calc = $this->engine->calculate($employmentId, $from, $to, $periodKind, $periodId);
         } catch (Throwable $e) {
             // RN-NOM-10 · Un error inesperado en una relación tampoco detiene a las demás.

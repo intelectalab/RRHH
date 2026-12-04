@@ -14,10 +14,13 @@ use App\Modules\Payroll\Infrastructure\Imports\PayrollBalancesImporter;
 use App\Modules\Payroll\Infrastructure\Imports\PayrollConceptsImporter;
 use App\Modules\Payroll\Infrastructure\Imports\PayrollIncidentsImporter;
 use App\Modules\Payroll\Infrastructure\Setup\PayrollConceptsPackComponent;
+use App\Modules\Payroll\Infrastructure\Subscribers\AccountForClosedPeriod;
 use App\Modules\Payroll\Infrastructure\Subscribers\GeneratePayslips;
 use App\Modules\Payroll\Infrastructure\Subscribers\OpenSettlementOnTermination;
 use App\Modules\Payroll\Infrastructure\Subscribers\ProcessPayrollRun;
 use App\Modules\Payroll\Infrastructure\Subscribers\RecalculateRetroactively;
+use App\Modules\Payroll\Infrastructure\Subscribers\SendAccountingExport;
+use App\Modules\Payroll\Infrastructure\Subscribers\SettleLoanDeductions;
 use App\Modules\Payroll\Infrastructure\Workflow\PayrollPeriodOutcome;
 use App\Modules\Payroll\Infrastructure\Workflow\SettlementOutcome;
 use App\Shared\Exports\ExportRegistry;
@@ -28,7 +31,10 @@ use App\Shared\Payroll\OpeningBalances;
 use App\Shared\Setup\CountryPackRegistry;
 use App\Shared\Signatures\SignatureSubjectRegistry;
 use App\Shared\Workflow\ApprovalOutcomeRegistry;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -62,6 +68,8 @@ final class PayrollServiceProvider extends ServiceProvider
         $imports->register($this->app->make(LegacyPayrollResultsImporter::class));
         // PER-11 · Libro de retenciones de quinta exportable con el servicio común (UI-11).
         $this->app->make(ExportRegistry::class)->register($this->app->make(FifthCategoryLedgerExportSource::class));
+        // PRV-5 · Simulador público: pocas simulaciones por minuto y por dirección de red.
+        RateLimiter::for('labor-cost-simulator', fn (Request $request) => Limit::perMinute((int) config('payroll.simulator_per_minute', 10))->by('sim|'.$request->ip()));
         $outbox = $this->app->make(OutboxService::class);
         $outbox->subscribe($this->app->make(ProcessPayrollRun::class));
         $outbox->subscribe($this->app->make(RecalculateRetroactively::class));
@@ -69,6 +77,12 @@ final class PayrollServiceProvider extends ServiceProvider
         $outbox->subscribe($this->app->make(GeneratePayslips::class));
         // LIQ-1 · RN-LIQ-01 · Liquidación en borrador al registrarse el cese; anulada si se revierte.
         $outbox->subscribe($this->app->make(OpenSettlementOnTermination::class));
+        // PRV-1 · PRV-2 · Asiento y provisión al cerrar; anulación o reenvío al reabrir (RN-PRV-07).
+        $outbox->subscribe($this->app->make(AccountForClosedPeriod::class));
+        // PRV-3 · RN-PRV-08 · Envío del asiento al ERP por el puerto.
+        $outbox->subscribe($this->app->make(SendAccountingExport::class));
+        // PRE-3 · Cuotas y adelantos descontados al cerrar el periodo.
+        $outbox->subscribe($this->app->make(SettleLoanDeductions::class));
         if ($this->app->runningInConsole()) {
             $this->commands([RemindPayslipAcknowledgement::class, AlertSettlementDeadlines::class, NotifyPayrollObligations::class]);
             $this->app->booted(function (): void {

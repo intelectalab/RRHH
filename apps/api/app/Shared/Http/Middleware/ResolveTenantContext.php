@@ -40,6 +40,8 @@ final class ResolveTenantContext
         'api/v1/public/leads',
         'api/v1/public/demo-slots',
         'api/v1/public/demo-bookings',
+        // PRV-5: simulador público de costo laboral (organización de simulación propia, revertida).
+        'api/v1/public/labor-cost-simulations',
         'api/documentation',
         'docs',
         'up',

@@ -382,6 +382,18 @@
     "portal.external_income": {
       "module": "payroll",
       "permissions": []
+    },
+    "payroll.accounting": {
+      "module": "payroll",
+      "permissions": [
+        "payroll.accounting_entries.view"
+      ]
+    },
+    "payroll.loans": {
+      "module": "advances",
+      "permissions": [
+        "payroll.loans.view"
+      ]
     }
   }
 }

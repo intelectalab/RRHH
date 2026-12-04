@@ -5,6 +5,7 @@ namespace App\Shared\Integrations;
 use App\Shared\Integrations\DevInbox\DevInboxEmailAdapter;
 use App\Shared\Integrations\DevInbox\DevInboxMessagingAdapter;
 use App\Shared\Integrations\Email\SmtpEmailAdapter;
+use App\Shared\Integrations\Fake\FakeAccountingErpAdapter;
 use App\Shared\Integrations\Fake\FakeAiAdapter;
 use App\Shared\Integrations\Fake\FakeBackupStorageAdapter;
 use App\Shared\Integrations\Fake\FakeBankingAdapter;
@@ -18,6 +19,7 @@ use App\Shared\Integrations\Fake\FakePaymentGatewayAdapter;
 use App\Shared\Integrations\Fake\FakePushAdapter;
 use App\Shared\Integrations\Fake\FakeSignatureAdapter;
 use App\Shared\Integrations\Logging\IntegrationCallRecorder;
+use App\Shared\Integrations\Ports\AccountingErpPort;
 use App\Shared\Integrations\Ports\AiPort;
 use App\Shared\Integrations\Ports\BackupStoragePort;
 use App\Shared\Integrations\Ports\BankingPort;
@@ -56,6 +58,8 @@ final class IntegrationManager
     private ?PushPort $pushAdapter = null;
 
     private ?EInvoicingPort $einvoicingAdapter = null;
+
+    private ?AccountingErpPort $accountingErpAdapter = null;
 
     private ?PaymentGatewayPort $paymentsAdapter = null;
 
@@ -254,6 +258,27 @@ final class IntegrationManager
         throw new RuntimeException('No live E-invoicing provider configured for production.');
     }
 
+    /** PRV-3 · RN-PRV-08 · ERP contable de la empresa (se conecta por organización; la falsa fuera de producción). */
+    public function accountingErp(): AccountingErpPort
+    {
+        if ($this->accountingErpAdapter !== null) {
+            return $this->accountingErpAdapter;
+        }
+
+        if (! app()->isProduction()) {
+            $this->accountingErpAdapter = new FakeAccountingErpAdapter($this->recorder);
+
+            return $this->accountingErpAdapter;
+        }
+
+        throw new RuntimeException('No live accounting ERP provider configured for production.');
+    }
+
+    public function setAccountingErpAdapter(AccountingErpPort $adapter): void
+    {
+        $this->accountingErpAdapter = $adapter;
+    }
+
     public function setEInvoicingAdapter(EInvoicingPort $adapter): void
     {
         $this->einvoicingAdapter = $adapter;
@@ -323,7 +348,7 @@ final class IntegrationManager
         foreach (['email' => fn () => $this->email(), 'messaging' => fn () => $this->messaging(), 'signature' => fn () => $this->signature(),
             'banking' => fn () => $this->banking(), 'biometric' => fn () => $this->biometric(), 'ai' => fn () => $this->ai(),
             'exchange_rates' => fn () => $this->exchangeRates(), 'backups' => fn () => $this->backups(), 'push' => fn () => $this->push(),
-            'einvoicing' => fn () => $this->einvoicing(), 'payments' => fn () => $this->payments()] as $port => $resolve) {
+            'einvoicing' => fn () => $this->einvoicing(), 'payments' => fn () => $this->payments(), 'accounting_erp' => fn () => $this->accountingErp()] as $port => $resolve) {
             try {
                 $adapter = $resolve();
                 $out[] = ['port' => $port, 'provider' => $adapter->providerName(), 'fake' => $adapter->isFake()];

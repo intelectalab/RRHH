@@ -1,9 +1,11 @@
 <?php
 
+use App\Modules\Payroll\Http\Controllers\AccountingController;
 use App\Modules\Payroll\Http\Controllers\DeclarationComplianceController as Compliance;
 use App\Modules\Payroll\Http\Controllers\DeclarationController;
 use App\Modules\Payroll\Http\Controllers\FifthCategoryLedgerController;
 use App\Modules\Payroll\Http\Controllers\LegalParametersController;
+use App\Modules\Payroll\Http\Controllers\LoanController;
 use App\Modules\Payroll\Http\Controllers\MyPayslipController;
 use App\Modules\Payroll\Http\Controllers\ParallelPayrollController;
 use App\Modules\Payroll\Http\Controllers\PayrollConceptController;
@@ -14,6 +16,7 @@ use App\Modules\Payroll\Http\Controllers\PayrollPeriodController;
 use App\Modules\Payroll\Http\Controllers\PayrollReviewController;
 use App\Modules\Payroll\Http\Controllers\PayrollRunController;
 use App\Modules\Payroll\Http\Controllers\PayslipController;
+use App\Modules\Payroll\Http\Controllers\PublicLaborCostController;
 use App\Modules\Payroll\Http\Controllers\SettlementController;
 use App\Modules\Payroll\Http\Controllers\SmallBusinessController;
 use App\Modules\Payroll\Http\Controllers\SocialBenefitsController;
@@ -251,4 +254,57 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::get('/withholding-certificates', [DeclarationController::class, 'certificates'])->middleware('permission:payroll.fifth_category_ledger.view');
     Route::post('/withholding-certificates', [DeclarationController::class, 'issueCertificate'])->middleware('permission:payroll.declaration_files.create');
     Route::get('/withholding-certificates/{id}/certificate', [DeclarationController::class, 'downloadCertificate'])->middleware('permission:payroll.fifth_category_ledger.view');
+
+    // PRV-1 · Provisiones mensuales de gratificación, CTS y vacaciones; conciliación provisión frente a pago.
+    Route::get('/provision-runs', [AccountingController::class, 'provisionRuns'])->middleware('permission:payroll.provisions.view');
+    Route::post('/provision-runs', [AccountingController::class, 'calculateProvisions'])->middleware('permission:payroll.accounting_entries.create');
+    Route::get('/provision-runs/{id}', [AccountingController::class, 'provisionRun'])->middleware('permission:payroll.provisions.view');
+    Route::get('/provision-runs/{id}/reconciliation', [AccountingController::class, 'reconciliation'])->middleware('permission:payroll.provisions.view');
+    Route::get('/provisions', [AccountingController::class, 'provisions'])->middleware('permission:payroll.provisions.view');
+    // PRV-2 · PRV-3 · Asientos contables con detalle hasta concepto y trabajador; exportación y contabilización.
+    Route::get('/accounting-entries', [AccountingController::class, 'entries'])->middleware('permission:payroll.accounting_entries.view');
+    Route::post('/accounting-entries', [AccountingController::class, 'storeEntry'])->middleware('permission:payroll.accounting_entries.create');
+    Route::get('/accounting-entries/{id}', [AccountingController::class, 'entry'])->middleware('permission:payroll.accounting_entries.view');
+    Route::get('/accounting-entries/{id}/drilldown', [AccountingController::class, 'drilldown'])->middleware('permission:payroll.accounting_entries.view');
+    Route::post('/accounting-entries/{id}/post', [AccountingController::class, 'post'])->middleware('permission:payroll.accounting_entries.post');
+    Route::post('/accounting-entries/{id}/export', [AccountingController::class, 'export'])->middleware('permission:payroll.accounting_entries.export');
+    Route::post('/accounting-entries/{id}/reverse', [AccountingController::class, 'reverse'])->middleware('permission:payroll.accounting_entries.create');
+    Route::get('/accounting-entries/{id}/exports', [AccountingController::class, 'exportHistory'])->middleware('permission:payroll.accounting_entries.view');
+    Route::get('/accounting-exports/{id}/download', [AccountingController::class, 'download'])->middleware('permission:payroll.accounting_entries.export');
+    Route::get('/accounting-export-templates', [AccountingController::class, 'templates'])->middleware('permission:payroll.accounting_entries.view');
+    Route::post('/accounting-export-templates', [AccountingController::class, 'storeTemplate'])->middleware('permission:payroll.accounting_accounts.update');
+    Route::patch('/accounting-export-templates/{id}', [AccountingController::class, 'updateTemplate'])->middleware('permission:payroll.accounting_accounts.update');
+    // PRV-4 · Costo laboral del mes por empresa, unidad y centro de costo.
+    Route::get('/labor-cost', [AccountingController::class, 'laborCost'])->middleware('permission:payroll.accounting_entries.view');
+
+    // PRE-1 · Préstamos con cronograma, refinanciación y pago anticipado.
+    Route::get('/loans', [LoanController::class, 'index'])->middleware('permission:payroll.loans.view');
+    Route::post('/loans', [LoanController::class, 'store'])->middleware('permission:payroll.loans.create');
+    Route::get('/loans/{id}', [LoanController::class, 'show'])->middleware('permission:payroll.loans.view');
+    Route::patch('/loans/{id}', [LoanController::class, 'update'])->middleware('permission:payroll.loans.update');
+    Route::post('/loans/{id}/approve', [LoanController::class, 'approve'])->middleware('permission:payroll.loans.approve');
+    Route::post('/loans/{id}/reject', [LoanController::class, 'reject'])->middleware('permission:payroll.loans.reject');
+    Route::post('/loans/{id}/disburse', [LoanController::class, 'disburse'])->middleware('permission:payroll.loans.disburse');
+    Route::post('/loans/{id}/cancel', [LoanController::class, 'cancel'])->middleware('permission:payroll.loans.cancel');
+    Route::post('/loans/{id}/refinance', [LoanController::class, 'refinance'])->middleware('permission:payroll.loans.update');
+    Route::post('/loans/{id}/prepay', [LoanController::class, 'prepay'])->middleware('permission:payroll.loans.update');
+    // PRE-2 · Adelantos y saldo pendiente del trabajador.
+    Route::get('/salary-advances', [LoanController::class, 'advances'])->middleware('permission:payroll.salary_advances.view');
+    Route::post('/salary-advances', [LoanController::class, 'storeAdvance'])->middleware('permission:payroll.salary_advances.create');
+    Route::get('/salary-advances/{id}', [LoanController::class, 'advance'])->middleware('permission:payroll.salary_advances.view');
+    Route::post('/salary-advances/{id}/approve', [LoanController::class, 'approveAdvance'])->middleware('permission:payroll.salary_advances.approve');
+    Route::post('/salary-advances/{id}/reject', [LoanController::class, 'rejectAdvance'])->middleware('permission:payroll.salary_advances.reject');
+    Route::post('/salary-advances/{id}/pay', [LoanController::class, 'payAdvance'])->middleware('permission:payroll.salary_advances.pay');
+    Route::post('/salary-advances/{id}/cancel', [LoanController::class, 'cancelAdvance'])->middleware('permission:payroll.salary_advances.cancel');
+    Route::get('/employments/{employment_id}/advance-balance', [LoanController::class, 'balance'])->middleware('permission:payroll.salary_advances.view');
+    // PRE-3 · Cuotas y adelantos descontados (o reprogramados por el tope) en un periodo.
+    Route::get('/payroll-periods/{id}/loan-deductions', [LoanController::class, 'periodDeductions'])->middleware('permission:payroll.loans.view');
+});
+
+/*
+ * PRV-5 · Simulador público de costo laboral del sitio comercial: sin sesión ni organización, captcha por el
+ * puerto y límite por dirección de red. Desde el host de una organización responde 404 (como la consola).
+ */
+Route::prefix('api/v1/public')->middleware(['api', 'platform.console', 'throttle:labor-cost-simulator'])->group(function (): void {
+    Route::post('/labor-cost-simulations', [PublicLaborCostController::class, 'simulate']);
 });

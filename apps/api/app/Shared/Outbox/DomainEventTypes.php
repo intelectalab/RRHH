@@ -135,6 +135,24 @@ final class DomainEventTypes
     // PER-10 · RN-PER-12 · Pago del periodo registrado (lotes confirmados).
     public const PAYROLL_PAID = 'payroll.paid.v1';
 
+    // PRV-1 a PRV-3 · Provisiones mensuales y asientos contables de planilla.
+    public const ACCOUNTING_PROVISION_POSTED = 'accounting.provision_posted.v1';
+
+    public const ACCOUNTING_ENTRY_GENERATED = 'accounting.entry_generated.v1';
+
+    public const ACCOUNTING_ENTRY_EXPORTED = 'accounting.entry_exported.v1';
+
+    // PRE-1 a PRE-3 · ME-21 y ME-22: préstamos, adelantos y su descuento en planilla.
+    public const LOAN_DISBURSED = 'loan.disbursed.v1';
+
+    public const LOAN_INSTALLMENT_RESCHEDULED = 'loan.installment_rescheduled.v1';
+
+    public const LOAN_PAID_OFF = 'loan.paid_off.v1';
+
+    public const ADVANCE_PAID = 'advance.paid.v1';
+
+    public const ADVANCE_DEDUCTED = 'advance.deducted.v1';
+
     // LIQ-1 a LIQ-4 · ME-23: liquidación de beneficios sociales al cese.
     public const SETTLEMENT_CALCULATED = 'settlement.calculated.v1';
 
@@ -575,6 +593,14 @@ final class DomainEventTypes
             'required_fields' => ['payroll_run_id', 'closed_at'],
             'description' => 'Periodo de nómina cerrado definitivamente',
         ],
+        self::ACCOUNTING_PROVISION_POSTED => ['version' => 1, 'required_fields' => ['provision_run_id', 'legal_entity_id', 'period_code'], 'description' => 'Provisión mensual de beneficios calculada'],
+        self::ACCOUNTING_ENTRY_GENERATED => ['version' => 1, 'required_fields' => ['journal_entry_id', 'source', 'period_code'], 'description' => 'Asiento contable generado'],
+        self::ACCOUNTING_ENTRY_EXPORTED => ['version' => 1, 'required_fields' => ['journal_entry_id', 'export_id', 'channel'], 'description' => 'Asiento contable exportado a archivo o enviado al ERP'],
+        self::LOAN_DISBURSED => ['version' => 1, 'required_fields' => ['loan_id', 'employment_id'], 'description' => 'Préstamo desembolsado con su cronograma'],
+        self::LOAN_INSTALLMENT_RESCHEDULED => ['version' => 1, 'required_fields' => ['loan_id', 'installment_id', 'pending_amount'], 'description' => 'Cuota descontada en parte por el tope; el saldo pasa a una cuota nueva'],
+        self::LOAN_PAID_OFF => ['version' => 1, 'required_fields' => ['loan_id', 'employment_id'], 'description' => 'Préstamo pagado por completo'],
+        self::ADVANCE_PAID => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id'], 'description' => 'Adelanto pagado; su descuento queda en el periodo indicado'],
+        self::ADVANCE_DEDUCTED => ['version' => 1, 'required_fields' => ['advance_id', 'period_id'], 'description' => 'Adelanto descontado al cerrar el periodo'],
         self::PAYROLL_PAID => [
             'version' => 1,
             'required_fields' => ['period_id', 'paid_at', 'batches'],

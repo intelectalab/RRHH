@@ -26,7 +26,6 @@ return [
         'certificate_number' => ['time.absences.medical_certificate.view', 'health'],
         'diagnosis' => ['time.absences.medical_certificate.view', 'health'],
     ],
-    'AccountingEntry' => ['lines' => ['payroll.accounting_entries.view', 'salary']],
     'Application' => ['expected_salary' => ['recruiting.candidates.salary_expectation.view', 'salary']],
     'Benefit' => ['cost' => ['benefits.benefits.cost.view', 'salary']],
     'BenefitRun' => ['totals' => ['payroll.benefit_runs.view', 'salary']],
@@ -204,7 +203,14 @@ return [
         'base_cost' => ['org.positions.budget.view', 'salary'],
         'projected_cost' => ['org.positions.budget.view', 'salary'],
     ],
-    'Provision' => ['amount' => ['payroll.provisions.view', 'salary']],
+    // PRV-1 · Montos por trabajador: permiso de sueldos (sin él solo viajan los totales por tipo de la corrida).
+    'Provision' => [
+        'amount' => ['people.employments.salary.view', 'salary'],
+        'accumulated_amount' => ['people.employments.salary.view', 'salary'],
+        'previous_accumulated' => ['people.employments.salary.view', 'salary'],
+        'paid_amount' => ['people.employments.salary.view', 'salary'],
+        'adjustment_amount' => ['people.employments.salary.view', 'salary'],
+    ],
     'RegistryProfile' => [
         'has_disability' => ['people.people.health_data.view', 'health'],
         'is_unionized' => ['unions.memberships.view', 'union'],

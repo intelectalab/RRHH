@@ -7502,6 +7502,11 @@ CREATE TABLE loans (
   approved_by_user_id uuid,
   disbursed_on date,
   document_id uuid,
+  purpose text,
+  requested_by_user_id uuid,
+  refinanced_from_loan_id uuid,
+  closed_on date,
+  closed_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -7511,7 +7516,9 @@ CREATE TABLE loans (
   CONSTRAINT fk_loans_payroll_concept_id FOREIGN KEY (tenant_id, payroll_concept_id) REFERENCES payroll_concepts (tenant_id, id),
   CONSTRAINT fk_loans_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
   CONSTRAINT fk_loans_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_loans_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_loans_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_loans_requested_by_user_id FOREIGN KEY (tenant_id, requested_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_loans_refinanced_from_loan_id FOREIGN KEY (tenant_id, refinanced_from_loan_id) REFERENCES loans (tenant_id, id)
 );
 COMMENT ON TABLE loans IS 'Préstamo al trabajador con cronograma y descuento automático en planilla. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE UNIQUE INDEX uq_loans_number ON loans (tenant_id, number) WHERE deleted_at IS NULL;
@@ -7520,6 +7527,8 @@ CREATE INDEX ix_loans_payroll_concept_id ON loans (tenant_id, payroll_concept_id
 CREATE INDEX ix_loans_workflow_instance_id ON loans (tenant_id, workflow_instance_id);
 CREATE INDEX ix_loans_approved_by_user_id ON loans (tenant_id, approved_by_user_id);
 CREATE INDEX ix_loans_document_id ON loans (tenant_id, document_id);
+CREATE INDEX ix_loans_requested_by_user_id ON loans (tenant_id, requested_by_user_id);
+CREATE INDEX ix_loans_refinanced_from_loan_id ON loans (tenant_id, refinanced_from_loan_id);
 ALTER TABLE loans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE loans FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON loans USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -7538,6 +7547,9 @@ CREATE TABLE loan_installments (
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','scheduled','deducted','paid_direct','skipped','cancelled')),
   payroll_period_id uuid,
   payroll_incident_id uuid,
+  deducted_amount numeric(14,2),
+  rescheduled_from_installment_id uuid,
+  notes text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -7545,11 +7557,13 @@ CREATE TABLE loan_installments (
   CONSTRAINT uq_loan_installments_loan_id_installment_number UNIQUE (tenant_id, loan_id, installment_number),
   CONSTRAINT fk_loan_installments_loan_id FOREIGN KEY (tenant_id, loan_id) REFERENCES loans (tenant_id, id),
   CONSTRAINT fk_loan_installments_payroll_period_id FOREIGN KEY (tenant_id, payroll_period_id) REFERENCES payroll_periods (tenant_id, id),
-  CONSTRAINT fk_loan_installments_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id)
+  CONSTRAINT fk_loan_installments_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id),
+  CONSTRAINT fk_loan_installments_rescheduled_from_installment_id FOREIGN KEY (tenant_id, rescheduled_from_installment_id) REFERENCES loan_installments (tenant_id, id)
 );
 COMMENT ON TABLE loan_installments IS 'Cuotas del préstamo y su descuento en un periodo.';
 CREATE INDEX ix_loan_installments_payroll_period_id ON loan_installments (tenant_id, payroll_period_id);
 CREATE INDEX ix_loan_installments_payroll_incident_id ON loan_installments (tenant_id, payroll_incident_id);
+CREATE INDEX ix_loan_installments_rescheduled_from_installment_id ON loan_installments (tenant_id, rescheduled_from_installment_id);
 ALTER TABLE loan_installments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE loan_installments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON loan_installments USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -7598,6 +7612,12 @@ CREATE TABLE salary_advances (
   status text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested','approved','rejected','paid','deducted','cancelled')),
   payout_channel text NOT NULL DEFAULT 'bank' CHECK (payout_channel IN ('bank','wallet')),
   payroll_payment_item_id uuid,
+  period_code text,
+  requested_by_user_id uuid,
+  decided_by_user_id uuid,
+  decided_at timestamptz,
+  decision_reason text,
+  payment_reference text,
   payroll_incident_id uuid,
   requested_at timestamptz NOT NULL DEFAULT now(),
   paid_at timestamptz,
@@ -7610,6 +7630,8 @@ CREATE TABLE salary_advances (
   CONSTRAINT fk_salary_advances_payroll_period_id FOREIGN KEY (tenant_id, payroll_period_id) REFERENCES payroll_periods (tenant_id, id),
   CONSTRAINT fk_salary_advances_advance_policy_id FOREIGN KEY (tenant_id, advance_policy_id) REFERENCES advance_policies (tenant_id, id),
   CONSTRAINT fk_salary_advances_payroll_payment_item_id FOREIGN KEY (tenant_id, payroll_payment_item_id) REFERENCES payroll_payment_items (tenant_id, id),
+  CONSTRAINT fk_salary_advances_requested_by_user_id FOREIGN KEY (tenant_id, requested_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_salary_advances_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_salary_advances_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id)
 );
 COMMENT ON TABLE salary_advances IS 'Adelanto programado o adelanto de sueldo sobre lo ya devengado (E-09); se descuenta solo en la planilla. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
@@ -7617,6 +7639,8 @@ CREATE INDEX ix_salary_advances_employment_id ON salary_advances (tenant_id, emp
 CREATE INDEX ix_salary_advances_payroll_period_id ON salary_advances (tenant_id, payroll_period_id);
 CREATE INDEX ix_salary_advances_advance_policy_id ON salary_advances (tenant_id, advance_policy_id);
 CREATE INDEX ix_salary_advances_payroll_payment_item_id ON salary_advances (tenant_id, payroll_payment_item_id);
+CREATE INDEX ix_salary_advances_requested_by_user_id ON salary_advances (tenant_id, requested_by_user_id);
+CREATE INDEX ix_salary_advances_decided_by_user_id ON salary_advances (tenant_id, decided_by_user_id);
 CREATE INDEX ix_salary_advances_payroll_incident_id ON salary_advances (tenant_id, payroll_incident_id);
 ALTER TABLE salary_advances ENABLE ROW LEVEL SECURITY;
 ALTER TABLE salary_advances FORCE ROW LEVEL SECURITY;
@@ -8111,16 +8135,21 @@ CREATE TABLE provision_runs (
   period_code text NOT NULL,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','calculated','approved','posted')),
   calculated_at timestamptz,
+  currency char(3),
+  totals jsonb,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_provision_runs_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_provision_runs_legal_entity_id_period_code UNIQUE (tenant_id, legal_entity_id, period_code),
   CONSTRAINT fk_provision_runs_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
-  CONSTRAINT fk_provision_runs_payroll_period_id FOREIGN KEY (tenant_id, payroll_period_id) REFERENCES payroll_periods (tenant_id, id)
+  CONSTRAINT fk_provision_runs_payroll_period_id FOREIGN KEY (tenant_id, payroll_period_id) REFERENCES payroll_periods (tenant_id, id),
+  CONSTRAINT fk_provision_runs_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE provision_runs IS 'Cálculo mensual de provisiones (CTS, gratificaciones, vacaciones) por empresa (E-03).';
-CREATE INDEX ix_provision_runs_legal_entity_id ON provision_runs (tenant_id, legal_entity_id);
 CREATE INDEX ix_provision_runs_payroll_period_id ON provision_runs (tenant_id, payroll_period_id);
+CREATE INDEX ix_provision_runs_created_by_user_id ON provision_runs (tenant_id, created_by_user_id);
 ALTER TABLE provision_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE provision_runs FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON provision_runs USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -8138,6 +8167,9 @@ CREATE TABLE provision_lines (
   currency char(3) NOT NULL,
   cost_center_id uuid,
   trace jsonb,
+  previous_accumulated numeric(14,2),  -- SENSIBLE
+  paid_amount numeric(14,2),  -- SENSIBLE
+  adjustment_amount numeric(14,2),  -- SENSIBLE
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_provision_lines_tenant_id UNIQUE (tenant_id, id),
@@ -8164,22 +8196,35 @@ CREATE TABLE journal_entries (
   period_code text NOT NULL,
   entry_date date NOT NULL,
   description text,
-  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','approved','exported','voided')),
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','approved','exported','posted','voided')),
   total_debit numeric(14,2),
   total_credit numeric(14,2),
   currency char(3) NOT NULL,
+  balanced boolean NOT NULL DEFAULT false,
+  missing_rules jsonb,
+  external_reference text,
+  resend_required boolean NOT NULL DEFAULT false,
+  exported_at timestamptz,
+  posted_at timestamptz,
+  reverses_entry_id uuid,
+  created_by_user_id uuid,
+  void_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_journal_entries_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_journal_entries_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_journal_entries_payroll_period_id FOREIGN KEY (tenant_id, payroll_period_id) REFERENCES payroll_periods (tenant_id, id),
-  CONSTRAINT fk_journal_entries_provision_run_id FOREIGN KEY (tenant_id, provision_run_id) REFERENCES provision_runs (tenant_id, id)
+  CONSTRAINT fk_journal_entries_provision_run_id FOREIGN KEY (tenant_id, provision_run_id) REFERENCES provision_runs (tenant_id, id),
+  CONSTRAINT fk_journal_entries_reverses_entry_id FOREIGN KEY (tenant_id, reverses_entry_id) REFERENCES journal_entries (tenant_id, id),
+  CONSTRAINT fk_journal_entries_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE journal_entries IS 'Asiento contable generado desde planilla, provisiones, liquidaciones, locadores o gastos.';
 CREATE INDEX ix_journal_entries_legal_entity_id ON journal_entries (tenant_id, legal_entity_id);
 CREATE INDEX ix_journal_entries_payroll_period_id ON journal_entries (tenant_id, payroll_period_id);
 CREATE INDEX ix_journal_entries_provision_run_id ON journal_entries (tenant_id, provision_run_id);
+CREATE INDEX ix_journal_entries_reverses_entry_id ON journal_entries (tenant_id, reverses_entry_id);
+CREATE INDEX ix_journal_entries_created_by_user_id ON journal_entries (tenant_id, created_by_user_id);
 ALTER TABLE journal_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE journal_entries FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON journal_entries USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -8218,6 +8263,33 @@ ALTER TABLE journal_entry_lines FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON journal_entry_lines USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_journal_entry_lines_touch BEFORE UPDATE ON journal_entry_lines FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+CREATE TABLE accounting_export_templates (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  legal_entity_id uuid,
+  name text NOT NULL,
+  format text NOT NULL DEFAULT 'csv' CHECK (format IN ('csv','txt')),
+  delimiter text NOT NULL,
+  decimal_separator text NOT NULL,
+  date_format text NOT NULL,
+  include_header boolean NOT NULL DEFAULT true,
+  layout text NOT NULL DEFAULT 'summary' CHECK (layout IN ('detail','summary')),
+  columns jsonb NOT NULL,
+  is_default boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_accounting_export_templates_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_accounting_export_templates_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id)
+);
+COMMENT ON TABLE accounting_export_templates IS 'Formato de exportación contable definido sin programar (PRV-3): columnas, separador, decimales, fechas y nivel de detalle.';
+CREATE INDEX ix_accounting_export_templates_legal_entity_id ON accounting_export_templates (tenant_id, legal_entity_id);
+ALTER TABLE accounting_export_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE accounting_export_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON accounting_export_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_accounting_export_templates_touch BEFORE UPDATE ON accounting_export_templates FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
 CREATE TABLE accounting_exports (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
@@ -8230,13 +8302,18 @@ CREATE TABLE accounting_exports (
   exported_by_user_id uuid,
   external_reference text,
   error text,
+  accounting_export_template_id uuid,
+  channel text NOT NULL DEFAULT 'file' CHECK (channel IN ('file','api')),
+  idempotency_key text,
+  entry_snapshot_hash text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_accounting_exports_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_accounting_exports_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_accounting_exports_journal_entry_id FOREIGN KEY (tenant_id, journal_entry_id) REFERENCES journal_entries (tenant_id, id),
   CONSTRAINT fk_accounting_exports_stored_file_id FOREIGN KEY (tenant_id, stored_file_id) REFERENCES stored_files (tenant_id, id),
-  CONSTRAINT fk_accounting_exports_exported_by_user_id FOREIGN KEY (tenant_id, exported_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_accounting_exports_exported_by_user_id FOREIGN KEY (tenant_id, exported_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_accounting_exports_accounting_export_template_id FOREIGN KEY (tenant_id, accounting_export_template_id) REFERENCES accounting_export_templates (tenant_id, id)
 );
 COMMENT ON TABLE accounting_exports IS 'Exportación de asientos al ERP o a archivo contable.';
 CREATE INDEX ix_accounting_exports_legal_entity_id ON accounting_exports (tenant_id, legal_entity_id);
@@ -8244,6 +8321,7 @@ CREATE INDEX ix_accounting_exports_journal_entry_id ON accounting_exports (tenan
 CREATE INDEX ix_accounting_exports_integration_id ON accounting_exports (tenant_id, integration_id);
 CREATE INDEX ix_accounting_exports_stored_file_id ON accounting_exports (tenant_id, stored_file_id);
 CREATE INDEX ix_accounting_exports_exported_by_user_id ON accounting_exports (tenant_id, exported_by_user_id);
+CREATE INDEX ix_accounting_exports_accounting_export_template_id ON accounting_exports (tenant_id, accounting_export_template_id);
 ALTER TABLE accounting_exports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE accounting_exports FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON accounting_exports USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
