@@ -24,6 +24,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -148,6 +149,8 @@ function prqBand(string $min, string $max, ?string $mid = null): string
 // ---------------------------------------------------------------- POS-3 · Solicitudes
 
 test('la solicitud aprobada por el flujo crea sus posiciones en «aprobada», trazadas desde la solicitud', function (): void {
+    // Fecha fija: la vigencia pedida (2026-12-01) debe ser futura al aprobar.
+    $this->travelTo(CarbonImmutable::parse('2026-11-20 10:00:00'));
     $created = prqCall($this->hr, 'POST', '/position-requests', prqBody(['quantity' => 2, 'estimated_cost' => ['amount' => '4500.00', 'currency' => 'PEN']]));
     $created->assertCreated();
     $this->assertMatchesOpenApi($created, 'post', '/position-requests', 201);

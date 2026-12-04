@@ -24,6 +24,7 @@ use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Vigencia\EffectiveDated;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
@@ -317,6 +318,8 @@ test('CON-3 · una adenda de puesto firmada registra el movimiento de la asignac
 });
 
 test('CON-2 · la tarea diaria inicia el firmado futuro y avisa del fin del periodo de prueba al jefe y a RRHH', function (): void {
+    // Fecha fija: el ingreso del 2026-12-01 debe ser futuro al registrar la firma.
+    $this->travelTo(CarbonImmutable::parse('2026-11-20 10:00:00'));
     ['contract' => $id] = conHire(['hire_date' => '2026-12-01']);
     conCall($this->admin, 'patch', '/contracts/'.$id, ['trial_period_ends_on' => '2027-02-28'])->assertOk();
     conCall($this->admin, 'post', '/contracts/'.$id.'/register-signature', ['file' => conSigned(), 'signed_on' => '2026-11-10'], true)->assertOk()
