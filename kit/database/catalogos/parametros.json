@@ -1147,6 +1147,59 @@
       "opciones": null
     },
     {
+      "codigo": "asistencia.geocerca_fuera",
+      "modulo": "attendance",
+      "nombre": "Marca fuera de la geocerca",
+      "tipo": "select",
+      "valor_por_defecto": "observe",
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site"
+      ],
+      "descripcion": "ASI-3 · RN-ASI-07: una marca de la app fuera de la geocerca se acepta observada (y avisa al jefe) o se rechaza.",
+      "opciones": [
+        "observe",
+        "reject"
+      ]
+    },
+    {
+      "codigo": "asistencia.verificacion_facial",
+      "modulo": "attendance",
+      "nombre": "Detección de vida en la selfie",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ASI-3 · ADR 0036 (D-16): comprueba con el proveedor que la selfie es de una persona presente. Solo actúa con evaluación de impacto biométrica aprobada y consentimiento vigente del colaborador; sin consentimiento la selfie queda solo como evidencia.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.umbral_deteccion_vida",
+      "modulo": "attendance",
+      "nombre": "Umbral de detección de vida",
+      "tipo": "decimal",
+      "valor_por_defecto": 0.8,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ASI-3 · Puntaje mínimo (0 a 1) del proveedor de detección de vida; por debajo, la marca queda observada.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.selfie_retencion_dias",
+      "modulo": "attendance",
+      "nombre": "Conservación de la selfie de marcación (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 90,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ASI-3 · Días que se conserva la foto de evidencia de una marca; luego se elimina por la política de retención. Por validar con el especialista en datos personales.",
+      "opciones": null
+    },
+    {
       "codigo": "asistencia.modo_sin_conexion",
       "modulo": "attendance",
       "nombre": "Marcación sin conexión",

@@ -106,6 +106,13 @@ final class PunchPresenter
             'observations' => $this->ledger->observations($p),
             'is_duplicate' => (bool) $p->is_duplicate,
             'source_ref' => $p->source_ref,
+            // ASI-3 · Sin coordenadas ni foto: solo si cayó dentro de la geocerca y si hay evidencia. La ubicación y la
+            // selfie se leen en /time-punches/{id}/evidence con permiso por campo (regla 6) y quedan registradas (regla 7).
+            'geofence_id' => $p->geofence_id,
+            'within_geofence' => $p->within_geofence === null ? null : (bool) $p->within_geofence,
+            'has_location' => $p->latitude !== null,
+            'has_selfie' => $p->selfie_file_id !== null,
+            'liveness_score' => $p->liveness_score === null ? null : (float) $p->liveness_score,
             'created_at' => CarbonImmutable::parse($p->created_at)->utc()->toIso8601String(),
         ];
     }

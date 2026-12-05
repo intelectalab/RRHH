@@ -36,7 +36,48 @@ export type TimePunch = {
   source_ref?: string | null
   employer_name?: string | null
   employer_tax_id?: string | null
+  geofence_id?: string | null
+  within_geofence?: boolean | null
+  has_location?: boolean
+  has_selfie?: boolean
+  liveness_score?: number | null
   history?: TimePunch[]
+}
+
+/** ASI-3 · Condiciones de la marcación en la app que decide el servidor (geocerca, selfie y consentimiento). */
+export type AppConditions = {
+  app_allowed: boolean
+  geofence_required: boolean
+  geofence_mode: string
+  zones: Array<{ name: string; radius_m: number }>
+  selfie_required: boolean
+  selfie_consent: boolean
+  liveness_active: boolean
+}
+
+/** ASI-3 · Evidencia de una marca de la app; ubicación y foto solo llegan con el permiso biométrico. */
+export type PunchEvidence = {
+  id: string
+  within_geofence: boolean | null
+  geofence_name?: string | null
+  liveness_score: number | null
+  latitude?: number | null
+  longitude?: number | null
+  accuracy_m?: number | null
+  selfie?: { mime: string; content_base64: string } | null
+  selfie_available: boolean
+}
+
+export type Geofence = {
+  id: string
+  name: string
+  site_id?: string | null
+  site_name?: string | null
+  latitude: number
+  longitude: number
+  radius_m: number
+  status: 'active' | 'archived'
+  allowed_actions: string[]
 }
 
 export type AttendanceToday = {
@@ -52,6 +93,7 @@ export type AttendanceToday = {
   network_restricted: boolean
   inside_network: boolean
   has_pin: boolean
+  app?: AppConditions
 }
 
 export type PunchDevice = {

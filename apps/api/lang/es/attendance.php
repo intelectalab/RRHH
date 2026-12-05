@@ -43,4 +43,36 @@ return [
         'already_corrected' => 'La marca importada ya tiene una corrección: no se deshace.',
         'reverted' => 'Importación deshecha.',
     ],
+    'app' => [
+        'outside_geofence' => 'Estás fuera de la zona permitida para marcar. Acércate a tu sede o punto de trabajo.',
+        'selfie_consent_required' => 'Para enviar una foto primero debes aceptar el uso de la selfie de marcación.',
+        'selfie_required' => 'Tu empresa pide una selfie para marcar. Toma la foto e inténtalo de nuevo.',
+        'selfie_invalid' => 'La foto no es válida. Usa una imagen JPG, PNG o WebP.',
+        'no_location' => 'sin ubicación',
+        'distance' => 'a :m m de la zona permitida',
+        'no_consent' => 'No tienes un consentimiento vigente para la selfie.',
+    ],
+    'selfie' => [
+        'consent_text' => 'Autorizo que, al marcar mi asistencia desde la app, se tome una foto mía como evidencia de la marca. La foto se guarda con acceso restringido y se elimina al vencer el plazo de conservación de la empresa. Si la empresa activa la detección de vida, la foto se analiza solo para comprobar que soy una persona presente; no se hace reconocimiento facial. Puedo revocar esta autorización en cualquier momento y seguir marcando sin foto.',
+        'purpose_name' => 'Selfie de marcación de asistencia',
+        'purpose_description' => 'Foto tomada al marcar desde la app como evidencia de la marca y, si la empresa la activa, detección de vida (ADR 0036).',
+    ],
+    'geofences' => [
+        'invalid_point' => 'La latitud o la longitud no son válidas.',
+        'site_unknown' => 'La sede indicada no existe.',
+    ],
+    'crews' => [
+        'supervisor_unknown' => 'El supervisor indicado no tiene una relación laboral activa.',
+        'employment_unknown' => 'La persona indicada no tiene una relación laboral activa.',
+        'geofence_unknown' => 'El punto de trabajo indicado no existe o está archivado.',
+        'not_crew_member' => 'Solo puedes marcar a los integrantes vigentes de tu cuadrilla.',
+        'member_overlap' => 'La persona ya tiene una asignación de cuadrilla que empieza después de esa fecha.',
+        'member_ended' => 'La asignación ya estaba terminada.',
+        'end_before_start' => 'La fecha de fin no puede ser anterior al inicio de la asignación.',
+        'archived' => 'La cuadrilla está archivada.',
+        'photo_invalid' => 'La foto del grupo no es válida. Usa una imagen JPG, PNG o WebP.',
+    ],
+    'purge' => [
+        'done' => 'Selfies de marcación eliminadas por conservación: :count.',
+    ],
 ];

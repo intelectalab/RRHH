@@ -42,7 +42,7 @@
     "La matriz se carga en system_role_permissions y seed_tenant_defaults la copia a cada organización."
   ],
   "totales": {
-    "permisos": 924,
+    "permisos": 932,
     "permisos_por_campo": 28,
     "sensibles": 108,
     "fuera_del_contrato_api": 143,
@@ -3878,6 +3878,78 @@
       "descripcion": "Editar geocercas"
     },
     {
+      "codigo": "time.geofences.restore",
+      "epica": "ASI",
+      "modulo": "attendance",
+      "recurso": "geofences",
+      "accion": "restore",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Restaurar geocercas archivadas"
+    },
+    {
+      "codigo": "time.crews.view",
+      "epica": "ASI",
+      "modulo": "attendance",
+      "recurso": "crews",
+      "accion": "view",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Ver cuadrillas de campo y sus integrantes"
+    },
+    {
+      "codigo": "time.crews.create",
+      "epica": "ASI",
+      "modulo": "attendance",
+      "recurso": "crews",
+      "accion": "create",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Crear cuadrillas de campo"
+    },
+    {
+      "codigo": "time.crews.update",
+      "epica": "ASI",
+      "modulo": "attendance",
+      "recurso": "crews",
+      "accion": "update",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Editar cuadrillas y asignar sus integrantes"
+    },
+    {
+      "codigo": "time.crews.archive",
+      "epica": "ASI",
+      "modulo": "attendance",
+      "recurso": "crews",
+      "accion": "archive",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Archivar cuadrillas"
+    },
+    {
+      "codigo": "time.crews.restore",
+      "epica": "ASI",
+      "modulo": "attendance",
+      "recurso": "crews",
+      "accion": "restore",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Restaurar cuadrillas archivadas"
+    },
+    {
       "codigo": "time.punches.biometric.view",
       "epica": "ASI",
       "modulo": "attendance",
@@ -4596,6 +4668,30 @@
       "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Cerrar proyectos, actividades y asignaciones"
+    },
+    {
+      "codigo": "time.projects.activate",
+      "epica": "TSH",
+      "modulo": "timesheets",
+      "recurso": "projects",
+      "accion": "activate",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Activar proyectos (planificados o en pausa)"
+    },
+    {
+      "codigo": "time.projects.hold",
+      "epica": "TSH",
+      "modulo": "timesheets",
+      "recurso": "projects",
+      "accion": "hold",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Pausar proyectos activos"
     },
     {
       "codigo": "time.projects.create",
@@ -12440,6 +12536,30 @@
           "alcance": "organization"
         },
         {
+          "codigo": "time.geofences.restore",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.update",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.archive",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.restore",
+          "alcance": "organization"
+        },
+        {
           "codigo": "time.punches.biometric.view",
           "alcance": "organization"
         },
@@ -12657,6 +12777,14 @@
         },
         {
           "codigo": "time.projects.close",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.projects.activate",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.projects.hold",
           "alcance": "organization"
         },
         {
@@ -15529,6 +15657,30 @@
           "alcance": "organization"
         },
         {
+          "codigo": "time.geofences.restore",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.update",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.archive",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.restore",
+          "alcance": "organization"
+        },
+        {
           "codigo": "time.punches.biometric.view",
           "alcance": "organization"
         },
@@ -15750,6 +15902,14 @@
         },
         {
           "codigo": "time.projects.close",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.projects.activate",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.projects.hold",
           "alcance": "organization"
         },
         {
@@ -18992,6 +19152,14 @@
           "alcance": "team"
         },
         {
+          "codigo": "time.projects.activate",
+          "alcance": "team"
+        },
+        {
+          "codigo": "time.projects.hold",
+          "alcance": "team"
+        },
+        {
           "codigo": "time.projects.create",
           "alcance": "team"
         },
@@ -20303,6 +20471,10 @@
         },
         {
           "codigo": "time.geofences.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "time.crews.view",
           "alcance": "organization"
         },
         {

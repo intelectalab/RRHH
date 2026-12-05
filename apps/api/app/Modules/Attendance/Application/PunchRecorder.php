@@ -37,7 +37,7 @@ final class PunchRecorder
     ) {}
 
     /**
-     * @param  array{employment_id: string, kind: string, method: string, punched_at?: CarbonInterface|null, device_recorded_at?: CarbonInterface|null, is_offline?: bool, attendance_device_id?: string|null, site_id?: string|null, client_id?: string|null, source_ref?: string|null, ip?: string|null, registered_by_user_id?: string|null, observations?: list<string>}  $data
+     * @param  array{employment_id: string, kind: string, method: string, punched_at?: CarbonInterface|null, device_recorded_at?: CarbonInterface|null, is_offline?: bool, attendance_device_id?: string|null, site_id?: string|null, client_id?: string|null, source_ref?: string|null, ip?: string|null, registered_by_user_id?: string|null, observations?: list<string>, latitude?: float|null, longitude?: float|null, accuracy_m?: float|null, geofence_id?: string|null, within_geofence?: bool|null, selfie_file_id?: string|null, liveness_score?: float|null}  $data
      * @return array{punch: AttendancePunch, created: bool}
      */
     public function record(array $data): array
@@ -95,6 +95,14 @@ final class PunchRecorder
                     'entry_type' => 'original',
                     'is_duplicate' => $duplicate,
                     'observations' => $observations === [] ? null : '{'.implode(',', $observations).'}',
+                    // ASI-3 · Evidencia de la app: ubicación, geocerca y selfie (el archivo vive fuera de la base).
+                    'latitude' => $data['latitude'] ?? null,
+                    'longitude' => $data['longitude'] ?? null,
+                    'accuracy_m' => $data['accuracy_m'] ?? null,
+                    'geofence_id' => $data['geofence_id'] ?? null,
+                    'within_geofence' => $data['within_geofence'] ?? null,
+                    'selfie_file_id' => $data['selfie_file_id'] ?? null,
+                    'liveness_score' => $data['liveness_score'] ?? null,
                 ]);
                 $punch->save();
                 $this->afterInsert($punch, 'attendance.punch.recorded', null, null);

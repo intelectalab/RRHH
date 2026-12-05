@@ -5119,14 +5119,64 @@ CREATE TABLE attendance_geofences (
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   CONSTRAINT uq_attendance_geofences_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT ck_attendance_geofences_1 CHECK (radius_m > 0),
   CONSTRAINT fk_attendance_geofences_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id)
 );
-COMMENT ON TABLE attendance_geofences IS 'Geocercas válidas para marcar desde la app.';
+COMMENT ON TABLE attendance_geofences IS 'Geocercas válidas para marcar desde la app (ASI-3): las de la sede del colaborador; sin sede son puntos de trabajo que se asignan a una cuadrilla.';
 CREATE INDEX ix_attendance_geofences_site_id ON attendance_geofences (tenant_id, site_id);
 ALTER TABLE attendance_geofences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE attendance_geofences FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON attendance_geofences USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_attendance_geofences_touch BEFORE UPDATE ON attendance_geofences FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE attendance_crews (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  name text NOT NULL,
+  supervisor_employment_id uuid NOT NULL,
+  site_id uuid,
+  geofence_id uuid,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_attendance_crews_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_attendance_crews_supervisor_employment_id FOREIGN KEY (tenant_id, supervisor_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_attendance_crews_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
+  CONSTRAINT fk_attendance_crews_geofence_id FOREIGN KEY (tenant_id, geofence_id) REFERENCES attendance_geofences (tenant_id, id)
+);
+COMMENT ON TABLE attendance_crews IS 'Cuadrillas de campo (ASI-5): un supervisor marca la entrada y salida de sus integrantes; el punto de trabajo es la geocerca de la cuadrilla.';
+CREATE INDEX ix_attendance_crews_site_id ON attendance_crews (tenant_id, site_id);
+CREATE INDEX ix_attendance_crews_geofence_id ON attendance_crews (tenant_id, geofence_id);
+CREATE INDEX ix_attendance_crews_supervisor_employment_id ON attendance_crews (tenant_id, supervisor_employment_id);
+ALTER TABLE attendance_crews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE attendance_crews FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON attendance_crews USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_attendance_crews_touch BEFORE UPDATE ON attendance_crews FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE attendance_crew_members (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  attendance_crew_id uuid NOT NULL,
+  employment_id uuid NOT NULL,
+  valid_from date NOT NULL,
+  valid_to date,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_attendance_crew_members_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT ck_attendance_crew_members_vigencia CHECK (valid_to IS NULL OR valid_to >= valid_from),
+  CONSTRAINT ex_attendance_crew_members_vigencia EXCLUDE USING gist (tenant_id WITH =, employment_id WITH =, daterange(valid_from, valid_to, '[]') WITH &&) DEFERRABLE INITIALLY IMMEDIATE,
+  CONSTRAINT fk_attendance_crew_members_attendance_crew_id FOREIGN KEY (tenant_id, attendance_crew_id) REFERENCES attendance_crews (tenant_id, id),
+  CONSTRAINT fk_attendance_crew_members_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id)
+);
+COMMENT ON TABLE attendance_crew_members IS 'Integrantes de una cuadrilla con vigencia (ASI-5): una persona está en una sola cuadrilla a la vez; cambiar es cerrar la fila e insertar otra.';
+CREATE INDEX ix_attendance_crew_members_attendance_crew_id ON attendance_crew_members (tenant_id, attendance_crew_id);
+ALTER TABLE attendance_crew_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE attendance_crew_members FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON attendance_crew_members USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_attendance_crew_members_touch BEFORE UPDATE ON attendance_crew_members FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 CREATE TABLE attendance_sync_batches (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -16417,6 +16467,12 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('time.geofences.archive', 'attendance', 'geofences', 'archive', 'action', false, 'Archivar geocercas'),
   ('time.geofences.create', 'attendance', 'geofences', 'create', 'action', false, 'Crear geocercas'),
   ('time.geofences.update', 'attendance', 'geofences', 'update', 'action', false, 'Editar geocercas'),
+  ('time.geofences.restore', 'attendance', 'geofences', 'restore', 'action', false, 'Restaurar geocercas archivadas'),
+  ('time.crews.view', 'attendance', 'crews', 'view', 'action', false, 'Ver cuadrillas de campo y sus integrantes'),
+  ('time.crews.create', 'attendance', 'crews', 'create', 'action', false, 'Crear cuadrillas de campo'),
+  ('time.crews.update', 'attendance', 'crews', 'update', 'action', false, 'Editar cuadrillas y asignar sus integrantes'),
+  ('time.crews.archive', 'attendance', 'crews', 'archive', 'action', false, 'Archivar cuadrillas'),
+  ('time.crews.restore', 'attendance', 'crews', 'restore', 'action', false, 'Restaurar cuadrillas archivadas'),
   ('time.punches.biometric.view', 'attendance', 'punches.biometric', 'view', 'field', true, 'Ver selfies y plantillas biométricas de marcación'),
   ('time.punches.biometric.edit', 'attendance', 'punches.biometric', 'edit', 'field', true, 'Administrar plantillas biométricas y su consentimiento'),
   ('time.schedules.view', 'attendance', 'schedules', 'view', 'action', false, 'Ver jornadas, horarios y políticas de tiempo'),
@@ -16477,6 +16533,8 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('time.timesheets.update', 'timesheets', 'timesheets', 'update', 'action', false, 'Editar hojas de tiempo'),
   ('time.projects.view', 'timesheets', 'projects', 'view', 'action', false, 'Ver proyectos, actividades y asignaciones'),
   ('time.projects.close', 'timesheets', 'projects', 'close', 'action', false, 'Cerrar proyectos, actividades y asignaciones'),
+  ('time.projects.activate', 'timesheets', 'projects', 'activate', 'action', false, 'Activar proyectos (planificados o en pausa)'),
+  ('time.projects.hold', 'timesheets', 'projects', 'hold', 'action', false, 'Pausar proyectos activos'),
   ('time.projects.create', 'timesheets', 'projects', 'create', 'action', false, 'Crear proyectos, actividades y asignaciones'),
   ('time.projects.update', 'timesheets', 'projects', 'update', 'action', false, 'Editar proyectos, actividades y asignaciones'),
   ('time.timesheets.cost.view', 'timesheets', 'timesheets.cost', 'view', 'field', true, 'Ver costo por hora y costo por proyecto'),
@@ -17345,6 +17403,12 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'time.geofences.archive', 'organization'),
   ('admin_empresa', 'time.geofences.create', 'organization'),
   ('admin_empresa', 'time.geofences.update', 'organization'),
+  ('admin_empresa', 'time.geofences.restore', 'organization'),
+  ('admin_empresa', 'time.crews.view', 'organization'),
+  ('admin_empresa', 'time.crews.create', 'organization'),
+  ('admin_empresa', 'time.crews.update', 'organization'),
+  ('admin_empresa', 'time.crews.archive', 'organization'),
+  ('admin_empresa', 'time.crews.restore', 'organization'),
   ('admin_empresa', 'time.punches.biometric.view', 'organization'),
   ('admin_empresa', 'time.punches.biometric.edit', 'organization'),
   ('admin_empresa', 'time.schedules.view', 'organization'),
@@ -17400,6 +17464,8 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'time.timesheets.reject', 'organization'),
   ('admin_empresa', 'time.projects.view', 'organization'),
   ('admin_empresa', 'time.projects.close', 'organization'),
+  ('admin_empresa', 'time.projects.activate', 'organization'),
+  ('admin_empresa', 'time.projects.hold', 'organization'),
   ('admin_empresa', 'time.projects.create', 'organization'),
   ('admin_empresa', 'time.projects.update', 'organization'),
   ('admin_empresa', 'time.timesheets.cost.view', 'organization'),
@@ -18116,6 +18182,12 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('rrhh', 'time.geofences.archive', 'organization'),
   ('rrhh', 'time.geofences.create', 'organization'),
   ('rrhh', 'time.geofences.update', 'organization'),
+  ('rrhh', 'time.geofences.restore', 'organization'),
+  ('rrhh', 'time.crews.view', 'organization'),
+  ('rrhh', 'time.crews.create', 'organization'),
+  ('rrhh', 'time.crews.update', 'organization'),
+  ('rrhh', 'time.crews.archive', 'organization'),
+  ('rrhh', 'time.crews.restore', 'organization'),
   ('rrhh', 'time.punches.biometric.view', 'organization'),
   ('rrhh', 'time.punches.biometric.edit', 'organization'),
   ('rrhh', 'time.schedules.view', 'organization'),
@@ -18172,6 +18244,8 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('rrhh', 'time.timesheets.reject', 'organization'),
   ('rrhh', 'time.projects.view', 'organization'),
   ('rrhh', 'time.projects.close', 'organization'),
+  ('rrhh', 'time.projects.activate', 'organization'),
+  ('rrhh', 'time.projects.hold', 'organization'),
   ('rrhh', 'time.projects.create', 'organization'),
   ('rrhh', 'time.projects.update', 'organization'),
   ('rrhh', 'payroll.regimes.view', 'organization'),
@@ -18978,6 +19052,8 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('manager', 'time.timesheets.update', 'own'),
   ('manager', 'time.projects.view', 'team'),
   ('manager', 'time.projects.close', 'team'),
+  ('manager', 'time.projects.activate', 'team'),
+  ('manager', 'time.projects.hold', 'team'),
   ('manager', 'time.projects.create', 'team'),
   ('manager', 'time.projects.update', 'team'),
   ('manager', 'payroll.incidents.approve', 'team'),
@@ -19304,6 +19380,7 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('auditor', 'time.attendance_days.export_legal', 'organization'),
   ('auditor', 'time.devices.view', 'organization'),
   ('auditor', 'time.geofences.view', 'organization'),
+  ('auditor', 'time.crews.view', 'organization'),
   ('auditor', 'time.schedules.view', 'organization'),
   ('auditor', 'time.shifts.view', 'organization'),
   ('auditor', 'time.shift_assignments.view', 'organization'),
@@ -19778,6 +19855,10 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('asistencia.tolerancia_minutos', 'attendance', 'Tolerancia de ingreso (min)', 'Minutos de tolerancia antes de contar tardanza.', 'integer', '5'::jsonb, ARRAY['organization','legal_entity','site','org_unit'], NULL),
   ('asistencia.exigir_geocerca', 'attendance', 'Exigir geocerca', 'Solo acepta marcaciones de la app dentro de una geocerca.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity','site','org_unit'], NULL),
   ('asistencia.exigir_selfie', 'attendance', 'Exigir selfie', 'Pide foto al marcar desde la app. Requiere evaluación de impacto aprobada.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity','site','org_unit'], NULL),
+  ('asistencia.geocerca_fuera', 'attendance', 'Marca fuera de la geocerca', 'ASI-3 · RN-ASI-07: una marca de la app fuera de la geocerca se acepta observada (y avisa al jefe) o se rechaza.', 'select', '"observe"'::jsonb, ARRAY['organization','legal_entity','site'], '["observe", "reject"]'::jsonb),
+  ('asistencia.verificacion_facial', 'attendance', 'Detección de vida en la selfie', 'ASI-3 · ADR 0036 (D-16): comprueba con el proveedor que la selfie es de una persona presente. Solo actúa con evaluación de impacto biométrica aprobada y consentimiento vigente del colaborador; sin consentimiento la selfie queda solo como evidencia.', 'boolean', 'false'::jsonb, ARRAY['organization'], NULL),
+  ('asistencia.umbral_deteccion_vida', 'attendance', 'Umbral de detección de vida', 'ASI-3 · Puntaje mínimo (0 a 1) del proveedor de detección de vida; por debajo, la marca queda observada.', 'decimal', '0.8'::jsonb, ARRAY['organization'], NULL),
+  ('asistencia.selfie_retencion_dias', 'attendance', 'Conservación de la selfie de marcación (días)', 'ASI-3 · Días que se conserva la foto de evidencia de una marca; luego se elimina por la política de retención. Por validar con el especialista en datos personales.', 'integer', '90'::jsonb, ARRAY['organization'], NULL),
   ('asistencia.modo_sin_conexion', 'attendance', 'Marcación sin conexión', 'El dispositivo guarda y sincroniza después.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity','site'], NULL),
   ('asistencia.redondeo_minutos', 'attendance', 'Redondeo (min)', 'Redondeo del tiempo trabajado; 0 = sin redondeo.', 'integer', '0'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('asistencia.ventana_duplicado_segundos', 'attendance', 'Ventana de marca duplicada (s)', 'Dos marcas del mismo tipo dentro de esta ventana: la segunda queda como duplicada y no entra al cálculo (RN-ASI-14).', 'integer', '60'::jsonb, ARRAY['organization','legal_entity'], NULL),

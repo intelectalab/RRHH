@@ -14,6 +14,7 @@ import { SidePanel } from '@/ui/components/SidePanel'
 import { EmptyState } from '@/ui/components/States'
 import { Tabs } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
+import { GeofencesTab } from './GeofencesTab'
 import { DEVICE_CONNECTORS, DEVICE_KINDS, deviceActions, type AttendanceNetwork, type IngestSummary, type PunchDevice, type UnmatchedPunch } from './attendance'
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
@@ -23,12 +24,13 @@ type EmploymentOption = { id: string; person_name?: string | null; employee_code
 /**
  * Tiempo → Dispositivos de marcación (ASI-2, ASI-4, ASI-7): kioskos y relojes de cada sede con su credencial
  * (se muestra una sola vez), mapeo de identificadores del reloj, carga del archivo de marcas, redes permitidas
- * para la marcación web y bandeja de marcas sin mapear.
+ * para la marcación web, geocercas de la marcación desde la app (ASI-3) y bandeja de marcas sin mapear.
  */
 export function DevicesScreen() {
   const { t } = useT()
   const { toast, node: toastNode } = useToast()
   const [tab, setTab] = useState('devices')
+  const { can } = useSession()
   return (
     <>
       <PageHeader title={t('att.devices_title')} sub={t('att.devices_sub')} />
@@ -37,6 +39,7 @@ export function DevicesScreen() {
           { id: 'devices', label: t('att.tab_devices'), content: <DevicesTab toast={toast} /> },
           { id: 'unmatched', label: t('att.tab_unmatched'), content: <UnmatchedTab toast={toast} /> },
           { id: 'networks', label: t('att.tab_networks'), content: <NetworksTab toast={toast} /> },
+          ...(can('time.geofences.view') ? [{ id: 'geofences', label: t('att.tab_geofences'), content: <GeofencesTab toast={toast} /> }] : []),
         ]} />
       </main>
       {toastNode}

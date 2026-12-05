@@ -68,6 +68,8 @@ return [
         // CON-6 · Solicitud de teletrabajo cuyo plazo legal de respuesta vence pronto.
         // VAC-5 · Periodos vacacionales vencidos o por vencer (al jefe y a RRHH, una vez por periodo).
         'vacations.accumulation' => ['variables' => ['employee', 'explanation'], 'link' => '/tiempo/vacaciones/programacion', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // ASI-3 · RN-ASI-07 · Marca de la app fuera de la geocerca: aviso al supervisor (de la cuadrilla o el jefe).
+        'attendance.outside_geofence' => ['variables' => ['employee', 'time', 'distance'], 'link' => '/tiempo/marcaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // TUR-6 · Turnos publicados, turno publicado cambiado o retirado (RN-TUR-05) e intercambios entre compañeros.
         'shifts.published' => ['variables' => ['from', 'to', 'days'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'shifts.changed' => ['variables' => ['date', 'shift', 'reason'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],

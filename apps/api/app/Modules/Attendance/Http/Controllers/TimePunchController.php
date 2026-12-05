@@ -2,13 +2,17 @@
 
 namespace App\Modules\Attendance\Http\Controllers;
 
+use App\Modules\Attendance\Application\AppPunchCapture;
 use App\Modules\Attendance\Application\EmploymentClock;
 use App\Modules\Attendance\Application\PunchPresenter;
 use App\Modules\Attendance\Application\PunchRecorder;
 use App\Modules\Attendance\Application\WebPunchPolicy;
 use App\Modules\Attendance\Infrastructure\Models\AttendancePunch;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Files\FileService;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Permissions\EffectivePermissions;
+use App\Shared\Permissions\SensitiveFields;
 use App\Shared\Settings\ParameterResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +37,9 @@ final class TimePunchController
         private readonly WebPunchPolicy $policy,
         private readonly ParameterResolver $parameters,
         private readonly DataScope $scope,
+        private readonly AppPunchCapture $app,
+        private readonly SensitiveFields $sensitive,
+        private readonly FileService $files,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -160,6 +167,12 @@ final class TimePunchController
             'punches.*.kind' => ['required', 'in:'.implode(',', AttendancePunch::KINDS)],
             'punches.*.recorded_at' => ['required', 'date'],
             'punches.*.method' => ['sometimes', 'in:web,app'],
+            // ASI-3 · ASI-6 · La marca de la app hecha sin conexión trae su ubicación y su selfie guardadas en el teléfono.
+            'punches.*.latitude' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],
+            'punches.*.longitude' => ['sometimes', 'nullable', 'numeric', 'between:-180,180'],
+            'punches.*.accuracy_m' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:100000'],
+            'punches.*.selfie' => ['sometimes', 'nullable', 'string', 'max:3000000'],
+            'punches.*.selfie_mime' => ['sometimes', 'nullable', 'in:'.implode(',', AppPunchCapture::SELFIE_MIMES)],
         ]);
         $employmentId = $this->clock->own($this->viewerPerson($request), $input['employment_id'] ?? null);
         $context = $this->clock->of($employmentId);
@@ -178,7 +191,22 @@ final class TimePunchController
             if (! $offlineAllowed) {
                 $observations[] = 'offline_not_allowed';
             }
-            $result = $this->recorder->record([
+            $result = ($p['method'] ?? 'app') === 'app' ? $this->app->capture($employmentId, [
+                'kind' => (string) $p['kind'],
+                'client_id' => (string) $p['client_id'],
+                'latitude' => $p['latitude'] ?? null,
+                'longitude' => $p['longitude'] ?? null,
+                'accuracy_m' => $p['accuracy_m'] ?? null,
+                'selfie' => $p['selfie'] ?? null,
+                'selfie_mime' => $p['selfie_mime'] ?? null,
+            ], [
+                'offline' => true,
+                'recorded_at' => $recordedAt,
+                'observations' => $observations,
+                'ip' => $request->ip(),
+                'user_id' => $this->userId($request),
+                'source_ref' => 'offline_sync',
+            ]) : $this->recorder->record([
                 'employment_id' => $employmentId,
                 'kind' => (string) $p['kind'],
                 'method' => (string) ($p['method'] ?? 'app'),
@@ -199,6 +227,42 @@ final class TimePunchController
         }
 
         return response()->json(['data' => ['results' => $results, 'clock_skew' => $skew]]);
+    }
+
+    /**
+     * ASI-3 · Evidencia de una marca de la app: ubicación, geocerca y selfie. Exige time.punches.biometric.view
+     * además del alcance de time.punches.view; la lectura queda en el registro de accesos (reglas 6 y 7).
+     */
+    public function evidence(Request $request, string $id): JsonResponse
+    {
+        $punch = $this->find($request, $id, 'time.punches.view');
+        $geofence = $punch->geofence_id === null ? null : DB::table('attendance_geofences')->where('id', $punch->geofence_id)->value('name');
+        $row = [
+            'id' => (string) $punch->id,
+            'within_geofence' => $punch->within_geofence === null ? null : (bool) $punch->within_geofence,
+            'geofence_id' => $punch->geofence_id,
+            'geofence_name' => $geofence,
+            'liveness_score' => $punch->liveness_score === null ? null : (float) $punch->liveness_score,
+            'latitude' => $punch->latitude === null ? null : (float) $punch->latitude,
+            'longitude' => $punch->longitude === null ? null : (float) $punch->longitude,
+            'accuracy_m' => $punch->accuracy_m === null ? null : (float) $punch->accuracy_m,
+            'selfie' => null,
+            'selfie_available' => false,
+        ];
+        $permissions = $request->attributes->get('effective_permissions');
+        $permissions = $permissions instanceof EffectivePermissions ? $permissions : new EffectivePermissions([], [], []);
+        if ($punch->selfie_file_id !== null) {
+            $alive = DB::table('stored_files')->where('id', $punch->selfie_file_id)->whereNull('deleted_at')->exists();
+            $row['selfie_available'] = $alive;
+            if ($alive && $permissions->has('time.punches.biometric.view')) {
+                $file = $this->files->contentsForDownload((string) $punch->selfie_file_id, null, $this->userId($request));
+                $row['selfie'] = ['mime' => $file['mime'], 'content_base64' => base64_encode($file['contents'])];
+            }
+        }
+        $person = DB::table('employments')->where('id', $punch->employment_id)->value('person_id');
+        $row = $this->sensitive->present('TimePunchEvidence', $row, $permissions, 'api', $person === null ? null : (string) $person);
+
+        return response()->json(['data' => $row]);
     }
 
     /**

@@ -30,6 +30,13 @@ use Illuminate\Database\Eloquent\Model;
  * @property mixed $observations
  * @property bool $is_duplicate
  * @property string|null $source_ref
+ * @property string|null $latitude
+ * @property string|null $longitude
+ * @property string|null $accuracy_m
+ * @property string|null $geofence_id
+ * @property bool|null $within_geofence
+ * @property string|null $selfie_file_id
+ * @property string|null $liveness_score
  * @property mixed $created_at
  */
 class AttendancePunch extends Model

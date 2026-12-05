@@ -12,7 +12,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
-import { PUNCH_KINDS, PUNCH_METHODS, PUNCH_STATUSES, PUNCH_TONE, correctionBody, zoneOffset, type TimePunch } from './attendance'
+import { PUNCH_KINDS, PUNCH_METHODS, PUNCH_STATUSES, PUNCH_TONE, correctionBody, zoneOffset, type PunchEvidence, type TimePunch } from './attendance'
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
 
@@ -123,8 +123,10 @@ function PunchPanel({ id, onClose, onChanged, toast }: { id: string; onClose: ()
             <dt>{t('att.method')}</dt><dd>{t(`att.method_${punch.method}`)}{punch.source_ref && <span className="sub2"> · {punch.source_ref}</span>}</dd>
             {punch.employer_name && <><dt>{t('att.employer')}</dt><dd>{punch.employer_name}{punch.employer_tax_id && <span className="sub2"> · {t('att.tax_id', { id: punch.employer_tax_id })}</span>}</dd></>}
             {punch.observations.length > 0 && <><dt>{t('att.observations')}</dt><dd>{punch.observations.map((o) => t(`att.obs_${o}`)).join(' · ')}</dd></>}
+            {punch.within_geofence !== null && punch.within_geofence !== undefined && <><dt>{t('att.geofence')}</dt><dd>{t(punch.within_geofence ? 'att.geofence_inside' : 'att.geofence_outside')}</dd></>}
             {punch.correction_reason && <><dt>{t('att.reason')}</dt><dd>{punch.correction_reason}{punch.registered_by_name && <span className="sub2"> · {punch.registered_by_name}</span>}</dd></>}
           </dl>
+          {(punch.has_location || punch.has_selfie) && <EvidenceBlock id={punch.id} hasSelfie={punch.has_selfie ?? false} />}
           {punch.history && punch.history.length > 1 && (
             <>
               <h3 className="h6">{t('att.history')}</h3>
@@ -171,5 +173,51 @@ function PunchPanel({ id, onClose, onChanged, toast }: { id: string; onClose: ()
         </form>
       )}
     </SidePanel>
+  )
+}
+
+/**
+ * ASI-3 · Evidencia de la marca de la app. Se pide a demanda: la ubicación y la foto solo llegan con el permiso
+ * biométrico y cada lectura queda en el registro de accesos.
+ */
+function EvidenceBlock({ id, hasSelfie }: { id: string; hasSelfie: boolean }) {
+  const { t } = useT()
+  const [evidence, setEvidence] = useState<PunchEvidence | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  async function load() {
+    try {
+      setEvidence((await api.get<{ data: PunchEvidence }>(`/time-punches/${id}/evidence`)).data)
+    } catch {
+      setFailed(true)
+    }
+  }
+
+  if (!evidence) {
+    return (
+      <div className="mb-3">
+        {failed && <p role="alert">{t('att.load_error')}</p>}
+        <button type="button" className="btn btn-sec btn-sm" onClick={() => { void load() }}>{t('att.evidence_show')}</button>
+      </div>
+    )
+  }
+  const restricted = evidence.latitude === undefined && evidence.selfie === undefined
+  return (
+    <section className="mb-3" aria-label={t('att.evidence_title')}>
+      <h3 className="h6">{t('att.evidence_title')}</h3>
+      {restricted && <Notice tone="info">{t('att.evidence_restricted')}</Notice>}
+      <dl className="ficha">
+        {evidence.geofence_name && <><dt>{t('att.geofence')}</dt><dd>{evidence.geofence_name}</dd></>}
+        {evidence.latitude !== undefined && evidence.latitude !== null && (
+          <><dt>{t('att.location')}</dt><dd>{t('att.coordinates', { lat: evidence.latitude, lon: evidence.longitude ?? '' })}{evidence.accuracy_m !== null && evidence.accuracy_m !== undefined && <span className="sub2">{t('att.accuracy', { m: evidence.accuracy_m })}</span>}</dd></>
+        )}
+        {evidence.liveness_score !== null && <><dt>{t('att.liveness')}</dt><dd>{evidence.liveness_score}</dd></>}
+      </dl>
+      {evidence.selfie && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`data:${evidence.selfie.mime};base64,${evidence.selfie.content_base64}`} alt={t('att.selfie_alt')} style={{ maxWidth: 200, borderRadius: 8 }} />
+      )}
+      {hasSelfie && !evidence.selfie_available && <p className="sub2">{t('att.selfie_purged')}</p>}
+    </section>
   )
 }
