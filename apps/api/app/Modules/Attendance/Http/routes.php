@@ -1,9 +1,13 @@
 <?php
 
+use App\Modules\Attendance\Http\Controllers\AttendanceCorrectionController;
+use App\Modules\Attendance\Http\Controllers\AttendanceDayController;
 use App\Modules\Attendance\Http\Controllers\AttendanceNetworkController;
+use App\Modules\Attendance\Http\Controllers\AttendanceReportController;
 use App\Modules\Attendance\Http\Controllers\BiometricIngestController;
 use App\Modules\Attendance\Http\Controllers\KioskController;
 use App\Modules\Attendance\Http\Controllers\MyAttendanceController;
+use App\Modules\Attendance\Http\Controllers\OvertimeController;
 use App\Modules\Attendance\Http\Controllers\PunchDeviceController;
 use App\Modules\Attendance\Http\Controllers\TimePunchController;
 use App\Modules\Attendance\Http\Controllers\UnmatchedPunchController;
@@ -39,6 +43,38 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::get('/punch-devices/{id}/user-maps', [PunchDeviceController::class, 'userMaps'])->middleware('permission:time.devices.view');
     Route::post('/punch-devices/{id}/user-maps', [PunchDeviceController::class, 'saveUserMap'])->middleware('permission:time.devices.update');
     Route::post('/punch-devices/{id}/punch-file', [PunchDeviceController::class, 'punchFile'])->middleware('permission:time.devices.update');
+
+    // ASI-8 · ASI-9 · Asistencia diaria calculada, incidencias y regularizaciones.
+    Route::get('/attendance-days', [AttendanceDayController::class, 'index'])->middleware('permission:time.attendance_days.view');
+    Route::post('/attendance-days/recalculate', [AttendanceDayController::class, 'recalculateRange'])->middleware('permission:time.attendance_days.recalculate');
+    Route::get('/attendance-days/{id}', [AttendanceDayController::class, 'show'])->middleware('permission:time.attendance_days.view');
+    Route::post('/attendance-days/{id}/recalculate', [AttendanceDayController::class, 'recalculate'])->middleware('permission:time.attendance_days.recalculate');
+    Route::post('/attendance-days/{id}/justify', [AttendanceDayController::class, 'justify'])->middleware('permission:time.attendance_days.justify');
+    Route::get('/attendance-incidents', [AttendanceDayController::class, 'incidents'])->middleware('permission:time.attendance_days.view');
+    Route::get('/attendance-corrections', [AttendanceCorrectionController::class, 'index'])->middleware('permission:time.attendance_days.view');
+    Route::post('/attendance-corrections', [AttendanceCorrectionController::class, 'store'])->middleware('permission:time.attendance_corrections.create');
+    Route::get('/attendance-corrections/{id}', [AttendanceCorrectionController::class, 'show'])->middleware('permission:time.attendance_days.view');
+    Route::post('/attendance-corrections/{id}/approve', [AttendanceCorrectionController::class, 'approve'])->middleware('permission:time.attendance_corrections.approve');
+    Route::post('/attendance-corrections/{id}/reject', [AttendanceCorrectionController::class, 'reject'])->middleware('permission:time.attendance_corrections.approve');
+    Route::post('/attendance-corrections/{id}/cancel', [AttendanceCorrectionController::class, 'cancel'])->middleware('permission:time.attendance_corrections.create');
+
+    // ASI-8 · RN-ASI-13 · Cierre de la asistencia por periodo de planilla. ASI-10 · Tablero y registro legal.
+    Route::get('/attendance-periods/{period}', [AttendanceReportController::class, 'period'])->middleware('permission:time.attendance_days.view');
+    Route::post('/attendance-periods/{period}/close', [AttendanceReportController::class, 'close'])->middleware('permission:time.attendance_days.close');
+    Route::post('/attendance-periods/{period}/reopen', [AttendanceReportController::class, 'reopen'])->middleware('permission:time.attendance_days.reopen');
+    Route::get('/attendance-dashboard', [AttendanceReportController::class, 'dashboard'])->middleware('permission:time.attendance_days.view');
+    Route::get('/attendance-legal-register', [AttendanceReportController::class, 'legalRegister'])->middleware('permission:time.attendance_days.export_legal');
+
+    // BHO-1 · BHO-2 · Horas extra: solicitudes, sobretiempo calificado y decisión sobre lo detectado.
+    Route::get('/overtime-requests', [OvertimeController::class, 'index'])->middleware('permission:time.overtime_requests.view');
+    Route::post('/overtime-requests', [OvertimeController::class, 'store'])->middleware('permission:time.overtime_requests.create');
+    Route::get('/overtime-requests/{id}', [OvertimeController::class, 'show'])->middleware('permission:time.overtime_requests.view');
+    Route::post('/overtime-requests/{id}/approve', [OvertimeController::class, 'approve'])->middleware('permission:time.overtime_requests.approve');
+    Route::post('/overtime-requests/{id}/reject', [OvertimeController::class, 'reject'])->middleware('permission:time.overtime_requests.reject');
+    Route::post('/overtime-requests/{id}/cancel', [OvertimeController::class, 'cancel'])->middleware('permission:time.overtime_requests.cancel');
+    Route::get('/overtime-records', [OvertimeController::class, 'records'])->middleware('permission:time.overtime_requests.view');
+    Route::post('/overtime-records/approve', [OvertimeController::class, 'approveDetected'])->middleware('permission:time.overtime_requests.approve');
+    Route::post('/overtime-records/reject', [OvertimeController::class, 'rejectDetected'])->middleware('permission:time.overtime_requests.reject');
 
     // ASI-7 · Bandeja de marcas de reloj sin mapear.
     Route::get('/attendance-unmatched-punches', [UnmatchedPunchController::class, 'index'])->middleware('permission:time.devices.view');

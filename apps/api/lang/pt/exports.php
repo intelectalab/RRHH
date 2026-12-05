@@ -3,6 +3,14 @@
 // SEG-12 · Exportação de listas.
 return [
     'columns' => [
+        'document_type' => 'Tipo de documento',
+        'document_number' => 'Número do documento',
+        'date' => 'Data',
+        'time_in' => 'Entrada',
+        'time_out' => 'Saída',
+        'worked_hours' => 'Horas trabalhadas',
+        'overtime_hours' => 'Horas extras',
+        'corrections' => 'Correções e motivo',
         'fiscal_year' => 'Exercício',
         'period_month' => 'Mês',
         'sequence' => 'Sequência',
@@ -43,7 +51,7 @@ return [
     'watermark' => 'Exportado por :name em :date',
     'resource_invalid' => 'Esta lista não pode ser exportada.',
     'format_invalid' => 'Escolha CSV, Excel ou PDF.',
-    'resources' => ['users' => 'Usuários', 'legal_entities' => 'Empresas', 'fifth_category_ledger' => 'Livro de retenções de quinta categoria', 'employments' => 'Colaboradores'],
+    'resources' => ['users' => 'Usuários', 'legal_entities' => 'Empresas', 'fifth_category_ledger' => 'Livro de retenções de quinta categoria', 'employments' => 'Colaboradores', 'attendance_legal_register' => 'Registro de controle de frequência'],
     'failed_reason' => 'Não foi possível gerar o arquivo. Peça a exportação novamente.',
     'pdf_rows' => ':count linhas',
     'pdf_empty' => 'Não há linhas para os filtros escolhidos.',

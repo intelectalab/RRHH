@@ -38,17 +38,25 @@
   kind enum(missing_punch,wrong_time,wrong_kind,annul)! ; proposed_punched_at ts ; proposed_kind ; target_punch_id ?-> attendance_punches
   reason text! ; status enum(pending,approved,rejected,cancelled)=pending ; workflow_instance_id ?-> workflow_instances
   resolved_by_user_id ?-> users ; resolved_at
+  evidence_file_id ?-> stored_files ; decision_reason ; resulting_punch_id ?-> attendance_punches ; idx employment_id, work_date
 @attendance_days main lock | Resumen diario calculado a partir de las marcaciones (recalculable): horas trabajadas, tardanza, sobretiempo, nocturnidad.
   employment_id -> employments ; work_date date! ; shift_id ?-> shifts ; scheduled_minutes integer ; worked_minutes integer=0
   break_minutes integer=0 ; late_minutes integer=0 ; early_leave_minutes integer=0 ; overtime_minutes integer=0
   overtime_tier1_minutes integer=0 ; overtime_tier2_minutes integer=0 ; night_minutes integer=0 ; holiday_worked bool=f
   rest_day_worked bool=f ; status enum(open,complete,incomplete,absent,justified,holiday,rest,leave)=open
   absence_request_id ?-> absence_requests ; payroll_period_id ?-> payroll_periods ; is_locked ; computed_at
-  uniq employment_id, work_date
+  site_id ?-> sites ; first_in_at ts ; last_out_at ts ; is_exempt bool=f ; inputs_hash ; detail j
+  period_closing_id ?-> attendance_period_closings
+  uniq employment_id, work_date ; idx work_date, site_id
 @attendance_incidents lock | Incidencias de asistencia (tardanza, falta, salida anticipada, marcación faltante) y su justificación.
   employment_id -> employments ; attendance_day_id ?-> attendance_days ; work_date date!
   kind enum(late,absence,early_leave,missing_punch,unscheduled,out_of_geofence,overtime_unapproved)! ; minutes integer
   status enum(open,justified,unjustified,dismissed)=open ; justification ; resolved_by_user_id ?-> users ; resolved_at
+  uniq employment_id, work_date, kind
+@attendance_period_closings lock | ASI-8 · Cierre de la asistencia de un periodo de planilla (RN-ASI-13): bloquea los días calculados del corte; reabrir exige permiso, motivo y que el periodo de planilla siga abierto.
+  payroll_period_id -> payroll_periods ; period_from date! ; period_to date! ; status enum(closed,reopened)=closed
+  closed_by_user_id ?-> users ; closed_at ts! ; reopened_by_user_id ?-> users ; reopened_at ts ; reopen_reason
+  days_locked integer=0 ; open_incidents integer=0 ; idx payroll_period_id
 @biometric_enrollments soft sens | Plantilla biométrica (rostro o huella) cifrada; exige consentimiento y evaluación de impacto (C-08).
   employment_id -> employments ; kind enum(face,fingerprint)! ; template_enc text! ; consent_id ?-> consents
   attendance_device_id ?-> attendance_devices ; enrolled_at ts! ; revoked_at
@@ -174,11 +182,13 @@
   employment_id -> employments ; work_date date! ; planned_minutes integer! ; reason text! ; requested_by_user_id -> users
   status enum(pending,approved,rejected,cancelled,pending_review,reviewed,in_payroll,banked)=pending ; compensation enum(pay,time_bank)=pay
   workflow_instance_id ?-> workflow_instances
+  is_after_the_fact bool=f ; decided_by_user_id ?-> users ; decided_at ts ; decision_reason ; idx employment_id, work_date
 @overtime_records lock | Sobretiempo reconocido por día y tramo; va a pago (incidencia de planilla) o a bolsa de horas.
   employment_id -> employments ; attendance_day_id ?-> attendance_days ; overtime_request_id ?-> overtime_requests
   work_date date! ; minutes integer! ; tier enum(tier1,tier2,holiday,rest_day,night)! ; compensation enum(pay,time_bank)!
   status enum(pending,approved,rejected,paid,banked)=pending ; payroll_incident_id ?-> payroll_incidents
-  approved_by_user_id ?-> users
+  approved_by_user_id ?-> users ; decided_at ts ; decision_reason ; explanation j
+  uniq employment_id, work_date, tier, status
 @time_bank_entries imm | Libro de la bolsa de horas (E-06), de solo inserción: abonos, usos, vencimientos y ajustes.
   employment_id -> employments ; entry_type enum(credit,debit,expiry,adjustment,payout,reversal)! ; minutes integer!
   effective_on date! ; expires_on ; overtime_record_id ?-> overtime_records ; absence_request_id ?-> absence_requests

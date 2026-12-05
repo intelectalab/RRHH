@@ -117,7 +117,7 @@ final class PunchRecorder
      * RN-ASI-01 · Corrige o anula una marca con otra fila enlazada (motivo y autor). La original no cambia.
      * Solo se corrige la última versión: una marca ya reemplazada, una anulación o una duplicada → 409.
      *
-     * @param  array{punched_at?: CarbonInterface|null, kind?: string|null, annul?: bool, reason: string}  $input
+     * @param  array{punched_at?: CarbonInterface|null, kind?: string|null, annul?: bool, reason: string, correction_request_id?: string|null}  $input
      */
     public function correct(AttendancePunch $target, array $input, ?string $userId): AttendancePunch
     {
@@ -145,10 +145,39 @@ final class PunchRecorder
                 'entry_type' => $annul ? 'annulment' : 'correction',
                 'corrects_punch_id' => $target->id,
                 'correction_reason' => $input['reason'],
+                'correction_request_id' => $input['correction_request_id'] ?? null,
                 'source_ref' => $target->source_ref,
             ]);
             $row->save();
             $this->afterInsert($row, $annul ? 'attendance.punch.annulled' : 'attendance.punch.corrected', $this->snapshot($target), $input['reason']);
+
+            return $row->refresh();
+        });
+    }
+
+    /**
+     * ASI-9 · Marca omitida regularizada: una marca nueva de medio «manual», con el motivo y la solicitud aprobada
+     * que la originó; no reemplaza a ninguna otra.
+     */
+    public function insertManual(string $employmentId, string $kind, CarbonInterface $at, string $reason, ?string $userId, ?string $correctionRequestId): AttendancePunch
+    {
+        $context = $this->clock->of($employmentId, $at);
+
+        return DB::transaction(function () use ($employmentId, $kind, $at, $reason, $userId, $correctionRequestId, $context): AttendancePunch {
+            $row = new AttendancePunch;
+            $row->fill([
+                'employment_id' => $employmentId,
+                'punched_at' => CarbonImmutable::instance($at)->utc(),
+                'kind' => $kind,
+                'method' => 'manual',
+                'site_id' => $context['site_id'],
+                'registered_by_user_id' => $userId,
+                'entry_type' => 'original',
+                'correction_reason' => $reason,
+                'correction_request_id' => $correctionRequestId,
+            ]);
+            $row->save();
+            $this->afterInsert($row, 'attendance.punch.regularized', null, $reason);
 
             return $row->refresh();
         });

@@ -8,6 +8,7 @@ use App\Modules\Absences\Infrastructure\Models\AbsenceType;
 use App\Shared\Labor\MasterData;
 use App\Shared\Labor\RemoteWorkAgreements;
 use App\Shared\Time\AbsenceIncidents;
+use App\Shared\Time\AttendanceRecords;
 use App\Shared\Time\WorkingDays;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -25,6 +26,10 @@ use Illuminate\Support\Facades\DB;
  * Sin el módulo de asistencia (todavía no existe), los días laborados salen del calendario laboral (descanso
  * semanal de la empresa y feriados de la sede), las ausencias aprobadas y las incidencias importadas del periodo.
  * El resumen no depende del idioma ni de la hora de consulta: la misma entrada da la misma huella.
+ *
+ * ASI-8 · Con el módulo de asistencia activo, un día laborable que el cálculo diario dejó como falta
+ * injustificada no cuenta como laborado: queda como «unjustified_absence» (la planilla la descuenta por el
+ * puerto AttendanceRecords) y el resumen indica source=attendance.
  */
 final class AbsencePeriodSummary implements AbsenceIncidents
 {
@@ -33,6 +38,7 @@ final class AbsencePeriodSummary implements AbsenceIncidents
         private readonly WorkingDays $workingDays,
         private readonly MasterData $masterData,
         private readonly RemoteWorkAgreements $remoteWork,
+        private readonly AttendanceRecords $attendance,
     ) {}
 
     public function summary(string $employmentId, string $from, string $to): array
@@ -53,10 +59,14 @@ final class AbsencePeriodSummary implements AbsenceIncidents
         $restDays = $this->workingDays->restDays($legalEntityId);
 
         $coverage = $this->coverage($employmentId, $from, $to);
+        $attendanceDays = $this->attendance->days($employmentId, $from, $to);
         $days = [];
         $types = [];
         $totals = ['calendar_days' => 0, 'employment_days' => 0, 'scheduled_days' => 0, 'worked_days' => 0, 'remote_days' => 0,
             'absence_days' => 0, 'rest_days' => 0, 'holidays' => 0, 'absence_hours' => '0'];
+        if ($attendanceDays !== []) {
+            $totals['unjustified_absence_days'] = 0;
+        }
 
         for ($d = CarbonImmutable::parse($from); $d->toDateString() <= $to; $d = $d->addDay()) {
             $date = $d->toDateString();
@@ -91,6 +101,10 @@ final class AbsencePeriodSummary implements AbsenceIncidents
                     $row['kind'] = 'remote';
                     $row['remote_source'] = 'agreement';
                 }
+                $calc = $attendanceDays[$date] ?? null;
+                if ($row['kind'] === 'worked' && $calc !== null && $calc['status'] === 'absent' && ! $calc['absence_justified']) {
+                    $row['kind'] = 'unjustified_absence';
+                }
                 $hourly = $coverage['hours'][$date] ?? null;
                 if ($hourly !== null) {
                     $row['absence'] = $hourly;
@@ -107,6 +121,7 @@ final class AbsencePeriodSummary implements AbsenceIncidents
                 'worked' => $totals['worked_days']++,
                 'remote' => [$totals['worked_days']++, $totals['remote_days']++],
                 'holiday' => $totals['holidays']++,
+                'unjustified_absence' => $totals['unjustified_absence_days'] = ($totals['unjustified_absence_days'] ?? 0) + 1,
                 'rest_day' => $totals['rest_days']++,
                 default => null,
             };
@@ -118,7 +133,7 @@ final class AbsencePeriodSummary implements AbsenceIncidents
             'employment_id' => $employmentId,
             'from' => $from,
             'to' => $to,
-            'source' => 'calendar',
+            'source' => $attendanceDays === [] ? 'calendar' : 'attendance',
             'days' => $days,
             'types' => array_values($types),
             'totals' => $totals,

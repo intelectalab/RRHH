@@ -36,9 +36,9 @@
     }
   ],
   "totales": {
-    "parametros": 196,
+    "parametros": 198,
     "verificados": 135,
-    "sin_verificar": 61
+    "sin_verificar": 63
   },
   "parametros": [
     {
@@ -1008,6 +1008,36 @@
       "verificado": false,
       "base_legal": "DS 007-2002-TR",
       "nota": "No consta en la investigación."
+    },
+    {
+      "codigo": "sobretiempo_tramo1_horas",
+      "nombre": "Horas extra del día que llevan la sobretasa del primer tramo",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "hours",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 007-2002-TR art. 10",
+      "nota": "BHO-2 · RN-BHO-02 · Se esperan las dos primeras horas; por validar. Sin valor, todo el sobretiempo del día se califica en el primer tramo y el cálculo lo advierte."
+    },
+    {
+      "codigo": "jornada_nocturna_franja",
+      "nombre": "Franja horaria del trabajo nocturno (inicio y fin, hora local)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "text",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 007-2002-TR art. 8",
+      "nota": "ASI-8 · RN-ASI-12 · Se espera de 22:00 a 06:00; por validar. La política de tiempo puede fijar su propia franja; sin ninguna, no se cuentan horas nocturnas y el cálculo lo advierte."
     },
     {
       "codigo": "nocturnidad_sobretasa_pct",

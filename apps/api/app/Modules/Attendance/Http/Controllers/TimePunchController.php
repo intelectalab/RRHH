@@ -2,6 +2,8 @@
 
 namespace App\Modules\Attendance\Http\Controllers;
 
+use App\Modules\Attendance\Application\AttendanceDays;
+use App\Modules\Attendance\Application\AttendancePeriods;
 use App\Modules\Attendance\Application\EmploymentClock;
 use App\Modules\Attendance\Application\PunchPresenter;
 use App\Modules\Attendance\Application\PunchRecorder;
@@ -33,6 +35,8 @@ final class TimePunchController
         private readonly WebPunchPolicy $policy,
         private readonly ParameterResolver $parameters,
         private readonly DataScope $scope,
+        private readonly AttendanceDays $days,
+        private readonly AttendancePeriods $periods,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -136,6 +140,8 @@ final class TimePunchController
         if (isset($input['punched_at']) && CarbonImmutable::parse((string) $input['punched_at'])->isAfter(CarbonImmutable::now())) {
             throw new AyniException('validation_failed', 422, (string) trans('attendance.punches.future'));
         }
+        // RN-ASI-13 · Con la asistencia del periodo cerrada no se admiten correcciones.
+        $this->periods->assertOpen((string) $punch->employment_id, $this->days->dateOfPunch((string) $punch->employment_id, CarbonImmutable::parse($punch->punched_at)));
         $row = $this->recorder->correct($punch, [
             'annul' => (bool) ($input['annul'] ?? false),
             'kind' => $input['kind'] ?? null,

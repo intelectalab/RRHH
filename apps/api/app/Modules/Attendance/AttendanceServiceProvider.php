@@ -2,27 +2,56 @@
 
 namespace App\Modules\Attendance;
 
+use App\Modules\Attendance\Application\AttendanceRecordsQuery;
 use App\Modules\Attendance\Application\EmploymentClock;
+use App\Modules\Attendance\Console\CloseAttendanceDays;
+use App\Modules\Attendance\Infrastructure\Exports\AttendanceLegalRegisterExportSource;
 use App\Modules\Attendance\Infrastructure\Imports\AttendancePunchesImporter;
+use App\Modules\Attendance\Infrastructure\Subscribers\RecalculateAttendanceDays;
+use App\Modules\Attendance\Infrastructure\Workflow\AttendanceCorrectionOutcome;
+use App\Modules\Attendance\Infrastructure\Workflow\OvertimeRequestOutcome;
+use App\Shared\Exports\ExportRegistry;
 use App\Shared\Imports\ImportRegistry;
+use App\Shared\Outbox\OutboxService;
+use App\Shared\Time\AttendanceRecords;
+use App\Shared\Workflow\ApprovalOutcomeRegistry;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * Módulo ASI · Asistencia y marcación (kit/docs/modulos/M-ASI.md). Módulo comercial attendance.
  * Marcaciones inalterables (ASI-1), marcación web (ASI-2), kiosko con QR y PIN (ASI-4), sincronización sin
- * conexión (ASI-6), conectores de relojes (ASI-7) e importación (ASI-11).
+ * conexión (ASI-6), conectores de relojes (ASI-7) e importación (ASI-11); cálculo diario y cierre (ASI-8),
+ * incidencias y regularización (ASI-9), tablero y registro legal (ASI-10). Horas extra (BHO-1, BHO-2).
  */
 final class AttendanceServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->scoped(EmploymentClock::class);
+        // ASI-8 · BHO-2 · Lo calculado, para ausencias (AUS-6) y planilla (PER-3).
+        $this->app->bind(AttendanceRecords::class, AttendanceRecordsQuery::class);
     }
 
     public function boot(): void
     {
         // ASI-11 · Marcaciones importables con el motor de IMP-1.
         $this->app->make(ImportRegistry::class)->register($this->app->make(AttendancePunchesImporter::class));
+        // ASI-10 · Registro de control de asistencia exportable con el servicio común (UI-11).
+        $this->app->make(ExportRegistry::class)->register($this->app->make(AttendanceLegalRegisterExportSource::class));
+        // ASI-9 · BHO-1 · WFL-4 · Decisiones del motor de aprobaciones sobre regularizaciones y horas extra.
+        $this->app->make(ApprovalOutcomeRegistry::class)->register($this->app->make(AttendanceCorrectionOutcome::class));
+        $this->app->make(ApprovalOutcomeRegistry::class)->register($this->app->make(OvertimeRequestOutcome::class));
+        // ASI-8 · El cálculo se rehace cuando cambia una marca, un turno, el horario o una ausencia.
+        $this->app->make(OutboxService::class)->subscribe($this->app->make(RecalculateAttendanceDays::class));
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CloseAttendanceDays::class]);
+            $this->app->booted(function (): void {
+                // ASI-8 · RN-ASI-05 · Al cerrar el día: faltas y marcas incompletas de la víspera.
+                $this->app->make(Schedule::class)->command('attendance:close-days')->dailyAt('01:15')->withoutOverlapping();
+            });
+        }
     }
 }

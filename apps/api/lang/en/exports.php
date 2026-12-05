@@ -3,6 +3,14 @@
 // SEG-12 · List exports.
 return [
     'columns' => [
+        'document_type' => 'Document type',
+        'document_number' => 'Document number',
+        'date' => 'Date',
+        'time_in' => 'Time in',
+        'time_out' => 'Time out',
+        'worked_hours' => 'Hours worked',
+        'overtime_hours' => 'Overtime',
+        'corrections' => 'Corrections and reason',
         'fiscal_year' => 'Fiscal year',
         'period_month' => 'Month',
         'sequence' => 'Sequence',
@@ -43,7 +51,7 @@ return [
     'watermark' => 'Exported by :name on :date',
     'resource_invalid' => 'This list cannot be exported.',
     'format_invalid' => 'Choose CSV, Excel or PDF.',
-    'resources' => ['users' => 'Users', 'legal_entities' => 'Companies', 'fifth_category_ledger' => 'Fifth-category withholding ledger', 'employments' => 'Employees'],
+    'resources' => ['users' => 'Users', 'legal_entities' => 'Companies', 'fifth_category_ledger' => 'Fifth-category withholding ledger', 'employments' => 'Employees', 'attendance_legal_register' => 'Attendance control register'],
     'failed_reason' => 'The file could not be generated. Request the export again.',
     'pdf_rows' => ':count rows',
     'pdf_empty' => 'There are no rows for the selected filters.',

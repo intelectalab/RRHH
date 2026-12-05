@@ -43,4 +43,38 @@ return [
         'already_corrected' => 'The imported punch already has a correction: it cannot be undone.',
         'reverted' => 'Import undone.',
     ],
+    'days' => [
+        'invalid_filter' => 'The filter is not valid.',
+        'range_too_long' => 'The range cannot exceed 62 days.',
+        'nothing_to_justify' => 'This day has no open incidents to justify.',
+    ],
+    'periods' => [
+        'already_closed' => 'Attendance for this period is already closed.',
+        'not_closed' => 'Attendance for this period is not closed.',
+        'payroll_closed' => 'The payroll period is no longer open: attendance cannot be reopened. Changes will arrive as a difference in the next period.',
+        'locked' => 'Attendance for this date is closed: reopen it with permission and a reason to correct it.',
+    ],
+    'corrections' => [
+        'target_required' => 'Indicate the punch being corrected.',
+        'proposal_required' => 'Indicate the correct time or type of the punch.',
+        'already_pending' => 'This punch already has a pending regularization.',
+        'managed_by_flow' => 'This request is decided in the approval center.',
+        'only_requester' => 'Only the requester can cancel the regularization.',
+        'not_own' => 'You cannot decide the regularization of your own punches.',
+        'evidence_unknown' => 'The supporting file does not exist.',
+    ],
+    'overtime' => [
+        'already_pending' => 'There is already a pending overtime request for that date.',
+        'nothing_pending' => 'That day has no overtime pending a decision.',
+        'already_worked' => 'The authorization was already used: reject the overtime from the inbox if it does not apply.',
+        'compensation_not_allowed' => 'The time policy does not allow that destination for overtime.',
+        'exempt' => 'The worker is not subject to attendance control: no overtime is recorded.',
+        'not_own' => 'You cannot decide your own overtime.',
+    ],
+    'reports' => [
+        'range_too_long' => 'The register is generated in ranges of up to :days days.',
+        'outside_retention' => 'The date is outside the attendance record retention period (:years years).',
+        'range_required' => 'Indicate the date range (from and to).',
+        'annulled' => 'annulled',
+    ],
 ];

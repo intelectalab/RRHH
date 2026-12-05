@@ -1664,6 +1664,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attendance-corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-9 · Regularizaciones de marcas del alcance (filter[status|employment_id|mine]) */
+        get: operations["getAttendanceCorrections"];
+        put?: never;
+        /** ASI-9 · ME-14 · Pedir la regularización de una marca (kind: missing_punch con proposed_kind y proposed_punched_at; wrong_time, wrong_kind o annul con target_punch_id; reason y evidence_file_id opcional). Sin employment_id es la propia. Con flujo «attendance_correction» publicado lo aprueba el motor (WFL-2). Asistencia cerrada (RN-ASI-13) o ya pendiente → 409 */
+        post: operations["postAttendanceCorrections"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-corrections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-9 · Ver una regularización con su estado, la marca resultante y la aprobación */
+        get: operations["getAttendanceCorrectionsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-corrections/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-9 · Aprobar (reason opcional): inserta la marca correctiva enlazada a la original (o la marca omitida) y recalcula el día. Nadie aprueba las propias (403); con flujo → 409 managed_by_flow */
+        post: operations["postAttendanceCorrectionsIdApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-corrections/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-9 · Cancelar una regularización pendiente (solo quien la pidió) */
+        post: operations["postAttendanceCorrectionsIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-corrections/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-9 · Rechazar con motivo (reason). Nadie rechaza las propias (403); con flujo → 409 managed_by_flow */
+        post: operations["postAttendanceCorrectionsIdReject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-10 · Tablero del día (?date, ?site_id, ?legal_entity_id): presentes, ausentes, tardanzas, con licencia y sin marcar, por sede y por persona, en el alcance de quien consulta */
+        get: operations["getAttendanceDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attendance-days": {
         parameters: {
             query?: never;
@@ -1675,6 +1778,23 @@ export interface paths {
         get: operations["getAttendanceDays"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-days/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-8 · Recalcular un rango de fechas (from, to: hasta 62 días; employment_id opcional) de las relaciones del alcance; no pasa de hoy. Los días de un periodo cerrado no cambian (locked). Devuelve employments, days, changed y locked */
+        post: operations["postAttendanceDaysRecalculate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1738,6 +1858,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attendance-incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-9 · Incidencias por día (filter[date|from|to|employment_id|kind|status], por defecto abiertas): el jefe ve las de su equipo, RRHH las de la organización y el colaborador las propias */
+        get: operations["getAttendanceIncidents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-legal-register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-10 · RN-ASI-02 · Registro de control de asistencia (DS 004-2006-TR) desde el registro inalterable (?from, ?to: hasta 31 días; ?legal_entity_id, ?employment_id): razón social, RUC, trabajador, documento, fecha, ingreso, salida, horas, sobretiempo y bitácora de correcciones con su motivo. Fuera del plazo de conservación (asistencia_conservacion_anios) → 422. Exportable con /exports (resource attendance_legal_register) */
+        get: operations["getAttendanceLegalRegister"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attendance-networks": {
         parameters: {
             query?: never;
@@ -1774,6 +1928,23 @@ export interface paths {
         patch: operations["patchAttendanceNetworksId"];
         trace?: never;
     };
+    "/attendance-periods/{period}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ASI-8 · Estado de la asistencia de un periodo de planilla: corte, cerrada o no, días calculados, faltas, marcas incompletas, tardanzas, sobretiempo e incidencias abiertas por tipo */
+        get: operations["getAttendancePeriodsPeriod"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attendance-periods/{period}/close": {
         parameters: {
             query?: never;
@@ -1783,8 +1954,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cerrar la asistencia de un periodo para planilla */
+        /** ASI-8 · RN-ASI-13 · Cerrar la asistencia de un periodo de planilla ({period} = id del periodo): recalcula los días del corte (attendance_from/to) de la población del grupo y los bloquea; ya cerrada → 409 */
         post: operations["postAttendancePeriodsPeriodClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-periods/{period}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ASI-8 · RN-ASI-13 · Reabrir con motivo (reason) la asistencia cerrada de un periodo; solo si el periodo de planilla sigue abierto (409 payroll_period_closed) */
+        post: operations["postAttendancePeriodsPeriodReopen"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11182,6 +11370,57 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postOrgUnitsIdRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overtime-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BHO-2 · Sobretiempo calificado por día y tramo (tier1, tier2, holiday, rest_day) con su explicación (filter[status]: por defecto pending, el que espera decisión del jefe; filter[employment_id|from|to]) */
+        get: operations["getOvertimeRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overtime-records/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** BHO-1 · RN-BHO-01 · Reconocer el sobretiempo detectado sin autorización de un día (employment_id, date, minutes opcional, compensation pay|time_bank, reason): queda como solicitud posterior aprobada y el día se vuelve a calificar. Sin pendiente → 409; las propias → 403 */
+        post: operations["postOvertimeRecordsApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overtime-records/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** BHO-1 · Rechazar con motivo el sobretiempo detectado sin autorización de un día (employment_id, date, minutes opcional, reason): no se paga ni se acredita. Sin pendiente → 409; las propias → 403 */
+        post: operations["postOvertimeRecordsReject"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23363,17 +23602,52 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
+            person_name?: string | null;
+            employee_code?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            site_name?: string | null;
             /** Format: date */
             date: string;
             scheduled: {
                 [key: string]: unknown;
             };
+            scheduled_minutes?: number | null;
             worked_minutes: number;
+            break_minutes?: number | null;
             late_minutes: number;
+            early_leave_minutes?: number | null;
             overtime_minutes: number;
+            overtime_tier1_minutes?: number | null;
+            overtime_tier2_minutes?: number | null;
             night_minutes: number;
+            holiday_worked?: boolean | null;
+            rest_day_worked?: boolean | null;
+            is_exempt?: boolean | null;
+            first_in?: string | null;
+            last_out?: string | null;
+            /** @description Identificador opaco */
+            absence_request_id?: string | null;
+            notes?: string[] | null;
+            is_locked: boolean;
+            /** Format: date-time */
+            computed_at?: string | null;
+            punches?: {
+                [key: string]: unknown;
+            }[] | null;
+            counted_punch_ids?: string[] | null;
+            incidents?: {
+                [key: string]: unknown;
+            }[] | null;
+            corrections?: {
+                [key: string]: unknown;
+            }[] | null;
+            overtime?: {
+                [key: string]: unknown;
+            }[] | null;
+            allowed_actions?: string[] | null;
             /** @enum {string} */
-            status: "ok" | "late" | "absent" | "justified" | "holiday" | "rest" | "incomplete";
+            status: "open" | "complete" | "incomplete" | "absent" | "justified" | "holiday" | "rest" | "leave";
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -26435,6 +26709,7 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
+            person_name?: string | null;
             /** Format: date */
             date: string;
             minutes: number;
@@ -26443,6 +26718,19 @@ export interface components {
             reason: string;
             /** @enum {string} */
             status: "pending" | "approved" | "rejected" | "cancelled";
+            is_after_the_fact: boolean;
+            detected_minutes?: number | null;
+            /** @description Identificador opaco */
+            requested_by_user_id?: string | null;
+            /** Format: date-time */
+            decided_at?: string | null;
+            decision_reason?: string | null;
+            /** @description Identificador opaco */
+            approval_request_id?: string | null;
+            approval?: {
+                [key: string]: unknown;
+            } | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -26456,6 +26744,8 @@ export interface components {
             /** @enum {string} */
             compensation?: "pay" | "time_bank";
             reason?: string;
+            is_after_the_fact?: boolean;
+            detected_minutes?: number | null;
         };
         ParametricTable: {
             /** @description Identificador opaco */
@@ -33931,6 +34221,216 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getAttendanceCorrections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postAttendanceCorrections: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAttendanceCorrectionsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postAttendanceCorrectionsIdApprove: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAttendanceCorrectionsIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAttendanceCorrectionsIdReject: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAttendanceDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getAttendanceDays: {
         parameters: {
             query?: {
@@ -33970,6 +34470,38 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAttendanceDaysRecalculate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -34074,6 +34606,51 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getAttendanceIncidents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAttendanceLegalRegister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
         };
     };
@@ -34223,6 +34800,31 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getAttendancePeriodsPeriod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     postAttendancePeriodsPeriodClose: {
         parameters: {
             query?: never;
@@ -34254,6 +34856,43 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAttendancePeriodsPeriodReopen: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                period: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
@@ -57036,6 +57675,94 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getOvertimeRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postOvertimeRecordsApprove: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postOvertimeRecordsReject: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getOvertimeRequests: {

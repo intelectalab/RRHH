@@ -43,4 +43,38 @@ return [
         'already_corrected' => 'La marca importada ya tiene una corrección: no se deshace.',
         'reverted' => 'Importación deshecha.',
     ],
+    'days' => [
+        'invalid_filter' => 'El filtro no es válido.',
+        'range_too_long' => 'El rango no puede superar 62 días.',
+        'nothing_to_justify' => 'Este día no tiene incidencias abiertas por justificar.',
+    ],
+    'periods' => [
+        'already_closed' => 'La asistencia de este periodo ya está cerrada.',
+        'not_closed' => 'La asistencia de este periodo no está cerrada.',
+        'payroll_closed' => 'El periodo de planilla ya no está abierto: la asistencia no se puede reabrir. Los cambios llegarán como diferencia en el periodo siguiente.',
+        'locked' => 'La asistencia de esta fecha está cerrada: reábrela con permiso y motivo para corregirla.',
+    ],
+    'corrections' => [
+        'target_required' => 'Indica la marca que se corrige.',
+        'proposal_required' => 'Indica la hora o el tipo correctos de la marca.',
+        'already_pending' => 'Esta marca ya tiene una regularización pendiente.',
+        'managed_by_flow' => 'Esta solicitud se decide en el centro de aprobaciones.',
+        'only_requester' => 'Solo quien pidió la regularización puede cancelarla.',
+        'not_own' => 'No puedes decidir la regularización de tus propias marcas.',
+        'evidence_unknown' => 'El sustento no existe.',
+    ],
+    'overtime' => [
+        'already_pending' => 'Ya hay una solicitud de horas extra pendiente para esa fecha.',
+        'nothing_pending' => 'Ese día no tiene sobretiempo pendiente de decisión.',
+        'already_worked' => 'La autorización ya se usó: rechaza el sobretiempo desde la bandeja si no corresponde.',
+        'compensation_not_allowed' => 'La política de tiempo no permite ese destino para las horas extra.',
+        'exempt' => 'El trabajador no está sujeto a control de asistencia: no registra horas extra.',
+        'not_own' => 'No puedes decidir tus propias horas extra.',
+    ],
+    'reports' => [
+        'range_too_long' => 'El registro se genera en tramos de hasta :days días.',
+        'outside_retention' => 'La fecha está fuera del plazo de conservación del registro de asistencia (:years años).',
+        'range_required' => 'Indica el rango de fechas (desde y hasta).',
+        'annulled' => 'anulada',
+    ],
 ];

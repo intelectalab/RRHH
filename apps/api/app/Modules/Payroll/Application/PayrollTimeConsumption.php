@@ -7,6 +7,7 @@ use App\Modules\Payroll\Infrastructure\Models\PayrollPeriod;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Time\AbsenceIncidents;
+use App\Shared\Time\AttendanceRecords;
 use App\Shared\Time\VacationPayrollIncidents;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -22,6 +23,10 @@ use Illuminate\Support\Facades\DB;
  * actualiza o retira si el origen cambió. El corte queda registrado (solo inserción) con su resumen y su huella
  * para reproducir el cálculo. Lo ocurrido después del corte del periodo anterior entra como diferencia
  * (incidencia «retroactive» que apunta a ese periodo).
+ *
+ * ASI-8 · BHO-2 · Con el módulo de asistencia activo también toma del puerto AttendanceRecords las faltas
+ * injustificadas, las tardanzas, las horas nocturnas y el sobretiempo aprobado por tramo; entran con origen
+ * «attendance» u «overtime» y sus diferencias posteriores al corte, como retroactivas, igual que las ausencias.
  */
 final class PayrollTimeConsumption
 {
@@ -32,6 +37,7 @@ final class PayrollTimeConsumption
         private readonly AbsenceIncidents $absences,
         private readonly VacationPayrollIncidents $vacations,
         private readonly AuditLogger $audit,
+        private readonly AttendanceRecords $attendance,
     ) {}
 
     /**
@@ -55,7 +61,12 @@ final class PayrollTimeConsumption
             foreach ($population as $employmentId) {
                 $summary = $this->absences->summary($employmentId, $from, $to);
                 $sales = $this->vacations->sales($employmentId, $from, $to);
+                $timeItems = $this->attendance->payrollItems($employmentId, $from, $to);
                 $desired = [];
+                foreach ($timeItems as $item) {
+                    $desired[$item['source'].'|'.$item['source_type'].'|'] = ['source' => $item['source'], 'source_type' => $item['source_type'],
+                        'source_id' => null, 'code' => $item['concept_code'], 'quantity' => $item['quantity'], 'retro' => null];
+                }
                 foreach ($summary['types'] ?? [] as $type) {
                     $code = $type['payroll_concept_code'] ?? null;
                     $qty = $type['unit'] === 'hours' ? (string) $type['hours'] : (string) $type['days'];
@@ -80,20 +91,21 @@ final class PayrollTimeConsumption
                 }
                 if ($previous !== null) {
                     foreach ($this->differencesSinceCutoff($previous, $employmentId) as $diff) {
-                        $desired['retroactive|'.self::ABSENCE_PREFIX.$diff['type_code'].'|'.$previous->id] = ['source' => 'retroactive',
-                            'source_type' => self::ABSENCE_PREFIX.$diff['type_code'], 'source_id' => null, 'code' => $diff['code'], 'quantity' => $diff['delta'], 'retro' => $previous->id];
+                        $type = str_contains($diff['type_code'], ':') ? $diff['type_code'] : self::ABSENCE_PREFIX.$diff['type_code'];
+                        $desired['retroactive|'.$type.'|'.$previous->id] = ['source' => 'retroactive',
+                            'source_type' => $type, 'source_id' => null, 'code' => $diff['code'], 'quantity' => $diff['delta'], 'retro' => $previous->id];
                     }
                 }
                 $this->sync($p, $employmentId, $desired, $concepts, $stats, $missing);
 
-                $fingerprint = hash('sha256', (string) $summary['fingerprint'].'|'.json_encode($sales));
+                $fingerprint = self::fingerprint((string) $summary['fingerprint'], $sales, $timeItems);
                 $last = DB::table('payroll_period_time_cutoffs')->where('payroll_period_id', $p->id)->where('employment_id', $employmentId)
                     ->orderByDesc('created_at')->orderByDesc('id')->value('fingerprint');
                 if ($last !== $fingerprint) {
                     DB::table('payroll_period_time_cutoffs')->insert([
                         'tenant_id' => $p->tenant_id, 'payroll_period_id' => $p->id, 'employment_id' => $employmentId,
                         'period_from' => $from, 'period_to' => $to, 'fingerprint' => $fingerprint, 'consumed_by_user_id' => $userId,
-                        'summary' => json_encode(['types' => $summary['types'] ?? [], 'totals' => $summary['totals'] ?? [], 'sales' => $sales,
+                        'summary' => json_encode(['types' => $summary['types'] ?? [], 'totals' => $summary['totals'] ?? [], 'sales' => $sales, 'attendance' => $timeItems,
                             'absence_fingerprint' => $summary['fingerprint'], 'source' => $summary['source'] ?? 'calendar']),
                     ]);
                     $stats['cutoffs']++;
@@ -130,6 +142,7 @@ final class PayrollTimeConsumption
             $stored = $cutoff === null ? null : json_decode((string) $cutoff->summary, true);
             $current = $this->absences->summary($employmentId, $from, $to);
             $sales = $this->vacations->sales($employmentId, $from, $to);
+            $timeItems = $this->attendance->payrollItems($employmentId, $from, $to);
             $outside = null;
             if ($to < $ends) {
                 $after = $this->absences->summary($employmentId, CarbonImmutable::parse($to)->addDay()->toDateString(), $ends);
@@ -142,8 +155,8 @@ final class PayrollTimeConsumption
                     'consumed_at' => CarbonImmutable::parse((string) $cutoff->created_at)->toIso8601String(), 'from' => (string) $cutoff->period_from,
                     'to' => (string) $cutoff->period_to, 'fingerprint' => (string) $cutoff->fingerprint, 'types' => is_array($stored) ? ($stored['types'] ?? []) : [],
                 ],
-                'changed_since_cutoff' => $cutoff !== null && hash('sha256', (string) $current['fingerprint'].'|'.json_encode($sales)) !== (string) $cutoff->fingerprint,
-                'current' => ['types' => $current['types'] ?? [], 'totals' => $current['totals'] ?? []],
+                'changed_since_cutoff' => $cutoff !== null && self::fingerprint((string) $current['fingerprint'], $sales, $timeItems) !== (string) $cutoff->fingerprint,
+                'current' => ['types' => $current['types'] ?? [], 'totals' => $current['totals'] ?? [], 'attendance' => $timeItems],
                 'out_of_cutoff' => $outside,
                 'previous_period_differences' => $previous === null ? [] : $this->differencesSinceCutoff($previous, $employmentId),
             ];
@@ -175,6 +188,22 @@ final class PayrollTimeConsumption
             $after[$t['type_code']] = $t;
         }
         $diffs = [];
+        // ASI-8 · BHO-2 · Asistencia y sobretiempo: por tipo de origen (attendance:absence, overtime:he_tramo1…).
+        $beforeTime = [];
+        foreach (is_array($stored) ? ($stored['attendance'] ?? []) : [] as $i) {
+            $beforeTime[$i['source_type']] = $i;
+        }
+        $afterTime = [];
+        foreach ($this->attendance->payrollItems($employmentId, (string) $cutoff->period_from, (string) $cutoff->period_to) as $i) {
+            $afterTime[$i['source_type']] = $i;
+        }
+        foreach (array_unique(array_merge(array_keys($beforeTime), array_keys($afterTime))) as $type) {
+            $item = $afterTime[$type] ?? $beforeTime[$type];
+            $delta = BigDecimal::of((string) ($afterTime[$type]['quantity'] ?? '0'))->minus(BigDecimal::of((string) ($beforeTime[$type]['quantity'] ?? '0')));
+            if (! $delta->isZero()) {
+                $diffs[] = ['type_code' => (string) $type, 'code' => (string) $item['concept_code'], 'delta' => (string) $delta];
+            }
+        }
         foreach (array_unique(array_merge(array_keys($before), array_keys($after))) as $code) {
             $t = $after[$code] ?? $before[$code];
             $concept = $t['payroll_concept_code'] ?? null;
@@ -203,6 +232,7 @@ final class PayrollTimeConsumption
     {
         $existing = PayrollIncident::query()->where('payroll_period_id', $p->id)->where('employment_id', $employmentId)
             ->where(fn ($q) => $q->where(fn ($w) => $w->whereIn('source', ['absence', 'retroactive'])->where('source_type', 'like', self::ABSENCE_PREFIX.'%'))
+                ->orWhere(fn ($w) => $w->whereIn('source', ['attendance', 'overtime', 'retroactive'])->where(fn ($t) => $t->where('source_type', 'like', 'attendance:%')->orWhere('source_type', 'like', 'overtime:%')))
                 ->orWhere(fn ($w) => $w->where('source', 'benefit')->whereIn('source_type', ['vacation_agreement', 'vacation_expired'])))
             ->get()->keyBy(fn (PayrollIncident $i): string => $i->source.'|'.$i->source_type.'|'.($i->source === 'retroactive' ? $i->retro_period_id : $i->source_id));
         foreach ($desired as $key => $d) {
@@ -235,6 +265,17 @@ final class PayrollTimeConsumption
             $gone->delete();
             $stats['removed']++;
         }
+    }
+
+    /**
+     * Huella del corte: el resumen de ausencias, las ventas de vacaciones y, si hay, lo que vino de asistencia.
+     *
+     * @param  array<int, mixed>  $sales
+     * @param  array<int, mixed>  $timeItems
+     */
+    private static function fingerprint(string $absences, array $sales, array $timeItems): string
+    {
+        return hash('sha256', $absences.'|'.json_encode($sales).($timeItems === [] ? '' : '|'.json_encode($timeItems)));
     }
 
     /** BSO-5 · ¿La indemnización de este periodo vacacional ya entró en otro periodo de planilla (no rechazada)? */

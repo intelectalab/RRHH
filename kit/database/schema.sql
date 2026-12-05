@@ -5228,6 +5228,9 @@ CREATE TABLE attendance_correction_requests (
   workflow_instance_id uuid,
   resolved_by_user_id uuid,
   resolved_at timestamptz,
+  evidence_file_id uuid,
+  decision_reason text,
+  resulting_punch_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -5236,14 +5239,18 @@ CREATE TABLE attendance_correction_requests (
   CONSTRAINT fk_attendance_correction_requests_requested_by_user_id FOREIGN KEY (tenant_id, requested_by_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_attendance_correction_requests_target_punch_id FOREIGN KEY (tenant_id, target_punch_id) REFERENCES attendance_punches (tenant_id, id),
   CONSTRAINT fk_attendance_correction_requests_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
-  CONSTRAINT fk_attendance_correction_requests_resolved_by_user_id FOREIGN KEY (tenant_id, resolved_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_attendance_correction_requests_resolved_by_user_id FOREIGN KEY (tenant_id, resolved_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_attendance_correction_requests_evidence_file_id FOREIGN KEY (tenant_id, evidence_file_id) REFERENCES stored_files (tenant_id, id),
+  CONSTRAINT fk_attendance_correction_requests_resulting_punch_id FOREIGN KEY (tenant_id, resulting_punch_id) REFERENCES attendance_punches (tenant_id, id)
 );
 COMMENT ON TABLE attendance_correction_requests IS 'Solicitud de corrección de marcación; al aprobarse genera una marcación nueva, nunca modifica la original.';
-CREATE INDEX ix_attendance_correction_requests_employment_id ON attendance_correction_requests (tenant_id, employment_id);
 CREATE INDEX ix_attendance_correction_requests_requested_by_user_id ON attendance_correction_requests (tenant_id, requested_by_user_id);
 CREATE INDEX ix_attendance_correction_requests_target_punch_id ON attendance_correction_requests (tenant_id, target_punch_id);
 CREATE INDEX ix_attendance_correction_requests_workflow_instance_id ON attendance_correction_requests (tenant_id, workflow_instance_id);
 CREATE INDEX ix_attendance_correction_requests_resolved_by_user_id ON attendance_correction_requests (tenant_id, resolved_by_user_id);
+CREATE INDEX ix_attendance_correction_requests_evidence_file_id ON attendance_correction_requests (tenant_id, evidence_file_id);
+CREATE INDEX ix_attendance_correction_requests_resulting_punch_id ON attendance_correction_requests (tenant_id, resulting_punch_id);
+CREATE INDEX ix_attendance_correction_requests_employment_id_work_date ON attendance_correction_requests (tenant_id, employment_id, work_date);
 ALTER TABLE attendance_correction_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE attendance_correction_requests FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON attendance_correction_requests USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -5271,17 +5278,28 @@ CREATE TABLE attendance_days (
   payroll_period_id uuid,
   is_locked boolean NOT NULL DEFAULT false,
   computed_at timestamptz,
+  site_id uuid,
+  first_in_at timestamptz,
+  last_out_at timestamptz,
+  is_exempt boolean NOT NULL DEFAULT false,
+  inputs_hash text,
+  detail jsonb,
+  period_closing_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_attendance_days_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT uq_attendance_days_employment_id_work_date UNIQUE (tenant_id, employment_id, work_date),
-  CONSTRAINT fk_attendance_days_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_attendance_days_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_attendance_days_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id)
 );
 COMMENT ON TABLE attendance_days IS 'Resumen diario calculado a partir de las marcaciones (recalculable): horas trabajadas, tardanza, sobretiempo, nocturnidad.';
 CREATE INDEX ix_attendance_days_shift_id ON attendance_days (tenant_id, shift_id);
 CREATE INDEX ix_attendance_days_absence_request_id ON attendance_days (tenant_id, absence_request_id);
 CREATE INDEX ix_attendance_days_payroll_period_id ON attendance_days (tenant_id, payroll_period_id);
+CREATE INDEX ix_attendance_days_site_id ON attendance_days (tenant_id, site_id);
+CREATE INDEX ix_attendance_days_period_closing_id ON attendance_days (tenant_id, period_closing_id);
+CREATE INDEX ix_attendance_days_work_date_site_id ON attendance_days (tenant_id, work_date, site_id);
 ALTER TABLE attendance_days ENABLE ROW LEVEL SECURITY;
 ALTER TABLE attendance_days FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON attendance_days USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -5303,18 +5321,48 @@ CREATE TABLE attendance_incidents (
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_attendance_incidents_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_attendance_incidents_employment_id_work_date_kind UNIQUE (tenant_id, employment_id, work_date, kind),
   CONSTRAINT fk_attendance_incidents_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_attendance_incidents_attendance_day_id FOREIGN KEY (tenant_id, attendance_day_id) REFERENCES attendance_days (tenant_id, id),
   CONSTRAINT fk_attendance_incidents_resolved_by_user_id FOREIGN KEY (tenant_id, resolved_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE attendance_incidents IS 'Incidencias de asistencia (tardanza, falta, salida anticipada, marcación faltante) y su justificación.';
-CREATE INDEX ix_attendance_incidents_employment_id ON attendance_incidents (tenant_id, employment_id);
 CREATE INDEX ix_attendance_incidents_attendance_day_id ON attendance_incidents (tenant_id, attendance_day_id);
 CREATE INDEX ix_attendance_incidents_resolved_by_user_id ON attendance_incidents (tenant_id, resolved_by_user_id);
 ALTER TABLE attendance_incidents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE attendance_incidents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON attendance_incidents USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_attendance_incidents_touch BEFORE UPDATE ON attendance_incidents FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE attendance_period_closings (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  payroll_period_id uuid NOT NULL,
+  period_from date NOT NULL,
+  period_to date NOT NULL,
+  status text NOT NULL DEFAULT 'closed' CHECK (status IN ('closed','reopened')),
+  closed_by_user_id uuid,
+  closed_at timestamptz NOT NULL,
+  reopened_by_user_id uuid,
+  reopened_at timestamptz,
+  reopen_reason text,
+  days_locked integer NOT NULL DEFAULT 0,
+  open_incidents integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_attendance_period_closings_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_attendance_period_closings_closed_by_user_id FOREIGN KEY (tenant_id, closed_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_attendance_period_closings_reopened_by_user_id FOREIGN KEY (tenant_id, reopened_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE attendance_period_closings IS 'ASI-8 · Cierre de la asistencia de un periodo de planilla (RN-ASI-13): bloquea los días calculados del corte; reabrir exige permiso, motivo y que el periodo de planilla siga abierto.';
+CREATE INDEX ix_attendance_period_closings_closed_by_user_id ON attendance_period_closings (tenant_id, closed_by_user_id);
+CREATE INDEX ix_attendance_period_closings_reopened_by_user_id ON attendance_period_closings (tenant_id, reopened_by_user_id);
+CREATE INDEX ix_attendance_period_closings_payroll_period_id ON attendance_period_closings (tenant_id, payroll_period_id);
+ALTER TABLE attendance_period_closings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE attendance_period_closings FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON attendance_period_closings USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_attendance_period_closings_touch BEFORE UPDATE ON attendance_period_closings FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 CREATE TABLE biometric_enrollments (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -6147,6 +6195,10 @@ CREATE TABLE overtime_requests (
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected','cancelled','pending_review','reviewed','in_payroll','banked')),
   compensation text NOT NULL DEFAULT 'pay' CHECK (compensation IN ('pay','time_bank')),
   workflow_instance_id uuid,
+  is_after_the_fact boolean NOT NULL DEFAULT false,
+  decided_by_user_id uuid,
+  decided_at timestamptz,
+  decision_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -6154,12 +6206,14 @@ CREATE TABLE overtime_requests (
   CONSTRAINT uq_overtime_requests_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_overtime_requests_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_overtime_requests_requested_by_user_id FOREIGN KEY (tenant_id, requested_by_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_overtime_requests_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id)
+  CONSTRAINT fk_overtime_requests_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
+  CONSTRAINT fk_overtime_requests_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE overtime_requests IS 'Autorización previa de sobretiempo.';
-CREATE INDEX ix_overtime_requests_employment_id ON overtime_requests (tenant_id, employment_id);
 CREATE INDEX ix_overtime_requests_requested_by_user_id ON overtime_requests (tenant_id, requested_by_user_id);
 CREATE INDEX ix_overtime_requests_workflow_instance_id ON overtime_requests (tenant_id, workflow_instance_id);
+CREATE INDEX ix_overtime_requests_decided_by_user_id ON overtime_requests (tenant_id, decided_by_user_id);
+CREATE INDEX ix_overtime_requests_employment_id_work_date ON overtime_requests (tenant_id, employment_id, work_date);
 ALTER TABLE overtime_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE overtime_requests FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON overtime_requests USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -6178,17 +6232,20 @@ CREATE TABLE overtime_records (
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected','paid','banked')),
   payroll_incident_id uuid,
   approved_by_user_id uuid,
+  decided_at timestamptz,
+  decision_reason text,
+  explanation jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_overtime_records_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_overtime_records_employment_id_work_date_tier_status UNIQUE (tenant_id, employment_id, work_date, tier, status),
   CONSTRAINT fk_overtime_records_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_overtime_records_attendance_day_id FOREIGN KEY (tenant_id, attendance_day_id) REFERENCES attendance_days (tenant_id, id),
   CONSTRAINT fk_overtime_records_overtime_request_id FOREIGN KEY (tenant_id, overtime_request_id) REFERENCES overtime_requests (tenant_id, id),
   CONSTRAINT fk_overtime_records_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE overtime_records IS 'Sobretiempo reconocido por día y tramo; va a pago (incidencia de planilla) o a bolsa de horas.';
-CREATE INDEX ix_overtime_records_employment_id ON overtime_records (tenant_id, employment_id);
 CREATE INDEX ix_overtime_records_attendance_day_id ON overtime_records (tenant_id, attendance_day_id);
 CREATE INDEX ix_overtime_records_overtime_request_id ON overtime_records (tenant_id, overtime_request_id);
 CREATE INDEX ix_overtime_records_payroll_incident_id ON overtime_records (tenant_id, payroll_incident_id);
@@ -15619,6 +15676,8 @@ ALTER TABLE attendance_punches ADD CONSTRAINT fk_attendance_punches_correction_r
 ALTER TABLE attendance_days ADD CONSTRAINT fk_attendance_days_shift_id FOREIGN KEY (tenant_id, shift_id) REFERENCES shifts (tenant_id, id);
 ALTER TABLE attendance_days ADD CONSTRAINT fk_attendance_days_absence_request_id FOREIGN KEY (tenant_id, absence_request_id) REFERENCES absence_requests (tenant_id, id);
 ALTER TABLE attendance_days ADD CONSTRAINT fk_attendance_days_payroll_period_id FOREIGN KEY (tenant_id, payroll_period_id) REFERENCES payroll_periods (tenant_id, id);
+ALTER TABLE attendance_days ADD CONSTRAINT fk_attendance_days_period_closing_id FOREIGN KEY (tenant_id, period_closing_id) REFERENCES attendance_period_closings (tenant_id, id);
+ALTER TABLE attendance_period_closings ADD CONSTRAINT fk_attendance_period_closings_payroll_period_id FOREIGN KEY (tenant_id, payroll_period_id) REFERENCES payroll_periods (tenant_id, id);
 ALTER TABLE biometric_enrollments ADD CONSTRAINT fk_biometric_enrollments_consent_id FOREIGN KEY (tenant_id, consent_id) REFERENCES consents (tenant_id, id);
 ALTER TABLE vacation_policies ADD CONSTRAINT fk_vacation_policies_labor_regime_code FOREIGN KEY (labor_regime_code) REFERENCES labor_regimes (code);
 ALTER TABLE overtime_records ADD CONSTRAINT fk_overtime_records_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id);
@@ -19782,6 +19841,7 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('asistencia.redondeo_minutos', 'attendance', 'Redondeo (min)', 'Redondeo del tiempo trabajado; 0 = sin redondeo.', 'integer', '0'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('asistencia.ventana_duplicado_segundos', 'attendance', 'Ventana de marca duplicada (s)', 'Dos marcas del mismo tipo dentro de esta ventana: la segunda queda como duplicada y no entra al cálculo (RN-ASI-14).', 'integer', '60'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('asistencia.tolerancia_reloj_minutos', 'attendance', 'Tolerancia del reloj del dispositivo (min)', 'Diferencia máxima entre la hora del dispositivo y la del servidor; si se supera, la marca queda observada.', 'integer', '5'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('asistencia.margen_turno_minutos', 'attendance', 'Margen para asociar marcas al turno (min)', 'ASI-8 · Minutos después del fin de una jornada que cruza la medianoche durante los que las marcas del día siguiente aún pertenecen a esa jornada (se imputan al día de inicio).', 'integer', '240'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('asistencia.qr_vigencia_segundos', 'attendance', 'Vigencia del QR personal (s)', 'Segundos que dura el QR personal para marcar en el kiosko; cada código sirve una sola vez.', 'integer', '30'::jsonb, ARRAY['organization'], NULL),
   ('asistencia.pin_intentos_maximos', 'attendance', 'Intentos de PIN antes del bloqueo', 'PIN incorrectos seguidos antes de bloquear la marcación con PIN en el kiosko.', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
   ('asistencia.pin_bloqueo_minutos', 'attendance', 'Bloqueo del PIN (min)', 'Minutos que el PIN queda bloqueado tras superar los intentos.', 'integer', '15'::jsonb, ARRAY['organization'], NULL),

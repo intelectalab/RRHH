@@ -128,6 +128,20 @@ final class DomainEventTypes
 
     public const ATTENDANCE_PERIOD_CLOSED = 'attendance.period_closed.v1';
 
+    public const ATTENDANCE_PERIOD_REOPENED = 'attendance.period_reopened.v1';
+
+    public const ATTENDANCE_DAY_CALCULATED = 'attendance.day_calculated.v1';
+
+    public const ATTENDANCE_ABSENCE_DETECTED = 'attendance.absence_detected.v1';
+
+    public const ATTENDANCE_CORRECTION_REQUESTED = 'attendance.correction_requested.v1';
+
+    public const ATTENDANCE_CORRECTION_APPROVED = 'attendance.correction_approved.v1';
+
+    public const OVERTIME_REQUESTED = 'overtime.requested.v1';
+
+    public const OVERTIME_DECIDED = 'overtime.decided.v1';
+
     // Planilla / Nómina
     public const PAYROLL_CALCULATED = 'payroll.calculated.v1';
 
@@ -575,6 +589,13 @@ final class DomainEventTypes
             'required_fields' => ['period_id', 'cutoff_date'],
             'description' => 'Cierre de asistencia de periodo',
         ],
+        self::ATTENDANCE_PERIOD_REOPENED => ['version' => 1, 'required_fields' => ['period_id', 'reason'], 'description' => 'Asistencia de un periodo reabierta con motivo (RN-ASI-13)'],
+        self::ATTENDANCE_DAY_CALCULATED => ['version' => 1, 'required_fields' => ['attendance_day_id', 'employment_id', 'date', 'status'], 'description' => 'Día de asistencia calculado o recalculado (ASI-8)'],
+        self::ATTENDANCE_ABSENCE_DETECTED => ['version' => 1, 'required_fields' => ['attendance_day_id', 'employment_id', 'date'], 'description' => 'Falta injustificada detectada al cerrar el día (RN-ASI-05)'],
+        self::ATTENDANCE_CORRECTION_REQUESTED => ['version' => 1, 'required_fields' => ['correction_request_id', 'employment_id', 'date', 'kind'], 'description' => 'Regularización de marca solicitada (ASI-9)'],
+        self::ATTENDANCE_CORRECTION_APPROVED => ['version' => 1, 'required_fields' => ['correction_request_id', 'employment_id', 'date', 'punch_id'], 'description' => 'Regularización aprobada: marca correctiva enlazada a la original (ASI-9, RN-ASI-01)'],
+        self::OVERTIME_REQUESTED => ['version' => 1, 'required_fields' => ['overtime_request_id', 'employment_id', 'date', 'minutes'], 'description' => 'Horas extra solicitadas antes o después de trabajarlas (BHO-1)'],
+        self::OVERTIME_DECIDED => ['version' => 1, 'required_fields' => ['overtime_request_id', 'employment_id', 'date', 'status'], 'description' => 'Horas extra aprobadas o rechazadas por el jefe (BHO-1)'],
         self::PAYROLL_CALCULATED => [
             'version' => 1,
             'required_fields' => ['payroll_run_id', 'total_net', 'currency'],

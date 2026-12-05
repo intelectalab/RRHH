@@ -43,4 +43,38 @@ return [
         'already_corrected' => 'A marcação importada já tem uma correção: não pode ser desfeita.',
         'reverted' => 'Importação desfeita.',
     ],
+    'days' => [
+        'invalid_filter' => 'O filtro não é válido.',
+        'range_too_long' => 'O intervalo não pode exceder 62 dias.',
+        'nothing_to_justify' => 'Este dia não tem ocorrências abertas para justificar.',
+    ],
+    'periods' => [
+        'already_closed' => 'A frequência deste período já está fechada.',
+        'not_closed' => 'A frequência deste período não está fechada.',
+        'payroll_closed' => 'O período da folha não está mais aberto: a frequência não pode ser reaberta. As mudanças chegarão como diferença no período seguinte.',
+        'locked' => 'A frequência desta data está fechada: reabra-a com permissão e motivo para corrigi-la.',
+    ],
+    'corrections' => [
+        'target_required' => 'Indique a marcação que será corrigida.',
+        'proposal_required' => 'Indique o horário ou o tipo corretos da marcação.',
+        'already_pending' => 'Esta marcação já tem uma regularização pendente.',
+        'managed_by_flow' => 'Esta solicitação é decidida na central de aprovações.',
+        'only_requester' => 'Somente quem pediu a regularização pode cancelá-la.',
+        'not_own' => 'Você não pode decidir a regularização das suas próprias marcações.',
+        'evidence_unknown' => 'O comprovante não existe.',
+    ],
+    'overtime' => [
+        'already_pending' => 'Já existe uma solicitação de horas extras pendente para essa data.',
+        'nothing_pending' => 'Esse dia não tem horas extras pendentes de decisão.',
+        'already_worked' => 'A autorização já foi usada: rejeite as horas extras na caixa de entrada se não procederem.',
+        'compensation_not_allowed' => 'A política de tempo não permite esse destino para as horas extras.',
+        'exempt' => 'O trabalhador não está sujeito a controle de frequência: não registra horas extras.',
+        'not_own' => 'Você não pode decidir suas próprias horas extras.',
+    ],
+    'reports' => [
+        'range_too_long' => 'O registro é gerado em intervalos de até :days dias.',
+        'outside_retention' => 'A data está fora do prazo de conservação do registro de frequência (:years anos).',
+        'range_required' => 'Indique o intervalo de datas (de e até).',
+        'annulled' => 'anulada',
+    ],
 ];

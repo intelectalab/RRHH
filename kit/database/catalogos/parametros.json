@@ -1200,6 +1200,19 @@
       "opciones": null
     },
     {
+      "codigo": "asistencia.margen_turno_minutos",
+      "modulo": "attendance",
+      "nombre": "Margen para asociar marcas al turno (min)",
+      "tipo": "integer",
+      "valor_por_defecto": 240,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "ASI-8 · Minutos después del fin de una jornada que cruza la medianoche durante los que las marcas del día siguiente aún pertenecen a esa jornada (se imputan al día de inicio).",
+      "opciones": null
+    },
+    {
       "codigo": "asistencia.qr_vigencia_segundos",
       "modulo": "attendance",
       "nombre": "Vigencia del QR personal (s)",

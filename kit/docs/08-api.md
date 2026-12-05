@@ -902,6 +902,18 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET | `/kiosk/{device_id}` | público | 2 |
 | POST | `/kiosk/{device_id}/punches` | público | 2 |
 | POST | `/attendance-periods/{period}/close` | `time.attendance_days.close` | 2 |
+| POST | `/attendance-days/recalculate` | `time.attendance_days.recalculate` | 2 |
+| GET | `/attendance-incidents` | `time.attendance_days.view` | 2 |
+| GET | `/attendance-corrections` | `time.attendance_days.view` | 2 |
+| POST | `/attendance-corrections` | `time.attendance_corrections.create` | 2 |
+| GET | `/attendance-corrections/{id}` | `time.attendance_days.view` | 2 |
+| POST | `/attendance-corrections/{id}/approve` | `time.attendance_corrections.approve` | 2 |
+| POST | `/attendance-corrections/{id}/reject` | `time.attendance_corrections.approve` | 2 |
+| POST | `/attendance-corrections/{id}/cancel` | `time.attendance_corrections.create` | 2 |
+| GET | `/attendance-periods/{period}` | `time.attendance_days.view` | 2 |
+| POST | `/attendance-periods/{period}/reopen` | `time.attendance_days.reopen` | 2 |
+| GET | `/attendance-dashboard` | `time.attendance_days.view` | 2 |
+| GET | `/attendance-legal-register` | `time.attendance_days.export_legal` | 2 |
 
 **TUR · Horarios y turnos**
 
@@ -1026,6 +1038,9 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET | `/overtime-requests/{id}` | `time.overtime_requests.view` | 2 |
 | POST | `/overtime-requests/{id}/{approve,reject,cancel}` | `time.overtime_requests.{approve,reject,cancel}` | 2 |
 | GET, POST | `/time-bank-movements` | `time.time_bank.{view,create}` | 2 |
+| GET | `/overtime-records` | `time.overtime_requests.view` | 2 |
+| POST | `/overtime-records/approve` | `time.overtime_requests.approve` | 2 |
+| POST | `/overtime-records/reject` | `time.overtime_requests.reject` | 2 |
 
 **TSH · Hojas de tiempo**
 
