@@ -2,8 +2,10 @@
 
 namespace App\Modules\Attendance\Infrastructure\Models;
 
+use App\Modules\Attendance\Database\Factories\AttendanceCorrectionRequestFactory;
 use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -33,6 +35,10 @@ use Illuminate\Database\Eloquent\Model;
 class AttendanceCorrectionRequest extends Model
 {
     use BelongsToTenant;
+
+    /** @use HasFactory<AttendanceCorrectionRequestFactory> */
+    use HasFactory;
+
     use HasUuids;
 
     protected $table = 'attendance_correction_requests';
@@ -40,4 +46,9 @@ class AttendanceCorrectionRequest extends Model
     protected $guarded = ['id', 'tenant_id'];
 
     protected $casts = [];
+
+    protected static function newFactory(): AttendanceCorrectionRequestFactory
+    {
+        return AttendanceCorrectionRequestFactory::new();
+    }
 }

@@ -7,6 +7,7 @@ use App\Modules\Absences\Infrastructure\Models\AbsenceSubsidyCase;
 use App\Modules\Absences\Infrastructure\Models\AbsenceType;
 use App\Modules\Ai\Infrastructure\Models\AiInteraction;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceAllowedNetwork;
+use App\Modules\Attendance\Infrastructure\Models\AttendanceCorrectionRequest;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceDevice;
 use App\Modules\Attendance\Infrastructure\Models\AttendancePunch;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceUnmatchedPunch;
@@ -58,6 +59,7 @@ use App\Modules\Payroll\Infrastructure\Models\BankFileTemplate;
 use App\Modules\Payroll\Infrastructure\Models\CtsDeposit;
 use App\Modules\Payroll\Infrastructure\Models\FifthCategoryLedgerEntry;
 use App\Modules\Payroll\Infrastructure\Models\PayrollPaymentBatch;
+use App\Modules\Payroll\Infrastructure\Models\PayrollPeriod;
 use App\Modules\Payroll\Infrastructure\Models\PayrollRun;
 use App\Modules\Payroll\Infrastructure\Models\PayrollRunAnomaly;
 use App\Modules\Payroll\Infrastructure\Models\PayrollRunEmployment;
@@ -352,6 +354,14 @@ final class CrossTenantHarness
         '/kiosk/{device_id}' => AttendanceDevice::class,
         '/kiosk/{device_id}/punches' => AttendanceDevice::class,
         '/integrations/biometric/{device_id}/punches' => AttendanceDevice::class,
+        // ASI-8 · ASI-9 · Regularizaciones de A y la asistencia de un periodo de planilla de A.
+        '/attendance-corrections/{id}' => AttendanceCorrectionRequest::class,
+        '/attendance-corrections/{id}/approve' => AttendanceCorrectionRequest::class,
+        '/attendance-corrections/{id}/reject' => AttendanceCorrectionRequest::class,
+        '/attendance-corrections/{id}/cancel' => AttendanceCorrectionRequest::class,
+        '/attendance-periods/{period}' => PayrollPeriod::class,
+        '/attendance-periods/{period}/close' => PayrollPeriod::class,
+        '/attendance-periods/{period}/reopen' => PayrollPeriod::class,
         'AiUsageLog' => AiInteraction::class,
         '/ai/help-assistant/answers/{id}/feedback' => AiInteraction::class,
     ];

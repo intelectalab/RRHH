@@ -2,8 +2,10 @@
 
 namespace App\Modules\Attendance\Infrastructure\Models;
 
+use App\Modules\Attendance\Database\Factories\OvertimeRequestFactory;
 use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -32,6 +34,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OvertimeRequest extends Model
 {
     use BelongsToTenant;
+
+    /** @use HasFactory<OvertimeRequestFactory> */
+    use HasFactory;
+
     use HasUuids;
     use SoftDeletes;
 
@@ -40,4 +46,9 @@ class OvertimeRequest extends Model
     protected $guarded = ['id', 'tenant_id'];
 
     protected $casts = ['is_after_the_fact' => 'boolean'];
+
+    protected static function newFactory(): OvertimeRequestFactory
+    {
+        return OvertimeRequestFactory::new();
+    }
 }

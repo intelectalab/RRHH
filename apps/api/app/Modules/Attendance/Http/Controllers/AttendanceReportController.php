@@ -37,6 +37,8 @@ final class AttendanceReportController
 
     public function reopen(Request $request, string $period): JsonResponse
     {
+        // Un periodo de otra organización es 404 antes de validar el cuerpo.
+        abort_unless(preg_match('/^[0-9a-f-]{36}$/i', $period) === 1 && DB::table('payroll_periods')->where('id', $period)->exists(), 404);
         $input = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:500']]);
 
         return response()->json(['data' => $this->periods->reopen($period, (string) $input['reason'], $this->userId($request))]);

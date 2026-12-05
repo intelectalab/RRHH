@@ -2,8 +2,10 @@
 
 namespace App\Modules\Attendance\Infrastructure\Models;
 
+use App\Modules\Attendance\Database\Factories\AttendanceDayFactory;
 use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -44,6 +46,10 @@ use Illuminate\Database\Eloquent\Model;
 class AttendanceDay extends Model
 {
     use BelongsToTenant;
+
+    /** @use HasFactory<AttendanceDayFactory> */
+    use HasFactory;
+
     use HasUuids;
 
     protected $table = 'attendance_days';
@@ -51,4 +57,9 @@ class AttendanceDay extends Model
     protected $guarded = ['id', 'tenant_id'];
 
     protected $casts = ['detail' => 'array', 'holiday_worked' => 'boolean', 'rest_day_worked' => 'boolean', 'is_locked' => 'boolean', 'is_exempt' => 'boolean'];
+
+    protected static function newFactory(): AttendanceDayFactory
+    {
+        return AttendanceDayFactory::new();
+    }
 }
