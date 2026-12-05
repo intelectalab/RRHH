@@ -17,8 +17,9 @@ use Throwable;
  * PRV-5 · Simulador público de costo laboral del sitio comercial.
  *
  * El cálculo no tiene fórmula propia (regla 11: nada se calcula en el navegador, y tampoco aquí aparte del
- * motor): arma un caso de prueba en una organización de simulación dentro de una transacción que siempre se
- * revierte —empresa, relación con el sueldo indicado y conceptos del paquete de país— y corre el mismo motor de
+ * motor): arma un caso de prueba en la organización fija de simulación (sembrada por migración, suspendida y sin
+ * usuarios) dentro de una transacción que siempre se revierte —empresa, relación con el sueldo indicado y conceptos
+ * del paquete de país— y corre el mismo motor de
  * planilla para el mes, la gratificación y la CTS. Así el resultado coincide con el que daría la planilla para el
  * mismo caso y no queda ningún dato guardado (ni personal: el simulador no pide nombre ni documento). Cada monto
  * lleva los parámetros legales con su valor, vigencia y norma.
@@ -26,6 +27,9 @@ use Throwable;
 final class LaborCostSimulator
 {
     public const PENSION = ['onp', 'afp'];
+
+    /** Organización de sistema del simulador (migración 2026_12_06_400001); solo se escribe en ella dentro de la transacción revertida. */
+    public const SIMULATION_TENANT = '019a0000-0000-7000-8000-00000000c0a7';
 
     public function __construct(
         private readonly PayrollEngine $engine,
@@ -68,22 +72,23 @@ final class LaborCostSimulator
 
         DB::beginTransaction();
         try {
-            $tenant = (string) Str::uuid();
-            DB::table('tenants')->insert(['id' => $tenant, 'slug' => 'simulador-'.substr($tenant, 0, 8), 'name' => 'Simulación', 'status' => 'trial',
-                'country_code' => 'PE', 'default_currency' => 'PEN', 'is_demo' => true]);
+            $tenant = self::SIMULATION_TENANT;
+            if (! TenancyScope::runAs($tenant, fn (): bool => DB::table('current_tenant')->exists())) {
+                throw new \RuntimeException('labor_cost_simulation_tenant_missing');
+            }
 
             return TenancyScope::runAs($tenant, function () use ($tenant, $regime, $salary, $month, $overrides, $pension, $family): array {
                 $this->concepts->apply('PE', null);
                 $entity = (string) Str::uuid();
                 DB::table('legal_entities')->insert(['id' => $entity, 'tenant_id' => $tenant, 'legal_name' => 'Simulación', 'country_code' => 'PE',
-                    'tax_id' => '20000000001', 'currency' => 'PEN', 'timezone' => 'America/Lima', 'status' => 'active']);
+                    'tax_id' => '20'.str_pad((string) random_int(0, 999999999), 9, '0', STR_PAD_LEFT), 'currency' => 'PEN', 'timezone' => 'America/Lima', 'status' => 'active']);
                 // Hace dos años: un semestre completo para la gratificación y la CTS.
                 $hire = $month->subYears(2)->toDateString();
                 DB::table('legal_entity_regimes')->insert(['tenant_id' => $tenant, 'legal_entity_id' => $entity, 'labor_regime_code' => $regime,
                     'accreditation_status' => 'not_required', 'valid_from' => $hire]);
                 $person = (string) DB::table('people')->insertGetId(['tenant_id' => $tenant, 'first_names' => 'Simulación', 'paternal_surname' => 'Simulación']);
                 $emp = (string) DB::table('employments')->insertGetId(['tenant_id' => $tenant, 'person_id' => $person, 'legal_entity_id' => $entity,
-                    'employee_code' => 'SIM', 'hire_date' => $hire, 'status' => 'active']);
+                    'employee_code' => 'SIM-'.Str::lower(Str::random(10)), 'hire_date' => $hire, 'status' => 'active']);
                 DB::table('employment_compensations')->insert(['tenant_id' => $tenant, 'employment_id' => $emp, 'base_salary' => $salary, 'currency' => 'PEN', 'valid_from' => $hire]);
                 DB::table('employment_pension_affiliations')->insert(['tenant_id' => $tenant, 'employment_id' => $emp, 'pension_system' => $pension,
                     'commission_scheme' => $pension === 'afp' ? 'flow' : null, 'valid_from' => $hire]);
