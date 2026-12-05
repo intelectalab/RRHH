@@ -140,3 +140,125 @@ export function saveDeviceToken(deviceId: string, token: string | null): void {
 export function newIdempotencyKey(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
+
+/** ASI-8 · Día calculado por la API (estado, minutos y explicación); el navegador solo lo muestra. */
+export type AttendanceDay = {
+  id: string
+  employment_id: string
+  person_name?: string | null
+  employee_code?: string | null
+  date: string
+  status: 'open' | 'complete' | 'incomplete' | 'absent' | 'justified' | 'holiday' | 'rest' | 'leave'
+  scheduled_minutes?: number
+  worked_minutes: number
+  late_minutes: number
+  early_leave_minutes?: number
+  overtime_minutes: number
+  night_minutes: number
+  first_in?: string | null
+  last_out?: string | null
+  is_locked: boolean
+  notes?: string[]
+}
+
+export const DAY_STATUSES = ['open', 'complete', 'incomplete', 'absent', 'justified', 'holiday', 'rest', 'leave'] as const
+
+export const DAY_TONE: Record<AttendanceDay['status'], string> = {
+  open: 'ne', complete: 'ok', incomplete: 'wa', absent: 'er', justified: 'in', holiday: 'ne', rest: 'ne', leave: 'in',
+}
+
+export type AttendanceIncident = {
+  id: string
+  employment_id: string
+  person_name?: string | null
+  attendance_day_id?: string | null
+  date: string
+  kind: string
+  minutes?: number | null
+  status: string
+}
+
+export type AttendanceCorrection = {
+  id: string
+  employment_id: string
+  person_name?: string | null
+  date: string
+  kind: 'missing_punch' | 'wrong_time' | 'wrong_kind' | 'annul'
+  proposed_punched_at?: string | null
+  proposed_kind?: string | null
+  reason: string
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled'
+  decision_reason?: string | null
+  approval_request_id?: string | null
+  allowed_actions: string[]
+}
+
+export type DashboardPerson = { employment_id: string; person_name?: string | null; site_name?: string | null; status: string; first_in?: string | null; late_minutes: number }
+export type AttendanceDashboard = {
+  date: string
+  totals: Record<'expected' | 'present' | 'absent' | 'late' | 'on_leave' | 'not_arrived' | 'off', number>
+  sites: Array<{ site_id: string | null; site_name: string | null } & Record<string, number | string | null>>
+  people: DashboardPerson[]
+}
+
+export type LegalRegisterRow = {
+  legal_name: string
+  tax_id: string
+  employment_id: string
+  person_name: string
+  document_type?: string | null
+  document_number?: string | null
+  date: string
+  time_in?: string | null
+  time_out?: string | null
+  worked_minutes: number
+  overtime_minutes: number
+  status: string
+  corrections: Array<{ type: string; original?: string | null; corrected?: string | null; reason: string }>
+}
+
+/** BHO-1 · BHO-2 · Horas extra. */
+export type OvertimeRequestRow = {
+  id: string
+  employment_id: string
+  person_name?: string | null
+  date: string
+  minutes: number
+  compensation: 'pay' | 'time_bank'
+  reason: string
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled'
+  is_after_the_fact: boolean
+  detected_minutes?: number | null
+  decision_reason?: string | null
+  allowed_actions: string[]
+}
+
+export type OvertimeRecordRow = {
+  id: string
+  employment_id: string
+  person_name?: string | null
+  date: string
+  tier: 'tier1' | 'tier2' | 'holiday' | 'rest_day' | 'night'
+  minutes: number
+  compensation: 'pay' | 'time_bank'
+  status: string
+}
+
+/** Agrupa el sobretiempo pendiente por persona y día (la decisión es por día). */
+export function groupPending(rows: OvertimeRecordRow[]): Array<{ key: string; employment_id: string; person_name: string; date: string; minutes: number; tiers: OvertimeRecordRow[] }> {
+  const map = new Map<string, { key: string; employment_id: string; person_name: string; date: string; minutes: number; tiers: OvertimeRecordRow[] }>()
+  for (const r of rows) {
+    const key = `${r.employment_id}|${r.date}`
+    const item = map.get(key) ?? { key, employment_id: r.employment_id, person_name: r.person_name ?? '—', date: r.date, minutes: 0, tiers: [] }
+    item.minutes += r.minutes
+    item.tiers.push(r)
+    map.set(key, item)
+  }
+  return [...map.values()].sort((a, b) => (a.date === b.date ? a.person_name.localeCompare(b.person_name) : b.date.localeCompare(a.date)))
+}
+
+/** Minutos a «h:mm» (solo formato; los minutos los calcula la API). */
+export function hm(total: number | null | undefined): string {
+  const { h, m } = splitMinutes(total ?? 0)
+  return `${h}:${String(m).padStart(2, '0')}`
+}

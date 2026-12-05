@@ -57,6 +57,9 @@ const MENU: NavLink[] = [
   { href: '/tiempo/vacaciones', key: 'shell.modules_vacations', group: 'time', icon: 'calendar', module: 'time_off', visible: (can) => can('time.vacation_requests.view') },
   { href: '/tiempo/vacaciones/programacion', key: 'shell.modules_vacation_planning', group: 'time', icon: 'calendar', module: 'time_off', visible: (can) => can('time.vacation_requests.view') },
   { href: '/tiempo/vacaciones/acuerdos', key: 'shell.modules_vacation_agreements', group: 'time', icon: 'file', module: 'time_off', visible: (can) => can('time.vacation_balances.adjust') },
+  // ASI-8 a ASI-10 · BHO-1 · BHO-2 · Asistencia calculada, regularizaciones, registro legal y horas extra.
+  { href: '/tiempo/asistencia', key: 'shell.modules_attendance_days', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.attendance_days.view') && (can('time.attendance_days.justify') || can('time.attendance_days.export_legal')) },
+  { href: '/tiempo/horas-extra', key: 'shell.modules_overtime', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.overtime_requests.view') },
   { href: '/tiempo/marcaciones', key: 'shell.modules_punches', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.punches.view') && (can('time.attendance_corrections.approve') || can('time.devices.view')) },
   { href: '/tiempo/dispositivos', key: 'shell.modules_punch_devices', group: 'time', icon: 'sliders', module: 'attendance', visible: (can) => can('time.devices.view') },
   { href: '/tiempo/subsidios', key: 'shell.modules_subsidies', group: 'time', icon: 'file', module: 'time_off', visible: (can) => can('time.absences.manage_subsidy') },

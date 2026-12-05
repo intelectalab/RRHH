@@ -46,6 +46,8 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/tiempo/ausencias', key: 'time.absences' },
   { route: '/tiempo/subsidios', key: 'time.subsidies' },
   { route: '/tiempo/marcaciones', key: 'time.punches' },
+  { route: '/tiempo/asistencia', key: 'time.attendance' },
+  { route: '/tiempo/horas-extra', key: 'time.overtime' },
   { route: '/tiempo/dispositivos', key: 'time.punch_devices' },
   { route: '/tiempo/resumen-periodo', key: 'time.period_summary' },
   { route: '/tiempo/turnos', key: 'time.shifts' },

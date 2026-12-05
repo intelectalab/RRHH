@@ -438,6 +438,18 @@
       "permissions": [
         "payroll.loans.view"
       ]
+    },
+    "time.attendance": {
+      "module": "attendance",
+      "permissions": [
+        "time.attendance_days.view"
+      ]
+    },
+    "time.overtime": {
+      "module": "attendance",
+      "permissions": [
+        "time.overtime_requests.view"
+      ]
     }
   }
 }
