@@ -83,6 +83,8 @@ return [
     'pantalla-conceptos-planilla' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.concepts']],
     'pantalla-subsidios' => ['kind' => 'screen', 'module' => 'time_off', 'roles' => [], 'screens' => ['time.subsidies']],
     'pantalla-marcaciones' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.punches']],
+    'pantalla-asistencia' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.attendance']],
+    'pantalla-horas-extra' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.overtime']],
     'pantalla-dispositivos-marcacion' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.punch_devices']],
     'pantalla-mi-asistencia' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['portal.attendance']],
     'pantalla-portal' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['portal.home']],
