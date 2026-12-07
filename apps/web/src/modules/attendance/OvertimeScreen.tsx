@@ -13,6 +13,7 @@ import { Tabs } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
 import { DecisionModal } from './AttendanceScreen'
 import { groupPending, hm, type OvertimeRecordRow, type OvertimeRequestRow } from './attendance'
+import { MyTimeBankTab, OvertimeReportTab, TimeBankTab } from './TimeBankTabs'
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
 
@@ -31,6 +32,9 @@ export function OvertimeScreen() {
   const items = [
     { id: 'pending', label: t('ot.tab_pending'), content: <PendingTab toast={toast} /> },
     { id: 'requests', label: t('ot.tab_requests'), content: <RequestsTab toast={toast} reloadKey={reloadKey} /> },
+    // BHO-3 · BHO-4 · BHO-5 · Bolsa de horas, la propia y el reporte de sobretiempo por unidad.
+    ...(can('time.time_bank.view') ? [{ id: 'bank', label: t('tb.tab_bank'), content: <TimeBankTab toast={toast} /> }, { id: 'mine', label: t('tb.tab_mine'), content: <MyTimeBankTab /> }] : []),
+    { id: 'report', label: t('tb.tab_report'), content: <OvertimeReportTab toast={toast} /> },
   ]
   return (
     <>

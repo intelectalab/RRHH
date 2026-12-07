@@ -65,6 +65,7 @@ const MENU: NavLink[] = [
   // ASI-5 · Cuadrillas: el supervisor marca a su cuadrilla; RRHH las arma.
   { href: '/tiempo/cuadrillas', key: 'shell.modules_crews', group: 'time', icon: 'checkSquare', module: 'attendance', visible: (can) => can('time.punches.create_for_crew') || can('time.crews.view') },
   // TSH-1 · Proyectos y tareas imputables (módulo timesheets).
+  { href: '/tiempo/hojas-tiempo', key: 'shell.modules_timesheets', group: 'time', icon: 'clock', module: 'timesheets', visible: (can) => can('time.timesheets.view') },
   { href: '/tiempo/proyectos', key: 'shell.modules_projects', group: 'time', icon: 'file', module: 'timesheets', visible: (can) => can('time.projects.create') || can('time.projects.update') },
   { href: '/tiempo/subsidios', key: 'shell.modules_subsidies', group: 'time', icon: 'file', module: 'time_off', visible: (can) => can('time.absences.manage_subsidy') },
   // TUR-1 a TUR-6 · Horarios, políticas de tiempo y planificador de turnos (módulo attendance).

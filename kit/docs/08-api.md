@@ -1066,6 +1066,7 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/timesheets` | `time.timesheets.{view,create}` | 2 |
 | GET, PATCH | `/timesheets/{id}` | `time.timesheets.{view,update}` | 2 |
 | POST | `/timesheets/{id}/{submit,approve,reject}` | `time.timesheets.{submit,approve,reject}` | 2 |
+| GET | `/project-costs` | `time.timesheets.view` | 2 |
 | POST | `/projects/{id}/tasks` | `time.projects.update` | 2 |
 | PATCH | `/projects/{id}/tasks/{task_id}` | `time.projects.update` | 2 |
 | POST | `/projects/{id}/members` | `time.projects.update` | 2 |

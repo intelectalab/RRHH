@@ -11099,6 +11099,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/time-bank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BHO-3 · BHO-4 · Mi bolsa de horas: saldo, disponible, lo que vence pronto, lotes con saldo y últimos movimientos (movements) */
+        get: operations["getMeTimeBank"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/message-channels/email": {
         parameters: {
             query?: never;
@@ -12087,6 +12104,23 @@ export interface paths {
         put?: never;
         /** BHO-1 · Rechazar con motivo el sobretiempo detectado sin autorización de un día (employment_id, date, minutes opcional, reason): no se paga ni se acredita. Sin pendiente → 409; las propias → 403 */
         post: operations["postOvertimeRecordsReject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overtime-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BHO-5 · Sobretiempo por grupo (group_by: org_unit, legal_entity o site; from y to obligatorios, hasta 366 días): personas, minutos pagados (paid_minutes), compensados en bolsa (banked_minutes), pendientes de decisión (pending_minutes), rechazados, usados en descansos (bank_used_minutes), pagados al vencer (bank_expired_paid_minutes) y saldo de la bolsa al cierre del rango. Se exporta con /exports (resource overtime_report) */
+        get: operations["getOvertimeReport"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -17462,6 +17496,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/project-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar ProjectCost */
+        get: operations["getProjectCosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects": {
         parameters: {
             query?: never;
@@ -21632,6 +21683,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postTicketsIdResolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/time-bank-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BHO-3 · Saldo de la bolsa por persona con movimientos (balance_minutes = suma del libro), disponible (menos las compensaciones en trámite), lo que vence en 30 días (expiring_minutes, next_expiry) y los lotes con saldo (lots: id, work_date, tier, expires_on, minutes, remaining). filter[employment_id] opcional */
+        get: operations["getTimeBankBalances"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -28535,6 +28603,32 @@ export interface components {
             /** Format: date-time */
             updated_at?: string;
         };
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): person_cost, hourly_cost */
+        ProjectCost: {
+            /** @description Identificador opaco */
+            id: string;
+            /** @enum {string} */
+            group_by: "project" | "client" | "cost_center" | "person";
+            group_key: string;
+            group_name: string;
+            hours: string;
+            uncosted_lines: number;
+            total_cost?: components["schemas"]["Money"];
+            /** @description Identificador opaco */
+            project_id?: string | null;
+            client_name?: string | null;
+            billable?: boolean | null;
+            budget_hours?: string | null;
+            /** @description Identificador opaco */
+            employment_id?: string | null;
+            person_name?: string | null;
+            person_cost?: components["schemas"]["Money"];
+            hourly_cost?: components["schemas"]["Money"];
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
         ProjectInput: {
             code?: string;
             name?: string;
@@ -30323,10 +30417,19 @@ export interface components {
             date: string;
             minutes: number;
             /** @enum {string} */
-            kind: "credit" | "debit" | "expiry" | "adjustment";
+            kind: "credit" | "debit" | "expiry" | "adjustment" | "payout" | "reversal";
+            /** Format: date */
+            work_date?: string | null;
+            /** @enum {string|null} */
+            tier?: "tier1" | "tier2" | "holiday" | "rest_day" | "night" | null;
+            /** Format: date */
+            expires_on?: string | null;
+            reason?: string | null;
             source_type?: string | null;
             /** @description Identificador opaco */
             source_id?: string | null;
+            /** @description Identificador opaco */
+            created_by_user_id?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -30338,7 +30441,18 @@ export interface components {
             /** Format: date */
             date?: string;
             /** @enum {string} */
-            kind?: "credit" | "debit" | "expiry" | "adjustment";
+            kind?: "credit" | "debit" | "expiry" | "adjustment" | "payout" | "reversal";
+            /** Format: date */
+            work_date?: string | null;
+            /** @enum {string|null} */
+            tier?: "tier1" | "tier2" | "holiday" | "rest_day" | "night" | null;
+            /** Format: date */
+            expires_on?: string | null;
+            reason?: string | null;
+            /** @description Identificador opaco */
+            created_by_user_id?: string | null;
+            /** @description BHO-3 · Minutos del ajuste: positivos suman, negativos restan (distinto de cero) */
+            minutes?: number;
         };
         TimePolicy: {
             /** @description Identificador opaco */
@@ -30523,14 +30637,38 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
+            person_name?: string | null;
             /** Format: date */
-            week_start: string;
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            /** @enum {string} */
+            status: "open" | "submitted" | "approved" | "rejected" | "locked";
+            total_hours: string;
+            justification?: string | null;
+            /** Format: date-time */
+            submitted_at?: string | null;
+            /** Format: date-time */
+            approved_at?: string | null;
+            /** @description Identificador opaco */
+            decided_by_user_id?: string | null;
+            decision_reason?: string | null;
+            /** Format: date-time */
+            locked_at?: string | null;
+            editable: boolean;
             entries: {
                 [key: string]: unknown;
-            };
-            total_minutes: number;
-            /** @enum {string} */
-            status: "draft" | "submitted" | "approved" | "rejected";
+            }[];
+            comparison?: {
+                [key: string]: unknown;
+            } | null;
+            requires_justification?: boolean | null;
+            /** @description Identificador opaco */
+            approval_request_id?: string | null;
+            approval?: {
+                [key: string]: unknown;
+            } | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -30540,11 +30678,24 @@ export interface components {
             /** @description Identificador opaco */
             employment_id?: string;
             /** Format: date */
-            week_start?: string;
+            period_start?: string;
+            /** Format: date */
+            period_end?: string;
+            total_hours?: string;
+            justification?: string | null;
+            /** @description Identificador opaco */
+            decided_by_user_id?: string | null;
+            /** Format: date-time */
+            locked_at?: string | null;
             entries?: {
                 [key: string]: unknown;
-            };
-            total_minutes?: number;
+            }[];
+            comparison?: {
+                [key: string]: unknown;
+            } | null;
+            requires_justification?: boolean | null;
+            /** @description TSH-2 · Al crear: copiar las horas de la semana anterior que siguen siendo imputables */
+            copy_previous?: boolean;
         };
         TrainingPlan: {
             /** @description Identificador opaco */
@@ -57932,6 +58083,28 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getMeTimeBank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getMessageChannelsEmail: {
         parameters: {
             query?: never;
@@ -60273,6 +60446,28 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getOvertimeReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getOvertimeRequests: {
@@ -72602,6 +72797,48 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getProjectCosts: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProjectCost"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getProjects: {
         parameters: {
             query?: {
@@ -82988,6 +83225,28 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getTimeBankBalances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getTimeBankMovements: {

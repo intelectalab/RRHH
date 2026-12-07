@@ -484,6 +484,13 @@
         "payroll.contractors.view",
         "payroll.contractor_invoices.view"
       ]
+    },
+    "time.timesheets": {
+      "module": "timesheets",
+      "permissions": [
+        "time.timesheets.view",
+        "time.timesheets.create"
+      ]
     }
   }
 }

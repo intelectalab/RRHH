@@ -91,6 +91,7 @@ return [
     'pantalla-dispositivos-marcacion' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.punch_devices']],
     'pantalla-cuadrillas' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.crews']],
     'pantalla-proyectos' => ['kind' => 'screen', 'module' => 'timesheets', 'roles' => [], 'screens' => ['time.projects']],
+    'pantalla-hojas-tiempo' => ['kind' => 'screen', 'module' => 'timesheets', 'roles' => [], 'screens' => ['time.timesheets']],
     'pantalla-mi-asistencia' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['portal.attendance']],
     'pantalla-portal' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['portal.home']],
     'pantalla-mis-documentos' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['portal.documents']],

@@ -27,6 +27,11 @@ return [
         'diagnosis' => ['time.absences.medical_certificate.view', 'health'],
     ],
     // ASI-3 · Evidencia de una marca de la app (respuesta de /time-punches/{id}/evidence): ubicación y selfie.
+    // TSH-4 · RN-TSH-04: el costo de cada persona y su costo por hora (derivados del sueldo).
+    'ProjectCost' => [
+        'person_cost' => ['time.timesheets.cost.view', 'salary'],
+        'hourly_cost' => ['time.timesheets.cost.view', 'salary'],
+    ],
     'TimePunchEvidence' => [
         'latitude' => ['time.punches.biometric.view', 'biometric'],
         'longitude' => ['time.punches.biometric.view', 'biometric'],

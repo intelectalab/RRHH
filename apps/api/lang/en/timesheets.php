@@ -16,4 +16,23 @@ return [
         'not_project_member' => 'Only project members can charge time to it.',
         'task_not_chargeable' => 'The task is not active or does not belong to this project.',
     ],
+    'sheets' => [
+        'exists' => 'The timesheet for the week of :date already exists.',
+        'not_editable' => 'The timesheet was already submitted or approved: the approver must return it before it can change.',
+        'outside_period' => 'The date is outside the timesheet week.',
+        'hours_invalid' => 'Hours must be greater than zero and no more than 24.',
+        'day_over_24' => ':date adds up to more than 24 hours.',
+        'empty' => 'The timesheet has no hours.',
+        'difference_unjustified' => 'The charged hours differ from the hours worked according to attendance beyond the tolerance: add a justification to submit the timesheet.',
+        'reason_required' => 'Enter the reason for returning it.',
+        'managed_by_flow' => 'The timesheet is decided in the approval center.',
+        'not_own' => 'You cannot approve or return your own timesheet.',
+        'not_approver' => 'Only the manager, HR or the lead of a project in the timesheet can approve it.',
+        'invalid_filter' => 'Invalid timesheet status.',
+        'returned_by_flow' => 'Returned in the approval center.',
+    ],
+    'costs' => [
+        'group_by_invalid' => 'Group by project, client, cost center or person.',
+        'range_too_long' => 'Costing is queried in ranges of up to :days days.',
+    ],
 ];

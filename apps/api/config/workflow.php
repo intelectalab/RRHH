@@ -10,6 +10,8 @@ return [
         'vacation_request' => ['bulk_safe' => true],
         'permission_request' => ['bulk_safe' => true],
         'overtime_request' => ['bulk_safe' => true],
+        // TSH-3 · Hoja de tiempo semanal.
+        'timesheet' => ['bulk_safe' => true],
         'expense_report' => ['bulk_safe' => false],
         'job_requisition' => ['bulk_safe' => false],
         'position_request' => ['bulk_safe' => false],

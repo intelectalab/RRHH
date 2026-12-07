@@ -78,6 +78,7 @@ use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
 use App\Modules\Settings\Infrastructure\Models\CustomFieldDefinition;
 use App\Modules\Settings\Infrastructure\Models\TenantSetting;
+use App\Modules\Timesheets\Infrastructure\Models\Timesheet;
 use App\Modules\Vacations\Infrastructure\Models\VacationScheduleLine;
 use App\Modules\Workflow\Infrastructure\Models\AutomationRule;
 use App\Modules\Workflow\Infrastructure\Models\AutomationRun;
@@ -108,6 +109,8 @@ final class CrossTenantHarness
     public const MODEL_OVERRIDES = [
         // La búsqueda global se prueba sembrando usuarios de A: B no debe encontrarlos.
         '/search' => User::class,
+        // TSH-4 · El costeo se arma con las hojas de tiempo: se siembra una hoja de A y B no debe ver nada.
+        'ProjectCost' => Timesheet::class,
         // Listados propios o de registro (sin esquema de recurso): se siembran avisos y entregas de A.
         '/notifications' => Notification::class,
         '/trash/{id}/restore' => User::class,

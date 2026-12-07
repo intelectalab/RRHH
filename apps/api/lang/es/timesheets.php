@@ -16,4 +16,23 @@ return [
         'not_project_member' => 'Solo los miembros del proyecto pueden imputarle tiempo.',
         'task_not_chargeable' => 'La tarea no está activa o no es de este proyecto.',
     ],
+    'sheets' => [
+        'exists' => 'Ya existe la hoja de tiempo de la semana del :date.',
+        'not_editable' => 'La hoja ya fue enviada o aprobada: para cambiarla, el aprobador debe devolverla.',
+        'outside_period' => 'La fecha está fuera de la semana de la hoja.',
+        'hours_invalid' => 'Las horas deben ser mayores que cero y no más de 24.',
+        'day_over_24' => 'El :date suma más de 24 horas.',
+        'empty' => 'La hoja no tiene horas registradas.',
+        'difference_unjustified' => 'Las horas imputadas difieren de las trabajadas según asistencia más de lo tolerado: agrega una justificación para enviar la hoja.',
+        'reason_required' => 'Indica el motivo de la devolución.',
+        'managed_by_flow' => 'La hoja se decide en el centro de aprobaciones.',
+        'not_own' => 'No puedes aprobar ni devolver tu propia hoja de tiempo.',
+        'not_approver' => 'Solo la aprueba el jefe, Recursos Humanos o el responsable de un proyecto de la hoja.',
+        'invalid_filter' => 'Estado de hoja no válido.',
+        'returned_by_flow' => 'Devuelta en el centro de aprobaciones.',
+    ],
+    'costs' => [
+        'group_by_invalid' => 'Agrupa por proyecto, cliente, centro de costo o persona.',
+        'range_too_long' => 'El costeo se consulta en tramos de hasta :days días.',
+    ],
 ];

@@ -51,6 +51,7 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/tiempo/dispositivos', key: 'time.punch_devices' },
   { route: '/tiempo/cuadrillas', key: 'time.crews' },
   { route: '/tiempo/proyectos', key: 'time.projects' },
+  { route: '/tiempo/hojas-tiempo', key: 'time.timesheets' },
   { route: '/tiempo/resumen-periodo', key: 'time.period_summary' },
   { route: '/tiempo/turnos', key: 'time.shifts' },
   { route: '/tiempo/horarios', key: 'time.schedules' },
