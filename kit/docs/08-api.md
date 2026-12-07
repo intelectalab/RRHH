@@ -1264,6 +1264,9 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/salary-advances/{id}/{approve,reject,pay,cancel}` | `payroll.salary_advances.{approve,reject,pay,cancel}` | 3 |
 | POST | `/loans/{id}/refinance` | `payroll.loans.update` | 3 |
 | POST | `/loans/{id}/prepay` | `payroll.loans.update` | 3 |
+| GET | `/me/salary-advances` | `payroll.salary_advances.view` | 3 |
+| GET | `/me/salary-advances/available` | `payroll.salary_advances.create` | 3 |
+| POST | `/me/salary-advances` | `payroll.salary_advances.create` | 3 |
 | GET | `/employments/{employment_id}/advance-balance` | `payroll.salary_advances.view` | 3 |
 | GET | `/payroll-periods/{id}/loan-deductions` | `payroll.loans.view` | 3 |
 

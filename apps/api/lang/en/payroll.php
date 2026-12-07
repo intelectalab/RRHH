@@ -486,6 +486,14 @@ return [
     'advances' => [
         'exceeds_available' => 'The amount exceeds what is available for an advance in the period.',
         'incident_note' => 'Advance for period :period',
+        'channel_not_allowed' => 'Your company\'s advance policy does not allow that payment method.',
+        'frequency_exceeded' => 'You already requested the :count advances the policy allows in this period.',
+        'read_only' => 'This employment is read-only: advances cannot be requested.',
+        'not_wallet' => 'This advance is not paid through a digital wallet.',
+        'no_wallet_account' => 'The person has no active digital wallet registered to receive the payment.',
+        'wallet_description' => 'Salary advance :period',
+        'wallet_rejected' => 'The wallet rejected the payment (:reason). The advance was reversed.',
+        'reconciled' => 'Wallet payments reconciled: :count.',
     ],
     'simulator' => [
         'invalid_salary' => 'Enter a monthly salary greater than zero with up to two decimals.',

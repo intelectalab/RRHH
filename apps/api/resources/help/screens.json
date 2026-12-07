@@ -396,6 +396,12 @@
       "module": "payroll",
       "permissions": []
     },
+    "portal.advances": {
+      "module": "advances",
+      "permissions": [
+        "payroll.salary_advances.create"
+      ]
+    },
     "time.shifts": {
       "module": "attendance",
       "permissions": [

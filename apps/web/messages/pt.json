@@ -4451,7 +4451,8 @@
     "nav_payslips": "Holerites",
     "nav_external_income": "Outros rendimentos",
     "nav_schedule": "Horário",
-    "nav_attendance": "Ponto"
+    "nav_attendance": "Ponto",
+    "nav_advances": "Adiantamento"
   },
   "home_board": {
     "card_pending_approvals": "Aprovações pendentes",
@@ -7227,7 +7228,14 @@
     "action_cancel": "Cancelar",
     "action_refinance": "Refinanciar",
     "action_prepay": "Pagamento antecipado",
-    "action_pay": "Pagar"
+    "action_pay": "Pagar",
+    "col_channel": "Meio de pagamento",
+    "channel_bank": "Transferência",
+    "channel_wallet": "Carteira digital",
+    "by_policy": "Aprovado pela política",
+    "payout_pending": "Pagamento em processamento na carteira",
+    "payout_confirmed": "Pagamento confirmado pela carteira",
+    "payout_rejected": "A carteira recusou o pagamento"
   },
   "atc": {
     "title": "Frequência",
@@ -7682,5 +7690,43 @@
     "choose": "Escolha uma pessoa",
     "role": "Função",
     "add": "Adicionar"
+  },
+  "myadv": {
+    "title": "Adiantamento salarial",
+    "sub": "Peça uma parte do que você já trabalhou neste mês. É descontado integralmente no seu holerite do período.",
+    "available_title": "Você pode pedir até",
+    "earned": "{earned} de {elapsed} dias trabalhados",
+    "absences": "{count} faltas injustificadas não são adiantadas",
+    "policy": "Teto da política: {pct} % do valor trabalhado",
+    "max_amount": "Valor máximo por período: {amount}",
+    "requests": "Adiantamentos deste período: {used} de {limit}",
+    "auto": "Dentro do teto é aprovado na hora.",
+    "manual": "Sua empresa revisa cada pedido antes de aprovar.",
+    "none_available": "No momento não há valor disponível para adiantamento.",
+    "amount": "Valor",
+    "channel": "Receber por",
+    "channel_bank": "Transferência para minha conta",
+    "channel_wallet": "Carteira digital",
+    "request": "Pedir adiantamento",
+    "ok_auto": "Adiantamento aprovado. Será descontado no seu holerite de {period}.",
+    "ok_manual": "Pedido enviado. Avisaremos quando for revisado.",
+    "history": "Meus adiantamentos",
+    "empty_title": "Você ainda não pediu adiantamentos",
+    "empty_text": "Quando pedir um, verá aqui o status e em qual período será descontado.",
+    "col_period": "Período",
+    "col_amount": "Valor",
+    "col_channel": "Meio",
+    "col_status": "Status",
+    "status_requested": "Em análise",
+    "status_approved": "Aprovado",
+    "status_rejected": "Recusado",
+    "status_paid": "Pago",
+    "status_deducted": "Descontado",
+    "status_cancelled": "Cancelado",
+    "payout_pending": "Pagamento em processamento",
+    "payout_confirmed": "Pagamento recebido",
+    "payout_rejected": "A carteira recusou o pagamento; o adiantamento foi anulado",
+    "error": "Não foi possível carregar seu adiantamento. Tente novamente.",
+    "read_only": "Este vínculo é somente leitura."
   }
 }

@@ -486,6 +486,14 @@ return [
     'advances' => [
         'exceeds_available' => 'O valor supera o disponível para adiantamento no período.',
         'incident_note' => 'Adiantamento do período :period',
+        'channel_not_allowed' => 'A política de adiantamentos da sua empresa não permite esse meio de pagamento.',
+        'frequency_exceeded' => 'Você já pediu os :count adiantamentos que a política permite neste período.',
+        'read_only' => 'Este vínculo é somente leitura: não é possível pedir adiantamentos.',
+        'not_wallet' => 'Este adiantamento não é pago por carteira digital.',
+        'no_wallet_account' => 'A pessoa não tem uma carteira digital ativa cadastrada para receber o pagamento.',
+        'wallet_description' => 'Adiantamento salarial :period',
+        'wallet_rejected' => 'A carteira recusou o pagamento (:reason). O adiantamento foi revertido.',
+        'reconciled' => 'Pagamentos por carteira conciliados: :count.',
     ],
     'simulator' => [
         'invalid_salary' => 'Informe um salário mensal maior que zero com até duas casas decimais.',

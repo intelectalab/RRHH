@@ -10912,6 +10912,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/salary-advances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRE-4 · Mis adelantos de todas mis relaciones (portal), con su estado, medio de pago y si los aprobó la política */
+        get: operations["getMeSalaryAdvances"];
+        put?: never;
+        /** PRE-4 · Pedir un adelanto de sueldo sobre lo devengado (amount, channel bank|wallet, period_code?): dentro del tope y de la frecuencia de la política queda aprobado sin revisión manual; fuera del tope 422 exceeds_available, sin adelantos disponibles 422 advance_frequency_exceeded */
+        post: operations["postMeSalaryAdvances"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/salary-advances/available": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PRE-4 · RN-PRE-01 · Cuánto puedo pedir de adelanto en el periodo: días devengados (sin las faltas injustificadas de la asistencia), neto estimado, tope y monto máximo de la política, lo ya otorgado, adelantos usados frente a los permitidos y medios de pago */
+        get: operations["getMeSalaryAdvancesAvailable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/schedule": {
         parameters: {
             query?: never;
@@ -29032,6 +29067,10 @@ export interface components {
             /** Format: date-time */
             paid_at?: string | null;
             moved_to_next_period?: boolean | null;
+            approved_by_policy?: boolean | null;
+            payout?: {
+                [key: string]: unknown;
+            } | null;
             allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
@@ -29054,6 +29093,10 @@ export interface components {
             /** Format: date-time */
             paid_at?: string | null;
             moved_to_next_period?: boolean | null;
+            approved_by_policy?: boolean | null;
+            payout?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): min, mid, max */
         SalaryBand: {
@@ -57601,6 +57644,89 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMeSalaryAdvances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postMeSalaryAdvances: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMeSalaryAdvancesAvailable: {
+        parameters: {
+            query?: {
+                /** @description Relación propia; por defecto la activa más reciente */
+                employment_id?: string;
+                /** @description Periodo AAAA-MM; por defecto el mes actual */
+                period_code?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     getMeSchedule: {

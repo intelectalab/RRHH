@@ -83,6 +83,7 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/mi/boletas', key: 'portal.payslips' },
   { route: '/mi/asistencia', key: 'portal.attendance' },
   { route: '/mi/rentas-otros-empleadores', key: 'portal.external_income' },
+  { route: '/mi/adelanto', key: 'portal.advances' },
   { route: '/mi/perfil', key: 'portal.profile' },
   { route: '/mi/solicitudes', key: 'portal.requests' },
 ]

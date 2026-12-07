@@ -4451,7 +4451,8 @@
     "nav_payslips": "Boletas",
     "nav_external_income": "Otras rentas",
     "nav_schedule": "Horario",
-    "nav_attendance": "Asistencia"
+    "nav_attendance": "Asistencia",
+    "nav_advances": "Adelanto"
   },
   "home_board": {
     "card_pending_approvals": "Aprobaciones pendientes",
@@ -7227,7 +7228,14 @@
     "action_cancel": "Cancelar",
     "action_refinance": "Refinanciar",
     "action_prepay": "Pago anticipado",
-    "action_pay": "Pagar"
+    "action_pay": "Pagar",
+    "col_channel": "Medio de pago",
+    "channel_bank": "Transferencia",
+    "channel_wallet": "Billetera digital",
+    "by_policy": "Aprobado por la política",
+    "payout_pending": "Pago en proceso en la billetera",
+    "payout_confirmed": "Pago confirmado por la billetera",
+    "payout_rejected": "La billetera rechazó el pago"
   },
   "atc": {
     "title": "Asistencia",
@@ -7682,5 +7690,43 @@
     "choose": "Elige una persona",
     "role": "Rol",
     "add": "Agregar"
+  },
+  "myadv": {
+    "title": "Adelanto de sueldo",
+    "sub": "Pide una parte de lo que ya trabajaste este mes. Se descuenta completo en tu boleta del periodo.",
+    "available_title": "Puedes pedir hasta",
+    "earned": "{earned} de {elapsed} días devengados",
+    "absences": "{count} faltas sin justificar no se adelantan",
+    "policy": "Tope de la política: {pct} % de lo devengado",
+    "max_amount": "Monto máximo por periodo: {amount}",
+    "requests": "Adelantos de este periodo: {used} de {limit}",
+    "auto": "Dentro del tope se aprueba al instante.",
+    "manual": "Tu empresa revisa cada solicitud antes de aprobarla.",
+    "none_available": "Por ahora no tienes monto disponible para adelanto.",
+    "amount": "Monto",
+    "channel": "Recibirlo por",
+    "channel_bank": "Transferencia a mi cuenta",
+    "channel_wallet": "Billetera digital",
+    "request": "Pedir adelanto",
+    "ok_auto": "Adelanto aprobado. Se descontará en tu boleta de {period}.",
+    "ok_manual": "Solicitud enviada. Te avisaremos cuando la revisen.",
+    "history": "Mis adelantos",
+    "empty_title": "Aún no pediste adelantos",
+    "empty_text": "Cuando pidas uno, aquí verás su estado y en qué periodo se descuenta.",
+    "col_period": "Periodo",
+    "col_amount": "Monto",
+    "col_channel": "Medio",
+    "col_status": "Estado",
+    "status_requested": "En revisión",
+    "status_approved": "Aprobado",
+    "status_rejected": "Rechazado",
+    "status_paid": "Pagado",
+    "status_deducted": "Descontado",
+    "status_cancelled": "Cancelado",
+    "payout_pending": "Pago en proceso",
+    "payout_confirmed": "Pago recibido",
+    "payout_rejected": "La billetera rechazó el pago; el adelanto se anuló",
+    "error": "No se pudo cargar tu adelanto. Inténtalo de nuevo.",
+    "read_only": "Esta relación laboral es de solo lectura."
   }
 }

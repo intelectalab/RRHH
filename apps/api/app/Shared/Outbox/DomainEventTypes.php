@@ -191,6 +191,12 @@ final class DomainEventTypes
 
     public const ADVANCE_DEDUCTED = 'advance.deducted.v1';
 
+    /** PRE-5 · Desembolso de un adelanto por billetera ordenado: el suscriptor llama al proveedor con idempotencia. */
+    public const ADVANCE_PAYOUT_REQUESTED = 'advance.payout_requested.v1';
+
+    /** PRE-5 · La billetera rechazó el pago: el adelanto se revierte (queda cancelado, sin descuento). */
+    public const ADVANCE_PAYOUT_REJECTED = 'advance.payout_rejected.v1';
+
     // LIQ-1 a LIQ-4 · ME-23: liquidación de beneficios sociales al cese.
     public const SETTLEMENT_CALCULATED = 'settlement.calculated.v1';
 
@@ -656,6 +662,8 @@ final class DomainEventTypes
         self::LOAN_PAID_OFF => ['version' => 1, 'required_fields' => ['loan_id', 'employment_id'], 'description' => 'Préstamo pagado por completo'],
         self::ADVANCE_PAID => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id'], 'description' => 'Adelanto pagado; su descuento queda en el periodo indicado'],
         self::ADVANCE_DEDUCTED => ['version' => 1, 'required_fields' => ['advance_id', 'period_id'], 'description' => 'Adelanto descontado al cerrar el periodo'],
+        self::ADVANCE_PAYOUT_REQUESTED => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id'], 'description' => 'Pago de un adelanto por billetera digital ordenado; sale por el adaptador con idempotencia (RN-PRE-09)'],
+        self::ADVANCE_PAYOUT_REJECTED => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id', 'reason'], 'description' => 'La billetera rechazó el pago de un adelanto; el adelanto se revierte'],
         self::PAYROLL_PAID => [
             'version' => 1,
             'required_fields' => ['period_id', 'paid_at', 'batches'],

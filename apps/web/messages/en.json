@@ -4451,7 +4451,8 @@
     "nav_payslips": "Payslips",
     "nav_external_income": "Other income",
     "nav_schedule": "Schedule",
-    "nav_attendance": "Attendance"
+    "nav_attendance": "Attendance",
+    "nav_advances": "Advance"
   },
   "home_board": {
     "card_pending_approvals": "Pending approvals",
@@ -7227,7 +7228,14 @@
     "action_cancel": "Cancel",
     "action_refinance": "Refinance",
     "action_prepay": "Prepay",
-    "action_pay": "Pay"
+    "action_pay": "Pay",
+    "col_channel": "Payment method",
+    "channel_bank": "Transfer",
+    "channel_wallet": "Digital wallet",
+    "by_policy": "Approved by policy",
+    "payout_pending": "Wallet payment in progress",
+    "payout_confirmed": "Payment confirmed by the wallet",
+    "payout_rejected": "The wallet rejected the payment"
   },
   "atc": {
     "title": "Attendance",
@@ -7682,5 +7690,43 @@
     "choose": "Choose a person",
     "role": "Role",
     "add": "Add"
+  },
+  "myadv": {
+    "title": "Salary advance",
+    "sub": "Request part of what you already earned this month. It is fully deducted in your payslip for the period.",
+    "available_title": "You can request up to",
+    "earned": "{earned} of {elapsed} days earned",
+    "absences": "{count} unexcused absences are not advanced",
+    "policy": "Policy cap: {pct}% of earnings",
+    "max_amount": "Maximum per period: {amount}",
+    "requests": "Advances this period: {used} of {limit}",
+    "auto": "Within the cap it is approved instantly.",
+    "manual": "Your company reviews each request before approving it.",
+    "none_available": "There is no amount available for an advance right now.",
+    "amount": "Amount",
+    "channel": "Receive it by",
+    "channel_bank": "Transfer to my account",
+    "channel_wallet": "Digital wallet",
+    "request": "Request advance",
+    "ok_auto": "Advance approved. It will be deducted in your {period} payslip.",
+    "ok_manual": "Request sent. We will let you know when it is reviewed.",
+    "history": "My advances",
+    "empty_title": "You have not requested advances yet",
+    "empty_text": "When you request one, you will see its status and the period it is deducted in here.",
+    "col_period": "Period",
+    "col_amount": "Amount",
+    "col_channel": "Method",
+    "col_status": "Status",
+    "status_requested": "Under review",
+    "status_approved": "Approved",
+    "status_rejected": "Rejected",
+    "status_paid": "Paid",
+    "status_deducted": "Deducted",
+    "status_cancelled": "Cancelled",
+    "payout_pending": "Payment in progress",
+    "payout_confirmed": "Payment received",
+    "payout_rejected": "The wallet rejected the payment; the advance was voided",
+    "error": "Your advance could not be loaded. Try again.",
+    "read_only": "This employment is read-only."
   }
 }

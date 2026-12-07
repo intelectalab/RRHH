@@ -19,6 +19,7 @@ use App\Shared\Integrations\Fake\FakeMessagingAdapter;
 use App\Shared\Integrations\Fake\FakePaymentGatewayAdapter;
 use App\Shared\Integrations\Fake\FakePushAdapter;
 use App\Shared\Integrations\Fake\FakeSignatureAdapter;
+use App\Shared\Integrations\Fake\FakeWalletPayoutAdapter;
 use App\Shared\Integrations\Logging\IntegrationCallRecorder;
 use App\Shared\Integrations\Ports\AccountingErpPort;
 use App\Shared\Integrations\Ports\AiPort;
@@ -34,6 +35,7 @@ use App\Shared\Integrations\Ports\MessagingPort;
 use App\Shared\Integrations\Ports\PaymentGatewayPort;
 use App\Shared\Integrations\Ports\PushPort;
 use App\Shared\Integrations\Ports\SignaturePort;
+use App\Shared\Integrations\Ports\WalletPayoutPort;
 use RuntimeException;
 
 final class IntegrationManager
@@ -68,6 +70,8 @@ final class IntegrationManager
     private ?CaptchaPort $captchaAdapter = null;
 
     private ?LivenessPort $livenessAdapter = null;
+
+    private ?WalletPayoutPort $walletAdapter = null;
 
     public function __construct(
         private readonly IntegrationCallRecorder $recorder,
@@ -202,6 +206,27 @@ final class IntegrationManager
     public function setLivenessAdapter(LivenessPort $adapter): void
     {
         $this->livenessAdapter = $adapter;
+    }
+
+    /** PRE-5 · Billetera digital para desembolsar adelantos. */
+    public function wallet(): WalletPayoutPort
+    {
+        if ($this->walletAdapter !== null) {
+            return $this->walletAdapter;
+        }
+
+        if (! app()->isProduction()) {
+            $this->walletAdapter = new FakeWalletPayoutAdapter($this->recorder);
+
+            return $this->walletAdapter;
+        }
+
+        throw new RuntimeException('No live wallet payout provider configured for production.');
+    }
+
+    public function setWalletAdapter(WalletPayoutPort $adapter): void
+    {
+        $this->walletAdapter = $adapter;
     }
 
     public function ai(): AiPort

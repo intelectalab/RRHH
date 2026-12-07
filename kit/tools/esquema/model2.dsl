@@ -457,6 +457,8 @@
   period_code text ; requested_by_user_id ?-> users ; decided_by_user_id ?-> users
   decided_at ; decision_reason ; payment_reference
   payroll_incident_id ?-> payroll_incidents ; requested_at ts=now ; paid_at
+  payout_status enum(pending,confirmed,rejected) ; payout_provider ; payout_account_masked ; payout_external_id
+  payout_requested_at ts ; payout_failure_reason
 @judicial_withholdings soft lock sens | Retenciones por mandato judicial (alimentos, embargos); datos del expediente y del beneficiario cifrados.
   employment_id -> employments ; court_reference_enc ; kind enum(alimony,garnishment,other)!
   calculation enum(fixed,percentage_net,percentage_gross)! ; amount money ; percentage numeric(7,4) ; currency cur?

@@ -7,6 +7,7 @@ use App\Modules\Payroll\Http\Controllers\DeclarationController;
 use App\Modules\Payroll\Http\Controllers\FifthCategoryLedgerController;
 use App\Modules\Payroll\Http\Controllers\LegalParametersController;
 use App\Modules\Payroll\Http\Controllers\LoanController;
+use App\Modules\Payroll\Http\Controllers\MyAdvanceController;
 use App\Modules\Payroll\Http\Controllers\MyPayslipController;
 use App\Modules\Payroll\Http\Controllers\ParallelPayrollController;
 use App\Modules\Payroll\Http\Controllers\PayrollConceptController;
@@ -348,6 +349,10 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::post('/loans/{id}/cancel', [LoanController::class, 'cancel'])->middleware('permission:payroll.loans.cancel');
     Route::post('/loans/{id}/refinance', [LoanController::class, 'refinance'])->middleware('permission:payroll.loans.update');
     Route::post('/loans/{id}/prepay', [LoanController::class, 'prepay'])->middleware('permission:payroll.loans.update');
+    // PRE-4 · Adelanto de sueldo desde el portal (solo lo propio).
+    Route::get('/me/salary-advances', [MyAdvanceController::class, 'index'])->middleware('permission:payroll.salary_advances.view');
+    Route::get('/me/salary-advances/available', [MyAdvanceController::class, 'available'])->middleware('permission:payroll.salary_advances.create');
+    Route::post('/me/salary-advances', [MyAdvanceController::class, 'store'])->middleware('permission:payroll.salary_advances.create');
     // PRE-2 · Adelantos y saldo pendiente del trabajador.
     Route::get('/salary-advances', [LoanController::class, 'advances'])->middleware('permission:payroll.salary_advances.view');
     Route::post('/salary-advances', [LoanController::class, 'storeAdvance'])->middleware('permission:payroll.salary_advances.create');

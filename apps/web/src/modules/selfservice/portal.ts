@@ -14,6 +14,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/documentos', key: 'portal.nav_documents', icon: 'file', exact: true, permission: 'documents.documents.view', module: 'core' },
   // BOL-2 · BOL-3: mis boletas de pago.
   { href: '/mi/boletas', key: 'portal.nav_payslips', icon: 'file', exact: true, permission: null, module: 'payroll' },
+  // PRE-4: adelanto de sueldo sobre lo devengado.
+  { href: '/mi/adelanto', key: 'portal.nav_advances', icon: 'file', exact: true, permission: 'payroll.salary_advances.create', module: 'advances' },
   // DEC-9: declaración jurada de rentas de otros empleadores.
   { href: '/mi/rentas-otros-empleadores', key: 'portal.nav_external_income', icon: 'file', exact: true, permission: null, module: 'payroll' },
   // DOC-6: firmar desde el teléfono.

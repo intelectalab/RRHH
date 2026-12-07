@@ -11,6 +11,8 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\AttendanceRecords;
+use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -22,6 +24,11 @@ use Illuminate\Validation\ValidationException;
  * devengado (RN-PRE-01, tope de la política de la organización). Se indica el periodo en que se descuenta
  * (AAAA-MM); si ese periodo ya está en aprobación o cerrado, se imputa al siguiente (RN-PRE-07). El descuento
  * es completo en ese periodo (RN-PRE-02) y entra como incidencia al calcular (PRE-3).
+ *
+ * PRE-4 · El adelanto de sueldo (earned_wage) se calcula sobre los días devengados: con el módulo de asistencia, las
+ * faltas injustificadas del cálculo diario (ASI-8) no cuentan. La política vigente (advance_policies de la empresa o
+ * de la organización; sin ella, los parámetros prestamos.*) fija el tope, el monto máximo, cuántos adelantos se
+ * piden por periodo y si dentro de esos límites se aprueba solo (ME-22: «Sistema (cumple política)»).
  */
 final class SalaryAdvances
 {
@@ -34,6 +41,7 @@ final class SalaryAdvances
         private readonly ParameterResolver $parameters,
         private readonly AuditLogger $audit,
         private readonly OutboxService $outbox,
+        private readonly AttendanceRecords $attendance,
     ) {}
 
     /**
@@ -78,24 +86,65 @@ final class SalaryAdvances
         $moved = false;
         [$period, $periodId, $moved] = $this->targetPeriod((string) $emp->id, (string) $period);
         $earned = null;
+        $auto = false;
+        $policyId = null;
         if ($kind === 'earned_wage') {
             // RN-PRE-01 · Máximo: % de la política sobre el neto devengado a la fecha, menos lo ya otorgado en el periodo.
             $available = $this->available((string) $emp->id, (string) $emp->legal_entity_id, $period);
             $earned = $available['earned_to_date'];
+            $policyId = $available['policy_id'];
+            if (! in_array($channel, $available['channels'], true)) {
+                throw ValidationException::withMessages(['channel' => [(string) trans('payroll.advances.channel_not_allowed')]]);
+            }
+            if ($available['requests_limit'] !== null && $available['requests_used'] >= $available['requests_limit']) {
+                throw new AyniException('advance_frequency_exceeded', 422, (string) trans('payroll.advances.frequency_exceeded', ['count' => $available['requests_limit']]), [],
+                    ['requests_used' => $available['requests_used'], 'requests_limit' => $available['requests_limit']]);
+            }
             if ($amount->isGreaterThan(BigDecimal::of($available['available']['amount']))) {
                 throw new AyniException('exceeds_available', 422, (string) trans('payroll.advances.exceeds_available'), [], ['available' => $available['available']]);
             }
+            // PRE-4 · Dentro del tope y de la frecuencia, la política aprueba sola (ME-22: Sistema, cumple política).
+            $auto = $available['auto_approval'];
         }
 
-        return DB::transaction(function () use ($emp, $amount, $kind, $channel, $period, $periodId, $earned, $userId, $moved): array {
+        return DB::transaction(function () use ($emp, $amount, $kind, $channel, $period, $periodId, $earned, $userId, $moved, $auto, $policyId): array {
             $currency = (string) (DB::table('legal_entities')->where('id', $emp->legal_entity_id)->value('currency') ?? 'PEN');
             $id = (string) DB::table('salary_advances')->insertGetId(['tenant_id' => TenancyScope::requireTenant(), 'employment_id' => $emp->id,
                 'payroll_period_id' => $periodId, 'kind' => $kind, 'requested_amount' => (string) $amount, 'earned_to_date' => $earned === null ? null : $earned['amount'],
-                'currency' => $currency, 'status' => 'requested', 'payout_channel' => $channel, 'period_code' => $period, 'requested_by_user_id' => $userId]);
+                'currency' => $currency, 'status' => 'requested', 'payout_channel' => $channel, 'period_code' => $period, 'requested_by_user_id' => $userId,
+                'advance_policy_id' => $policyId]);
             $this->audit->record('salary_advance.requested', 'salary_advance', $id, null, ['amount' => (string) $amount, 'period_code' => $period, 'moved_to_next_period' => $moved]);
+            if ($auto) {
+                DB::table('salary_advances')->where('id', $id)->update(['status' => $this->machine->getNextState('requested', 'approve'),
+                    'approved_amount' => (string) $amount, 'decided_at' => now(), 'decision_reason' => 'policy']);
+                $this->audit->record('salary_advance.approve', 'salary_advance', $id, ['status' => 'requested'], ['status' => 'approved', 'approved_by' => 'policy']);
+            }
 
             return $this->show($id) + ['moved_to_next_period' => $moved];
         });
+    }
+
+    /**
+     * PRE-4 · Política de adelantos vigente: la de la empresa, si no la general de la organización (advance_policies);
+     * sin ninguna, los parámetros de la organización (prestamos.*).
+     *
+     * @return array{policy_id: string|null, percentage: string|null, max_amount: string|null, requests_limit: int|null, auto_approval: bool, channels: list<string>}
+     */
+    public function policy(string $legalEntityId): array
+    {
+        $q = DB::table('advance_policies')->whereNull('deleted_at')
+            ->where(fn ($w) => $w->whereNull('legal_entity_id')->orWhere('legal_entity_id', $legalEntityId));
+        EffectiveDated::applyAsOf($q, CarbonImmutable::now()->toDateString(), 'valid_from', 'valid_to');
+        $p = $q->orderByRaw('legal_entity_id IS NULL')->first();
+        $pct = $p?->max_percentage_of_earned ?? $this->parameters->value('prestamos.adelanto_tope_pct_devengado', $legalEntityId);
+        $limit = $p?->max_requests_per_period ?? $this->parameters->value('prestamos.adelantos_por_periodo', $legalEntityId);
+        $auto = $p !== null ? ! (bool) $p->requires_approval : (bool) ($this->parameters->value('prestamos.adelanto_aprobacion_automatica', $legalEntityId) ?? false);
+        $channels = $p === null || $p->payout_channels === null ? ['bank', 'wallet']
+            : array_values(array_filter(explode(',', trim((string) $p->payout_channels, '{}')), fn ($c) => in_array($c, ['bank', 'wallet'], true)));
+
+        return ['policy_id' => $p === null ? null : (string) $p->id, 'percentage' => $pct === null ? null : (string) $pct,
+            'max_amount' => $p?->max_amount === null ? null : (string) $p->max_amount, 'requests_limit' => $limit === null ? null : (int) $limit,
+            'auto_approval' => $auto, 'channels' => $channels === [] ? ['bank'] : $channels];
     }
 
     /**
@@ -130,9 +179,11 @@ final class SalaryAdvances
     }
 
     /**
-     * Monto disponible para un adelanto de sueldo (RN-PRE-01).
+     * Monto disponible para un adelanto de sueldo (RN-PRE-01, PRE-4): neto estimado de los días devengados del periodo
+     * (sin las faltas injustificadas que calculó la asistencia) por el porcentaje de la política, con su monto máximo,
+     * menos lo ya otorgado en el periodo. Si ya se pidieron los adelantos que permite la política, no queda disponible.
      *
-     * @return array{earned_to_date: array{amount: string, currency: string}, percentage: string|null, granted: array{amount: string, currency: string}, available: array{amount: string, currency: string}}
+     * @return array{period_code: string, earned_to_date: array{amount: string, currency: string}, percentage: string|null, granted: array{amount: string, currency: string}, available: array{amount: string, currency: string}, earned_days: int, elapsed_days: int, unjustified_absences: int, requests_used: int, requests_limit: int|null, auto_approval: bool, max_amount: array{amount: string, currency: string}|null, channels: list<string>, policy_id: string|null}
      */
     public function available(string $employmentId, string $legalEntityId, string $period): array
     {
@@ -143,14 +194,40 @@ final class SalaryAdvances
         $calc = $this->engine->calculate($employmentId, $start->toDateString(), $to->toDateString(), 'regular', null, [], $zero);
         $net = ($calc['result']['status'] ?? '') === 'calculated' ? BigDecimal::max(BigDecimal::of((string) $calc['result']['totals']['net']), BigDecimal::zero()) : BigDecimal::zero();
         $currency = (string) ($calc['context']['currency'] ?? 'PEN');
-        $pct = $this->parameters->value('prestamos.adelanto_tope_pct_devengado', $legalEntityId);
-        $max = $pct === null ? BigDecimal::zero() : $net->multipliedBy(BigDecimal::of((string) $pct))->dividedBy(100, 2, RoundingMode::DOWN);
-        $granted = BigDecimal::of((string) (DB::table('salary_advances')->where('employment_id', $employmentId)->whereNull('deleted_at')->where('period_code', $period)
-            ->whereIn('status', ['requested', 'approved', 'paid', 'deducted'])->sum(DB::raw('COALESCE(approved_amount, requested_amount)')) ?: '0'));
+        // Días devengados: con asistencia, las faltas injustificadas del cálculo diario (ASI-8) no se adelantan.
+        $elapsed = (int) $start->diffInDays($to) + 1;
+        $absences = 0;
+        if ($this->attendance->isActive()) {
+            foreach ($this->attendance->days($employmentId, $start->toDateString(), $to->toDateString()) as $d) {
+                if ($d['status'] === 'absent' && ! $d['absence_justified']) {
+                    $absences++;
+                }
+            }
+        }
+        $earnedDays = max(0, $elapsed - $absences);
+        if ($absences > 0) {
+            $net = $net->multipliedBy($earnedDays)->dividedBy($elapsed, 2, RoundingMode::DOWN);
+        }
+        $policy = $this->policy($legalEntityId);
+        $max = $policy['percentage'] === null ? BigDecimal::zero() : $net->multipliedBy(BigDecimal::of($policy['percentage']))->dividedBy(100, 2, RoundingMode::DOWN);
+        if ($policy['max_amount'] !== null) {
+            $max = BigDecimal::min($max, BigDecimal::of($policy['max_amount']));
+        }
+        $periodAdvances = DB::table('salary_advances')->where('employment_id', $employmentId)->whereNull('deleted_at')->where('period_code', $period)
+            ->whereIn('status', ['requested', 'approved', 'paid', 'deducted']);
+        $granted = BigDecimal::of((string) ((clone $periodAdvances)->sum(DB::raw('COALESCE(approved_amount, requested_amount)')) ?: '0'));
+        $used = (clone $periodAdvances)->where('kind', 'earned_wage')->count();
         $available = BigDecimal::max($max->minus($granted), BigDecimal::zero());
+        if ($policy['requests_limit'] !== null && $used >= $policy['requests_limit']) {
+            $available = BigDecimal::zero();
+        }
 
-        return ['earned_to_date' => ['amount' => (string) $net->toScale(2), 'currency' => $currency], 'percentage' => $pct === null ? null : (string) $pct,
-            'granted' => ['amount' => (string) $granted->toScale(2), 'currency' => $currency], 'available' => ['amount' => (string) $available->toScale(2), 'currency' => $currency]];
+        return ['period_code' => $period, 'earned_to_date' => ['amount' => (string) $net->toScale(2), 'currency' => $currency], 'percentage' => $policy['percentage'],
+            'granted' => ['amount' => (string) $granted->toScale(2), 'currency' => $currency], 'available' => ['amount' => (string) $available->toScale(2), 'currency' => $currency],
+            'earned_days' => $earnedDays, 'elapsed_days' => $elapsed, 'unjustified_absences' => $absences, 'requests_used' => $used,
+            'requests_limit' => $policy['requests_limit'], 'auto_approval' => $policy['auto_approval'],
+            'max_amount' => $policy['max_amount'] === null ? null : ['amount' => (string) BigDecimal::of($policy['max_amount'])->toScale(2), 'currency' => $currency],
+            'channels' => $policy['channels'], 'policy_id' => $policy['policy_id']];
     }
 
     /**
@@ -224,6 +301,11 @@ final class SalaryAdvances
             'payroll_period_id' => $a->payroll_period_id === null ? null : (string) $a->payroll_period_id, 'status' => (string) $a->status,
             'decision_reason' => $a->decision_reason, 'payment_reference' => $a->payment_reference,
             'paid_at' => $a->paid_at === null ? null : CarbonImmutable::parse((string) $a->paid_at)->toIso8601String(),
+            // PRE-5 · Medio de pago y resultado de la billetera.
+            'payout' => $a->payout_status === null ? null : ['status' => (string) $a->payout_status, 'provider' => $a->payout_provider,
+                'account' => $a->payout_account_masked, 'external_id' => $a->payout_external_id, 'failure_reason' => $a->payout_failure_reason,
+                'requested_at' => $a->payout_requested_at === null ? null : CarbonImmutable::parse((string) $a->payout_requested_at)->toIso8601String()],
+            'approved_by_policy' => $a->decision_reason === 'policy' && $a->decided_by_user_id === null && $a->decided_at !== null,
             'allowed_actions' => $this->allowed((string) $a->status)], fn ($v, $k) => $v !== null || $k !== 'accrued_basis', ARRAY_FILTER_USE_BOTH);
     }
 
