@@ -26,6 +26,13 @@ return [
         'certificate_number' => ['time.absences.medical_certificate.view', 'health'],
         'diagnosis' => ['time.absences.medical_certificate.view', 'health'],
     ],
+    // ASI-3 · Evidencia de una marca de la app (respuesta de /time-punches/{id}/evidence): ubicación y selfie.
+    'TimePunchEvidence' => [
+        'latitude' => ['time.punches.biometric.view', 'biometric'],
+        'longitude' => ['time.punches.biometric.view', 'biometric'],
+        'accuracy_m' => ['time.punches.biometric.view', 'biometric'],
+        'selfie' => ['time.punches.biometric.view', 'biometric'],
+    ],
     'Application' => ['expected_salary' => ['recruiting.candidates.salary_expectation.view', 'salary']],
     'Benefit' => ['cost' => ['benefits.benefits.cost.view', 'salary']],
     'BenefitRun' => ['totals' => ['payroll.benefit_runs.view', 'salary']],

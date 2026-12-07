@@ -575,6 +575,12 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `time.geofences.archive` | Archivar geocercas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `time.geofences.create` | Crear geocercas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `time.geofences.update` | Editar geocercas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `time.geofences.restore` | Restaurar geocercas archivadas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `time.crews.view` | Ver cuadrillas de campo y sus integrantes |  | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |
+| `time.crews.create` | Crear cuadrillas de campo |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `time.crews.update` | Editar cuadrillas y asignar sus integrantes |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `time.crews.archive` | Archivar cuadrillas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `time.crews.restore` | Restaurar cuadrillas archivadas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `time.punches.biometric.view` **(S)** **(+)** | Ver selfies y plantillas biométricas de marcación |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `time.punches.biometric.edit` **(S)** **(+)** | Administrar plantillas biométricas y su consentimiento |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 
@@ -660,6 +666,8 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `time.timesheets.update` | Editar hojas de tiempo |  |  |  |  |  | ○ | ○ |  |  |  |  |
 | `time.projects.view` | Ver proyectos, actividades y asignaciones |  | ✓ | ✓ |  |  | ✓ | ✓ | ✓ |  |  | ✓ |
 | `time.projects.close` | Cerrar proyectos, actividades y asignaciones |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
+| `time.projects.activate` | Activar proyectos (planificados o en pausa) |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
+| `time.projects.hold` | Pausar proyectos activos |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
 | `time.projects.create` | Crear proyectos, actividades y asignaciones |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
 | `time.projects.update` | Editar proyectos, actividades y asignaciones |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
 | `time.timesheets.cost.view` **(S)** **(+)** | Ver costo por hora y costo por proyecto |  | ✓ |  | ✓ |  |  |  |  |  |  | ✓ |

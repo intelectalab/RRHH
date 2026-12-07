@@ -5,6 +5,7 @@ namespace App\Modules\Attendance;
 use App\Modules\Attendance\Application\AttendanceRecordsQuery;
 use App\Modules\Attendance\Application\EmploymentClock;
 use App\Modules\Attendance\Console\CloseAttendanceDays;
+use App\Modules\Attendance\Console\PurgeExpiredSelfies;
 use App\Modules\Attendance\Infrastructure\Exports\AttendanceLegalRegisterExportSource;
 use App\Modules\Attendance\Infrastructure\Imports\AttendancePunchesImporter;
 use App\Modules\Attendance\Infrastructure\Subscribers\RecalculateAttendanceDays;
@@ -21,8 +22,9 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Módulo ASI · Asistencia y marcación (kit/docs/modulos/M-ASI.md). Módulo comercial attendance.
  * Marcaciones inalterables (ASI-1), marcación web (ASI-2), kiosko con QR y PIN (ASI-4), sincronización sin
- * conexión (ASI-6), conectores de relojes (ASI-7) e importación (ASI-11); cálculo diario y cierre (ASI-8),
- * incidencias y regularización (ASI-9), tablero y registro legal (ASI-10). Horas extra (BHO-1, BHO-2).
+ * conexión (ASI-6), marcación desde la app con geocerca y selfie (ASI-3), cuadrillas (ASI-5), conectores de
+ * relojes (ASI-7) e importación (ASI-11); cálculo diario y cierre (ASI-8), incidencias y regularización (ASI-9),
+ * tablero y registro legal (ASI-10). Horas extra (BHO-1, BHO-2).
  */
 final class AttendanceServiceProvider extends ServiceProvider
 {
@@ -47,10 +49,12 @@ final class AttendanceServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CloseAttendanceDays::class]);
+            $this->commands([CloseAttendanceDays::class, PurgeExpiredSelfies::class]);
             $this->app->booted(function (): void {
                 // ASI-8 · RN-ASI-05 · Al cerrar el día: faltas y marcas incompletas de la víspera.
                 $this->app->make(Schedule::class)->command('attendance:close-days')->dailyAt('01:15')->withoutOverlapping();
+                // ASI-3 · Selfies de marcación con la conservación vencida.
+                $this->app->make(Schedule::class)->command('attendance:purge-selfies')->dailyAt('01:45')->withoutOverlapping();
             });
         }
     }

@@ -14,6 +14,7 @@ use App\Shared\Integrations\Fake\FakeCaptchaAdapter;
 use App\Shared\Integrations\Fake\FakeEInvoicingAdapter;
 use App\Shared\Integrations\Fake\FakeEmailAdapter;
 use App\Shared\Integrations\Fake\FakeExchangeRatesAdapter;
+use App\Shared\Integrations\Fake\FakeLivenessAdapter;
 use App\Shared\Integrations\Fake\FakeMessagingAdapter;
 use App\Shared\Integrations\Fake\FakePaymentGatewayAdapter;
 use App\Shared\Integrations\Fake\FakePushAdapter;
@@ -28,6 +29,7 @@ use App\Shared\Integrations\Ports\CaptchaPort;
 use App\Shared\Integrations\Ports\EInvoicingPort;
 use App\Shared\Integrations\Ports\EmailPort;
 use App\Shared\Integrations\Ports\ExchangeRatesPort;
+use App\Shared\Integrations\Ports\LivenessPort;
 use App\Shared\Integrations\Ports\MessagingPort;
 use App\Shared\Integrations\Ports\PaymentGatewayPort;
 use App\Shared\Integrations\Ports\PushPort;
@@ -64,6 +66,8 @@ final class IntegrationManager
     private ?PaymentGatewayPort $paymentsAdapter = null;
 
     private ?CaptchaPort $captchaAdapter = null;
+
+    private ?LivenessPort $livenessAdapter = null;
 
     public function __construct(
         private readonly IntegrationCallRecorder $recorder,
@@ -177,6 +181,27 @@ final class IntegrationManager
         }
 
         throw new RuntimeException('No live Biometric provider configured for production.');
+    }
+
+    /** ASI-3 · Detección de vida de la selfie de marcación (ADR 0036). */
+    public function liveness(): LivenessPort
+    {
+        if ($this->livenessAdapter !== null) {
+            return $this->livenessAdapter;
+        }
+
+        if (! app()->isProduction()) {
+            $this->livenessAdapter = new FakeLivenessAdapter($this->recorder);
+
+            return $this->livenessAdapter;
+        }
+
+        throw new RuntimeException('No live Liveness provider configured for production.');
+    }
+
+    public function setLivenessAdapter(LivenessPort $adapter): void
+    {
+        $this->livenessAdapter = $adapter;
     }
 
     public function ai(): AiPort

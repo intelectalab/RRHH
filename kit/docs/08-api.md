@@ -874,11 +874,11 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
-| GET, POST | `/time-punches` | `time.punches.{view,create}` | 2 |
-| GET | `/time-punches/{id}` | `time.punches.view` | 2 |
 | GET | `/attendance-days` | `time.attendance_days.view` | 2 |
 | GET | `/attendance-days/{id}` | `time.attendance_days.view` | 2 |
 | POST | `/attendance-days/{id}/{justify,recalculate}` | `time.attendance_days.{justify,recalculate}` | 2 |
+| GET, POST | `/time-punches` | `time.punches.{view,create}` | 2 |
+| GET | `/time-punches/{id}` | `time.punches.view` | 2 |
 | GET, POST | `/punch-devices` | `time.devices.{view,create}` | 2 |
 | GET, PATCH | `/punch-devices/{id}` | `time.devices.{view,update}` | 2 |
 | POST | `/punch-devices/{id}/{disable,enable}` | `time.devices.{disable,enable}` | 2 |
@@ -886,12 +886,23 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, PATCH | `/attendance-networks/{id}` | `time.devices.{view,update}` | 2 |
 | GET, POST | `/geofences` | `time.geofences.{view,create}` | 2 |
 | GET, PATCH | `/geofences/{id}` | `time.geofences.{view,update}` | 2 |
-| POST | `/geofences/{id}/archive` | `time.geofences.archive` | 2 |
+| POST | `/geofences/{id}/{archive,restore}` | `time.geofences.{archive,restore}` | 2 |
+| GET, POST | `/attendance-crews` | `time.crews.{view,create}` | 2 |
+| GET, PATCH | `/attendance-crews/{id}` | `time.crews.{view,update}` | 2 |
+| POST | `/attendance-crews/{id}/{archive,restore}` | `time.crews.{archive,restore}` | 2 |
 | POST | `/time-punches/batch` | `time.punches.create` | 2 |
 | POST | `/time-punches/{id}/correct` | `time.attendance_corrections.approve` | 2 |
 | GET | `/me/attendance/today` | `time.punches.view` | 2 |
 | GET | `/me/attendance/qr` | `time.punches.create` | 2 |
 | PUT | `/me/attendance/pin` | `time.punches.create` | 2 |
+| POST | `/me/attendance/app-punches` | `time.punches.create` | 2 |
+| POST | `/me/attendance/selfie-consent` | `time.punches.create` | 2 |
+| POST | `/me/attendance/selfie-consent/revoke` | `time.punches.create` | 2 |
+| GET | `/time-punches/{id}/evidence` | `time.punches.view` | 2 |
+| POST | `/attendance-crews/{id}/members` | `time.crews.update` | 2 |
+| POST | `/attendance-crews/{id}/members/{member_id}/end` | `time.crews.update` | 2 |
+| GET | `/me/crews` | `time.punches.create_for_crew` | 2 |
+| POST | `/attendance-crews/{id}/punches` | `time.punches.create_for_crew` | 2 |
 | POST | `/punch-devices/{id}/rotate-token` | `time.devices.update` | 2 |
 | GET | `/punch-devices/{id}/user-maps` | `time.devices.view` | 2 |
 | POST | `/punch-devices/{id}/user-maps` | `time.devices.update` | 2 |
@@ -1048,10 +1059,15 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 |---|---|---|---|
 | GET, POST | `/projects` | `time.projects.{view,create}` | 2 |
 | GET, PATCH | `/projects/{id}` | `time.projects.{view,update}` | 2 |
-| POST | `/projects/{id}/close` | `time.projects.close` | 2 |
+| POST | `/projects/{id}/{activate,hold,close}` | `time.projects.{activate,hold,close}` | 2 |
 | GET, POST | `/timesheets` | `time.timesheets.{view,create}` | 2 |
 | GET, PATCH | `/timesheets/{id}` | `time.timesheets.{view,update}` | 2 |
 | POST | `/timesheets/{id}/{submit,approve,reject}` | `time.timesheets.{submit,approve,reject}` | 2 |
+| POST | `/projects/{id}/tasks` | `time.projects.update` | 2 |
+| PATCH | `/projects/{id}/tasks/{task_id}` | `time.projects.update` | 2 |
+| POST | `/projects/{id}/members` | `time.projects.update` | 2 |
+| PATCH | `/projects/{id}/members/{member_id}` | `time.projects.update` | 2 |
+| GET | `/me/projects` | `time.projects.view` | 2 |
 
 **CUM · Cumplimiento Perú**
 

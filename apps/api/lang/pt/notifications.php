@@ -154,6 +154,10 @@ return [
             'in_app' => ['subject' => 'Sua {certificate} não foi emitida', 'body' => 'Recursos Humanos não emitiu sua {certificate}: {reason}'],
             'email' => ['subject' => 'Sua {certificate} não foi emitida', 'body' => "Olá {name}:\n\nEm {organization}, Recursos Humanos não emitiu sua {certificate}: {reason}\n\nVeja suas solicitações aqui: {link}"],
         ],
+        'attendance.outside_geofence' => [
+            'in_app' => ['subject' => 'Registro fora da área: {employee}', 'body' => '{employee} registrou o ponto às {time} fora da área permitida ({distance}).'],
+            'email' => ['subject' => 'Registro fora da área: {employee}', 'body' => "Olá {name}:\n\nEm {organization}, {employee} registrou o ponto às {time} fora da área permitida ({distance}). O registro ficou com observação.\n\nVeja aqui: {link}"],
+        ],
         'shifts.published' => [
             'in_app' => ['subject' => 'Seu horário de {from} a {to} foi publicado', 'body' => 'Seus turnos de {from} a {to} ({days} dias) já estão disponíveis.'],
             'email' => ['subject' => 'Seu horário de {from} a {to} foi publicado', 'body' => "Olá {name}:\n\nEm {organization}, seus turnos de {from} a {to} ({days} dias) foram publicados.\n\nVeja aqui: {link}"],

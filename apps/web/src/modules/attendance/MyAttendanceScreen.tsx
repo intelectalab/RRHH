@@ -10,10 +10,11 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { QrCode } from '@/ui/components/QrCode'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
+import { AppPunchCard } from './AppPunchCard'
 import { PUNCH_KINDS, PUNCH_TONE, newIdempotencyKey, splitMinutes, type AttendanceToday, type PunchKind, type TimePunch } from './attendance'
 
 /**
- * Portal → Mi asistencia (ASI-2, ASI-4). Marcar entrada, salida y descansos desde la web con la hora del
+ * Portal → Mi asistencia (ASI-2, ASI-3, ASI-4, ASI-6). Marcar con el teléfono (ubicación, selfie y cola sin conexión). Marcar entrada, salida y descansos desde la web con la hora del
  * servidor; ver las marcas del día y el tiempo trabajado (los calcula la API). Una marca fuera de la red
  * permitida se registra observada. QR personal rotativo y PIN para el kiosko de la sede.
  */
@@ -61,6 +62,7 @@ export function MyAttendanceScreen() {
       <PageHeader title={t('att.my_title')} sub={t('att.my_sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         {failed && <Notice tone="error">{t('att.load_error')}</Notice>}
+        <AppPunchCard conditions={today?.app ?? null} nextKind={today?.next_kind ?? null} onPunched={() => { void load() }} toast={toast} />
         {!today && !failed && <span className="esq" style={{ width: 260 }} />}
         {today && (
           <>

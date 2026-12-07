@@ -20,30 +20,30 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 549 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 477 |
+| Tablas | 553 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 481 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 480 |
-| Claves foráneas | 1802 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1199 |
-| — simples `tenant_id` → `tenants(id)` | 490 |
+| Políticas RLS | 484 |
+| Claves foráneas | 1828 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1221 |
+| — simples `tenant_id` → `tenants(id)` | 494 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2540 |
-| — creados con `CREATE INDEX` | 1302 |
-| Triggers | 573 |
-| Restricciones de exclusión (vigencias sin solapamiento) | 31 |
-| Restricciones `CHECK` | 682 |
-| Restricciones `UNIQUE` | 658 |
-| Columnas | 7592 |
-| Columnas marcadas `-- SENSIBLE` | 176 |
-| — de ellas, cifradas en la aplicación (`_enc`) | 62 |
-| Tablas con vigencia (`valid_from` / `valid_to`) | 45 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2572 |
+| — creados con `CREATE INDEX` | 1321 |
+| Triggers | 577 |
+| Restricciones de exclusión (vigencias sin solapamiento) | 33 |
+| Restricciones `CHECK` | 689 |
+| Restricciones `UNIQUE` | 665 |
+| Columnas | 7689 |
+| Columnas marcadas `-- SENSIBLE` | 178 |
+| — de ellas, cifradas en la aplicación (`_enc`) | 64 |
+| Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 28 |
-| Tablas con borrado lógico (`deleted_at`) | 178 |
-| Tablas con concurrencia optimista (`lock_version`) | 268 |
+| Tablas con borrado lógico (`deleted_at`) | 179 |
+| Tablas con concurrencia optimista (`lock_version`) | 272 |
 | Funciones | 32 |
 | Vistas | 1 |
-| Permisos en el catálogo | 930 |
+| Permisos en el catálogo | 938 |
 | — de campo / marcados sensibles | 28 / 108 |
 | Roles de sistema | 11 |
 | Módulos comerciales | 28 |
@@ -74,7 +74,7 @@ Tablas por épica:
 | 1 | MSS | Portal del manager | 0 |
 | 1 | IMP | Importador y puesta en marcha | 4 |
 | 1 | AYU | Centro de ayuda | 10 |
-| 2 | ASI | Asistencia y marcación | 12 |
+| 2 | ASI | Asistencia y marcación | 15 |
 | 2 | TUR | Horarios, jornadas y turnos | 10 |
 | 2 | VAC | Vacaciones | 8 |
 | 2 | AUS | Ausencias y permisos | 6 |
@@ -90,7 +90,7 @@ Tablas por épica:
 | 3 | DEC | Declaraciones y archivos | 10 |
 | 3 | PRV | Provisiones y asientos | 8 |
 | 3 | LIQ | Liquidación de beneficios | 3 |
-| 3 | LOC | Locadores | 3 |
+| 3 | LOC | Locadores | 4 |
 | 4 | ATS | Reclutamiento, portal de empleos y base de talento | 14 |
 | 4 | ENT | Entrevistas y ofertas | 7 |
 | 4 | ONB | Pre-onboarding y onboarding | 5 |
@@ -184,6 +184,7 @@ EXCLUDE USING gist (tenant_id WITH =, employment_id WITH =,
 | `employment_labor_regimes` | `employment_id` | Sí |
 | `employment_pension_affiliations` | `employment_id` | Sí |
 | `contracts` | `employment_id` | Sí (filas con status NOT IN ('draft','pending_approval','superseded','cancelled')) |
+| `attendance_crew_members` | `employment_id` | Sí |
 | `employment_work_schedules` | `employment_id` | Sí |
 | `time_policies` | — | No: conviven filas de distinto alcance |
 | `vacation_policy_rules` | `vacation_policy_id` | Sí |
@@ -203,6 +204,7 @@ EXCLUDE USING gist (tenant_id WITH =, employment_id WITH =,
 | `statutory_file_layouts` | `country_code`, `filing_kind`, `structure_code` | Sí |
 | `concept_statutory_mappings` | `payroll_concept_id`, `filing_kind` | Sí |
 | `concept_account_mappings` | — | No: conviven filas de distinto alcance |
+| `contractor_withholding_suspensions` | `contractor_id` | Sí (filas con status = 'active') |
 | `salary_bands` | — | No: conviven filas de distinto alcance |
 | `salary_policies` | — | No: conviven filas de distinto alcance |
 | `expense_policies` | — | No: conviven filas de distinto alcance |
@@ -1775,10 +1777,24 @@ erDiagram
 
 #### `attendance_geofences`
 
-- **Propósito:** Geocercas válidas para marcar desde la app.
+- **Propósito:** Geocercas válidas para marcar desde la app (ASI-3): las de la sede del colaborador; sin sede son puntos de trabajo que se asignan a una cuadrilla.
 - **Columnas clave:** `name`, `latitude`, `longitude`, `radius_m`, `is_active`.
 - **Relaciones:** `site_id` → `sites` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); `CHECK (radius_m > 0)`.
+
+#### `attendance_crews`
+
+- **Propósito:** Cuadrillas de campo (ASI-5): un supervisor marca la entrada y salida de sus integrantes; el punto de trabajo es la geocerca de la cuadrilla.
+- **Columnas clave:** `name`, `status`.
+- **Relaciones:** `supervisor_employment_id` → `employments`; `site_id` → `sites` (opcional); `geofence_id` → `attendance_geofences` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
+
+#### `attendance_crew_members`
+
+- **Propósito:** Integrantes de una cuadrilla con vigencia (ASI-5): una persona está en una sola cuadrilla a la vez; cambiar es cerrar la fila e insertar otra.
+- **Columnas clave:** `valid_from`, `valid_to`.
+- **Relaciones:** `attendance_crew_id` → `attendance_crews`; `employment_id` → `employments`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **vigencia** sin solapamiento por `employment_id`; concurrencia optimista (`lock_version`).
 
 #### `attendance_sync_batches`
 
@@ -1797,15 +1813,15 @@ erDiagram
 #### `attendance_correction_requests`
 
 - **Propósito:** Solicitud de corrección de marcación; al aprobarse genera una marcación nueva, nunca modifica la original.
-- **Columnas clave:** `work_date`, `kind`, `proposed_punched_at`, `proposed_kind`, `reason`, `status`, `resolved_at`.
-- **Relaciones:** `employment_id` → `employments`; `requested_by_user_id` → `users`; `target_punch_id` → `attendance_punches` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `resolved_by_user_id` → `users` (opcional).
+- **Columnas clave:** `work_date`, `kind`, `proposed_punched_at`, `proposed_kind`, `reason`, `status`, `resolved_at`, `decision_reason`.
+- **Relaciones:** `employment_id` → `employments`; `requested_by_user_id` → `users`; `target_punch_id` → `attendance_punches` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `resolved_by_user_id` → `users` (opcional); `evidence_file_id` → `stored_files` (opcional); `resulting_punch_id` → `attendance_punches` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `attendance_days`
 
 - **Propósito:** Resumen diario calculado a partir de las marcaciones (recalculable): horas trabajadas, tardanza, sobretiempo, nocturnidad.
-- **Columnas clave:** `work_date`, `scheduled_minutes`, `worked_minutes`, `break_minutes`, `late_minutes`, `early_leave_minutes`, `overtime_minutes`, `overtime_tier1_minutes`, `overtime_tier2_minutes`, `night_minutes`, `holiday_worked`, `rest_day_worked`, `status`, `is_locked`, `computed_at`.
-- **Relaciones:** `employment_id` → `employments`; `shift_id` → `shifts` (opcional); `absence_request_id` → `absence_requests` (opcional); `payroll_period_id` → `payroll_periods` (opcional).
+- **Columnas clave:** `work_date`, `scheduled_minutes`, `worked_minutes`, `break_minutes`, `late_minutes`, `early_leave_minutes`, `overtime_minutes`, `overtime_tier1_minutes`, `overtime_tier2_minutes`, `night_minutes`, `holiday_worked`, `rest_day_worked`, `status`, `is_locked`, `computed_at`, `first_in_at`, `last_out_at`, `is_exempt`, `inputs_hash`, `detail`.
+- **Relaciones:** `employment_id` → `employments`; `shift_id` → `shifts` (opcional); `absence_request_id` → `absence_requests` (opcional); `payroll_period_id` → `payroll_periods` (opcional); `site_id` → `sites` (opcional); `period_closing_id` → `attendance_period_closings` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `employment_id`, `work_date`.
 
 #### `attendance_incidents`
@@ -1813,6 +1829,13 @@ erDiagram
 - **Propósito:** Incidencias de asistencia (tardanza, falta, salida anticipada, marcación faltante) y su justificación.
 - **Columnas clave:** `work_date`, `kind`, `minutes`, `status`, `justification`, `resolved_at`.
 - **Relaciones:** `employment_id` → `employments`; `attendance_day_id` → `attendance_days` (opcional); `resolved_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `employment_id`, `work_date`, `kind`.
+
+#### `attendance_period_closings`
+
+- **Propósito:** ASI-8 · Cierre de la asistencia de un periodo de planilla (RN-ASI-13): bloquea los días calculados del corte; reabrir exige permiso, motivo y que el periodo de planilla siga abierto.
+- **Columnas clave:** `period_from`, `period_to`, `status`, `closed_at`, `reopened_at`, `reopen_reason`, `days_locked`, `open_incidents`.
+- **Relaciones:** `payroll_period_id` → `payroll_periods`; `closed_by_user_id` → `users` (opcional); `reopened_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `biometric_enrollments`
@@ -2005,16 +2028,16 @@ erDiagram
 #### `overtime_requests`
 
 - **Propósito:** Autorización previa de sobretiempo.
-- **Columnas clave:** `work_date`, `planned_minutes`, `reason`, `status`, `compensation`.
-- **Relaciones:** `employment_id` → `employments`; `requested_by_user_id` → `users`; `workflow_instance_id` → `workflow_instances` (opcional).
+- **Columnas clave:** `work_date`, `planned_minutes`, `reason`, `status`, `compensation`, `is_after_the_fact`, `decided_at`, `decision_reason`.
+- **Relaciones:** `employment_id` → `employments`; `requested_by_user_id` → `users`; `workflow_instance_id` → `workflow_instances` (opcional); `decided_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `overtime_records`
 
 - **Propósito:** Sobretiempo reconocido por día y tramo; va a pago (incidencia de planilla) o a bolsa de horas.
-- **Columnas clave:** `work_date`, `minutes`, `tier`, `compensation`, `status`.
+- **Columnas clave:** `work_date`, `minutes`, `tier`, `compensation`, `status`, `decided_at`, `decision_reason`, `explanation`.
 - **Relaciones:** `employment_id` → `employments`; `attendance_day_id` → `attendance_days` (opcional); `overtime_request_id` → `overtime_requests` (opcional); `payroll_incident_id` → `payroll_incidents` (opcional); `approved_by_user_id` → `users` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `employment_id`, `work_date`, `tier`, `status`.
 
 #### `time_bank_entries`
 
@@ -2103,6 +2126,7 @@ erDiagram
   users |o--o{ settlements : "approved_by_user_id"
   people |o--o{ contractors : "person_id"
   legal_entities ||--o{ contractors : "legal_entity_id"
+  users |o--o{ contractors : "created_by_user_id"
   legal_parameters
 ```
 
@@ -2352,7 +2376,7 @@ erDiagram
 
 - **Propósito:** Pago individual dentro de un lote.
 - **Columnas clave:** `amount` (S), `currency`, `status`, `reference`, `rejection_reason`.
-- **Relaciones:** `payroll_payment_batch_id` → `payroll_payment_batches`; `employment_id` → `employments` (opcional); `person_bank_account_id` → `person_bank_accounts` (opcional); `payslip_id` → `payslips` (opcional).
+- **Relaciones:** `payroll_payment_batch_id` → `payroll_payment_batches`; `employment_id` → `employments` (opcional); `person_bank_account_id` → `person_bank_accounts` (opcional); `payslip_id` → `payslips` (opcional); `contractor_invoice_id` → `contractor_invoices` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **sensible**: permiso por campo y acceso registrado.
 
 #### `payroll_legacy_results`
@@ -2651,23 +2675,30 @@ erDiagram
 
 #### `contractors`
 
-- **Propósito:** Prestador de servicios independiente (E-18), separado de la planilla.
-- **Columnas clave:** `business_name`, `tax_id_enc` (S), `tax_id_hash`, `service_description`, `status`, `has_withholding_suspension`, `suspension_valid_until`.
-- **Relaciones:** `person_id` → `people` (opcional); `legal_entity_id` → `legal_entities`.
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); contiene columnas sensibles (S); columnas `_enc` cifradas en la aplicación.
+- **Propósito:** Prestador de servicios independiente (E-18), separado de la planilla: una persona con un vínculo de locación por empresa (RN-LOC-01), con su RUC (cifrado y con huella para buscarlo) y la cuenta donde se le paga. LOC-1: has_withholding_suspension y suspension_valid_until quedan por compatibilidad; la suspensión de retenciones vive con su vigencia en contractor_withholding_suspensions.
+- **Columnas clave:** `business_name`, `tax_id_enc` (S), `tax_id_hash`, `service_description`, `status`, `has_withholding_suspension`, `suspension_valid_until`, `is_tax_resident`, `bank_code`, `bank_account_type`, `bank_account_number_enc` (S), `bank_interbank_code_enc` (S), `bank_currency`, `ended_on`, `end_reason`.
+- **Relaciones:** `person_id` → `people` (opcional); `legal_entity_id` → `legal_entities`; `created_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); contiene columnas sensibles (S); columnas `_enc` cifradas en la aplicación; único: `legal_entity_id`, `tax_id_hash`.
 
 #### `contractor_engagements`
 
-- **Propósito:** Encargo o contrato de locación de servicios.
-- **Columnas clave:** `title`, `starts_on`, `ends_on`, `fee_amount` (S), `currency`, `fee_basis`, `status`.
-- **Relaciones:** `contractor_id` → `contractors`; `org_unit_id` → `org_units` (opcional); `cost_center_id` → `cost_centers` (opcional); `document_id` → `documents` (opcional).
+- **Propósito:** Encargo o contrato de locación de servicios. LOC-1: lo económico (honorario, fechas) solo se edita en borrador; activo se renueva con un contrato nuevo enlazado (renewal_of_engagement_id) y se termina cerrando ends_on (regla 2). responsible_user_id da la conformidad de los recibos (LOC-2); is_exclusive y has_fixed_schedule alimentan los indicios de laboralidad (RN-LOC-05).
+- **Columnas clave:** `title`, `description`, `starts_on`, `ends_on`, `fee_amount` (S), `currency`, `fee_basis`, `status`, `is_exclusive`, `has_fixed_schedule`, `end_reason`, `activated_at`, `ended_at`.
+- **Relaciones:** `contractor_id` → `contractors`; `org_unit_id` → `org_units` (opcional); `cost_center_id` → `cost_centers` (opcional); `document_id` → `documents` (opcional); `responsible_user_id` → `users` (opcional); `renewal_of_engagement_id` → `contractor_engagements` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); contiene columnas sensibles (S).
+
+#### `contractor_withholding_suspensions`
+
+- **Propósito:** LOC-3 · Constancia de suspensión de retenciones de cuarta categoría del prestador para un ejercicio, con su vigencia (sin solapes por prestador) y el documento del legajo. Revocarla cierra su efecto con motivo; nada se borra.
+- **Columnas clave:** `fiscal_year`, `reference`, `status`, `revoked_reason`, `revoked_at`, `valid_from`, `valid_to`.
+- **Relaciones:** `contractor_id` → `contractors`; `document_id` → `documents` (opcional); `registered_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **vigencia** sin solapamiento por `contractor_id` (solo filas con status = 'active'); concurrencia optimista (`lock_version`).
 
 #### `contractor_invoices`
 
-- **Propósito:** Recibos por honorarios del locador, con retención y pago.
-- **Columnas clave:** `invoice_series`, `invoice_number`, `issued_on`, `period_code`, `gross_amount`, `withholding_amount`, `net_amount`, `currency`, `status`, `paid_on`.
-- **Relaciones:** `contractor_engagement_id` → `contractor_engagements`; `file_id` → `stored_files` (opcional); `approved_by_user_id` → `users` (opcional); `payroll_payment_item_id` → `payroll_payment_items` (opcional).
+- **Propósito:** Recibos por honorarios del locador, con retención y pago. LOC-2: serie y número únicos por prestador (RN-LOC-04); la conformidad la da el responsable del servicio o el flujo publicado (WFL-2). LOC-3: la retención se calcula con los parámetros y la suspensión vigentes a la fecha de pago y su traza queda en withholding_detail.
+- **Columnas clave:** `invoice_series`, `invoice_number`, `issued_on`, `period_code`, `service_from`, `service_to`, `description`, `gross_amount`, `withholding_amount`, `net_amount`, `currency`, `withholding_rate`, `withholding_detail`, `status`, `approved_at`, `rejection_reason`, `void_reason`, `paid_on`, `payment_reference`.
+- **Relaciones:** `contractor_id` → `contractors`; `contractor_engagement_id` → `contractor_engagements`; `file_id` → `stored_files` (opcional); `approved_by_user_id` → `users` (opcional); `payroll_payment_item_id` → `payroll_payment_items` (opcional); `registered_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 

@@ -154,6 +154,10 @@ return [
             'in_app' => ['subject' => 'Tu {certificate} no se emitió', 'body' => 'Recursos Humanos no emitió tu {certificate}: {reason}'],
             'email' => ['subject' => 'Tu {certificate} no se emitió', 'body' => "Hola {name}:\n\nEn {organization}, Recursos Humanos no emitió tu {certificate}: {reason}\n\nRevisa tus solicitudes aquí: {link}"],
         ],
+        'attendance.outside_geofence' => [
+            'in_app' => ['subject' => 'Marca fuera de la zona: {employee}', 'body' => '{employee} marcó a las {time} fuera de la zona permitida ({distance}).'],
+            'email' => ['subject' => 'Marca fuera de la zona: {employee}', 'body' => "Hola {name}:\n\nEn {organization}, {employee} marcó a las {time} fuera de la zona permitida ({distance}). La marca quedó observada.\n\nRevísala aquí: {link}"],
+        ],
         'shifts.published' => [
             'in_app' => ['subject' => 'Tu horario del {from} al {to} está publicado', 'body' => 'Ya puedes ver tus turnos del {from} al {to} ({days} días).'],
             'email' => ['subject' => 'Tu horario del {from} al {to} está publicado', 'body' => "Hola {name}:\n\nEn {organization} se publicaron tus turnos del {from} al {to} ({days} días).\n\nRevísalos aquí: {link}"],

@@ -77,4 +77,36 @@ return [
         'range_required' => 'Indicate the date range (from and to).',
         'annulled' => 'annulled',
     ],
+    'app' => [
+        'outside_geofence' => 'You are outside the allowed area to clock in. Move closer to your site or work point.',
+        'selfie_consent_required' => 'To send a photo you must first accept the use of the clock-in selfie.',
+        'selfie_required' => 'Your company requires a selfie to clock in. Take the photo and try again.',
+        'selfie_invalid' => 'The photo is not valid. Use a JPG, PNG or WebP image.',
+        'no_location' => 'no location',
+        'distance' => ':m m from the allowed area',
+        'no_consent' => 'You do not have a current consent for the selfie.',
+    ],
+    'selfie' => [
+        'consent_text' => 'I authorize that, when I clock in from the app, a photo of me is taken as evidence of the punch. The photo is stored with restricted access and deleted when the company retention period ends. If the company turns on liveness detection, the photo is only analyzed to check that I am a person present; no facial recognition is performed. I can revoke this authorization at any time and keep clocking in without a photo.',
+        'purpose_name' => 'Clock-in selfie',
+        'purpose_description' => 'Photo taken when clocking in from the app as evidence of the punch and, if the company turns it on, liveness detection (ADR 0036).',
+    ],
+    'geofences' => [
+        'invalid_point' => 'The latitude or longitude is not valid.',
+        'site_unknown' => 'The selected site does not exist.',
+    ],
+    'crews' => [
+        'supervisor_unknown' => 'The selected supervisor has no active employment.',
+        'employment_unknown' => 'The selected person has no active employment.',
+        'geofence_unknown' => 'The selected work point does not exist or is archived.',
+        'not_crew_member' => 'You can only clock in current members of your crew.',
+        'member_overlap' => 'The person already has a crew assignment starting after that date.',
+        'member_ended' => 'The assignment was already ended.',
+        'end_before_start' => 'The end date cannot be before the assignment start.',
+        'archived' => 'The crew is archived.',
+        'photo_invalid' => 'The group photo is not valid. Use a JPG, PNG or WebP image.',
+    ],
+    'purge' => [
+        'done' => 'Clock-in selfies deleted by retention: :count.',
+    ],
 ];

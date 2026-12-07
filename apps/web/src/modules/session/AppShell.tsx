@@ -62,6 +62,10 @@ const MENU: NavLink[] = [
   { href: '/tiempo/horas-extra', key: 'shell.modules_overtime', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.overtime_requests.view') },
   { href: '/tiempo/marcaciones', key: 'shell.modules_punches', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.punches.view') && (can('time.attendance_corrections.approve') || can('time.devices.view')) },
   { href: '/tiempo/dispositivos', key: 'shell.modules_punch_devices', group: 'time', icon: 'sliders', module: 'attendance', visible: (can) => can('time.devices.view') },
+  // ASI-5 · Cuadrillas: el supervisor marca a su cuadrilla; RRHH las arma.
+  { href: '/tiempo/cuadrillas', key: 'shell.modules_crews', group: 'time', icon: 'checkSquare', module: 'attendance', visible: (can) => can('time.punches.create_for_crew') || can('time.crews.view') },
+  // TSH-1 · Proyectos y tareas imputables (módulo timesheets).
+  { href: '/tiempo/proyectos', key: 'shell.modules_projects', group: 'time', icon: 'file', module: 'timesheets', visible: (can) => can('time.projects.create') || can('time.projects.update') },
   { href: '/tiempo/subsidios', key: 'shell.modules_subsidies', group: 'time', icon: 'file', module: 'time_off', visible: (can) => can('time.absences.manage_subsidy') },
   // TUR-1 a TUR-6 · Horarios, políticas de tiempo y planificador de turnos (módulo attendance).
   { href: '/tiempo/turnos', key: 'shell.modules_shifts', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.shift_assignments.create') || can('time.shifts.create') },

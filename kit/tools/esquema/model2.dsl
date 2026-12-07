@@ -16,8 +16,14 @@
   attendance_device_id ?-> attendance_devices ; device_user_id text! ; punched_at ts! ; kind ; source enum(api,file,import)!
   raw_payload j ; client_id ; status enum(pending,resolved,discarded)=pending ; resolved_employment_id ?-> employments
   resolved_punch_id ?-> attendance_punches ; resolved_by_user_id ?-> users ; resolved_at ; idx attendance_device_id, status
-@attendance_geofences soft | Geocercas válidas para marcar desde la app.
+@attendance_geofences soft | Geocercas válidas para marcar desde la app (ASI-3): las de la sede del colaborador; sin sede son puntos de trabajo que se asignan a una cuadrilla.
   site_id ?-> sites ; name ; latitude numeric(9,6)! ; longitude numeric(9,6)! ; radius_m integer! ; is_active bool=t
+  check radius_m > 0
+@attendance_crews soft lock | Cuadrillas de campo (ASI-5): un supervisor marca la entrada y salida de sus integrantes; el punto de trabajo es la geocerca de la cuadrilla.
+  name ; supervisor_employment_id -> employments ; site_id ?-> sites ; geofence_id ?-> attendance_geofences
+  status enum(active,archived)=active ; idx supervisor_employment_id
+@attendance_crew_members lock | Integrantes de una cuadrilla con vigencia (ASI-5): una persona está en una sola cuadrilla a la vez; cambiar es cerrar la fila e insertar otra.
+  attendance_crew_id -> attendance_crews ; employment_id -> employments ; vig employment_id ; idx attendance_crew_id
 @attendance_sync_batches | Lotes sincronizados por dispositivos o app en modo sin conexión; evita duplicar marcaciones.
   attendance_device_id ?-> attendance_devices ; submitted_by_user_id ?-> users ; client_batch_id text! ; received_at ts=now
   record_count integer! ; accepted_count integer ; rejected_count integer ; status enum(received,processed,partial,failed)=received

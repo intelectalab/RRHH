@@ -5,6 +5,8 @@ use App\Modules\Attendance\Http\Controllers\AttendanceDayController;
 use App\Modules\Attendance\Http\Controllers\AttendanceNetworkController;
 use App\Modules\Attendance\Http\Controllers\AttendanceReportController;
 use App\Modules\Attendance\Http\Controllers\BiometricIngestController;
+use App\Modules\Attendance\Http\Controllers\CrewController;
+use App\Modules\Attendance\Http\Controllers\GeofenceController;
 use App\Modules\Attendance\Http\Controllers\KioskController;
 use App\Modules\Attendance\Http\Controllers\MyAttendanceController;
 use App\Modules\Attendance\Http\Controllers\OvertimeController;
@@ -19,18 +21,43 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::post('/time-punches', [TimePunchController::class, 'store'])->middleware('permission:time.punches.create');
     Route::post('/time-punches/batch', [TimePunchController::class, 'batch'])->middleware('permission:time.punches.create');
     Route::get('/time-punches/{id}', [TimePunchController::class, 'show'])->middleware('permission:time.punches.view');
+    Route::get('/time-punches/{id}/evidence', [TimePunchController::class, 'evidence'])->middleware('permission:time.punches.view');
     Route::post('/time-punches/{id}/correct', [TimePunchController::class, 'correct'])->middleware('permission:time.attendance_corrections.approve');
 
     // ASI-2 · ASI-4 · Asistencia propia: el día, el QR rotativo y el PIN del kiosko.
     Route::get('/me/attendance/today', [MyAttendanceController::class, 'today'])->middleware('permission:time.punches.view');
     Route::get('/me/attendance/qr', [MyAttendanceController::class, 'qr'])->middleware('permission:time.punches.create');
     Route::put('/me/attendance/pin', [MyAttendanceController::class, 'pin'])->middleware('permission:time.punches.create');
+    // ASI-3 · Marcación desde la app (PWA) y consentimiento para la selfie (ADR 0036).
+    Route::post('/me/attendance/app-punches', [MyAttendanceController::class, 'appPunch'])->middleware('permission:time.punches.create');
+    Route::post('/me/attendance/selfie-consent', [MyAttendanceController::class, 'grantSelfieConsent'])->middleware('permission:time.punches.create');
+    Route::post('/me/attendance/selfie-consent/revoke', [MyAttendanceController::class, 'revokeSelfieConsent'])->middleware('permission:time.punches.create');
 
     // ASI-2 · Redes permitidas para la marcación web.
     Route::get('/attendance-networks', [AttendanceNetworkController::class, 'index'])->middleware('permission:time.devices.view');
     Route::post('/attendance-networks', [AttendanceNetworkController::class, 'store'])->middleware('permission:time.devices.create');
     Route::get('/attendance-networks/{id}', [AttendanceNetworkController::class, 'show'])->middleware('permission:time.devices.view');
     Route::patch('/attendance-networks/{id}', [AttendanceNetworkController::class, 'update'])->middleware('permission:time.devices.update');
+
+    // ASI-3 · Geocercas de sede y puntos de trabajo.
+    Route::get('/geofences', [GeofenceController::class, 'index'])->middleware('permission:time.geofences.view');
+    Route::post('/geofences', [GeofenceController::class, 'store'])->middleware('permission:time.geofences.create');
+    Route::get('/geofences/{id}', [GeofenceController::class, 'show'])->middleware('permission:time.geofences.view');
+    Route::patch('/geofences/{id}', [GeofenceController::class, 'update'])->middleware('permission:time.geofences.update');
+    Route::post('/geofences/{id}/archive', [GeofenceController::class, 'archive'])->middleware('permission:time.geofences.archive');
+    Route::post('/geofences/{id}/restore', [GeofenceController::class, 'restore'])->middleware('permission:time.geofences.restore');
+
+    // ASI-5 · Cuadrillas de campo: RRHH las arma; el supervisor marca a sus integrantes vigentes.
+    Route::get('/attendance-crews', [CrewController::class, 'index'])->middleware('permission:time.crews.view');
+    Route::post('/attendance-crews', [CrewController::class, 'store'])->middleware('permission:time.crews.create');
+    Route::get('/attendance-crews/{id}', [CrewController::class, 'show'])->middleware('permission:time.crews.view');
+    Route::patch('/attendance-crews/{id}', [CrewController::class, 'update'])->middleware('permission:time.crews.update');
+    Route::post('/attendance-crews/{id}/archive', [CrewController::class, 'archive'])->middleware('permission:time.crews.archive');
+    Route::post('/attendance-crews/{id}/restore', [CrewController::class, 'restore'])->middleware('permission:time.crews.restore');
+    Route::post('/attendance-crews/{id}/members', [CrewController::class, 'addMember'])->middleware('permission:time.crews.update');
+    Route::post('/attendance-crews/{id}/members/{member_id}/end', [CrewController::class, 'endMember'])->middleware('permission:time.crews.update');
+    Route::post('/attendance-crews/{id}/punches', [CrewController::class, 'punch'])->middleware('permission:time.punches.create_for_crew');
+    Route::get('/me/crews', [CrewController::class, 'mine'])->middleware('permission:time.punches.create_for_crew');
 
     // ASI-4 · ASI-7 · Dispositivos de marcación, su credencial, el mapeo de usuarios del reloj y su archivo de marcas.
     Route::get('/punch-devices', [PunchDeviceController::class, 'index'])->middleware('permission:time.devices.view');

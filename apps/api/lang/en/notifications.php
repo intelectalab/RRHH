@@ -154,6 +154,10 @@ return [
             'in_app' => ['subject' => 'Your {certificate} was not issued', 'body' => 'Human Resources did not issue your {certificate}: {reason}'],
             'email' => ['subject' => 'Your {certificate} was not issued', 'body' => "Hi {name}:\n\nAt {organization}, Human Resources did not issue your {certificate}: {reason}\n\nCheck your requests here: {link}"],
         ],
+        'attendance.outside_geofence' => [
+            'in_app' => ['subject' => 'Punch outside the area: {employee}', 'body' => '{employee} clocked in at {time} outside the allowed area ({distance}).'],
+            'email' => ['subject' => 'Punch outside the area: {employee}', 'body' => "Hello {name}:\n\nAt {organization}, {employee} clocked in at {time} outside the allowed area ({distance}). The punch was flagged.\n\nReview it here: {link}"],
+        ],
         'shifts.published' => [
             'in_app' => ['subject' => 'Your schedule from {from} to {to} is published', 'body' => 'Your shifts from {from} to {to} ({days} days) are now available.'],
             'email' => ['subject' => 'Your schedule from {from} to {to} is published', 'body' => "Hello {name}:\n\nAt {organization}, your shifts from {from} to {to} ({days} days) were published.\n\nReview them here: {link}"],
