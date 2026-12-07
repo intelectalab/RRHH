@@ -14,11 +14,13 @@ use App\Shared\Integrations\Fake\FakeCaptchaAdapter;
 use App\Shared\Integrations\Fake\FakeEInvoicingAdapter;
 use App\Shared\Integrations\Fake\FakeEmailAdapter;
 use App\Shared\Integrations\Fake\FakeExchangeRatesAdapter;
+use App\Shared\Integrations\Fake\FakeJobBoardAdapter;
 use App\Shared\Integrations\Fake\FakeLivenessAdapter;
 use App\Shared\Integrations\Fake\FakeMessagingAdapter;
 use App\Shared\Integrations\Fake\FakePaymentGatewayAdapter;
 use App\Shared\Integrations\Fake\FakePushAdapter;
 use App\Shared\Integrations\Fake\FakeSignatureAdapter;
+use App\Shared\Integrations\Fake\FakeWalletPayoutAdapter;
 use App\Shared\Integrations\Logging\IntegrationCallRecorder;
 use App\Shared\Integrations\Ports\AccountingErpPort;
 use App\Shared\Integrations\Ports\AiPort;
@@ -29,11 +31,13 @@ use App\Shared\Integrations\Ports\CaptchaPort;
 use App\Shared\Integrations\Ports\EInvoicingPort;
 use App\Shared\Integrations\Ports\EmailPort;
 use App\Shared\Integrations\Ports\ExchangeRatesPort;
+use App\Shared\Integrations\Ports\JobBoardPort;
 use App\Shared\Integrations\Ports\LivenessPort;
 use App\Shared\Integrations\Ports\MessagingPort;
 use App\Shared\Integrations\Ports\PaymentGatewayPort;
 use App\Shared\Integrations\Ports\PushPort;
 use App\Shared\Integrations\Ports\SignaturePort;
+use App\Shared\Integrations\Ports\WalletPayoutPort;
 use RuntimeException;
 
 final class IntegrationManager
@@ -68,6 +72,10 @@ final class IntegrationManager
     private ?CaptchaPort $captchaAdapter = null;
 
     private ?LivenessPort $livenessAdapter = null;
+
+    private ?WalletPayoutPort $walletAdapter = null;
+
+    private ?JobBoardPort $jobBoardAdapter = null;
 
     public function __construct(
         private readonly IntegrationCallRecorder $recorder,
@@ -202,6 +210,48 @@ final class IntegrationManager
     public function setLivenessAdapter(LivenessPort $adapter): void
     {
         $this->livenessAdapter = $adapter;
+    }
+
+    /** PRE-5 · Billetera digital para desembolsar adelantos. */
+    public function wallet(): WalletPayoutPort
+    {
+        if ($this->walletAdapter !== null) {
+            return $this->walletAdapter;
+        }
+
+        if (! app()->isProduction()) {
+            $this->walletAdapter = new FakeWalletPayoutAdapter($this->recorder);
+
+            return $this->walletAdapter;
+        }
+
+        throw new RuntimeException('No live wallet payout provider configured for production.');
+    }
+
+    public function setWalletAdapter(WalletPayoutPort $adapter): void
+    {
+        $this->walletAdapter = $adapter;
+    }
+
+    /** ATS-2 · Bolsas de empleo externas. */
+    public function jobBoards(): JobBoardPort
+    {
+        if ($this->jobBoardAdapter !== null) {
+            return $this->jobBoardAdapter;
+        }
+
+        if (! app()->isProduction()) {
+            $this->jobBoardAdapter = new FakeJobBoardAdapter($this->recorder);
+
+            return $this->jobBoardAdapter;
+        }
+
+        throw new RuntimeException('No live job board provider configured for production.');
+    }
+
+    public function setJobBoardAdapter(JobBoardPort $adapter): void
+    {
+        $this->jobBoardAdapter = $adapter;
     }
 
     public function ai(): AiPort

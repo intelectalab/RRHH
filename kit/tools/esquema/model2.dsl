@@ -461,6 +461,8 @@
   period_code text ; requested_by_user_id ?-> users ; decided_by_user_id ?-> users
   decided_at ; decision_reason ; payment_reference
   payroll_incident_id ?-> payroll_incidents ; requested_at ts=now ; paid_at
+  payout_status enum(pending,confirmed,rejected) ; payout_provider ; payout_account_masked ; payout_external_id
+  payout_requested_at ts ; payout_failure_reason
 @judicial_withholdings soft lock sens | Retenciones por mandato judicial (alimentos, embargos); datos del expediente y del beneficiario cifrados.
   employment_id -> employments ; court_reference_enc ; kind enum(alimony,garnishment,other)!
   calculation enum(fixed,percentage_net,percentage_gross)! ; amount money ; percentage numeric(7,4) ; currency cur?
@@ -626,6 +628,8 @@
   requirements ; benefits_text ; recruitment_pipeline_id ?-> recruitment_pipelines
   status enum(draft,pending_approval,approved,open,on_hold,filled,cancelled,closed)=draft ; is_internal_only
   workflow_instance_id ?-> workflow_instances ; opened_at ; closed_at ; uniq code
+  selection_team j ; submitted_at ; approved_at ; approved_by_user_id ?-> users ; return_reason ; cancellation_reason
+  created_by_user_id ?-> users
 @career_sites soft lock | Portal público de empleos configurable, con formulario y metadatos para buscadores.
   slug text! ; legal_entity_id ?-> legal_entities ; title ; intro ; seo j ; branding j ; application_form j ; is_published
   uniq slug
@@ -633,6 +637,7 @@
   job_requisition_id -> job_requisitions ; career_site_id ?-> career_sites
   channel enum(career_site,internal,job_board,referral)=career_site ; slug ; title ; body ; seo_title ; seo_description
   show_salary bool=f ; published_at ; expires_at ; status enum(draft,published,paused,closed)=draft ; external_reference
+  job_board_code ; opens_at ts ; idx slug
 @candidates main soft lock | Candidato. Se conserva en la base de talento aunque no sea contratado, con plazo de retención.
   person_id ?-> people ; first_names text! ; surnames text! ; email text #S ; phone text #S ; document_number_enc
   document_number_hash ; location_text

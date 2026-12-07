@@ -9,13 +9,20 @@
 use App\Modules\Identity\Infrastructure\Models\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Payroll\Application\PayrollRuns;
+use App\Modules\Payroll\Infrastructure\Subscribers\PayAdvanceByWallet;
 use App\Modules\Payroll\Infrastructure\Subscribers\SettleLoanDeductions;
+use App\Shared\Integrations\Fake\FakeWalletPayoutAdapter;
+use App\Shared\Integrations\IntegrationManager;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
+use App\Shared\Security\FieldCipher;
 use App\Shared\Tenancy\TenancyScope;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -252,4 +259,150 @@ test('PRE-3 · la cuota y el adelanto se descuentan solos; lo que supera el tope
     // El empleado ve solo lo propio: el periodo de la empresa no está en su alcance.
     lnxCall($this->employee, 'GET', "/payroll-periods/{$may}/loan-deductions")->assertNotFound();
     lnxCall(IdentityFixtures::userWithPermissions(LNX_TENANT, ['payroll.salary_advances.view']), 'GET', "/payroll-periods/{$may}/loan-deductions")->assertForbidden();
+});
+
+/** Usuario del portal enlazado a la persona de la relación $employment (rol empleado). */
+function lnxOwner(string $employment): User
+{
+    return TenancyScope::runAs(LNX_TENANT, function () use ($employment): User {
+        $u = User::factory()->create(['person_id' => DB::table('employments')->where('id', $employment)->value('person_id')]);
+        $u->roleAssignments()->create(['role_id' => Role::query()->where('system_role_code', 'empleado')->value('id')]);
+
+        return $u;
+    });
+}
+
+test('PRE-4 · el adelanto de sueldo se calcula con los días devengados y el tope; dentro de la política se aprueba solo y se descuenta en la boleta', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-05-15 10:00:00', 'America/Lima'));
+    $me = lnxOwner($this->a);
+    // ASI-8 · Tres faltas injustificadas calculadas por la asistencia no se adelantan.
+    TenancyScope::runAs(LNX_TENANT, function (): void {
+        foreach (['2026-05-04', '2026-05-05', '2026-05-06'] as $d) {
+            DB::table('attendance_days')->insert(['tenant_id' => LNX_TENANT, 'employment_id' => $this->a, 'work_date' => $d, 'status' => 'absent']);
+        }
+    });
+    $avail = lnxCall($me, 'GET', '/me/salary-advances/available')->assertOk();
+    $this->assertMatchesOpenApi($avail, 'get', '/me/salary-advances/available', 200);
+    expect($avail->json('data.employment_id'))->toBe($this->a)
+        ->and($avail->json('data.elapsed_days'))->toBe(15)->and($avail->json('data.earned_days'))->toBe(12)
+        ->and($avail->json('data.unjustified_absences'))->toBe(3)->and($avail->json('data.requests_limit'))->toBe(2)
+        ->and($avail->json('data.auto_approval'))->toBeTrue();
+    $cap = BigDecimal::of((string) $avail->json('data.earned_to_date.amount'))->multipliedBy(50)->dividedBy(100, 2, RoundingMode::DOWN);
+    expect($cap->isGreaterThan(200))->toBeTrue()->and($avail->json('data.available.amount'))->toBe((string) $cap);
+
+    // Dentro del tope: aprobado por la política, sin revisión manual (ME-22 · Sistema).
+    $first = lnxCall($me, 'POST', '/me/salary-advances', ['amount' => '100.00', 'channel' => 'bank'])->assertCreated();
+    $this->assertMatchesOpenApi($first, 'post', '/me/salary-advances', 201);
+    expect($first->json('data.status'))->toBe('approved')->and($first->json('data.approved_by_policy'))->toBeTrue()
+        ->and($first->json('data.kind'))->toBe('earned_wage')->and($first->json('data.period_code'))->toBe('2026-05');
+    // Lo ya otorgado baja lo disponible; por encima del tope, 422.
+    expect(lnxCall($me, 'GET', '/me/salary-advances/available')->json('data.available.amount'))->toBe((string) $cap->minus('100.00'));
+    $over = lnxCall($me, 'POST', '/me/salary-advances', ['amount' => (string) $cap, 'channel' => 'bank'])->assertStatus(422);
+    $this->assertMatchesOpenApi($over, 'post', '/me/salary-advances', 422);
+    expect($over->json('error.code'))->toBe('exceeds_available');
+    lnxCall($me, 'POST', '/me/salary-advances', ['amount' => '50.00', 'channel' => 'bank'])->assertCreated();
+    // Frecuencia de la política (2 por periodo): el tercero no se registra.
+    expect(lnxCall($me, 'POST', '/me/salary-advances', ['amount' => '10.00', 'channel' => 'bank'])->assertStatus(422)->json('error.code'))->toBe('advance_frequency_exceeded')
+        ->and(lnxCall($me, 'GET', '/me/salary-advances/available')->json('data.available.amount'))->toBe('0.00');
+    $mine = lnxCall($me, 'GET', '/me/salary-advances')->assertOk();
+    $this->assertMatchesOpenApi($mine, 'get', '/me/salary-advances', 200);
+    expect($mine->json('data'))->toHaveCount(2);
+
+    // Una política de la empresa que exige aprobación deja la solicitud pendiente.
+    TenancyScope::runAs(LNX_TENANT, fn () => DB::table('advance_policies')->insert(['tenant_id' => LNX_TENANT, 'name' => 'Con revisión', 'legal_entity_id' => $this->entity,
+        'max_percentage_of_earned' => 80, 'max_requests_per_period' => 5, 'requires_approval' => true, 'valid_from' => '2026-01-01']));
+    $manual = lnxCall($me, 'POST', '/me/salary-advances', ['amount' => '20.00', 'channel' => 'bank'])->assertCreated();
+    expect($manual->json('data.status'))->toBe('requested')->and($manual->json('data.approved_by_policy'))->toBeFalse();
+
+    // El descuento aparece en la boleta del periodo (RN-PRE-02).
+    $adv = $first->json('data.id');
+    lnxCall($this->payroll, 'POST', "/salary-advances/{$adv}/pay", ['payment_reference' => 'TRF-55'])->assertOk();
+    $may = lnxPeriod($this, 5);
+    TenancyScope::runAs(LNX_TENANT, fn () => DB::table('payroll_group_members')->insert(['tenant_id' => LNX_TENANT, 'employment_id' => $this->a,
+        'payroll_group_id' => DB::table('payroll_periods')->where('id', $may)->value('payroll_group_id'), 'valid_from' => '2025-01-01']));
+    lnxCalculate($this, $may);
+    lnxCall($this->payroll, 'POST', "/payroll-periods/{$may}/submit", ['confirm_anomalies' => true])->assertOk();
+    lnxCall($this->admin, 'POST', "/payroll-periods/{$may}/approve")->assertOk();
+    lnxCall($this->payroll, 'POST', "/payroll-periods/{$may}/close")->assertOk();
+    lnxCall($this->payroll, 'POST', "/payroll-periods/{$may}/payslips")->assertOk();
+    $slip = TenancyScope::runAs(LNX_TENANT, fn () => (string) DB::table('payslips')->where('payroll_period_id', $may)->where('employment_id', $this->a)->value('id'));
+    $slipJson = json_encode(lnxCall($this->payroll, 'GET', "/payslips/{$slip}")->assertOk()->json('data'));
+    expect($slipJson)->toContain('dscto_adelanto')->toContain('100.00');
+
+    // Permisos, aislamiento y módulo.
+    lnxCall(IdentityFixtures::userWithPermissions(LNX_TENANT, ['payroll.salary_advances.view']), 'POST', '/me/salary-advances', ['amount' => '1.00'])->assertForbidden();
+    lnxCall($this->other, 'GET', '/me/salary-advances/available')->assertNotFound();
+    lnxCall($me, 'GET', '/me/salary-advances/available?employment_id='.Str::uuid())->assertNotFound();
+    lnxCall($me, 'POST', '/me/salary-advances', ['amount' => 'x', 'channel' => 'bank'])->assertStatus(422);
+    IdentityFixtures::disableModule(LNX_TENANT, 'advances');
+    expect(lnxCall($me, 'GET', '/me/salary-advances/available')->assertForbidden()->json('error.code'))->toBe('module_not_enabled');
+});
+
+test('PRE-5 · el adelanto por billetera sale por el adaptador con idempotencia; el rechazo lo revierte y el pendiente se concilia', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-05-15 10:00:00', 'America/Lima'));
+    $fake = new FakeWalletPayoutAdapter;
+    app(IntegrationManager::class)->setWalletAdapter($fake);
+    $approved = function (string $amount): string {
+        $id = (string) lnxCall($this->payroll, 'POST', '/salary-advances', ['employment_id' => $this->a, 'amount' => $amount, 'period_code' => '2026-05', 'channel' => 'wallet'])->assertCreated()->json('data.id');
+        lnxCall($this->admin, 'POST', "/salary-advances/{$id}/approve")->assertOk();
+
+        return $id;
+    };
+    $process = function (): void {
+        TenancyScope::runAs(LNX_TENANT, function (): void {
+            foreach (OutboxEvent::query()->where('event_type', DomainEventTypes::ADVANCE_PAYOUT_REQUESTED)->get() as $e) {
+                app(PayAdvanceByWallet::class)->handle($e);
+            }
+        });
+    };
+
+    // Sin billetera registrada no se puede ordenar el pago.
+    $a1 = $approved('150.00');
+    expect(lnxCall($this->payroll, 'POST', "/salary-advances/{$a1}/pay")->assertStatus(422)->json('error.code'))->toBe('no_wallet_account');
+    TenancyScope::runAs(LNX_TENANT, fn () => DB::table('person_bank_accounts')->insert(['tenant_id' => LNX_TENANT, 'person_id' => DB::table('employments')->where('id', $this->a)->value('person_id'),
+        'employment_id' => $this->a, 'purpose' => 'other', 'bank_code' => 'YAPE', 'account_type' => 'wallet',
+        'account_number_enc' => FieldCipher::encrypt('987654321'), 'currency' => 'PEN', 'status' => 'active', 'valid_from' => '2026-01-01']));
+
+    // Ordenar el pago no lo marca pagado: queda pendiente con su medio y sale por outbox.
+    $ordered = lnxCall($this->payroll, 'POST', "/salary-advances/{$a1}/pay")->assertOk();
+    $this->assertMatchesOpenApi($ordered, 'post', '/salary-advances/{id}/pay', 200);
+    expect($ordered->json('data.status'))->toBe('approved')->and($ordered->json('data.payout.status'))->toBe('pending')
+        ->and($ordered->json('data.payout.provider'))->toBe('fake_wallet')->and($ordered->json('data.payout.account'))->toBe('•••••4321');
+    expect(lnxCall($this->payroll, 'POST', "/salary-advances/{$a1}/pay")->assertStatus(409)->json('error.code'))->toBe('invalid_transition');
+    // Entregar dos veces el mismo evento paga una sola vez (idempotencia).
+    $process();
+    $process();
+    $paid = lnxCall($this->payroll, 'GET', "/salary-advances/{$a1}")->assertOk();
+    expect($fake->payments)->toBe(1)->and($paid->json('data.status'))->toBe('paid')->and($paid->json('data.payout.status'))->toBe('confirmed')
+        ->and($paid->json('data.payment_reference'))->toStartWith('fake_wallet_')->and($paid->json('data.channel'))->toBe('wallet');
+
+    // Rechazo de la billetera: el adelanto se revierte (cancelado, sin descuento) y se informa.
+    $a2 = $approved('80.00');
+    lnxCall($this->payroll, 'POST', "/salary-advances/{$a2}/pay")->assertOk();
+    $fake->next = 'rejected';
+    $process();
+    $rejected = lnxCall($this->payroll, 'GET', "/salary-advances/{$a2}")->assertOk();
+    expect($rejected->json('data.status'))->toBe('cancelled')->and($rejected->json('data.payout.status'))->toBe('rejected')
+        ->and($rejected->json('data.payout.failure_reason'))->toBe('account_not_found')
+        ->and(TenancyScope::runAs(LNX_TENANT, fn () => OutboxEvent::query()->where('event_type', DomainEventTypes::ADVANCE_PAYOUT_REJECTED)->count()))->toBe(1)
+        ->and(lnxCall($this->payroll, 'GET', "/employments/{$this->a}/advance-balance")->json('data.advances_pending.amount'))->toBe('150.00');
+
+    // Pendiente del proveedor: se concilia después.
+    $a3 = $approved('40.00');
+    lnxCall($this->payroll, 'POST', "/salary-advances/{$a3}/pay")->assertOk();
+    $fake->next = 'pending';
+    $process();
+    $pending = lnxCall($this->payroll, 'GET', "/salary-advances/{$a3}")->assertOk();
+    expect($pending->json('data.status'))->toBe('approved')->and($pending->json('data.payout.status'))->toBe('pending');
+    $fake->settle((string) $pending->json('data.payout.external_id'), 'confirmed');
+    TenancyScope::clear();
+    $this->artisan('advances:reconcile-wallet-payouts')->assertSuccessful();
+    expect(lnxCall($this->payroll, 'GET', "/salary-advances/{$a3}")->json('data.status'))->toBe('paid')->and($fake->payments)->toBe(3);
+
+    // Un adelanto por transferencia sigue pidiendo la referencia; permisos y aislamiento.
+    $bank = (string) lnxCall($this->payroll, 'POST', '/salary-advances', ['employment_id' => $this->a, 'amount' => '10.00', 'period_code' => '2026-05'])->assertCreated()->json('data.id');
+    lnxCall($this->admin, 'POST', "/salary-advances/{$bank}/approve")->assertOk();
+    lnxCall($this->payroll, 'POST', "/salary-advances/{$bank}/pay")->assertStatus(422);
+    lnxCall($this->employee, 'POST', "/salary-advances/{$a1}/pay")->assertForbidden();
+    lnxCall($this->other, 'POST', "/salary-advances/{$a1}/pay")->assertNotFound();
 });

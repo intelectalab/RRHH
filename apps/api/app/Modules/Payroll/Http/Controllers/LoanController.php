@@ -5,6 +5,7 @@ namespace App\Modules\Payroll\Http\Controllers;
 use App\Modules\Payroll\Application\Loans\LoanDeductions;
 use App\Modules\Payroll\Application\Loans\Loans;
 use App\Modules\Payroll\Application\Loans\SalaryAdvances;
+use App\Modules\Payroll\Application\Loans\WalletPayouts;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
@@ -23,6 +24,7 @@ final class LoanController
         private readonly Loans $loans,
         private readonly SalaryAdvances $advances,
         private readonly LoanDeductions $deductions,
+        private readonly WalletPayouts $wallet,
         private readonly DataScope $scope,
         private readonly SensitiveFields $sensitive,
     ) {}
@@ -167,6 +169,10 @@ final class LoanController
     public function payAdvance(Request $request, string $id): JsonResponse
     {
         $this->advanceInScope($request, $id, 'payroll.salary_advances.pay');
+        // PRE-5 · Un adelanto por billetera no se marca pagado a mano: se ordena el pago y lo confirma el proveedor.
+        if (DB::table('salary_advances')->where('id', $id)->value('payout_channel') === 'wallet') {
+            return $this->oneAdvance($request, $this->wallet->request($id, $this->userId($request)));
+        }
         $data = $request->validate(['payment_reference' => ['required', 'string', 'max:120']]);
 
         return $this->oneAdvance($request, $this->advances->transition($id, 'pay', $this->userId($request), null, $data['payment_reference']));

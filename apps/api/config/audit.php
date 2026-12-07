@@ -27,6 +27,7 @@ return [
         'medical_exam' => 'MedicalExam',
         'union_membership' => 'UnionMembership',
         'loan' => 'Loan',
+        'job_requisition' => 'JobRequisition',
         'contractor' => 'Contractor',
         'contractor_engagement' => 'ContractorEngagement',
         'contractor_invoice' => 'ContractorInvoice',

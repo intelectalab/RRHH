@@ -284,6 +284,7 @@ PARAMS = [
  ('locadores.indicios_para_alertar', 'contractors', 'Indicios para alertar', 'integer', 2, [O, E], 'LOC-4 · RN-LOC-05: cantidad de indicios desde la que el reporte alerta a RRHH con su explicación.', None),
  ('prestamos.adelanto_tope_pct_devengado', 'advances', 'Tope de adelanto sobre lo devengado (%)', 'decimal', 50, [O, E], 'Porcentaje máximo de lo ya devengado que puede adelantarse (E-09).', None),
  ('prestamos.adelantos_por_periodo', 'advances', 'Adelantos por periodo', 'integer', 2, [O, E], 'Número máximo de adelantos por periodo de planilla.', None),
+ ('prestamos.adelanto_aprobacion_automatica', 'advances', 'Aprobar solos los adelantos dentro del tope', 'boolean', True, [O, E], 'PRE-4 · El adelanto de sueldo que el colaborador pide desde su portal dentro del tope y de la frecuencia de la política se aprueba sin revisión manual. Apagado: queda solicitado hasta que Payroll lo apruebe.', None),
  ('reclutamiento.retencion_candidatos_meses', 'recruiting', 'Retención de candidatos (meses)', 'integer', 24, [O], 'Meses que se conservan los datos de candidatos no contratados, según el consentimiento.', None),
  ('reclutamiento.mostrar_rango_salarial', 'recruiting', 'Mostrar rango salarial', 'boolean', False, [O, E], 'Publica el rango salarial en el portal de empleos.', None),
  ('onboarding.dias_preingreso', 'onboarding', 'Inicio del pre-ingreso (días)', 'integer', 7, [O, E], 'Días antes del ingreso en que empieza el pre-onboarding.', None),

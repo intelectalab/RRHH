@@ -13,7 +13,8 @@ import { useToast } from '@/ui/components/Toast'
 type Money = { amount: string; currency: string }
 type Installment = { id: string; installment_number: number; due_on: string; period: string | null; amount: Money; deducted_amount: Money | null; status: string; notes: string | null; balance_after: Money }
 type Loan = { id: string; number: string; employment_id: string; employee_name?: string; principal?: Money; balance?: Money; installments: number; status: string; schedule?: Installment[]; allowed_actions: string[] }
-type Advance = { id: string; employment_id: string; amount?: Money; period_code: string; status: string; allowed_actions: string[] }
+type Payout = { status: 'pending' | 'confirmed' | 'rejected'; provider: string | null; account: string | null; failure_reason: string | null }
+type Advance = { id: string; employment_id: string; amount?: Money; period_code: string; status: string; channel: 'bank' | 'wallet'; approved_by_policy?: boolean; payout?: Payout | null; allowed_actions: string[] }
 type Balance = { loans_balance: Money; advances_pending: Money; total: Money }
 
 /**
@@ -83,7 +84,8 @@ export function LoansScreen() {
     try {
       const body: Record<string, unknown> = {}
       if (action === 'reject' || action === 'cancel') body.reason = window.prompt(t('loan.reason_prompt')) ?? ''
-      if (action === 'pay') body.payment_reference = window.prompt(t('loan.reference_prompt')) ?? ''
+      // PRE-5 · Por billetera, el pago lo ordena la API y lo confirma el proveedor: no se pide referencia.
+      if (action === 'pay' && a.channel !== 'wallet') body.payment_reference = window.prompt(t('loan.reference_prompt')) ?? ''
       await api.post(`/salary-advances/${a.id}/${action}`, body)
       toast(t('loan.done'))
       await load()
@@ -153,10 +155,15 @@ export function LoansScreen() {
           <section className="card">
             {advances.length === 0 ? <EmptyState title={t('loan.no_advances_title')} text={t('loan.no_advances_text')} /> : (
               <table className="table">
-                <thead><tr><th>{t('loan.employment_id')}</th><th>{t('loan.amount')}</th><th>{t('loan.period')}</th><th>{t('loan.col_status')}</th><th /></tr></thead>
+                <thead><tr><th>{t('loan.employment_id')}</th><th>{t('loan.amount')}</th><th>{t('loan.period')}</th><th>{t('loan.col_channel')}</th><th>{t('loan.col_status')}</th><th /></tr></thead>
                 <tbody>
                   {advances.map((a) => (
-                    <tr key={a.id}><td>{a.employment_id.slice(0, 8)}</td><td>{money(a.amount)}</td><td>{a.period_code}</td><td>{t(`loan.adv_${a.status}`)}</td>
+                    <tr key={a.id}><td>{a.employment_id.slice(0, 8)}</td><td>{money(a.amount)}</td><td>{a.period_code}</td>
+                      <td>{t(`loan.channel_${a.channel}`)}{a.payout?.account && <div className="sub2">{a.payout.account}</div>}</td>
+                      <td>{t(`loan.adv_${a.status}`)}
+                        {a.approved_by_policy && <div className="sub2">{t('loan.by_policy')}</div>}
+                        {a.payout && <div className="sub2">{t(`loan.payout_${a.payout.status}`)}</div>}
+                      </td>
                       <td>{a.allowed_actions.map((x) => <button key={x} type="button" className="btn btn-ter" onClick={() => void advanceAction(a, x)}>{t(`loan.action_${x}`)}</button>)}</td></tr>
                   ))}
                 </tbody>

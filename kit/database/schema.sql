@@ -8087,6 +8087,12 @@ CREATE TABLE salary_advances (
   payroll_incident_id uuid,
   requested_at timestamptz NOT NULL DEFAULT now(),
   paid_at timestamptz,
+  payout_status text CHECK (payout_status IN ('pending','confirmed','rejected')),
+  payout_provider text,
+  payout_account_masked text,
+  payout_external_id text,
+  payout_requested_at timestamptz,
+  payout_failure_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9166,6 +9172,13 @@ CREATE TABLE job_requisitions (
   workflow_instance_id uuid,
   opened_at timestamptz,
   closed_at timestamptz,
+  selection_team jsonb,
+  submitted_at timestamptz,
+  approved_at timestamptz,
+  approved_by_user_id uuid,
+  return_reason text,
+  cancellation_reason text,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9180,7 +9193,9 @@ CREATE TABLE job_requisitions (
   CONSTRAINT fk_job_requisitions_hiring_manager_user_id FOREIGN KEY (tenant_id, hiring_manager_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_job_requisitions_recruiter_user_id FOREIGN KEY (tenant_id, recruiter_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_job_requisitions_recruitment_pipeline_id FOREIGN KEY (tenant_id, recruitment_pipeline_id) REFERENCES recruitment_pipelines (tenant_id, id),
-  CONSTRAINT fk_job_requisitions_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id)
+  CONSTRAINT fk_job_requisitions_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
+  CONSTRAINT fk_job_requisitions_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_job_requisitions_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE job_requisitions IS 'Vacante: se abre contra una posición o una solicitud aprobada cuando la política lo exige.';
 CREATE UNIQUE INDEX uq_job_requisitions_code ON job_requisitions (tenant_id, code) WHERE deleted_at IS NULL;
@@ -9194,6 +9209,8 @@ CREATE INDEX ix_job_requisitions_hiring_manager_user_id ON job_requisitions (ten
 CREATE INDEX ix_job_requisitions_recruiter_user_id ON job_requisitions (tenant_id, recruiter_user_id);
 CREATE INDEX ix_job_requisitions_recruitment_pipeline_id ON job_requisitions (tenant_id, recruitment_pipeline_id);
 CREATE INDEX ix_job_requisitions_workflow_instance_id ON job_requisitions (tenant_id, workflow_instance_id);
+CREATE INDEX ix_job_requisitions_approved_by_user_id ON job_requisitions (tenant_id, approved_by_user_id);
+CREATE INDEX ix_job_requisitions_created_by_user_id ON job_requisitions (tenant_id, created_by_user_id);
 ALTER TABLE job_requisitions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_requisitions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON job_requisitions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -9241,6 +9258,8 @@ CREATE TABLE job_postings (
   expires_at timestamptz,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','paused','closed')),
   external_reference text,
+  job_board_code text,
+  opens_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9252,6 +9271,7 @@ CREATE TABLE job_postings (
 COMMENT ON TABLE job_postings IS 'Publicación de una vacante en un canal (portal propio, interno, bolsa externa, referidos).';
 CREATE INDEX ix_job_postings_job_requisition_id ON job_postings (tenant_id, job_requisition_id);
 CREATE INDEX ix_job_postings_career_site_id ON job_postings (tenant_id, career_site_id);
+CREATE INDEX ix_job_postings_slug ON job_postings (tenant_id, slug);
 ALTER TABLE job_postings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_postings FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON job_postings USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -20229,6 +20249,7 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('locadores.indicios_para_alertar', 'contractors', 'Indicios para alertar', 'LOC-4 · RN-LOC-05: cantidad de indicios desde la que el reporte alerta a RRHH con su explicación.', 'integer', '2'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('prestamos.adelanto_tope_pct_devengado', 'advances', 'Tope de adelanto sobre lo devengado (%)', 'Porcentaje máximo de lo ya devengado que puede adelantarse (E-09).', 'decimal', '50'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('prestamos.adelantos_por_periodo', 'advances', 'Adelantos por periodo', 'Número máximo de adelantos por periodo de planilla.', 'integer', '2'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('prestamos.adelanto_aprobacion_automatica', 'advances', 'Aprobar solos los adelantos dentro del tope', 'PRE-4 · El adelanto de sueldo que el colaborador pide desde su portal dentro del tope y de la frecuencia de la política se aprueba sin revisión manual. Apagado: queda solicitado hasta que Payroll lo apruebe.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('reclutamiento.retencion_candidatos_meses', 'recruiting', 'Retención de candidatos (meses)', 'Meses que se conservan los datos de candidatos no contratados, según el consentimiento.', 'integer', '24'::jsonb, ARRAY['organization'], NULL),
   ('reclutamiento.mostrar_rango_salarial', 'recruiting', 'Mostrar rango salarial', 'Publica el rango salarial en el portal de empleos.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('onboarding.dias_preingreso', 'onboarding', 'Inicio del pre-ingreso (días)', 'Días antes del ingreso en que empieza el pre-onboarding.', 'integer', '7'::jsonb, ARRAY['organization','legal_entity'], NULL),

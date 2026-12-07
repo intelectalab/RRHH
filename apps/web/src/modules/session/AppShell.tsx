@@ -25,11 +25,11 @@ import { ShellTitleProvider, useShellTitle } from './ShellTitle'
 type IconName = Parameters<typeof Icon>[0]['name']
 
 /** module: código del módulo contratado (tenant_modules); visible: permisos que lo habilitan. */
-type NavGroup = 'home' | 'people' | 'time' | 'payroll'
+type NavGroup = 'home' | 'people' | 'time' | 'payroll' | 'talent'
 type NavLink = { href: string; key: string; group: NavGroup; icon: IconName; module: string; visible: (can: (p: string) => boolean) => boolean; count?: 'approval' | 'task'; exact?: boolean }
 
 /** UI-2 · Grupos de la barra lateral en el orden de docs/10 §4 (se agregan a medida que existen pantallas). */
-const GROUPS: NavGroup[] = ['home', 'people', 'time', 'payroll']
+const GROUPS: NavGroup[] = ['home', 'people', 'time', 'payroll', 'talent']
 
 /** Menú principal (docs/10 §3.12 y §4). Se agregan entradas a medida que existen pantallas (sin botones sin función). */
 const MENU: NavLink[] = [
@@ -90,6 +90,8 @@ const MENU: NavLink[] = [
   { href: '/nomina/obligaciones', key: 'shell.modules_payroll_obligations', group: 'payroll', icon: 'calendar', module: 'payroll', visible: (can) => can('payroll.periods.view') },
   { href: '/nomina/contabilidad', key: 'shell.modules_accounting', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.accounting_entries.view') || can('payroll.provisions.view') },
   { href: '/nomina/prestamos', key: 'shell.modules_loans', group: 'payroll', icon: 'file', module: 'advances', visible: (can) => can('payroll.loans.view') || can('payroll.salary_advances.view') },
+  // ATS-1 a ATS-3 · Vacantes, aprobación, publicación y portal de empleos.
+  { href: '/talento/reclutamiento', key: 'shell.modules_recruiting', group: 'talent', icon: 'users', module: 'recruiting', visible: (can) => can('recruiting.requisitions.view') },
   { href: '/nomina/locadores', key: 'shell.modules_contractors', group: 'payroll', icon: 'file', module: 'contractors', visible: (can) => can('payroll.contractors.view') || can('payroll.contractor_invoices.view') },
   { href: '/nomina/declaraciones', key: 'shell.modules_declarations', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },
   { href: '/nomina/bitacora-declaraciones', key: 'shell.modules_declaration_log', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },

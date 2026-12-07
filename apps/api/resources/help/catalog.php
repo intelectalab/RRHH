@@ -77,6 +77,8 @@ return [
     'pantalla-registro-laboral' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.registry_profiles']],
     'pantalla-devoluciones-quinta' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.fifth_refunds']],
     'pantalla-rentas-otros-empleadores' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['portal.external_income']],
+    'pantalla-mi-adelanto' => ['kind' => 'screen', 'module' => 'advances', 'roles' => [], 'screens' => ['portal.advances']],
+    'pantalla-reclutamiento' => ['kind' => 'screen', 'module' => 'recruiting', 'roles' => [], 'screens' => ['recruiting.requisitions']],
     'pantalla-micro-pequena-empresa' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.small_business']],
     'pantalla-construccion-civil' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.construction']],
     'pantalla-regimen-agrario' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.agrarian']],

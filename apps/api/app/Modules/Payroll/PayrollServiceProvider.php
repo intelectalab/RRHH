@@ -7,6 +7,7 @@ use App\Modules\Payroll\Application\PayrollOpeningBalances;
 use App\Modules\Payroll\Application\Settlements\SettlementDocuments;
 use App\Modules\Payroll\Console\AlertSettlementDeadlines;
 use App\Modules\Payroll\Console\NotifyPayrollObligations;
+use App\Modules\Payroll\Console\ReconcileWalletPayouts;
 use App\Modules\Payroll\Console\RemindPayslipAcknowledgement;
 use App\Modules\Payroll\Infrastructure\Exports\FifthCategoryLedgerExportSource;
 use App\Modules\Payroll\Infrastructure\Imports\LegacyPayrollResultsImporter;
@@ -17,6 +18,7 @@ use App\Modules\Payroll\Infrastructure\Setup\PayrollConceptsPackComponent;
 use App\Modules\Payroll\Infrastructure\Subscribers\AccountForClosedPeriod;
 use App\Modules\Payroll\Infrastructure\Subscribers\GeneratePayslips;
 use App\Modules\Payroll\Infrastructure\Subscribers\OpenSettlementOnTermination;
+use App\Modules\Payroll\Infrastructure\Subscribers\PayAdvanceByWallet;
 use App\Modules\Payroll\Infrastructure\Subscribers\ProcessPayrollRun;
 use App\Modules\Payroll\Infrastructure\Subscribers\RecalculateRetroactively;
 use App\Modules\Payroll\Infrastructure\Subscribers\SendAccountingExport;
@@ -84,9 +86,13 @@ final class PayrollServiceProvider extends ServiceProvider
         $outbox->subscribe($this->app->make(SendAccountingExport::class));
         // PRE-3 · Cuotas y adelantos descontados al cerrar el periodo.
         $outbox->subscribe($this->app->make(SettleLoanDeductions::class));
+        // PRE-5 · Pago de adelantos por billetera digital (adaptador con idempotencia).
+        $outbox->subscribe($this->app->make(PayAdvanceByWallet::class));
         if ($this->app->runningInConsole()) {
-            $this->commands([RemindPayslipAcknowledgement::class, AlertSettlementDeadlines::class, NotifyPayrollObligations::class]);
+            $this->commands([RemindPayslipAcknowledgement::class, AlertSettlementDeadlines::class, NotifyPayrollObligations::class, ReconcileWalletPayouts::class]);
             $this->app->booted(function (): void {
+                // PRE-5 · Conciliación de los pagos por billetera que quedaron pendientes.
+                $this->app->make(Schedule::class)->command('advances:reconcile-wallet-payouts')->everyFifteenMinutes()->withoutOverlapping();
                 // BOL-2 · RN-BOL-03 · Recordatorio diario del acuse pendiente.
                 $this->app->make(Schedule::class)->command('payslips:remind-acknowledgement')->dailyAt('09:20')->withoutOverlapping();
                 // LIQ-3 · RN-LIQ-02 · Aviso del plazo de pago de las liquidaciones.

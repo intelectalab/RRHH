@@ -1728,6 +1728,19 @@
       "opciones": null
     },
     {
+      "codigo": "prestamos.adelanto_aprobacion_automatica",
+      "modulo": "advances",
+      "nombre": "Aprobar solos los adelantos dentro del tope",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "PRE-4 · El adelanto de sueldo que el colaborador pide desde su portal dentro del tope y de la frecuencia de la política se aprueba sin revisión manual. Apagado: queda solicitado hasta que Payroll lo apruebe.",
+      "opciones": null
+    },
+    {
       "codigo": "reclutamiento.retencion_candidatos_meses",
       "modulo": "recruiting",
       "nombre": "Retención de candidatos (meses)",

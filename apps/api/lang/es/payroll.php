@@ -486,6 +486,14 @@ return [
     'advances' => [
         'exceeds_available' => 'El monto supera lo disponible para adelanto en el periodo.',
         'incident_note' => 'Adelanto del periodo :period',
+        'channel_not_allowed' => 'La política de adelantos de tu empresa no permite ese medio de pago.',
+        'frequency_exceeded' => 'Ya pediste los :count adelantos que permite la política en este periodo.',
+        'read_only' => 'Esta relación laboral es de solo lectura: no se pueden pedir adelantos.',
+        'not_wallet' => 'Este adelanto no se paga por billetera digital.',
+        'no_wallet_account' => 'La persona no tiene una billetera digital activa registrada para recibir el pago.',
+        'wallet_description' => 'Adelanto de sueldo :period',
+        'wallet_rejected' => 'La billetera rechazó el pago (:reason). El adelanto se revirtió.',
+        'reconciled' => 'Pagos por billetera conciliados: :count.',
     ],
     'simulator' => [
         'invalid_salary' => 'Indica un sueldo mensual mayor que cero con hasta dos decimales.',
