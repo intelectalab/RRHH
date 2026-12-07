@@ -7,6 +7,7 @@ use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Tabla onboarding_processes: Proceso de pre-ingreso u onboarding (ME-08, ONB-1 y ONB-4).
@@ -19,19 +20,19 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $application_id
  * @property string|null $person_id
  * @property string|null $buddy_employment_id
- * @property \Illuminate\Support\Carbon|null $reference_date
+ * @property Carbon|null $reference_date
  * @property string|null $status
  * @property int $progress_pct
- * @property \Illuminate\Support\Carbon|null $completed_at
+ * @property Carbon|null $completed_at
  * @property string|null $termination_id
  * @property string|null $legal_entity_id
  * @property array<string, mixed>|null $hire_proposal
  * @property string|null $status_reason
- * @property \Illuminate\Support\Carbon|null $started_at
- * @property \Illuminate\Support\Carbon|null $paused_at
- * @property \Illuminate\Support\Carbon|null $cancelled_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $started_at
+ * @property Carbon|null $paused_at
+ * @property Carbon|null $cancelled_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property int $lock_version
  */
 class OnboardingProcess extends Model

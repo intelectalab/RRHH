@@ -484,6 +484,13 @@
         "payroll.contractors.view",
         "payroll.contractor_invoices.view"
       ]
+    },
+    "people.onboarding": {
+      "module": "onboarding",
+      "permissions": [
+        "onboarding.processes.view",
+        "onboarding.templates.view"
+      ]
     }
   }
 }

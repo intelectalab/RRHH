@@ -7,6 +7,7 @@ use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Tabla preboarding_documents: Documento pedido en el pre-ingreso (ONB-1, ONB-2).
@@ -20,11 +21,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $status
  * @property string|null $observation
  * @property string|null $reviewed_by_user_id
- * @property \Illuminate\Support\Carbon|null $reviewed_at
- * @property \Illuminate\Support\Carbon|null $uploaded_at
+ * @property Carbon|null $reviewed_at
+ * @property Carbon|null $uploaded_at
  * @property string|null $document_id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property int $lock_version
  */
 class PreboardingDocument extends Model

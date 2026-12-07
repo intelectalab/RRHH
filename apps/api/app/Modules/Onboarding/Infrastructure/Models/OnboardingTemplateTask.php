@@ -7,6 +7,7 @@ use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Tabla onboarding_template_tasks: Tarea de una plantilla (ONB-3).
@@ -26,8 +27,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $sort_order
  * @property int $weight
  * @property bool $is_compliance
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class OnboardingTemplateTask extends Model
 {

@@ -50,6 +50,7 @@ const MENU: NavLink[] = [
   { href: '/documentos/firmas', key: 'shell.modules_signatures', group: 'people', icon: 'file', module: 'core', visible: (can) => can('documents.signature_requests.create') },
   { href: '/personas/renovaciones', key: 'shell.modules_renewals', group: 'people', icon: 'file', module: 'core', visible: (can) => can('contracts.contracts.bulk_renew') },
   { href: '/personas/teletrabajo', key: 'shell.modules_remote_work', group: 'people', icon: 'home', module: 'core', visible: (can) => can('contracts.remote_work.create') || can('contracts.remote_work.decide') },
+  { href: '/personas/onboarding', key: 'shell.modules_onboarding', group: 'people', icon: 'user', module: 'onboarding', visible: (can) => can('onboarding.processes.view') || can('onboarding.templates.view') },
   { href: '/personas/constancias', key: 'shell.modules_certificates', group: 'people', icon: 'file', module: 'core', visible: (can) => can('people.certificates.issue') },
   { href: '/personas/solicitudes', key: 'shell.modules_hr_requests', group: 'people', icon: 'inbox', module: 'core', visible: (can) => can('helpdesk.tickets.update') },
   { href: '/calendario', key: 'shell.modules_calendar', group: 'time', icon: 'calendar', module: 'base', visible: (can) => can('time.calendar.view') },

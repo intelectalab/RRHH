@@ -22,6 +22,7 @@ final class OnboardingTemplateController
     public function index(Request $request): JsonResponse
     {
         $input = $request->validate([
+            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
             'filter' => ['sometimes', 'array'],
             'filter.status' => ['sometimes', 'string', 'max:40'],
             'filter.kind' => ['sometimes', Rule::in(['onboarding', 'offboarding'])],
@@ -34,7 +35,8 @@ final class OnboardingTemplateController
         }
         $query = $this->scoped($request, 'onboarding.templates.view')
             ->when($statuses !== [], fn ($q) => $q->whereIn('status', $statuses))
-            ->when(isset($input['filter']['kind']), fn ($q) => $q->where('kind', $input['filter']['kind']));
+            ->when(isset($input['filter']['kind']), fn ($q) => $q->where('kind', $input['filter']['kind']))
+            ->when(trim((string) ($input['q'] ?? '')) !== '', fn ($q) => $q->where('name', 'ilike', '%'.trim((string) $input['q']).'%'));
         $total = (clone $query)->count();
         $perPage = (int) ($input['per_page'] ?? 50);
         $page = (int) ($input['page'] ?? 1);

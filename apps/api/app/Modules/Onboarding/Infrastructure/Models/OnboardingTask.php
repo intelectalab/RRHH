@@ -7,6 +7,7 @@ use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Tabla onboarding_tasks: Tarea de un proceso de onboarding (ONB-4).
@@ -18,9 +19,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $title
  * @property string|null $task_kind
  * @property string|null $assignee_user_id
- * @property \Illuminate\Support\Carbon|null $due_on
+ * @property Carbon|null $due_on
  * @property string|null $status
- * @property \Illuminate\Support\Carbon|null $completed_at
+ * @property Carbon|null $completed_at
  * @property string|null $completed_by_user_id
  * @property string|null $subject_type
  * @property string|null $subject_id
@@ -33,8 +34,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $offset_days
  * @property string|null $skip_reason
  * @property string|null $completion_note
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property int $lock_version
  */
 class OnboardingTask extends Model

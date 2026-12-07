@@ -44,6 +44,7 @@ final class OnboardingProcessController
     public function index(Request $request): JsonResponse
     {
         $input = $request->validate([
+            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
             'filter' => ['sometimes', 'array'],
             'filter.status' => ['sometimes', 'string', 'max:80'],
             'filter.legal_entity_id' => ['sometimes', 'uuid'],
@@ -56,7 +57,10 @@ final class OnboardingProcessController
         }
         $query = $this->scoped($request, 'onboarding.processes.view')->where('kind', 'onboarding')
             ->when($statuses !== [], fn ($q) => $q->whereIn('status', $statuses))
-            ->when(isset($input['filter']['legal_entity_id']), fn ($q) => $q->where('legal_entity_id', $input['filter']['legal_entity_id']));
+            ->when(isset($input['filter']['legal_entity_id']), fn ($q) => $q->where('legal_entity_id', $input['filter']['legal_entity_id']))
+            // La búsqueda por nombre llega a las personas ya dadas de alta (los datos del pre-ingreso van cifrados).
+            ->when(trim((string) ($input['q'] ?? '')) !== '', fn ($q) => $q->whereIn('person_id', DB::table('people')
+                ->whereRaw("concat_ws(' ', first_names, paternal_surname, maternal_surname) ilike ?", ['%'.trim((string) $input['q']).'%'])->select('id')));
         $total = (clone $query)->count();
         $perPage = (int) ($input['per_page'] ?? 50);
         $page = (int) ($input['page'] ?? 1);

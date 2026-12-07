@@ -35,7 +35,7 @@ final class OnboardingTaskInboxSource implements InboxSource
                 'due_at' => $t->due_on?->toDateString(),
                 'overdue' => $t->due_on !== null && $t->due_on->lt(today()),
                 'created_at' => $t->created_at?->toIso8601String(),
-                'href' => '/personas/onboarding/'.$t->onboarding_process_id,
+                'href' => '/personas/onboarding?id='.$t->onboarding_process_id,
             ])->values()->all();
     }
 
