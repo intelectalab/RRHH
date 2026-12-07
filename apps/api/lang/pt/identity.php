@@ -65,4 +65,5 @@ return [
         'wrong_pin' => 'O PIN não está correto.',
         'weak_pin' => 'Use de 4 a 8 dígitos, sem repetir o mesmo número nem seguir uma sequência.',
     ],
+    'former_employee_only' => 'Sua conta é de ex-colaborador: você só pode baixar seus holerites e documentos de desligamento.',
 ];

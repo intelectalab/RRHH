@@ -65,4 +65,5 @@ return [
         'wrong_pin' => 'El PIN no es correcto.',
         'weak_pin' => 'Usa de 4 a 8 dígitos, sin repetir un mismo número ni seguir una escalera.',
     ],
+    'former_employee_only' => 'Tu cuenta es de ex colaborador: solo puedes descargar tus boletas y documentos de cese.',
 ];

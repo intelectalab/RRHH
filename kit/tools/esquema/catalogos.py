@@ -289,6 +289,8 @@ PARAMS = [
  ('onboarding.dias_preingreso', 'onboarding', 'Inicio del pre-ingreso (días)', 'integer', 7, [O, E], 'Días antes del ingreso en que empieza el pre-onboarding.', None),
  ('onboarding.preingreso_vigencia_dias', 'onboarding', 'Vigencia del enlace de pre-ingreso (días)', 'integer', 30, [O], 'ONB-1 · Días que dura el enlace personal de pre-ingreso; vencido, RRHH lo reenvía.', None),
  ('onboarding.codigo_verificacion_minutos', 'onboarding', 'Vigencia del código de verificación (minutos)', 'integer', 15, [O], 'ONB-1 · Minutos que dura el código que recibe el futuro colaborador para entrar a su pre-ingreso.', None),
+ ('offboarding.acceso_ex_colaborador_dias', 'onboarding', 'Acceso del ex colaborador (días)', 'integer', 365, [O], 'OFF-4 · RN-OFF-02: días desde el cese en que el ex colaborador puede ingresar solo para descargar sus boletas y documentos de cese.', None),
+ ('offboarding.encuesta_salida_dias_antes', 'onboarding', 'Envío de la encuesta de salida (días antes)', 'integer', 3, [O, E], 'OFF-3 · RN-OFF-09: días antes del último día de labores en que se envía la encuesta de salida cuando la plantilla no fija otra anticipación.', None),
  ('desempeno.minimo_respuestas_anonimas', 'performance', 'Mínimo de respuestas de pares', 'integer', 3, [O], 'Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.', None),
  ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'integer', 7, [O], 'Días de anticipación del recordatorio.', None),
  ('compensaciones.tamano_minimo_grupo', 'compensation', 'Tamaño mínimo de grupo', 'integer', 3, [O], 'Grupo mínimo para mostrar promedios salariales en el reporte de brecha.', None),

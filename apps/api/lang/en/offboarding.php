@@ -1,0 +1,72 @@
+<?php
+
+return [
+    'surveys_sent' => 'Exit surveys sent: :count.',
+    'task_kinds' => [
+        'task' => 'Task',
+        'letter' => 'Receive and file the exit letter',
+        'settlement' => 'Pay the final settlement',
+        'asset_return' => 'Receive returned assets and PPE',
+        'access_revoke' => 'Disable access on the termination date',
+        'termination_documents' => 'Deliver the termination documents',
+        'exit_interview' => 'Hold the exit interview',
+        'survey' => 'Send the exit survey',
+        'handover' => 'Hand over duties and pending work',
+        'document_request' => 'Request documents',
+        'meeting' => 'Meeting',
+    ],
+    'requirements' => [
+        'letter_missing' => 'The exit letter (resignation, dismissal or agreement) is missing.',
+        'charge_letter_missing' => 'A dismissal needs the letter of charges.',
+        'dismissal_basis_missing' => 'A dismissal needs a disciplinary case closed with that measure or a justification recorded by HR.',
+        'successor_missing' => 'This person has a team or pending approvals: choose who takes them over.',
+        'tasks_pending' => 'Some required tasks are not completed.',
+        'settlement_unpaid' => 'The settlement has not been paid yet.',
+        'documents_undelivered' => 'The termination documents have not been delivered or signed yet.',
+    ],
+    'process' => [
+        'closed' => 'The exit process is already closed or cancelled.',
+        'not_running' => 'Tasks can only be worked while the process is in progress.',
+        'requirements_unmet' => 'You cannot move forward yet: review what is missing.',
+        'document_unknown' => 'The document does not exist or does not belong to this person.',
+        'successor_invalid' => 'The successor must be another person with an active employment.',
+        'case_unknown' => 'The disciplinary case does not exist or does not belong to this person.',
+        'template_locked' => 'The template can only be chosen before planning the process.',
+        'cancel_needs_reversal' => 'To cancel the exit, first reverse the termination in the employee record.',
+        'cancelled_task' => 'Skipped: the termination was reversed.',
+        'termination_reverted' => 'The termination was reversed before its effective date.',
+        'invalid_filter' => 'The status filter is not valid.',
+        'sensitive_forbidden' => 'You do not have permission to see or change the detailed exit reason.',
+    ],
+    'tasks' => [
+        'not_assignee' => 'This task is not assigned to you.',
+        'automatic' => 'This task completes on its own when it is done in its module.',
+        'assets_pending' => ':count assets or PPE items have not been returned.',
+        'required' => 'A required task cannot be skipped.',
+        'reason_required' => 'Give a reason to skip the task.',
+    ],
+    'templates' => [
+        'no_tasks' => 'The template needs at least one task.',
+        'invalid_task' => 'The task is not valid: check its type, assignee and day offset.',
+        'unknown_reference' => 'The referenced record does not exist.',
+        'published_tasks' => 'The tasks of a published template cannot change: create a new template.',
+    ],
+    'interview' => [
+        'interviewer_unknown' => 'The interviewer does not exist.',
+        'guide' => [
+            'main_reason' => 'What is the main reason you are leaving?',
+            'manager_relationship' => 'How was your relationship with your manager?',
+            'growth' => 'Did you have opportunities to grow and learn?',
+            'compensation' => 'How do you rate your pay and benefits?',
+            'workload' => 'How was your workload?',
+            'would_return' => 'Would you work with us again?',
+            'suggestions' => 'What would you improve?',
+        ],
+    ],
+    'turnover' => [
+        'invalid_range' => 'The start date cannot be after the end date.',
+    ],
+    'former' => [
+        'payslip' => 'Payslip :number (:period)',
+    ],
+];

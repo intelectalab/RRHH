@@ -936,8 +936,8 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `onboarding.offboardings.create` | Crear procesos de salida |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `onboarding.offboardings.start` | Iniciar procesos de salida |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `onboarding.offboardings.update` | Editar procesos de salida |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `onboarding.offboardings.complete_task` **(+)** | Completar las tareas de salida que le asignan |  | ○ | ○ | ○ |  | ○ | ○ |  | ○ |  |  |
-| `onboarding.offboardings.exit_reason.view` **(S)** **(+)** | Ver motivo detallado, entrevista de salida y marca de recontratable |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `onboarding.offboardings.complete_task` | Completar las tareas de salida que le asignan |  | ○ | ○ | ○ |  | ○ | ○ |  | ○ |  |  |
+| `onboarding.offboardings.exit_reason.view` **(S)** | Ver motivo detallado, entrevista de salida y marca de recontratable |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 
 #### DES · Evaluación de desempeño
 

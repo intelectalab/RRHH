@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property bool $must_change_password
  * @property int $failed_attempts
  * @property CarbonInterface|null $locked_until
+ * @property CarbonInterface|null $alumni_access_until
  * @property CarbonInterface|null $last_login_at
  * @property int $lock_version
  */
@@ -61,6 +62,7 @@ class User extends Model implements AuthenticatableContract
     protected $casts = [
         'password_changed_at' => 'datetime',
         'locked_until' => 'datetime',
+        'alumni_access_until' => 'date',
         'last_login_at' => 'datetime',
         'must_change_password' => 'boolean',
         'is_service_account' => 'boolean',
@@ -95,6 +97,10 @@ class User extends Model implements AuthenticatableContract
 
     public function canSignIn(): bool
     {
+        // OFF-4 · El ex colaborador entra solo a su portal de ex colaborador mientras dure su plazo (RestrictFormerEmployees).
+        if ($this->status === self::STATUS_ALUMNI) {
+            return $this->alumni_access_until !== null && $this->alumni_access_until->toDateString() >= now()->toDateString();
+        }
         if ($this->status !== self::STATUS_ACTIVE) {
             return false;
         }

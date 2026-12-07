@@ -65,4 +65,5 @@ return [
         'wrong_pin' => 'The PIN is not correct.',
         'weak_pin' => 'Use 4 to 8 digits, not a single repeated number or a sequence.',
     ],
+    'former_employee_only' => 'Your account is a former employee account: you can only download your payslips and termination documents.',
 ];

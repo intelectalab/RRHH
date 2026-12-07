@@ -1790,6 +1790,31 @@
       "opciones": null
     },
     {
+      "codigo": "offboarding.acceso_ex_colaborador_dias",
+      "modulo": "onboarding",
+      "nombre": "Acceso del ex colaborador (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 365,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "OFF-4 · RN-OFF-02: días desde el cese en que el ex colaborador puede ingresar solo para descargar sus boletas y documentos de cese.",
+      "opciones": null
+    },
+    {
+      "codigo": "offboarding.encuesta_salida_dias_antes",
+      "modulo": "onboarding",
+      "nombre": "Envío de la encuesta de salida (días antes)",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "OFF-3 · RN-OFF-09: días antes del último día de labores en que se envía la encuesta de salida cuando la plantilla no fija otra anticipación.",
+      "opciones": null
+    },
+    {
       "codigo": "desempeno.minimo_respuestas_anonimas",
       "modulo": "performance",
       "nombre": "Mínimo de respuestas de pares",

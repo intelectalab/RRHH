@@ -1,0 +1,72 @@
+<?php
+
+return [
+    'surveys_sent' => 'Encuestas de salida enviadas: :count.',
+    'task_kinds' => [
+        'task' => 'Tarea',
+        'letter' => 'Recibir y archivar la carta de salida',
+        'settlement' => 'Pagar la liquidación de beneficios sociales',
+        'asset_return' => 'Recibir la devolución de activos y EPP',
+        'access_revoke' => 'Desactivar los accesos en la fecha de cese',
+        'termination_documents' => 'Entregar los documentos de cese',
+        'exit_interview' => 'Realizar la entrevista de salida',
+        'survey' => 'Enviar la encuesta de salida',
+        'handover' => 'Traspasar funciones y pendientes',
+        'document_request' => 'Solicitar documentos',
+        'meeting' => 'Reunión',
+    ],
+    'requirements' => [
+        'letter_missing' => 'Falta adjuntar la carta de salida (renuncia, despido o convenio).',
+        'charge_letter_missing' => 'En un despido falta la carta de imputación de cargos.',
+        'dismissal_basis_missing' => 'Un despido necesita un caso disciplinario cerrado con esa medida o una justificación registrada por RRHH.',
+        'successor_missing' => 'La persona tiene un equipo o aprobaciones pendientes: designa a quién pasan.',
+        'tasks_pending' => 'Hay tareas obligatorias sin completar.',
+        'settlement_unpaid' => 'La liquidación todavía no está pagada.',
+        'documents_undelivered' => 'Los documentos de cese aún no están entregados o firmados.',
+    ],
+    'process' => [
+        'closed' => 'El proceso de salida ya está cerrado o cancelado.',
+        'not_running' => 'Las tareas solo se trabajan con el proceso en curso.',
+        'requirements_unmet' => 'Todavía no se puede avanzar: revisa lo que falta.',
+        'document_unknown' => 'El documento no existe o no es de esta persona.',
+        'successor_invalid' => 'El sucesor debe ser otra persona con una relación laboral activa.',
+        'case_unknown' => 'El caso disciplinario no existe o no es de esta persona.',
+        'template_locked' => 'La plantilla solo se elige antes de planificar el proceso.',
+        'cancel_needs_reversal' => 'Para cancelar la salida primero se revierte el cese en la ficha del colaborador.',
+        'cancelled_task' => 'Omitida: el cese se revirtió.',
+        'termination_reverted' => 'El cese se revirtió antes de su fecha efectiva.',
+        'invalid_filter' => 'El filtro de estado no es válido.',
+        'sensitive_forbidden' => 'No tienes permiso para ver ni cambiar el motivo detallado de la salida.',
+    ],
+    'tasks' => [
+        'not_assignee' => 'Esta tarea no está asignada a ti.',
+        'automatic' => 'Esta tarea se completa sola cuando se cumple en su módulo.',
+        'assets_pending' => 'Quedan :count activos o EPP sin devolver.',
+        'required' => 'Una tarea obligatoria no se puede omitir.',
+        'reason_required' => 'Indica el motivo para omitir la tarea.',
+    ],
+    'templates' => [
+        'no_tasks' => 'La plantilla necesita al menos una tarea.',
+        'invalid_task' => 'La tarea no es válida: revisa el tipo, el responsable y el desfase en días.',
+        'unknown_reference' => 'La referencia indicada no existe.',
+        'published_tasks' => 'Las tareas de una plantilla publicada no se cambian: crea una plantilla nueva.',
+    ],
+    'interview' => [
+        'interviewer_unknown' => 'El entrevistador indicado no existe.',
+        'guide' => [
+            'main_reason' => '¿Cuál es el motivo principal de tu salida?',
+            'manager_relationship' => '¿Cómo fue la relación con tu jefe?',
+            'growth' => '¿Tuviste oportunidades de crecimiento y aprendizaje?',
+            'compensation' => '¿Cómo valoras tu remuneración y beneficios?',
+            'workload' => '¿Cómo fue tu carga de trabajo?',
+            'would_return' => '¿Volverías a trabajar con nosotros?',
+            'suggestions' => '¿Qué mejorarías?',
+        ],
+    ],
+    'turnover' => [
+        'invalid_range' => 'La fecha inicial no puede ser posterior a la final.',
+    ],
+    'former' => [
+        'payslip' => 'Boleta :number (:period)',
+    ],
+];

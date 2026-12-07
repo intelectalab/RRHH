@@ -1453,9 +1453,20 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
-| GET, POST | `/offboarding-processes` | `onboarding.offboardings.{view,create}` | 4 |
+| GET | `/offboarding-processes` | `onboarding.offboardings.view` | 4 |
 | GET, PATCH | `/offboarding-processes/{id}` | `onboarding.offboardings.{view,update}` | 4 |
 | POST | `/offboarding-processes/{id}/{start,complete,cancel}` | `onboarding.offboardings.{start,complete,cancel}` | 4 |
+| GET, POST | `/offboarding-templates` | `onboarding.templates.{view,create}` | 4 |
+| GET, PATCH | `/offboarding-templates/{id}` | `onboarding.templates.{view,update}` | 4 |
+| POST | `/offboarding-templates/{id}/{publish,retire}` | `onboarding.templates.{publish,retire}` | 4 |
+| POST | `/offboarding-processes/{id}/tasks/{task_id}/complete` | `onboarding.offboardings.complete_task` | 4 |
+| POST | `/offboarding-processes/{id}/tasks/{task_id}/skip` | `onboarding.offboardings.update` | 4 |
+| GET | `/offboarding-processes/{id}/exit-interview` | `onboarding.offboardings.exit_reason.view` | 4 |
+| PUT | `/offboarding-processes/{id}/exit-interview` | `onboarding.offboardings.exit_reason.view` | 4 |
+| GET | `/offboarding-turnover-reasons` | `onboarding.offboardings.view` | 4 |
+| GET | `/me/offboarding-tasks` | `onboarding.offboardings.complete_task` | 4 |
+| GET | `/me/former-employee-documents` | sesión | 4 |
+| GET | `/me/former-employee-documents/{id}/file` | sesión | 4 |
 
 **DES · Desempeño**
 

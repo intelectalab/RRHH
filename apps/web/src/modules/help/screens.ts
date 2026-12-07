@@ -53,6 +53,8 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/tiempo/proyectos', key: 'time.projects' },
   { route: '/tiempo/hojas-tiempo', key: 'time.timesheets' },
   { route: '/personas/onboarding', key: 'people.onboarding' },
+  { route: '/personas/salidas', key: 'people.offboarding' },
+  { route: '/personas/salidas/plantillas', key: 'people.offboarding_templates' },
   { route: '/tiempo/resumen-periodo', key: 'time.period_summary' },
   { route: '/tiempo/turnos', key: 'time.shifts' },
   { route: '/tiempo/horarios', key: 'time.schedules' },

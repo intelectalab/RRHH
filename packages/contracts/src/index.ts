@@ -10657,6 +10657,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/former-employee-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OFF-4 · Portal del ex colaborador: sus boletas publicadas y sus documentos de cese mientras dure el acceso (offboarding.acceso_ex_colaborador_dias); access_until indica hasta cuándo */
+        get: operations["getMeFormerEmployeeDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/former-employee-documents/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OFF-4 · Descargar una boleta o documento de cese propio dentro del plazo de acceso */
+        get: operations["getMeFormerEmployeeDocumentsIdFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/home": {
         parameters: {
             query?: never;
@@ -10753,6 +10787,23 @@ export interface paths {
         put?: never;
         /** Confirmar la aplicación autenticadora con un código; devuelve los códigos de respaldo una sola vez */
         post: operations["postMeMfaTotpConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/offboarding-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OFF-2 · Tareas de salida abiertas asignadas a quien consulta (por usuario o por su rol), con el proceso y la persona que sale */
+        get: operations["getMeOffboardingTasks"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11447,8 +11498,7 @@ export interface paths {
         /** Listar OffboardingProcess */
         get: operations["getOffboardingProcesses"];
         put?: never;
-        /** Crear OffboardingProcess */
-        post: operations["postOffboardingProcesses"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11513,6 +11563,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/offboarding-processes/{id}/exit-interview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OFF-3 · Entrevista de salida confidencial: entrevistador, fechas, motivo principal, si recomendaría la empresa, respuestas de la guía y notas (descifradas; la lectura queda en data_access_logs, RN-OFF-05) */
+        get: operations["getOffboardingProcessesIdExitInterview"];
+        /** OFF-3 · Registrar o corregir la entrevista de salida (interviewer_user_id, scheduled_at, conducted_at, main_reason_code, would_recommend 0-10, answers[{question, answer}], notes); exige también onboarding.offboardings.update. Con conducted_at completa la tarea de entrevista. Un proceso cerrado o cancelado no se edita (409) */
+        put: operations["putOffboardingProcessesIdExitInterview"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/offboarding-processes/{id}/start": {
         parameters: {
             query?: never;
@@ -11527,6 +11595,133 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postOffboardingProcessesIdStart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offboarding-processes/{id}/tasks/{task_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** OFF-2 · Completar una tarea de salida (su responsable, por usuario o por rol, o RRHH con onboarding.offboardings.update; notes opcional). La devolución de activos no se completa con activos sin devolver (422 assets_pending, RN-OFF-04); la liquidación, los documentos de cese y la desactivación de accesos se completan solos (409). Al quedar las obligatorias completas el proceso pasa a «pendiente de liquidación» si la liquidación no está pagada */
+        post: operations["postOffboardingProcessesIdTasksTaskIdComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offboarding-processes/{id}/tasks/{task_id}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** OFF-2 · Omitir una tarea opcional con motivo (reason); una obligatoria no se omite (409) */
+        post: operations["postOffboardingProcessesIdTasksTaskIdSkip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offboarding-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar OffboardingTemplate */
+        get: operations["getOffboardingTemplates"];
+        put?: never;
+        /** Crear OffboardingTemplate */
+        post: operations["postOffboardingTemplates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offboarding-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver OffboardingTemplate */
+        get: operations["getOffboardingTemplatesId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar OffboardingTemplate */
+        patch: operations["patchOffboardingTemplatesId"];
+        trace?: never;
+    };
+    "/offboarding-templates/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «publish» sobre OffboardingTemplate
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postOffboardingTemplatesIdPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offboarding-templates/{id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «retire» sobre OffboardingTemplate
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postOffboardingTemplatesIdRetire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offboarding-turnover-reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OFF-3 · Motivos de salida para la analítica de rotación (?from, ?to, ?legal_entity_id): ceses por tipo y por motivo del catálogo, voluntarios e involuntarios; con onboarding.offboardings.exit_reason.view también el motivo principal declarado en la entrevista. Solo cantidades */
+        get: operations["getOffboardingTurnoverReasons"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -27870,39 +28065,130 @@ export interface components {
             progress?: number;
             period?: string;
         };
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): reason_code, reason_name, reason_detail, is_rehire_eligible, dismissal_justification */
         OffboardingProcess: {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
-            reason: string;
+            employee_name?: string | null;
+            employee_code?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            termination_id: string;
+            /** @enum {string} */
+            termination_category: "resignation" | "dismissal" | "contract_end" | "mutual_agreement" | "retirement" | "death" | "probation_failure" | "other";
+            reason_code?: string | null;
+            reason_name?: string | null;
+            reason_detail?: string | null;
+            is_rehire_eligible?: boolean | null;
             /** Format: date */
-            last_day: string;
-            tasks: {
+            notice_date?: string | null;
+            /** Format: date */
+            last_working_day: string;
+            /** Format: date */
+            termination_date: string;
+            /** @description Identificador opaco */
+            template_id?: string | null;
+            template_name?: string | null;
+            /** @description Identificador opaco */
+            successor_employment_id?: string | null;
+            successor_name?: string | null;
+            /** @description Identificador opaco */
+            letter_document_id?: string | null;
+            /** @description Identificador opaco */
+            charge_letter_document_id?: string | null;
+            /** @description Identificador opaco */
+            disciplinary_case_id?: string | null;
+            dismissal_justification?: string | null;
+            progress: number;
+            tasks?: {
                 [key: string]: unknown;
-            };
-            exit_interview?: {
+            }[] | null;
+            settlement?: {
                 [key: string]: unknown;
             } | null;
+            termination_documents?: {
+                [key: string]: unknown;
+            }[] | null;
+            pending_assets?: number | null;
+            direct_reports?: number | null;
+            pending_approvals?: number | null;
+            requirements?: {
+                [key: string]: unknown;
+            }[] | null;
+            exit_interview_recorded?: boolean | null;
+            /** Format: date-time */
+            exit_survey_sent_at?: string | null;
+            /** Format: date-time */
+            access_revoked_at?: string | null;
             /** @enum {string} */
-            status: "pending" | "in_progress" | "completed" | "cancelled";
+            status: "not_started" | "in_progress" | "pending_settlement" | "completed" | "cancelled";
+            allowed_actions?: string[] | null;
+            /** Format: date-time */
+            completed_at?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         OffboardingProcessInput: {
+            is_rehire_eligible?: boolean | null;
             /** @description Identificador opaco */
-            employment_id?: string;
-            reason?: string;
-            /** Format: date */
-            last_day?: string;
+            template_id?: string | null;
+            /** @description Identificador opaco */
+            successor_employment_id?: string | null;
+            /** @description Identificador opaco */
+            letter_document_id?: string | null;
+            /** @description Identificador opaco */
+            charge_letter_document_id?: string | null;
+            /** @description Identificador opaco */
+            disciplinary_case_id?: string | null;
+            dismissal_justification?: string | null;
+        };
+        OffboardingTemplate: {
+            /** @description Identificador opaco */
+            id: string;
+            name: string;
+            /** @enum {string|null} */
+            termination_category?: "resignation" | "dismissal" | "contract_end" | "mutual_agreement" | "retirement" | "death" | "probation_failure" | "other" | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            /** @description Identificador opaco */
+            org_unit_id?: string | null;
+            /** @description Identificador opaco */
+            job_profile_id?: string | null;
+            is_default: boolean;
+            tasks: {
+                [key: string]: unknown;
+            }[];
+            /** @enum {string} */
+            status: "draft" | "active" | "inactive";
+            allowed_actions?: string[] | null;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        OffboardingTemplateInput: {
+            name?: string;
+            /** @enum {string|null} */
+            termination_category?: "resignation" | "dismissal" | "contract_end" | "mutual_agreement" | "retirement" | "death" | "probation_failure" | "other" | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            /** @description Identificador opaco */
+            org_unit_id?: string | null;
+            /** @description Identificador opaco */
+            job_profile_id?: string | null;
+            is_default?: boolean;
             tasks?: {
                 [key: string]: unknown;
-            };
-            exit_interview?: {
-                [key: string]: unknown;
-            } | null;
+            }[];
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): salary */
         Offer: {
@@ -57682,6 +57968,55 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getMeFormerEmployeeDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getMeFormerEmployeeDocumentsIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/png": string;
+                    "image/jpeg": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getMeHome: {
         parameters: {
             query?: {
@@ -57857,6 +58192,28 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMeOffboardingTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     postMePassword: {
@@ -59271,41 +59628,6 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
-    postOffboardingProcesses: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OffboardingProcessInput"];
-            };
-        };
-        responses: {
-            /** @description Creado */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["OffboardingProcess"];
-                    };
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["Unprocessable"];
-            429: components["responses"]["TooManyRequests"];
-        };
-    };
     getOffboardingProcessesId: {
         parameters: {
             query?: {
@@ -59447,6 +59769,64 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getOffboardingProcessesIdExitInterview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putOffboardingProcessesIdExitInterview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postOffboardingProcessesIdStart: {
         parameters: {
             query?: never;
@@ -59480,6 +59860,321 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postOffboardingProcessesIdTasksTaskIdComplete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postOffboardingProcessesIdTasksTaskIdSkip: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getOffboardingTemplates: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OffboardingTemplate"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postOffboardingTemplates: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OffboardingTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OffboardingTemplate"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getOffboardingTemplatesId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OffboardingTemplate"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchOffboardingTemplatesId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versión del registro (ETag) para control de concurrencia. */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OffboardingTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OffboardingTemplate"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postOffboardingTemplatesIdPublish: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OffboardingTemplate"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postOffboardingTemplatesIdRetire: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OffboardingTemplate"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getOffboardingTurnoverReasons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
         };
     };

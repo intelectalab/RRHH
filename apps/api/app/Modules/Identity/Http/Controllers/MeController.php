@@ -58,6 +58,8 @@ final class MeController
                 'timezone' => $user->timezone ?? $tenant?->timezone,
                 'must_change_password' => $user->must_change_password,
                 'mfa_step' => $mfaStep,
+                // OFF-4 · Ex colaborador: solo su portal de boletas y documentos de cese hasta esta fecha.
+                'former_employee_until' => $user->status === User::STATUS_ALUMNI ? $user->alumni_access_until?->toDateString() : null,
             ],
             'tenant' => $tenant === null ? null : [
                 'id' => $tenant->id,

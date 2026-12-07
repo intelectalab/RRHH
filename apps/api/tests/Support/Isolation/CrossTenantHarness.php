@@ -44,6 +44,7 @@ use App\Modules\Notifications\Infrastructure\Models\Notification;
 use App\Modules\Notifications\Infrastructure\Models\NotificationDelivery;
 use App\Modules\Notifications\Infrastructure\Models\PushDevice;
 use App\Modules\Onboarding\Infrastructure\Models\PreboardingSubmission;
+use App\Modules\Offboarding\Infrastructure\Models\OffboardingProcess;
 use App\Modules\Organization\Infrastructure\Models\DirectoryEmployment;
 use App\Modules\Organization\Infrastructure\Models\EmploymentCostDistribution;
 use App\Modules\Organization\Infrastructure\Models\HeadcountBudget;
@@ -112,6 +113,8 @@ final class CrossTenantHarness
         '/search' => User::class,
         // TSH-4 · El costeo se arma con las hojas de tiempo: se siembra una hoja de A y B no debe ver nada.
         'ProjectCost' => Timesheet::class,
+        // OFF-4 · El portal del ex colaborador busca el documento solo entre los propios: el de A no aparece para B.
+        '/me/former-employee-documents/{id}/file' => OffboardingProcess::class,
         // Listados propios o de registro (sin esquema de recurso): se siembran avisos y entregas de A.
         '/notifications' => Notification::class,
         '/trash/{id}/restore' => User::class,

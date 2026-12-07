@@ -93,6 +93,8 @@ return [
     'pantalla-onboarding' => ['kind' => 'screen', 'module' => 'onboarding', 'roles' => [], 'screens' => ['people.onboarding']],
     'pantalla-proyectos' => ['kind' => 'screen', 'module' => 'timesheets', 'roles' => [], 'screens' => ['time.projects']],
     'pantalla-hojas-tiempo' => ['kind' => 'screen', 'module' => 'timesheets', 'roles' => [], 'screens' => ['time.timesheets']],
+    'pantalla-salidas' => ['kind' => 'screen', 'module' => 'onboarding', 'roles' => [], 'screens' => ['people.offboarding']],
+    'pantalla-plantillas-salida' => ['kind' => 'screen', 'module' => 'onboarding', 'roles' => [], 'screens' => ['people.offboarding_templates']],
     'pantalla-mi-asistencia' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['portal.attendance']],
     'pantalla-portal' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['portal.home']],
     'pantalla-mis-documentos' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['portal.documents']],
