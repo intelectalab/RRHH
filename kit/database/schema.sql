@@ -7285,6 +7285,7 @@ CREATE TABLE payroll_payment_items (
   payslip_id uuid,
   reference text,
   rejection_reason text,
+  contractor_invoice_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_payroll_payment_items_tenant_id UNIQUE (tenant_id, id),
@@ -7297,6 +7298,7 @@ CREATE INDEX ix_payroll_payment_items_payroll_payment_batch_id ON payroll_paymen
 CREATE INDEX ix_payroll_payment_items_employment_id ON payroll_payment_items (tenant_id, employment_id);
 CREATE INDEX ix_payroll_payment_items_person_bank_account_id ON payroll_payment_items (tenant_id, person_bank_account_id);
 CREATE INDEX ix_payroll_payment_items_payslip_id ON payroll_payment_items (tenant_id, payslip_id);
+CREATE INDEX ix_payroll_payment_items_contractor_invoice_id ON payroll_payment_items (tenant_id, contractor_invoice_id);
 ALTER TABLE payroll_payment_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE payroll_payment_items FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON payroll_payment_items USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -8732,17 +8734,28 @@ CREATE TABLE contractors (
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
   has_withholding_suspension boolean NOT NULL DEFAULT false,
   suspension_valid_until date,
+  is_tax_resident boolean NOT NULL DEFAULT true,
+  bank_code text,
+  bank_account_type text CHECK (bank_account_type IN ('savings','checking')),
+  bank_account_number_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  bank_interbank_code_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  bank_currency char(3),
+  ended_on date,
+  end_reason text,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_contractors_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_contractors_person_id FOREIGN KEY (tenant_id, person_id) REFERENCES people (tenant_id, id),
-  CONSTRAINT fk_contractors_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id)
+  CONSTRAINT fk_contractors_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_contractors_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE contractors IS 'Prestador de servicios independiente (E-18), separado de la planilla.';
+COMMENT ON TABLE contractors IS 'Prestador de servicios independiente (E-18), separado de la planilla: una persona con un vínculo de locación por empresa (RN-LOC-01), con su RUC (cifrado y con huella para buscarlo) y la cuenta donde se le paga. LOC-1: has_withholding_suspension y suspension_valid_until quedan por compatibilidad; la suspensión de retenciones vive con su vigencia en contractor_withholding_suspensions.';
+CREATE UNIQUE INDEX uq_contractors_legal_entity_id_tax_id_hash ON contractors (tenant_id, legal_entity_id, tax_id_hash) WHERE deleted_at IS NULL;
 CREATE INDEX ix_contractors_person_id ON contractors (tenant_id, person_id);
-CREATE INDEX ix_contractors_legal_entity_id ON contractors (tenant_id, legal_entity_id);
+CREATE INDEX ix_contractors_created_by_user_id ON contractors (tenant_id, created_by_user_id);
 ALTER TABLE contractors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contractors FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON contractors USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -8753,6 +8766,7 @@ CREATE TABLE contractor_engagements (
   tenant_id uuid NOT NULL REFERENCES tenants (id),
   contractor_id uuid NOT NULL,
   title text NOT NULL,
+  description text,
   starts_on date NOT NULL,
   ends_on date,
   fee_amount numeric(14,2),  -- SENSIBLE
@@ -8762,6 +8776,13 @@ CREATE TABLE contractor_engagements (
   cost_center_id uuid,
   document_id uuid,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','ended','cancelled')),
+  responsible_user_id uuid,
+  is_exclusive boolean NOT NULL DEFAULT false,
+  has_fixed_schedule boolean NOT NULL DEFAULT false,
+  renewal_of_engagement_id uuid,
+  end_reason text,
+  activated_at timestamptz,
+  ended_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -8770,49 +8791,100 @@ CREATE TABLE contractor_engagements (
   CONSTRAINT fk_contractor_engagements_contractor_id FOREIGN KEY (tenant_id, contractor_id) REFERENCES contractors (tenant_id, id),
   CONSTRAINT fk_contractor_engagements_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
   CONSTRAINT fk_contractor_engagements_cost_center_id FOREIGN KEY (tenant_id, cost_center_id) REFERENCES cost_centers (tenant_id, id),
-  CONSTRAINT fk_contractor_engagements_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_contractor_engagements_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_contractor_engagements_responsible_user_id FOREIGN KEY (tenant_id, responsible_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_contractor_engagements_renewal_of_engagement_id FOREIGN KEY (tenant_id, renewal_of_engagement_id) REFERENCES contractor_engagements (tenant_id, id)
 );
-COMMENT ON TABLE contractor_engagements IS 'Encargo o contrato de locación de servicios.';
+COMMENT ON TABLE contractor_engagements IS 'Encargo o contrato de locación de servicios. LOC-1: lo económico (honorario, fechas) solo se edita en borrador; activo se renueva con un contrato nuevo enlazado (renewal_of_engagement_id) y se termina cerrando ends_on (regla 2). responsible_user_id da la conformidad de los recibos (LOC-2); is_exclusive y has_fixed_schedule alimentan los indicios de laboralidad (RN-LOC-05).';
 CREATE INDEX ix_contractor_engagements_contractor_id ON contractor_engagements (tenant_id, contractor_id);
 CREATE INDEX ix_contractor_engagements_org_unit_id ON contractor_engagements (tenant_id, org_unit_id);
 CREATE INDEX ix_contractor_engagements_cost_center_id ON contractor_engagements (tenant_id, cost_center_id);
 CREATE INDEX ix_contractor_engagements_document_id ON contractor_engagements (tenant_id, document_id);
+CREATE INDEX ix_contractor_engagements_responsible_user_id ON contractor_engagements (tenant_id, responsible_user_id);
+CREATE INDEX ix_contractor_engagements_renewal_of_engagement_id ON contractor_engagements (tenant_id, renewal_of_engagement_id);
 ALTER TABLE contractor_engagements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contractor_engagements FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON contractor_engagements USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_contractor_engagements_touch BEFORE UPDATE ON contractor_engagements FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
+CREATE TABLE contractor_withholding_suspensions (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  contractor_id uuid NOT NULL,
+  fiscal_year integer NOT NULL,
+  reference text NOT NULL,
+  document_id uuid,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','revoked')),
+  revoked_reason text,
+  revoked_at timestamptz,
+  registered_by_user_id uuid,
+  valid_from date NOT NULL,
+  valid_to date,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_contractor_withholding_suspensions_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT ck_contractor_withholding_suspensions_vigencia CHECK (valid_to IS NULL OR valid_to >= valid_from),
+  CONSTRAINT ex_contractor_withholding_suspensions_vigencia EXCLUDE USING gist (tenant_id WITH =, contractor_id WITH =, daterange(valid_from, valid_to, '[]') WITH &&) WHERE (status = 'active') DEFERRABLE INITIALLY IMMEDIATE,
+  CONSTRAINT fk_contractor_withholding_suspensions_contractor_id FOREIGN KEY (tenant_id, contractor_id) REFERENCES contractors (tenant_id, id),
+  CONSTRAINT fk_contractor_withholding_suspensions_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_contractor_withholding_suspensions_registered_by_user_id FOREIGN KEY (tenant_id, registered_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE contractor_withholding_suspensions IS 'LOC-3 · Constancia de suspensión de retenciones de cuarta categoría del prestador para un ejercicio, con su vigencia (sin solapes por prestador) y el documento del legajo. Revocarla cierra su efecto con motivo; nada se borra.';
+CREATE INDEX ix_contractor_withholding_suspensions_document_id ON contractor_withholding_suspensions (tenant_id, document_id);
+CREATE INDEX ix_contractor_withholding_suspensions_registered_by_user_id ON contractor_withholding_suspensions (tenant_id, registered_by_user_id);
+ALTER TABLE contractor_withholding_suspensions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE contractor_withholding_suspensions FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON contractor_withholding_suspensions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_contractor_withholding_suspensions_touch BEFORE UPDATE ON contractor_withholding_suspensions FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
 CREATE TABLE contractor_invoices (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
+  contractor_id uuid NOT NULL,
   contractor_engagement_id uuid NOT NULL,
   invoice_series text,
   invoice_number text NOT NULL,
   issued_on date NOT NULL,
   period_code text,
+  service_from date,
+  service_to date,
+  description text,
   gross_amount numeric(14,2) NOT NULL,
   withholding_amount numeric(14,2) NOT NULL DEFAULT 0,
   net_amount numeric(14,2) NOT NULL,
   currency char(3) NOT NULL,
   file_id uuid,
+  withholding_rate numeric(7,4),
+  withholding_detail jsonb,
   status text NOT NULL DEFAULT 'received' CHECK (status IN ('received','approved','rejected','paid','voided')),
   approved_by_user_id uuid,
+  approved_at timestamptz,
+  rejection_reason text,
+  void_reason text,
   payroll_payment_item_id uuid,
   paid_on date,
+  payment_reference text,
+  registered_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_contractor_invoices_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_contractor_invoices_r1 UNIQUE NULLS NOT DISTINCT (tenant_id, contractor_id, invoice_series, invoice_number),
+  CONSTRAINT fk_contractor_invoices_contractor_id FOREIGN KEY (tenant_id, contractor_id) REFERENCES contractors (tenant_id, id),
   CONSTRAINT fk_contractor_invoices_contractor_engagement_id FOREIGN KEY (tenant_id, contractor_engagement_id) REFERENCES contractor_engagements (tenant_id, id),
   CONSTRAINT fk_contractor_invoices_file_id FOREIGN KEY (tenant_id, file_id) REFERENCES stored_files (tenant_id, id),
   CONSTRAINT fk_contractor_invoices_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_contractor_invoices_payroll_payment_item_id FOREIGN KEY (tenant_id, payroll_payment_item_id) REFERENCES payroll_payment_items (tenant_id, id)
+  CONSTRAINT fk_contractor_invoices_payroll_payment_item_id FOREIGN KEY (tenant_id, payroll_payment_item_id) REFERENCES payroll_payment_items (tenant_id, id),
+  CONSTRAINT fk_contractor_invoices_registered_by_user_id FOREIGN KEY (tenant_id, registered_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE contractor_invoices IS 'Recibos por honorarios del locador, con retención y pago.';
+COMMENT ON TABLE contractor_invoices IS 'Recibos por honorarios del locador, con retención y pago. LOC-2: serie y número únicos por prestador (RN-LOC-04); la conformidad la da el responsable del servicio o el flujo publicado (WFL-2). LOC-3: la retención se calcula con los parámetros y la suspensión vigentes a la fecha de pago y su traza queda en withholding_detail.';
+CREATE INDEX ix_contractor_invoices_contractor_id ON contractor_invoices (tenant_id, contractor_id);
 CREATE INDEX ix_contractor_invoices_contractor_engagement_id ON contractor_invoices (tenant_id, contractor_engagement_id);
 CREATE INDEX ix_contractor_invoices_file_id ON contractor_invoices (tenant_id, file_id);
 CREATE INDEX ix_contractor_invoices_approved_by_user_id ON contractor_invoices (tenant_id, approved_by_user_id);
 CREATE INDEX ix_contractor_invoices_payroll_payment_item_id ON contractor_invoices (tenant_id, payroll_payment_item_id);
+CREATE INDEX ix_contractor_invoices_registered_by_user_id ON contractor_invoices (tenant_id, registered_by_user_id);
 ALTER TABLE contractor_invoices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contractor_invoices FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON contractor_invoices USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -15623,6 +15695,7 @@ ALTER TABLE biometric_enrollments ADD CONSTRAINT fk_biometric_enrollments_consen
 ALTER TABLE vacation_policies ADD CONSTRAINT fk_vacation_policies_labor_regime_code FOREIGN KEY (labor_regime_code) REFERENCES labor_regimes (code);
 ALTER TABLE overtime_records ADD CONSTRAINT fk_overtime_records_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id);
 ALTER TABLE payroll_payment_items ADD CONSTRAINT fk_payroll_payment_items_payslip_id FOREIGN KEY (tenant_id, payslip_id) REFERENCES payslips (tenant_id, id);
+ALTER TABLE payroll_payment_items ADD CONSTRAINT fk_payroll_payment_items_contractor_invoice_id FOREIGN KEY (tenant_id, contractor_invoice_id) REFERENCES contractor_invoices (tenant_id, id);
 ALTER TABLE statutory_filing_files ADD CONSTRAINT fk_statutory_filing_files_statutory_file_layout_id FOREIGN KEY (statutory_file_layout_id) REFERENCES statutory_file_layouts (id);
 ALTER TABLE accounting_exports ADD CONSTRAINT fk_accounting_exports_integration_id FOREIGN KEY (tenant_id, integration_id) REFERENCES integrations (tenant_id, id);
 ALTER TABLE settlements ADD CONSTRAINT fk_settlements_termination_id FOREIGN KEY (tenant_id, termination_id) REFERENCES terminations (tenant_id, id);
@@ -19805,6 +19878,11 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('nomina.incidencia_monto_visto_bueno', 'payroll', 'Monto de incidencia que requiere visto bueno', 'PER-2 · RN-PER-10: una incidencia manual cuyo monto supera este valor necesita el visto bueno de alguien con payroll.incidents.approve antes de entrar al cálculo. 0: sin visto bueno. Política de la organización, no valor legal.', 'decimal', '0'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0}'::jsonb),
   ('nomina.doble_aprobacion_cierre', 'payroll', 'Doble aprobación de cierre', 'Quien procesa no puede aprobar ni cerrar.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('nomina.doble_control_conceptos', 'payroll', 'Doble control de conceptos', 'CPT-2 · RN-CPT-07 · Quien edita un concepto no puede publicarlo: lo publica otra persona con permiso de publicar.', 'boolean', 'true'::jsonb, ARRAY['organization'], NULL),
+  ('locadores.indicio_continuidad_meses', 'contractors', 'Continuidad que cuenta como indicio de laboralidad (meses)', 'LOC-4 · RN-LOC-05: meses seguidos de servicio con la misma empresa desde los que la continuidad cuenta como indicio. La decisión es humana.', 'integer', '12'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('locadores.indicio_exclusividad', 'contractors', 'Contar la exclusividad como indicio', 'LOC-4 · RN-LOC-05: el contrato de servicios marcado como exclusivo cuenta como indicio de relación laboral.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('locadores.indicio_horario_fijo', 'contractors', 'Contar el horario fijo como indicio', 'LOC-4 · RN-LOC-05: el contrato de servicios con horario fijo cuenta como indicio de relación laboral.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('locadores.indicio_pagos_mensuales_seguidos', 'contractors', 'Pagos mensuales seguidos que cuentan como indicio', 'LOC-4 · RN-LOC-05: recibos pagados en meses consecutivos por montos similares (remuneración encubierta); 0 = no se evalúa.', 'integer', '6'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('locadores.indicios_para_alertar', 'contractors', 'Indicios para alertar', 'LOC-4 · RN-LOC-05: cantidad de indicios desde la que el reporte alerta a RRHH con su explicación.', 'integer', '2'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('prestamos.adelanto_tope_pct_devengado', 'advances', 'Tope de adelanto sobre lo devengado (%)', 'Porcentaje máximo de lo ya devengado que puede adelantarse (E-09).', 'decimal', '50'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('prestamos.adelantos_por_periodo', 'advances', 'Adelantos por periodo', 'Número máximo de adelantos por periodo de planilla.', 'integer', '2'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('reclutamiento.retencion_candidatos_meses', 'recruiting', 'Retención de candidatos (meses)', 'Meses que se conservan los datos de candidatos no contratados, según el consentimiento.', 'integer', '24'::jsonb, ARRAY['organization'], NULL),
@@ -20207,6 +20285,8 @@ INSERT INTO statutory_file_layouts (country_code, filing_kind, structure_code, n
   ('PE', 'plame', '18', 'Ingresos, tributos y descuentos', '0601{yyyy}{mm}{ruc}.{ext}', 'rem', '2023-07', '|', 'ISO-8859-1', 'CRLF', false, true, '[{"n": 1, "name": "tipo_documento", "type": "text", "max_len": 2, "required": true, "table": 3, "source": "document.type_code"}, {"n": 2, "name": "numero_documento", "type": "text", "max_len": 15, "required": true, "source": "document.number"}, {"n": 3, "name": "codigo_concepto", "type": "text", "max_len": 4, "required": true, "table": 22, "source": "concept.statutory_code"}, {"n": 4, "name": "monto_devengado", "type": "number", "max_len": 10, "required": true, "source": "line.accrued", "decimals": 2}, {"n": 5, "name": "monto_pagado", "type": "number", "max_len": 10, "required": true, "source": "line.paid", "decimals": 2}]'::jsonb, 'R.S. 223-2017/SUNAT (estructura 26, V); estructuras 14, 15 y 18 por orden de campos V2 y longitudes por confirmar (docs/18 §3.1)', false, '2023-07-01'),
   ('PE', 'plame', '15', 'Días subsidiados y otros no laborados', '0601{yyyy}{mm}{ruc}.{ext}', 'snl', '2023-07', '|', 'ISO-8859-1', 'CRLF', false, true, '[{"n": 1, "name": "tipo_documento", "type": "text", "max_len": 2, "required": true, "table": 3, "source": "document.type_code"}, {"n": 2, "name": "numero_documento", "type": "text", "max_len": 15, "required": true, "source": "document.number"}, {"n": 3, "name": "tipo_suspension", "type": "text", "max_len": 2, "required": true, "table": 21, "source": "absence.statutory_suspension_code"}, {"n": 4, "name": "numero_dias", "type": "number", "max_len": 2, "required": true, "source": "absence.days", "decimals": 0}]'::jsonb, 'R.S. 223-2017/SUNAT (estructura 26, V); estructuras 14, 15 y 18 por orden de campos V2 y longitudes por confirmar (docs/18 §3.1)', false, '2023-07-01'),
   ('PE', 'plame', '26', 'Otras condiciones del trabajador', '0601{yyyy}{mm}{ruc}.{ext}', 'toc', '2023-07', '|', 'ISO-8859-1', 'CRLF', false, true, '[{"n": 1, "name": "tipo_documento", "type": "text", "max_len": 2, "required": true, "table": 3, "source": "document.type_code"}, {"n": 2, "name": "numero_documento", "type": "text", "max_len": 15, "required": true, "source": "document.number"}, {"n": 3, "name": "asegura_tu_pension", "type": "text", "max_len": 1, "required": true, "source": "profile.asegura_pension", "values": ["0", "1"]}, {"n": 4, "name": "mas_vida", "type": "text", "max_len": 1, "required": true, "source": "profile.essalud_vida", "values": ["0", "1"]}, {"n": 5, "name": "fondo_artista", "type": "text", "max_len": 1, "required": false, "source": "profile.artist_fund"}, {"n": 6, "name": "domiciliado", "type": "text", "max_len": 1, "required": true, "source": "profile.is_tax_resident", "values": ["1", "2"]}]'::jsonb, 'R.S. 223-2017/SUNAT (estructura 26, V); estructuras 14, 15 y 18 por orden de campos V2 y longitudes por confirmar (docs/18 §3.1)', false, '2023-07-01'),
+  ('PE', 'plame', '24', 'Prestadores de servicios con rentas de cuarta categoría', '0601{yyyy}{mm}{ruc}.{ext}', 'ps4', '2023-07', '|', 'ISO-8859-1', 'CRLF', false, true, '[{"n": 1, "name": "tipo_documento", "type": "text", "max_len": 2, "required": true, "table": 3, "source": "document.type_code"}, {"n": 2, "name": "numero_documento", "type": "text", "max_len": 15, "required": true, "source": "document.number"}, {"n": 3, "name": "apellido_paterno", "type": "text", "max_len": 40, "required": true, "source": "person.paternal_surname"}, {"n": 4, "name": "apellido_materno", "type": "text", "max_len": 40, "required": false, "source": "person.maternal_surname"}, {"n": 5, "name": "nombres", "type": "text", "max_len": 40, "required": true, "source": "person.first_names"}, {"n": 6, "name": "domiciliado", "type": "text", "max_len": 1, "required": true, "source": "contractor.is_tax_resident", "values": ["1", "2"]}, {"n": 7, "name": "convenio_doble_tributacion", "type": "text", "max_len": 1, "required": false, "table": 25, "source": "contractor.tax_treaty_code"}]'::jsonb, 'SUNAT, PDT PLAME: importación de prestadores de servicios (.ps4); estructura y longitudes por confirmar (LOC-4)', false, '2023-07-01'),
+  ('PE', 'plame', '25', 'Comprobantes de prestadores de servicios (cuarta categoría)', '0601{yyyy}{mm}{ruc}.{ext}', '4ta', '2023-07', '|', 'ISO-8859-1', 'CRLF', false, true, '[{"n": 1, "name": "tipo_documento", "type": "text", "max_len": 2, "required": true, "table": 3, "source": "document.type_code"}, {"n": 2, "name": "numero_documento", "type": "text", "max_len": 15, "required": true, "source": "document.number"}, {"n": 3, "name": "tipo_comprobante", "type": "text", "max_len": 1, "required": true, "source": "invoice.kind_code", "values": ["R", "N", "D", "O"]}, {"n": 4, "name": "serie", "type": "text", "max_len": 4, "required": false, "source": "invoice.series"}, {"n": 5, "name": "numero", "type": "text", "max_len": 8, "required": true, "source": "invoice.number"}, {"n": 6, "name": "monto_total", "type": "number", "max_len": 15, "required": true, "source": "invoice.gross", "decimals": 2}, {"n": 7, "name": "fecha_emision", "type": "date", "max_len": 10, "required": true, "source": "invoice.issued_on"}, {"n": 8, "name": "fecha_pago", "type": "date", "max_len": 10, "required": true, "source": "invoice.paid_on"}, {"n": 9, "name": "indicador_retencion", "type": "text", "max_len": 1, "required": true, "source": "invoice.withheld", "values": ["0", "1"]}]'::jsonb, 'SUNAT, PDT PLAME: importación de comprobantes de cuarta categoría (.4ta); estructura y longitudes por confirmar (LOC-4)', false, '2023-07-01'),
   ('PE', 't_registro', '4', 'Datos personales', 'RP_{ruc}.{ext}', 'ide', '2020-06', '|', 'ISO-8859-1', 'CRLF', false, true, '[{"n": 1, "name": "tipo_documento", "type": "text", "max_len": 2, "required": true, "table": 3, "source": "document.type_code"}, {"n": 2, "name": "numero_documento", "type": "text", "max_len": 15, "required": true, "source": "document.number"}, {"n": 3, "name": "pais_emisor", "type": "text", "max_len": 3, "required": true, "table": 26, "source": "document.issuing_country"}, {"n": 4, "name": "fecha_nacimiento", "type": "date", "max_len": 10, "required": true, "source": "person.birth_date"}, {"n": 5, "name": "apellido_paterno", "type": "text", "max_len": 40, "required": true, "source": "person.paternal_surname"}, {"n": 6, "name": "apellido_materno", "type": "text", "max_len": 40, "required": false, "source": "person.maternal_surname"}, {"n": 7, "name": "nombres", "type": "text", "max_len": 40, "required": true, "source": "person.first_names"}, {"n": 8, "name": "sexo", "type": "text", "max_len": 1, "required": true, "source": "person.sex_code"}, {"n": 9, "name": "nacionalidad", "type": "text", "max_len": 4, "required": true, "table": 4, "source": "person.nationality_code"}]'::jsonb, 'SUNAT, Ejemplos de carga masiva al T-Registro (06/2020): orden de campos V; prefijo, extensiones, tipos y longitudes por confirmar (docs/18 §3.3)', false, '2020-06-01'),
   ('PE', 't_registro', '5', 'Datos del trabajador', 'RP_{ruc}.{ext}', 'tra', '2020-06', '|', 'ISO-8859-1', 'CRLF', false, true, '[{"n": 1, "name": "tipo_documento", "type": "text", "max_len": 2, "required": true, "table": 3, "source": "document.type_code"}, {"n": 2, "name": "numero_documento", "type": "text", "max_len": 15, "required": true, "source": "document.number"}, {"n": 3, "name": "pais_emisor", "type": "text", "max_len": 3, "required": true, "table": 26, "source": "document.issuing_country"}, {"n": 4, "name": "regimen_laboral", "type": "text", "max_len": 2, "required": true, "table": 33, "source": "profile.labor_regime_sunat_code"}, {"n": 5, "name": "situacion_educativa", "type": "text", "max_len": 2, "required": true, "table": 9, "source": "profile.education_status_code"}, {"n": 6, "name": "ocupacion", "type": "text", "max_len": 6, "required": true, "table": 30, "source": "profile.occupation_code"}, {"n": 7, "name": "discapacidad", "type": "text", "max_len": 1, "required": true, "source": "profile.has_disability", "values": ["0", "1"]}, {"n": 8, "name": "cuspp", "type": "text", "max_len": 12, "required": false, "source": "pension.cuspp"}, {"n": 9, "name": "sctr_pension", "type": "text", "max_len": 1, "required": true, "source": "profile.sctr_pension", "values": ["0", "1", "2"]}, {"n": 10, "name": "tipo_contrato", "type": "text", "max_len": 2, "required": true, "table": 12, "source": "profile.contract_type_sunat_code"}, {"n": 11, "name": "regimen_alternativo", "type": "text", "max_len": 1, "required": true, "source": "profile.alternative_working_regime", "values": ["0", "1"]}, {"n": 12, "name": "jornada_maxima", "type": "text", "max_len": 1, "required": true, "source": "profile.subject_to_max_working_time", "values": ["0", "1"]}, {"n": 13, "name": "horario_nocturno", "type": "text", "max_len": 1, "required": true, "source": "profile.subject_to_night_shift", "values": ["0", "1"]}, {"n": 14, "name": "sindicalizado", "type": "text", "max_len": 1, "required": true, "source": "profile.is_unionized", "values": ["0", "1"]}, {"n": 15, "name": "periodicidad", "type": "text", "max_len": 1, "required": true, "table": 13, "source": "profile.pay_periodicity_code"}, {"n": 16, "name": "remuneracion_basica_inicial", "type": "number", "max_len": 10, "required": true, "source": "profile.initial_basic_remuneration", "decimals": 2}, {"n": 17, "name": "situacion", "type": "text", "max_len": 2, "required": true, "table": 15, "source": "profile.worker_situation_code"}, {"n": 18, "name": "quinta_exonerada", "type": "text", "max_len": 1, "required": true, "source": "profile.fifth_category_exempt", "values": ["0", "1"]}, {"n": 19, "name": "situacion_especial", "type": "text", "max_len": 1, "required": true, "table": 35, "source": "profile.special_situation_code"}, {"n": 20, "name": "tipo_pago", "type": "text", "max_len": 1, "required": true, "table": 16, "source": "profile.payment_type_code"}, {"n": 21, "name": "categoria_ocupacional", "type": "text", "max_len": 2, "required": false, "table": 24, "source": "profile.occupational_category_code"}, {"n": 22, "name": "convenio_doble_tributacion", "type": "text", "max_len": 1, "required": true, "table": 25, "source": "profile.tax_treaty_code"}, {"n": 23, "name": "ruc_cas", "type": "text", "max_len": 11, "required": false, "source": "profile.cas_tax_id"}]'::jsonb, 'SUNAT, Ejemplos de carga masiva al T-Registro (06/2020): orden de campos V; prefijo, extensiones, tipos y longitudes por confirmar (docs/18 §3.3)', false, '2020-06-01'),
   ('PE', 't_registro', '11', 'Periodos', 'RP_{ruc}.{ext}', 'per', '2020-06', '|', 'ISO-8859-1', 'CRLF', false, true, '[{"n": 1, "name": "tipo_documento", "type": "text", "max_len": 2, "required": true, "table": 3, "source": "document.type_code"}, {"n": 2, "name": "numero_documento", "type": "text", "max_len": 15, "required": true, "source": "document.number"}, {"n": 3, "name": "pais_emisor", "type": "text", "max_len": 3, "required": true, "table": 26, "source": "document.issuing_country"}, {"n": 4, "name": "categoria", "type": "text", "max_len": 1, "required": true, "source": "period.category_code"}, {"n": 5, "name": "tipo_registro", "type": "text", "max_len": 1, "required": true, "source": "period.record_type_code"}, {"n": 6, "name": "fecha_inicio", "type": "date", "max_len": 10, "required": true, "source": "period.starts_on"}, {"n": 7, "name": "fecha_fin", "type": "date", "max_len": 10, "required": false, "source": "period.ends_on"}, {"n": 8, "name": "indicador", "type": "text", "max_len": 2, "required": false, "source": "period.indicator_code"}, {"n": 9, "name": "eps", "type": "text", "max_len": 2, "required": false, "table": 14, "source": "period.eps_code"}]'::jsonb, 'SUNAT, Ejemplos de carga masiva al T-Registro (06/2020): orden de campos V; prefijo, extensiones, tipos y longitudes por confirmar (docs/18 §3.3)', false, '2020-06-01'),

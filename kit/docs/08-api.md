@@ -1323,6 +1323,25 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/contractor-invoices` | `payroll.contractor_invoices.{view,create}` | 3 |
 | GET, PATCH | `/contractor-invoices/{id}` | `payroll.contractor_invoices.{view,update}` | 3 |
 | POST | `/contractor-invoices/{id}/{approve,reject,mark-paid}` | `payroll.contractor_invoices.{approve,reject,mark_paid}` | 3 |
+| POST | `/contractors/{id}/engagements` | `payroll.contractors.create` | 3 |
+| PATCH | `/contractor-engagements/{id}` | `payroll.contractors.update` | 3 |
+| POST | `/contractor-engagements/{id}/activate` | `payroll.contractors.update` | 3 |
+| POST | `/contractor-engagements/{id}/end` | `payroll.contractors.end` | 3 |
+| POST | `/contractor-engagements/{id}/cancel` | `payroll.contractors.update` | 3 |
+| POST | `/contractor-engagements/{id}/renew` | `payroll.contractors.create` | 3 |
+| POST | `/contractors/{id}/withholding-suspensions` | `payroll.contractors.update` | 3 |
+| POST | `/contractor-withholding-suspensions/{id}/revoke` | `payroll.contractors.update` | 3 |
+| POST | `/contractor-invoices/{id}/void` | `payroll.contractor_invoices.update` | 3 |
+| GET | `/contractor-invoices/{id}/file` | `payroll.contractor_invoices.view` | 3 |
+| GET | `/contractor-payment-batches` | `payroll.contractor_invoices.view` | 3 |
+| POST | `/contractor-payment-batches` | `payroll.contractor_invoices.mark_paid` | 3 |
+| GET | `/contractor-payment-batches/{id}` | `payroll.contractor_invoices.view` | 3 |
+| POST | `/contractor-payment-batches/{id}/generate` | `payroll.contractor_invoices.mark_paid` | 3 |
+| GET | `/contractor-payment-batches/{id}/file` | `payroll.contractor_invoices.mark_paid` | 3 |
+| POST | `/contractor-payment-batches/{id}/confirm` | `payroll.contractor_invoices.mark_paid` | 3 |
+| POST | `/contractor-payment-batches/{id}/cancel` | `payroll.contractor_invoices.mark_paid` | 3 |
+| GET | `/contractor-reports/fourth-category` | `payroll.contractor_invoices.view` | 3 |
+| GET | `/contractor-labor-indicators` | `payroll.contractors.view` | 3 |
 
 ### Fase 4 · Talento
 

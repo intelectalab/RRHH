@@ -47,6 +47,7 @@ return [
     'ContractAddendum' => ['salary_change' => ['people.employments.salary.view', 'salary']],
     'ComplianceLedgerEntry' => ['payload' => ['compliance.ledger.view', 'other']],
     'Contractor' => ['fee' => ['payroll.contractors.fees.view', 'salary']],
+    'ContractorEngagement' => ['fee' => ['payroll.contractors.fees.view', 'salary']],
     'ContractorInvoice' => [
         'gross' => ['payroll.contractors.fees.view', 'salary'],
         'withholding' => ['payroll.contractors.fees.view', 'salary'],

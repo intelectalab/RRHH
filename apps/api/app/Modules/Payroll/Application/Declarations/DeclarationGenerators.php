@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payroll\Application\Declarations;
 
+use App\Modules\Payroll\Application\Contractors\ContractorReports;
 use App\Modules\Payroll\Application\PayrollConcepts;
 use App\Modules\Payroll\Domain\Declarations\FileSerializer;
 use Brick\Math\BigDecimal;
@@ -29,6 +30,7 @@ final class DeclarationGenerators
     public function __construct(
         private readonly DeclarationSources $sources,
         private readonly PayrollConcepts $concepts,
+        private readonly ContractorReports $contractors,
     ) {}
 
     /**
@@ -53,6 +55,12 @@ final class DeclarationGenerators
             'afpnet' => $this->afpnetRows($f, $from, $to, $out),
             default => $this->tregistroRows($f, $to, $out),
         };
+        if ($f['kind'] === 'plame') {
+            // LOC-4 · Prestadores de servicios con recibos pagados en el mes (.ps4 y .4ta), aparte de la planilla.
+            foreach ($this->contractors->plameRows($f['legal_entity_id'], $from, $to) as $structure => $set) {
+                $rows[$structure] = $set;
+            }
+        }
         foreach ($layouts as $layout) {
             $structure = (string) $layout->structure_code;
             $set = $rows[$structure] ?? [];

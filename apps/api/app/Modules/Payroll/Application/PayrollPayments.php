@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payroll\Application;
 
+use App\Modules\Payroll\Application\Contractors\ContractorPayments;
 use App\Modules\Payroll\Application\Declarations\BankFileTemplates;
 use App\Modules\Payroll\Domain\PaymentBatchStateMachine;
 use App\Modules\Payroll\Infrastructure\Models\PayrollGroup;
@@ -30,6 +31,8 @@ use Illuminate\Support\Facades\DB;
  *   como archivo confidencial y su descarga queda registrada.
  * - Confirmar el lote registra la referencia del banco y los abonos rechazados; con todos los lotes confirmados el
  *   periodo se marca pagado (acción mark-paid del periodo).
+ * - LOC-3 · Los lotes de tipo «contractor» (sin periodo) pagan recibos por honorarios con el mismo archivo bancario:
+ *   sus abonos van a la cuenta del prestador y, al confirmar, los recibos pagados quedan pagados (ContractorPayments).
  */
 final class PayrollPayments
 {
@@ -43,6 +46,7 @@ final class PayrollPayments
         private readonly AuditLogger $audit,
         GenericCsvBankFile $generic,
         private readonly BankFileTemplates $templates,
+        private readonly ContractorPayments $contractors,
     ) {
         $this->formats = [$generic->code() => $generic];
     }
@@ -144,8 +148,8 @@ final class PayrollPayments
                 [['field' => 'format', 'rule' => 'in', 'message' => (string) trans('payroll.payments.unknown_format')]]);
         }
         $entity = DB::table('legal_entities')->where('id', $b->legal_entity_id)->first(['tax_id', 'legal_name']);
-        $items = [];
-        $rows = DB::table('payroll_payment_items AS i')->join('employments AS e', 'e.id', '=', 'i.employment_id')->join('people AS pp', 'pp.id', '=', 'e.person_id')
+        $items = $b->kind === 'contractor' ? $this->contractors->bankItems($batchId) : [];
+        $rows = $b->kind === 'contractor' ? collect() : DB::table('payroll_payment_items AS i')->join('employments AS e', 'e.id', '=', 'i.employment_id')->join('people AS pp', 'pp.id', '=', 'e.person_id')
             ->where('i.payroll_payment_batch_id', $batchId)->orderBy('pp.paternal_surname')->orderBy('i.id')
             ->get(['i.id', 'i.employment_id', 'i.amount', 'i.currency', 'e.employee_code', 'pp.first_names', 'pp.paternal_surname', 'pp.maternal_surname']);
         foreach ($rows as $r) {
@@ -197,7 +201,9 @@ final class PayrollPayments
     /**
      * Registra la respuesta del banco: referencia, fecha y los abonos rechazados (por relación laboral, con motivo).
      *
-     * @param  list<array{employment_id: string, reason: string}>  $rejected
+     * En un lote de locadores (LOC-3) los rechazados se indican por recibo (contractor_invoice_id).
+     *
+     * @param  list<array{employment_id?: string, contractor_invoice_id?: string, reason: string}>  $rejected
      * @return array<string, mixed>
      */
     public function confirm(string $batchId, ?string $userId, string $reference, ?string $paymentDate, array $rejected): array
@@ -207,22 +213,26 @@ final class PayrollPayments
             return $this->show($batchId, true); // Regla 9: repetir la confirmación con la misma referencia no duplica el efecto.
         }
         $next = $this->machine->getNextState((string) $b->status, 'confirm');
+        $key = $b->kind === 'contractor' ? 'contractor_invoice_id' : 'employment_id';
         $reasons = [];
         foreach ($rejected as $r) {
-            $reasons[$r['employment_id']] = $r['reason'];
+            $reasons[(string) ($r[$key] ?? '')] = $r['reason'];
         }
-        $known = DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batchId)->pluck('employment_id')->map(fn ($v) => (string) $v)->all();
+        $known = DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batchId)->pluck($key)->map(fn ($v) => (string) $v)->all();
         if (array_diff(array_keys($reasons), $known) !== []) {
             throw new AyniException('validation_failed', 422, (string) trans('payroll.payments.unknown_item'),
                 [['field' => 'rejected', 'rule' => 'exists', 'message' => (string) trans('payroll.payments.unknown_item')]]);
         }
 
-        return DB::transaction(function () use ($b, $batchId, $next, $reference, $paymentDate, $reasons, $userId): array {
-            DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batchId)->whereNotIn('employment_id', array_keys($reasons))
+        return DB::transaction(function () use ($b, $batchId, $next, $reference, $paymentDate, $reasons, $userId, $key): array {
+            DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batchId)->whereNotIn($key, array_keys($reasons))
                 ->update(['status' => 'paid', 'updated_at' => now()]);
-            foreach ($reasons as $employment => $reason) {
-                DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batchId)->where('employment_id', $employment)
+            foreach ($reasons as $subject => $reason) {
+                DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batchId)->where($key, $subject)
                     ->update(['status' => 'rejected', 'rejection_reason' => $reason, 'updated_at' => now()]);
+            }
+            if ($b->kind === 'contractor') {
+                $this->contractors->settleBatch($batchId, substr((string) ($paymentDate ?? $b->payment_date ?? now()->toDateString()), 0, 10), $reference);
             }
             DB::table('payroll_payment_batches')->where('id', $batchId)->update([
                 'status' => $next, 'external_reference' => $reference, 'payment_date' => $paymentDate ?? $b->payment_date,
@@ -277,7 +287,9 @@ final class PayrollPayments
         if ($amounts) {
             $out['total'] = ['amount' => (string) $b->total_amount, 'currency' => (string) $b->currency];
         }
-        if ($withItems) {
+        if ($withItems && $b->kind === 'contractor') {
+            $out['items'] = $this->contractors->batchItems($batchId, $amounts);
+        } elseif ($withItems) {
             $rows = DB::table('payroll_payment_items AS i')->join('employments AS e', 'e.id', '=', 'i.employment_id')->join('people AS pp', 'pp.id', '=', 'e.person_id')
                 ->where('i.payroll_payment_batch_id', $batchId)->orderBy('pp.paternal_surname')->orderBy('i.id')
                 ->get(['i.id', 'i.employment_id', 'i.amount', 'i.currency', 'i.status', 'i.rejection_reason', 'e.employee_code', 'pp.first_names', 'pp.paternal_surname', 'pp.maternal_surname']);

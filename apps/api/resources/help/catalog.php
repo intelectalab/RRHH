@@ -71,6 +71,7 @@ return [
     'pantalla-obligaciones-planilla' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.obligations']],
     'pantalla-contabilidad-planilla' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.accounting']],
     'pantalla-prestamos-adelantos' => ['kind' => 'screen', 'module' => 'advances', 'roles' => [], 'screens' => ['payroll.loans']],
+    'pantalla-locadores' => ['kind' => 'screen', 'module' => 'contractors', 'roles' => [], 'screens' => ['payroll.contractors']],
     'pantalla-declaraciones' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.declarations']],
     'pantalla-bitacora-declaraciones' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.declaration_log']],
     'pantalla-registro-laboral' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.registry_profiles']],

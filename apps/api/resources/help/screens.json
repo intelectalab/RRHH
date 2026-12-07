@@ -438,6 +438,13 @@
       "permissions": [
         "payroll.loans.view"
       ]
+    },
+    "payroll.contractors": {
+      "module": "contractors",
+      "permissions": [
+        "payroll.contractors.view",
+        "payroll.contractor_invoices.view"
+      ]
     }
   }
 }

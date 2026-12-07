@@ -3964,6 +3964,91 @@ export interface paths {
         patch: operations["patchContractTypesId"];
         trace?: never;
     };
+    "/contractor-engagements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** LOC-1 · Editar el contrato de servicios: en borrador todo; activo solo responsable, indicios, descripción y documento (409 si se toca lo pactado) */
+        patch: operations["patchContractorEngagementsId"];
+        trace?: never;
+    };
+    "/contractor-engagements/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-1 · Activar el contrato de servicios (exige honorario pactado); desde ahí recibe recibos */
+        post: operations["postContractorEngagementsIdActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-engagements/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-1 · Anular un contrato de servicios en borrador (reason) */
+        post: operations["postContractorEngagementsIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-engagements/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-1 · Terminar el contrato de servicios (ended_on, reason): cierra su vigencia; sin renovación no recibe recibos de periodos posteriores (RN-LOC-06) */
+        post: operations["postContractorEngagementsIdEnd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-engagements/{id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-1 · Renovar: crea un contrato activo enlazado (starts_on, ends_on, fee…) y termina el anterior el día previo (regla 2) */
+        post: operations["postContractorEngagementsIdRenew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contractor-invoices": {
         parameters: {
             query?: never;
@@ -4020,6 +4105,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/contractor-invoices/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** LOC-2 · Archivo del recibo por honorarios (PDF, XML o imagen); 409 si no tiene */
+        get: operations["getContractorInvoicesIdFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contractor-invoices/{id}/mark-paid": {
         parameters: {
             query?: never;
@@ -4054,6 +4156,177 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postContractorInvoicesIdReject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-invoices/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-2 · Anular un recibo sin pagar (reason); 409 si está en un lote de pago vigente */
+        post: operations["postContractorInvoicesIdVoid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-labor-indicators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** LOC-4 · RN-LOC-05 · Indicios de relación laboral por prestador activo según las reglas de la organización, con alerta y explicación (la decisión es humana) */
+        get: operations["getContractorLaborIndicators"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-payment-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** LOC-3 · Lotes de pago de recibos por honorarios (mismos lotes que la planilla, tipo contractor) */
+        get: operations["getContractorPaymentBatches"];
+        put?: never;
+        /** LOC-3 · Armar lotes de pago con los recibos con conformidad (legal_entity_id, payment_date, invoice_ids opcional): retención a la fecha de pago, un lote por banco y moneda; 422 si alguno no tiene conformidad (RN-LOC-03), 409 si no hay qué pagar */
+        post: operations["postContractorPaymentBatches"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-payment-batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** LOC-3 · Lote de pago de recibos con sus abonos */
+        get: operations["getContractorPaymentBatchesId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-payment-batches/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-3 · Cancelar el lote (reason): sus recibos vuelven a estar disponibles */
+        post: operations["postContractorPaymentBatchesIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-payment-batches/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-3 · Confirmar el lote con la referencia del banco y los abonos rechazados por recibo (contractor_invoice_id, reason): los pagados quedan pagados */
+        post: operations["postContractorPaymentBatchesIdConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-payment-batches/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** LOC-3 · Descargar el archivo bancario del lote; 409 si no se generó */
+        get: operations["getContractorPaymentBatchesIdFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-payment-batches/{id}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-3 · Generar el archivo bancario del lote (format: genérico o plantilla del banco) */
+        post: operations["postContractorPaymentBatchesIdGenerate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-reports/fourth-category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** LOC-4 · Cuarta categoría del mes: recibos pagados con su retención, totales y archivos de la PLAME para prestadores (.ps4 y .4ta) con su cuadre contra los recibos pagados */
+        get: operations["getContractorReportsFourthCategory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractor-withholding-suspensions/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-3 · Revocar la constancia de suspensión con motivo: desde ahí se retiene */
+        post: operations["postContractorWithholdingSuspensionsIdRevoke"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4110,6 +4383,40 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postContractorsIdEnd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractors/{id}/engagements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-1 · Contrato de servicios en borrador del prestador (title, description, starts_on, ends_on, fee, fee_basis, responsible_user_id, is_exclusive, has_fixed_schedule, org_unit_id, cost_center_id, document_id) */
+        post: operations["postContractorsIdEngagements"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contractors/{id}/withholding-suspensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LOC-3 · Registrar la constancia de suspensión de retenciones de cuarta categoría (fiscal_year, reference, valid_from, valid_to, document_id); sin solapes (409) */
+        post: operations["postContractorsIdWithholdingSuspensions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -24196,17 +24503,40 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
-            person_id: string;
+            person_id?: string | null;
+            person_name?: string | null;
             /** @description Identificador opaco */
             legal_entity_id: string;
-            service: string;
-            /** Format: date */
-            starts_on: string;
-            /** Format: date */
-            ends_on?: string | null;
-            fee?: components["schemas"]["Money"];
+            legal_entity_name?: string | null;
+            business_name?: string | null;
+            tax_id?: string | null;
+            tax_id_masked?: string | null;
+            service_description?: string | null;
+            is_tax_resident: boolean;
+            bank_code?: string | null;
+            bank_account_type?: string | null;
+            bank_account_number?: string | null;
+            bank_interbank_code?: string | null;
+            bank_account_masked?: string | null;
+            bank_currency?: string | null;
             /** @enum {string} */
-            status: "active" | "ended";
+            status: "active" | "inactive";
+            /** Format: date */
+            ended_on?: string | null;
+            end_reason?: string | null;
+            fee?: components["schemas"]["Money"];
+            active_engagement?: {
+                [key: string]: unknown;
+            } | null;
+            has_active_suspension: boolean;
+            engagements?: {
+                [key: string]: unknown;
+            }[] | null;
+            suspensions?: {
+                [key: string]: unknown;
+            }[] | null;
+            employment_ids?: string[] | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -24214,15 +24544,37 @@ export interface components {
         };
         ContractorInput: {
             /** @description Identificador opaco */
-            person_id?: string;
+            person_id?: string | null;
             /** @description Identificador opaco */
             legal_entity_id?: string;
-            service?: string;
+            business_name?: string | null;
+            tax_id?: string | null;
+            tax_id_masked?: string | null;
+            service_description?: string | null;
+            is_tax_resident?: boolean;
+            bank_code?: string | null;
+            bank_account_type?: string | null;
+            bank_account_number?: string | null;
+            bank_interbank_code?: string | null;
+            bank_account_masked?: string | null;
+            bank_currency?: string | null;
             /** Format: date */
-            starts_on?: string;
-            /** Format: date */
-            ends_on?: string | null;
+            ended_on?: string | null;
+            end_reason?: string | null;
             fee?: components["schemas"]["Money"];
+            active_engagement?: {
+                [key: string]: unknown;
+            } | null;
+            has_active_suspension?: boolean;
+            engagements?: {
+                [key: string]: unknown;
+            }[] | null;
+            suspensions?: {
+                [key: string]: unknown;
+            }[] | null;
+            employment_ids?: string[] | null;
+            /** @description LOC-1 · Persona nueva del prestador (first_names, paternal_surname, maternal_surname) si no se indica person_id */
+            person?: Record<string, never>;
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): gross, withholding, net */
         ContractorInvoice: {
@@ -24230,14 +24582,54 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             contractor_id: string;
+            /** @description Identificador opaco */
+            contractor_engagement_id: string;
+            contractor_name?: string | null;
+            engagement_title?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            responsible_user_id?: string | null;
+            invoice_series?: string | null;
+            invoice_number: string;
             number: string;
             /** Format: date */
             issued_on: string;
+            period_code?: string | null;
+            /** Format: date */
+            service_from?: string | null;
+            /** Format: date */
+            service_to?: string | null;
+            description?: string | null;
             gross?: components["schemas"]["Money"];
             withholding?: components["schemas"]["Money"];
             net?: components["schemas"]["Money"];
+            withholding_rate?: string | null;
+            withholding_applies: boolean;
+            withholding_reason?: string | null;
+            pending_validation: boolean;
+            withholding_detail?: {
+                [key: string]: unknown;
+            } | null;
+            has_file: boolean;
             /** @enum {string} */
-            status: "received" | "approved" | "rejected" | "paid";
+            status: "received" | "approved" | "rejected" | "paid" | "voided";
+            /** @description Identificador opaco */
+            approved_by_user_id?: string | null;
+            /** Format: date-time */
+            approved_at?: string | null;
+            rejection_reason?: string | null;
+            void_reason?: string | null;
+            /** Format: date */
+            paid_on?: string | null;
+            payment_reference?: string | null;
+            /** @description Identificador opaco */
+            payment_batch_id?: string | null;
+            managed_by_flow: boolean;
+            approval?: {
+                [key: string]: unknown;
+            } | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -24246,12 +24638,48 @@ export interface components {
         ContractorInvoiceInput: {
             /** @description Identificador opaco */
             contractor_id?: string;
+            /** @description Identificador opaco */
+            contractor_engagement_id?: string;
+            contractor_name?: string | null;
+            engagement_title?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            responsible_user_id?: string | null;
+            invoice_series?: string | null;
+            invoice_number?: string;
             number?: string;
             /** Format: date */
             issued_on?: string;
+            period_code?: string | null;
+            /** Format: date */
+            service_from?: string | null;
+            /** Format: date */
+            service_to?: string | null;
+            description?: string | null;
             gross?: components["schemas"]["Money"];
             withholding?: components["schemas"]["Money"];
             net?: components["schemas"]["Money"];
+            withholding_rate?: string | null;
+            withholding_applies?: boolean;
+            withholding_reason?: string | null;
+            withholding_detail?: {
+                [key: string]: unknown;
+            } | null;
+            has_file?: boolean;
+            /** @description Identificador opaco */
+            approved_by_user_id?: string | null;
+            rejection_reason?: string | null;
+            void_reason?: string | null;
+            /** Format: date */
+            paid_on?: string | null;
+            payment_reference?: string | null;
+            /** @description Identificador opaco */
+            payment_batch_id?: string | null;
+            /** @description LOC-2 · Archivo del recibo (PDF, XML o imagen) en base64; con file_name */
+            file_base64?: string;
+            /** @description LOC-2 · Nombre del archivo del recibo (extensión pdf, xml, png o jpg) */
+            file_name?: string;
         };
         CorrectiveAction: {
             /** @description Identificador opaco */
@@ -39550,6 +39978,183 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    patchContractorEngagementsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postContractorEngagementsIdActivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postContractorEngagementsIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postContractorEngagementsIdEnd: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postContractorEngagementsIdRenew: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getContractorInvoices: {
         parameters: {
             query?: {
@@ -39732,6 +40337,34 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getContractorInvoicesIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/png": string;
+                    "image/jpeg": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     postContractorInvoicesIdMarkPaid: {
         parameters: {
             query?: never;
@@ -39802,6 +40435,352 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postContractorInvoicesIdVoid: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getContractorLaborIndicators: {
+        parameters: {
+            query?: {
+                /** @description Empresa (uuid) */
+                legal_entity_id?: string;
+                /** @description Fecha (AAAA-MM-DD); por defecto hoy */
+                as_of?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getContractorPaymentBatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postContractorPaymentBatches: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getContractorPaymentBatchesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postContractorPaymentBatchesIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postContractorPaymentBatchesIdConfirm: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getContractorPaymentBatchesIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "text/plain": string;
+                    "application/octet-stream": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    postContractorPaymentBatchesIdGenerate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getContractorReportsFourthCategory: {
+        parameters: {
+            query: {
+                /** @description Empresa (uuid) */
+                legal_entity_id: string;
+                /** @description Mes AAAA-MM (fecha de pago de los recibos) */
+                period: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postContractorWithholdingSuspensionsIdRevoke: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getContractors: {
@@ -39984,6 +40963,78 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postContractorsIdEngagements: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postContractorsIdWithholdingSuspensions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getContracts: {

@@ -20,5 +20,7 @@ return [
         'payroll_period' => ['bulk_safe' => false],
         // TUR-6 · Intercambio de turnos entre compañeros (lo aprueba el jefe tras aceptar el compañero).
         'shift_swap' => ['bulk_safe' => true],
+        // LOC-2 · Conformidad de los recibos por honorarios cuando la organización publica un flujo para ellos.
+        'contractor_invoice' => ['bulk_safe' => true],
     ],
 ];

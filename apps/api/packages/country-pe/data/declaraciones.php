@@ -19,7 +19,7 @@
  */
 return [
     'to_validate' => true,
-    'documento_tabla3' => ['dni' => '01', 'ce' => '04', 'passport' => '07', 'ptp' => '23', 'cpp' => '26'],
+    'documento_tabla3' => ['dni' => '01', 'ce' => '04', 'ruc' => '06', 'passport' => '07', 'ptp' => '23', 'cpp' => '26'],
     'documento_afpnet' => ['dni' => '0', 'ce' => '1', 'passport' => '4'],
     'sexo_tabla' => ['male' => '1', 'female' => '2'],
     'excepcion_afpnet' => ['unpaid_leave' => 'L', 'subsidy' => 'U', 'other' => 'O'],
@@ -31,4 +31,8 @@ return [
     'regimen_tabla33' => ['pe_general' => '01', 'pe_micro' => '16', 'pe_pequena' => '17'],
     'cuspp_longitud' => '12',
     'tipo_pago_con_cuenta' => ['2' => '1'],
+    // LOC-4 · Prestadores de servicios en la PLAME (.ps4 y .4ta): tipo de comprobante de cuarta categoría y
+    // condición de domiciliado (1 domiciliado, 2 no domiciliado). Por validar (AR-11).
+    'comprobante_cuarta' => ['receipt' => 'R', 'credit_note' => 'N', 'allowance' => 'D', 'other' => 'O'],
+    'domiciliado' => ['1' => '1', '0' => '2'],
 ];

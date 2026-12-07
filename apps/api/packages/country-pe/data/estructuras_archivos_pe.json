@@ -200,6 +200,186 @@
       ]
     },
     {
+      "filing_kind": "plame",
+      "file_name_pattern": "0601{yyyy}{mm}{ruc}.{ext}",
+      "layout_version": "2023-07",
+      "field_separator": "|",
+      "encoding": "ISO-8859-1",
+      "line_ending": "CRLF",
+      "has_header": false,
+      "trailing_separator": true,
+      "valid_from": "2023-07-01",
+      "source": "SUNAT, PDT PLAME: importación de prestadores de servicios (.ps4); estructura y longitudes por confirmar (LOC-4)",
+      "structure_code": "24",
+      "name": "Prestadores de servicios con rentas de cuarta categoría",
+      "file_extension": "ps4",
+      "fields": [
+        {
+          "n": 1,
+          "name": "tipo_documento",
+          "type": "text",
+          "max_len": 2,
+          "required": true,
+          "table": 3,
+          "source": "document.type_code"
+        },
+        {
+          "n": 2,
+          "name": "numero_documento",
+          "type": "text",
+          "max_len": 15,
+          "required": true,
+          "source": "document.number"
+        },
+        {
+          "n": 3,
+          "name": "apellido_paterno",
+          "type": "text",
+          "max_len": 40,
+          "required": true,
+          "source": "person.paternal_surname"
+        },
+        {
+          "n": 4,
+          "name": "apellido_materno",
+          "type": "text",
+          "max_len": 40,
+          "required": false,
+          "source": "person.maternal_surname"
+        },
+        {
+          "n": 5,
+          "name": "nombres",
+          "type": "text",
+          "max_len": 40,
+          "required": true,
+          "source": "person.first_names"
+        },
+        {
+          "n": 6,
+          "name": "domiciliado",
+          "type": "text",
+          "max_len": 1,
+          "required": true,
+          "source": "contractor.is_tax_resident",
+          "values": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "n": 7,
+          "name": "convenio_doble_tributacion",
+          "type": "text",
+          "max_len": 1,
+          "required": false,
+          "table": 25,
+          "source": "contractor.tax_treaty_code"
+        }
+      ]
+    },
+    {
+      "filing_kind": "plame",
+      "file_name_pattern": "0601{yyyy}{mm}{ruc}.{ext}",
+      "layout_version": "2023-07",
+      "field_separator": "|",
+      "encoding": "ISO-8859-1",
+      "line_ending": "CRLF",
+      "has_header": false,
+      "trailing_separator": true,
+      "valid_from": "2023-07-01",
+      "source": "SUNAT, PDT PLAME: importación de comprobantes de cuarta categoría (.4ta); estructura y longitudes por confirmar (LOC-4)",
+      "structure_code": "25",
+      "name": "Comprobantes de prestadores de servicios (cuarta categoría)",
+      "file_extension": "4ta",
+      "fields": [
+        {
+          "n": 1,
+          "name": "tipo_documento",
+          "type": "text",
+          "max_len": 2,
+          "required": true,
+          "table": 3,
+          "source": "document.type_code"
+        },
+        {
+          "n": 2,
+          "name": "numero_documento",
+          "type": "text",
+          "max_len": 15,
+          "required": true,
+          "source": "document.number"
+        },
+        {
+          "n": 3,
+          "name": "tipo_comprobante",
+          "type": "text",
+          "max_len": 1,
+          "required": true,
+          "source": "invoice.kind_code",
+          "values": [
+            "R",
+            "N",
+            "D",
+            "O"
+          ]
+        },
+        {
+          "n": 4,
+          "name": "serie",
+          "type": "text",
+          "max_len": 4,
+          "required": false,
+          "source": "invoice.series"
+        },
+        {
+          "n": 5,
+          "name": "numero",
+          "type": "text",
+          "max_len": 8,
+          "required": true,
+          "source": "invoice.number"
+        },
+        {
+          "n": 6,
+          "name": "monto_total",
+          "type": "number",
+          "max_len": 15,
+          "required": true,
+          "source": "invoice.gross",
+          "decimals": 2
+        },
+        {
+          "n": 7,
+          "name": "fecha_emision",
+          "type": "date",
+          "max_len": 10,
+          "required": true,
+          "source": "invoice.issued_on"
+        },
+        {
+          "n": 8,
+          "name": "fecha_pago",
+          "type": "date",
+          "max_len": 10,
+          "required": true,
+          "source": "invoice.paid_on"
+        },
+        {
+          "n": 9,
+          "name": "indicador_retencion",
+          "type": "text",
+          "max_len": 1,
+          "required": true,
+          "source": "invoice.withheld",
+          "values": [
+            "0",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
       "filing_kind": "t_registro",
       "file_name_pattern": "RP_{ruc}.{ext}",
       "layout_version": "2020-06",
