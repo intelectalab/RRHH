@@ -13,6 +13,7 @@ use App\Shared\Files\Models\StoredFile;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\TimeBankBalances;
 use App\Shared\Workflow\ApprovalRequests;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -262,6 +263,17 @@ final class AbsenceRequestService
             ->first(['starts_on', 'ends_on']);
         if ($vacation !== null) {
             $issue('vacation_overlap', 409, (string) trans('absences.requests.vacation_overlap', ['from' => substr((string) $vacation->starts_on, 0, 10), 'to' => substr((string) $vacation->ends_on, 0, 10)]));
+        }
+
+        // BHO-4 · RN-BHO-03 · El descanso compensatorio no puede pedir más que el saldo disponible de la bolsa de horas
+        // (saldo menos otras compensaciones en trámite). Sin módulo de asistencia, la bolsa no se lleva y no se valida.
+        if ($type->category === 'compensatory' && app()->bound(TimeBankBalances::class)) {
+            $bank = app(TimeBankBalances::class)->compensatoryCheck($employmentId, $startsOn, $endsOn, $rule->unit === 'hours' ? (string) $values['hours'] : null, $ignoreId);
+            if ($bank !== null && $bank['required_minutes'] > $bank['available_minutes']) {
+                $issue('insufficient_time_bank', 422, (string) trans('absences.requests.insufficient_time_bank', [
+                    'required' => self::hm($bank['required_minutes']), 'available' => self::hm(max(0, $bank['available_minutes'])),
+                ]));
+            }
         }
 
         if ($rule->requires_document && $rule->document_grace_days !== null) {
@@ -1034,5 +1046,10 @@ final class AbsenceRequestService
     private static function number(string $s): string
     {
         return str_contains($s, '.') ? rtrim(rtrim($s, '0'), '.') : $s;
+    }
+
+    private static function hm(int $minutes): string
+    {
+        return sprintf('%d:%02d', intdiv($minutes, 60), $minutes % 60);
     }
 }

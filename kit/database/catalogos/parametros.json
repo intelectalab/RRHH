@@ -1437,6 +1437,54 @@
       "opciones": null
     },
     {
+      "codigo": "horas_extra.equivalencia_bolsa",
+      "modulo": "attendance",
+      "nombre": "Equivalencia de la bolsa de horas",
+      "tipo": "decimal",
+      "valor_por_defecto": 1,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "BHO-3 · RN-BHO-03: minutos de descanso que se acreditan en la bolsa por cada minuto de sobretiempo aprobado para compensación. Política de la organización (por validar con el área legal si el acuerdo fija otra equivalencia).",
+      "opciones": {
+        "min": 0.1,
+        "max": 5
+      }
+    },
+    {
+      "codigo": "hojas_tiempo.tolerancia_minutos",
+      "modulo": "timesheets",
+      "nombre": "Tolerancia entre la hoja de tiempo y la asistencia (min)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "TSH-2 · RN-TSH-01: si lo imputado en un día difiere de lo trabajado según asistencia por más de estos minutos, la hoja se advierte y no se envía sin justificación.",
+      "opciones": {
+        "min": 0,
+        "max": 600
+      }
+    },
+    {
+      "codigo": "hojas_tiempo.horas_mes_costeo",
+      "modulo": "timesheets",
+      "nombre": "Horas del mes para el costo por hora",
+      "tipo": "decimal",
+      "valor_por_defecto": 240,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "TSH-4 · RN-TSH-04: divisor del sueldo mensual vigente para obtener el costo por hora de una persona cuando el proyecto no le fija una tarifa. Estimación de la organización, por validar con planilla.",
+      "opciones": {
+        "min": 1,
+        "max": 744
+      }
+    },
+    {
       "codigo": "nomina.variacion_neto_alerta_pct",
       "modulo": "payroll",
       "nombre": "Variación de neto para alertar (%)",

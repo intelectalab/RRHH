@@ -11,6 +11,7 @@ use App\Modules\Attendance\Http\Controllers\KioskController;
 use App\Modules\Attendance\Http\Controllers\MyAttendanceController;
 use App\Modules\Attendance\Http\Controllers\OvertimeController;
 use App\Modules\Attendance\Http\Controllers\PunchDeviceController;
+use App\Modules\Attendance\Http\Controllers\TimeBankController;
 use App\Modules\Attendance\Http\Controllers\TimePunchController;
 use App\Modules\Attendance\Http\Controllers\UnmatchedPunchController;
 use Illuminate\Support\Facades\Route;
@@ -102,6 +103,12 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::get('/overtime-records', [OvertimeController::class, 'records'])->middleware('permission:time.overtime_requests.view');
     Route::post('/overtime-records/approve', [OvertimeController::class, 'approveDetected'])->middleware('permission:time.overtime_requests.approve');
     Route::post('/overtime-records/reject', [OvertimeController::class, 'rejectDetected'])->middleware('permission:time.overtime_requests.reject');
+    // BHO-3 · BHO-5 · Bolsa de horas (libro de solo inserción), saldos, la propia y el reporte de sobretiempo.
+    Route::get('/time-bank-movements', [TimeBankController::class, 'index'])->middleware('permission:time.time_bank.view');
+    Route::post('/time-bank-movements', [TimeBankController::class, 'store'])->middleware('permission:time.time_bank.create');
+    Route::get('/time-bank-balances', [TimeBankController::class, 'balances'])->middleware('permission:time.time_bank.view');
+    Route::get('/me/time-bank', [TimeBankController::class, 'mine'])->middleware('permission:time.time_bank.view');
+    Route::get('/overtime-report', [TimeBankController::class, 'report'])->middleware('permission:time.overtime_requests.view');
 
     // ASI-7 · Bandeja de marcas de reloj sin mapear.
     Route::get('/attendance-unmatched-punches', [UnmatchedPunchController::class, 'index'])->middleware('permission:time.devices.view');

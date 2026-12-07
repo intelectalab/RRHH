@@ -195,10 +195,12 @@
   status enum(pending,approved,rejected,paid,banked)=pending ; payroll_incident_id ?-> payroll_incidents
   approved_by_user_id ?-> users ; decided_at ts ; decision_reason ; explanation j
   uniq employment_id, work_date, tier, status
-@time_bank_entries imm | Libro de la bolsa de horas (E-06), de solo inserción: abonos, usos, vencimientos y ajustes.
+@time_bank_entries imm | Libro de la bolsa de horas (E-06), de solo inserción: abonos, usos, vencimientos y ajustes. Los minutos llevan signo (abono positivo; uso, pago y reverso negativos) y el saldo es la suma de los movimientos (BHO-3).
   employment_id -> employments ; entry_type enum(credit,debit,expiry,adjustment,payout,reversal)! ; minutes integer!
   effective_on date! ; expires_on ; overtime_record_id ?-> overtime_records ; absence_request_id ?-> absence_requests
+  work_date date ; tier enum(tier1,tier2,holiday,rest_day,night)
   reverses_entry_id ?-> time_bank_entries ; reason ; created_by_user_id ?-> users ; idx employment_id, effective_on
+  idx employment_id, work_date
 
 #E TSH | Hojas de tiempo por proyecto
 @projects soft lock | Proyectos a los que se imputan horas y gastos (E-13).
@@ -210,13 +212,15 @@
 @project_members | Miembros de un proyecto y su tarifa de costo.
   project_id -> projects ; employment_id -> employments ; role ; starts_on ; ends_on ; cost_rate money #S ; currency cur?
   uniq project_id, employment_id
-@timesheets lock | Hoja de tiempo por colaborador y periodo, con aprobación.
+@timesheets lock | Hoja de tiempo por colaborador y periodo, con aprobación (ME-18).
   employment_id -> employments ; period_start date! ; period_end date! ; status enum(open,submitted,approved,rejected,locked)=open
   total_hours numeric(8,2)=0 ; workflow_instance_id ?-> workflow_instances ; submitted_at ; approved_at
+  justification ; decided_by_user_id ?-> users ; decision_reason ; locked_at
   uniq employment_id, period_start
 @timesheet_entries lock | Horas registradas por día, proyecto y tarea, con su costo.
   timesheet_id -> timesheets ; project_id -> projects ; project_task_id ?-> project_tasks ; work_date date!
-  hours numeric(5,2)! ; notes ; cost_amount money #S ; currency cur?
+  hours numeric(5,2)! ; notes ; cost_amount money #S ; currency cur? ; hourly_cost money #S ; cost_source
+  idx project_id, work_date
 
 #F 3 | Nómina Perú
 

@@ -1050,6 +1050,9 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/overtime-requests/{id}/{approve,reject,cancel}` | `time.overtime_requests.{approve,reject,cancel}` | 2 |
 | GET, POST | `/time-bank-movements` | `time.time_bank.{view,create}` | 2 |
 | GET | `/overtime-records` | `time.overtime_requests.view` | 2 |
+| GET | `/time-bank-balances` | `time.time_bank.view` | 2 |
+| GET | `/me/time-bank` | `time.time_bank.view` | 2 |
+| GET | `/overtime-report` | `time.overtime_requests.view` | 2 |
 | POST | `/overtime-records/approve` | `time.overtime_requests.approve` | 2 |
 | POST | `/overtime-records/reject` | `time.overtime_requests.reject` | 2 |
 

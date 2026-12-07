@@ -109,4 +109,12 @@ return [
     'purge' => [
         'done' => 'Selfies de registro de ponto excluídas por conservação: :count.',
     ],
+    'time_bank' => [
+        'insufficient' => 'O ajuste deixa o banco de horas negativo: o saldo disponível é :available h.',
+        'zero' => 'Informe os minutos a somar ou subtrair (diferente de zero).',
+    ],
+    'report' => [
+        'group_by_invalid' => 'Agrupe por unidade, empresa ou local.',
+        'range_too_long' => 'O relatório é gerado em intervalos de até :days dias.',
+    ],
 ];

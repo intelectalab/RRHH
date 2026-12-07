@@ -27,7 +27,7 @@ final class OvertimeQualifier
 {
     public const TIER1_HOURS = 'sobretiempo_tramo1_horas';
 
-    public function __construct(private readonly LegalParameters $legal) {}
+    public function __construct(private readonly LegalParameters $legal, private readonly TimeBank $bank) {}
 
     /**
      * @param  array<string, mixed>|null  $policy  overtime_requires_approval y overtime_compensation
@@ -121,6 +121,8 @@ final class OvertimeQualifier
         if ((int) $day->overtime_tier1_minutes !== $tier1 || (int) $day->overtime_tier2_minutes !== $tier2) {
             $day->fill(['overtime_tier1_minutes' => $tier1, 'overtime_tier2_minutes' => $tier2])->save();
         }
+        // BHO-3 · Lo aprobado para compensación se acredita (o se corrige) en la bolsa de horas.
+        $this->bank->syncDay((string) $day->employment_id, $date);
     }
 
     /**

@@ -16,6 +16,7 @@ return [
         'no_working_days' => 'En esas fechas no hay días que contar (descanso semanal o feriados).',
         'no_hours' => 'El permiso no tiene horas.',
         'insufficient_notice' => 'Este tipo de ausencia se solicita con al menos :days días de anticipación.',
+        'insufficient_time_bank' => 'El descanso pedido (:required h) supera el saldo disponible de la bolsa de horas (:available h).',
         'limit_exceeded' => 'Se supera el máximo de :max por :period (ya usado: :used). Necesita una excepción de Recursos Humanos.',
         'limit_needs_reason' => 'Se supera el máximo de :max por :period (ya usado: :used). Indica el motivo de la excepción.',
         'limit_exception' => 'Excepción de Recursos Humanos: se supera el máximo de :max del periodo.',

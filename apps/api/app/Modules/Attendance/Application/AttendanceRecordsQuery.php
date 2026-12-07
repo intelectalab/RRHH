@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  * Conceptos del paquete de país: faltas (días), tardanzas (minutos), trabajo_nocturno (horas), he_tramo1 y
  * he_tramo2 (horas) y feriado_trabajado (horas, también para el descanso semanal trabajado sin descanso
  * sustitutorio, RN-BHO-07; por validar con el especialista). Solo el sobretiempo aprobado con destino «pago»
- * llega a planilla; el compensado va a la bolsa de horas (M-BHO).
+ * llega a planilla; el compensado va a la bolsa de horas (M-BHO) y vuelve a planilla solo si vence sin usarse.
  */
 final class AttendanceRecordsQuery implements AttendanceRecords
 {
@@ -99,6 +99,21 @@ final class AttendanceRecordsQuery implements AttendanceRecords
         foreach ($byConcept as $concept => $minutes) {
             $items[] = ['source' => 'overtime', 'source_type' => 'overtime:'.$concept, 'concept_code' => $concept, 'quantity' => self::hours($minutes),
                 'unit' => 'hours', 'explanation' => $concept === 'feriado_trabajado' ? 'RN-BHO-07' : 'RN-BHO-02'];
+        }
+        // BHO-5 · RN-BHO-04 · Saldo vencido de la bolsa de horas: se paga en el periodo del vencimiento con la sobretasa
+        // del tramo en que se trabajó. Nunca es el mismo minuto que se pagó arriba: aquel salió con destino «pago».
+        $expired = DB::table('time_bank_entries')->where('employment_id', $employmentId)->whereBetween('effective_on', [$from, $to])
+            ->where('entry_type', 'payout')->groupBy('tier')->selectRaw('tier, sum(minutes) as minutes')->get();
+        $byConcept = [];
+        foreach ($expired as $t) {
+            $concept = self::CONCEPTS[(string) ($t->tier ?? 'tier1')] ?? self::CONCEPTS['tier1'];
+            $byConcept[$concept] = ($byConcept[$concept] ?? 0) + abs((int) $t->minutes);
+        }
+        foreach ($byConcept as $concept => $minutes) {
+            if ($minutes > 0) {
+                $items[] = ['source' => 'overtime', 'source_type' => 'time_bank:'.$concept, 'concept_code' => $concept, 'quantity' => self::hours($minutes),
+                    'unit' => 'hours', 'explanation' => 'RN-BHO-04'];
+            }
         }
 
         return $items;

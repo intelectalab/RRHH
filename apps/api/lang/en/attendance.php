@@ -109,4 +109,12 @@ return [
     'purge' => [
         'done' => 'Clock-in selfies deleted by retention: :count.',
     ],
+    'time_bank' => [
+        'insufficient' => 'The adjustment leaves the time bank negative: the available balance is :available h.',
+        'zero' => 'Enter the minutes to add or subtract (other than zero).',
+    ],
+    'report' => [
+        'group_by_invalid' => 'Group by unit, company or site.',
+        'range_too_long' => 'The report is generated in ranges of up to :days days.',
+    ],
 ];

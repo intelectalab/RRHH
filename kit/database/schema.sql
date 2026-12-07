@@ -6315,6 +6315,8 @@ CREATE TABLE time_bank_entries (
   expires_on date,
   overtime_record_id uuid,
   absence_request_id uuid,
+  work_date date,
+  tier text CHECK (tier IN ('tier1','tier2','holiday','rest_day','night')),
   reverses_entry_id uuid,
   reason text,
   created_by_user_id uuid,
@@ -6326,12 +6328,13 @@ CREATE TABLE time_bank_entries (
   CONSTRAINT fk_time_bank_entries_reverses_entry_id FOREIGN KEY (tenant_id, reverses_entry_id) REFERENCES time_bank_entries (tenant_id, id),
   CONSTRAINT fk_time_bank_entries_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE time_bank_entries IS 'Libro de la bolsa de horas (E-06), de solo inserción: abonos, usos, vencimientos y ajustes.';
+COMMENT ON TABLE time_bank_entries IS 'Libro de la bolsa de horas (E-06), de solo inserción: abonos, usos, vencimientos y ajustes. Los minutos llevan signo (abono positivo; uso, pago y reverso negativos) y el saldo es la suma de los movimientos (BHO-3).';
 CREATE INDEX ix_time_bank_entries_overtime_record_id ON time_bank_entries (tenant_id, overtime_record_id);
 CREATE INDEX ix_time_bank_entries_absence_request_id ON time_bank_entries (tenant_id, absence_request_id);
 CREATE INDEX ix_time_bank_entries_reverses_entry_id ON time_bank_entries (tenant_id, reverses_entry_id);
 CREATE INDEX ix_time_bank_entries_created_by_user_id ON time_bank_entries (tenant_id, created_by_user_id);
 CREATE INDEX ix_time_bank_entries_employment_id_effective_on ON time_bank_entries (tenant_id, employment_id, effective_on);
+CREATE INDEX ix_time_bank_entries_employment_id_work_date ON time_bank_entries (tenant_id, employment_id, work_date);
 ALTER TABLE time_bank_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE time_bank_entries FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON time_bank_entries USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -6431,16 +6434,22 @@ CREATE TABLE timesheets (
   workflow_instance_id uuid,
   submitted_at timestamptz,
   approved_at timestamptz,
+  justification text,
+  decided_by_user_id uuid,
+  decision_reason text,
+  locked_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_timesheets_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT uq_timesheets_employment_id_period_start UNIQUE (tenant_id, employment_id, period_start),
   CONSTRAINT fk_timesheets_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
-  CONSTRAINT fk_timesheets_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id)
+  CONSTRAINT fk_timesheets_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
+  CONSTRAINT fk_timesheets_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE timesheets IS 'Hoja de tiempo por colaborador y periodo, con aprobación.';
+COMMENT ON TABLE timesheets IS 'Hoja de tiempo por colaborador y periodo, con aprobación (ME-18).';
 CREATE INDEX ix_timesheets_workflow_instance_id ON timesheets (tenant_id, workflow_instance_id);
+CREATE INDEX ix_timesheets_decided_by_user_id ON timesheets (tenant_id, decided_by_user_id);
 ALTER TABLE timesheets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE timesheets FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON timesheets USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -6457,6 +6466,8 @@ CREATE TABLE timesheet_entries (
   notes text,
   cost_amount numeric(14,2),  -- SENSIBLE
   currency char(3),
+  hourly_cost numeric(14,2),  -- SENSIBLE
+  cost_source text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -6467,8 +6478,8 @@ CREATE TABLE timesheet_entries (
 );
 COMMENT ON TABLE timesheet_entries IS 'Horas registradas por día, proyecto y tarea, con su costo.';
 CREATE INDEX ix_timesheet_entries_timesheet_id ON timesheet_entries (tenant_id, timesheet_id);
-CREATE INDEX ix_timesheet_entries_project_id ON timesheet_entries (tenant_id, project_id);
 CREATE INDEX ix_timesheet_entries_project_task_id ON timesheet_entries (tenant_id, project_task_id);
+CREATE INDEX ix_timesheet_entries_project_id_work_date ON timesheet_entries (tenant_id, project_id, work_date);
 ALTER TABLE timesheet_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE timesheet_entries FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON timesheet_entries USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -20116,6 +20127,9 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('horas_extra.requiere_autorizacion', 'attendance', 'Autorización previa', 'El sobretiempo solo se reconoce si fue autorizado.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity','site','org_unit'], NULL),
   ('horas_extra.compensacion', 'attendance', 'Compensación del sobretiempo', 'Pago, bolsa de horas o a elección.', 'select', '"pay"'::jsonb, ARRAY['organization','legal_entity'], '["pay", "time_bank", "choice"]'::jsonb),
   ('horas_extra.vencimiento_bolsa_dias', 'attendance', 'Vencimiento de la bolsa (días)', 'Días tras los que vence un abono en bolsa; vacío = según acuerdo.', 'integer', 'null'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('horas_extra.equivalencia_bolsa', 'attendance', 'Equivalencia de la bolsa de horas', 'BHO-3 · RN-BHO-03: minutos de descanso que se acreditan en la bolsa por cada minuto de sobretiempo aprobado para compensación. Política de la organización (por validar con el área legal si el acuerdo fija otra equivalencia).', 'decimal', '1'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0.1, "max": 5}'::jsonb),
+  ('hojas_tiempo.tolerancia_minutos', 'timesheets', 'Tolerancia entre la hoja de tiempo y la asistencia (min)', 'TSH-2 · RN-TSH-01: si lo imputado en un día difiere de lo trabajado según asistencia por más de estos minutos, la hoja se advierte y no se envía sin justificación.', 'integer', '30'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0, "max": 600}'::jsonb),
+  ('hojas_tiempo.horas_mes_costeo', 'timesheets', 'Horas del mes para el costo por hora', 'TSH-4 · RN-TSH-04: divisor del sueldo mensual vigente para obtener el costo por hora de una persona cuando el proyecto no le fija una tarifa. Estimación de la organización, por validar con planilla.', 'decimal', '240'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 744}'::jsonb),
   ('nomina.variacion_neto_alerta_pct', 'payroll', 'Variación de neto para alertar (%)', 'Variación frente al periodo anterior que genera una anomalía a revisar.', 'decimal', '20'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('nomina.publicar_boletas_al_cerrar', 'payroll', 'Publicar boletas al cerrar', 'Publica las boletas en el portal al cerrar el periodo.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('nomina.exigir_acuse_boleta', 'payroll', 'Exigir acuse de boleta', 'El trabajador confirma la recepción de su boleta.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),

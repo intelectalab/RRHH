@@ -109,4 +109,12 @@ return [
     'purge' => [
         'done' => 'Selfies de marcación eliminadas por conservación: :count.',
     ],
+    'time_bank' => [
+        'insufficient' => 'El ajuste deja la bolsa de horas en negativo: el saldo disponible es :available h.',
+        'zero' => 'Indica los minutos que se suman o se restan (distinto de cero).',
+    ],
+    'report' => [
+        'group_by_invalid' => 'Agrupa por unidad, empresa o sede.',
+        'range_too_long' => 'El reporte se genera en tramos de hasta :days días.',
+    ],
 ];

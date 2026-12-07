@@ -16,6 +16,7 @@ return [
         'no_working_days' => 'There are no days to count on those dates (rest days or holidays).',
         'no_hours' => 'The leave has no hours.',
         'insufficient_notice' => 'This absence type must be requested at least :days days in advance.',
+        'insufficient_time_bank' => 'The requested time off (:required h) exceeds the available balance of the time bank (:available h).',
         'limit_exceeded' => 'It exceeds the maximum of :max per :period (already used: :used). It needs an exception from Human Resources.',
         'limit_needs_reason' => 'It exceeds the maximum of :max per :period (already used: :used). Enter the reason for the exception.',
         'limit_exception' => 'Human Resources exception: it exceeds the maximum of :max for the period.',

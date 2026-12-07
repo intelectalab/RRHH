@@ -16,6 +16,7 @@ return [
         'no_working_days' => 'Nessas datas não há dias a contar (descanso semanal ou feriados).',
         'no_hours' => 'A licença não tem horas.',
         'insufficient_notice' => 'Este tipo de ausência é solicitado com pelo menos :days dias de antecedência.',
+        'insufficient_time_bank' => 'O descanso solicitado (:required h) ultrapassa o saldo disponível do banco de horas (:available h).',
         'limit_exceeded' => 'Excede o máximo de :max por :period (já usado: :used). Precisa de uma exceção de Recursos Humanos.',
         'limit_needs_reason' => 'Excede o máximo de :max por :period (já usado: :used). Informe o motivo da exceção.',
         'limit_exception' => 'Exceção de Recursos Humanos: excede o máximo de :max do período.',

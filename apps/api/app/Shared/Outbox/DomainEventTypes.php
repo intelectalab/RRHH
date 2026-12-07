@@ -142,6 +142,20 @@ final class DomainEventTypes
 
     public const OVERTIME_DECIDED = 'overtime.decided.v1';
 
+    // BHO-3 · BHO-4 · BHO-5 · Libro de la bolsa de horas.
+    public const TIME_BANK_CREDITED = 'time_bank.credited.v1';
+
+    public const TIME_BANK_USED = 'time_bank.used.v1';
+
+    public const TIME_BANK_EXPIRED = 'time_bank.expired.v1';
+
+    // TSH-2 · TSH-3 · Hojas de tiempo (ME-18).
+    public const TIMESHEET_SUBMITTED = 'timesheet.submitted.v1';
+
+    public const TIMESHEET_APPROVED = 'timesheet.approved.v1';
+
+    public const TIMESHEET_RETURNED = 'timesheet.returned.v1';
+
     // Planilla / Nómina
     public const PAYROLL_CALCULATED = 'payroll.calculated.v1';
 
@@ -608,6 +622,12 @@ final class DomainEventTypes
         self::ATTENDANCE_CORRECTION_APPROVED => ['version' => 1, 'required_fields' => ['correction_request_id', 'employment_id', 'date', 'punch_id'], 'description' => 'Regularización aprobada: marca correctiva enlazada a la original (ASI-9, RN-ASI-01)'],
         self::OVERTIME_REQUESTED => ['version' => 1, 'required_fields' => ['overtime_request_id', 'employment_id', 'date', 'minutes'], 'description' => 'Horas extra solicitadas antes o después de trabajarlas (BHO-1)'],
         self::OVERTIME_DECIDED => ['version' => 1, 'required_fields' => ['overtime_request_id', 'employment_id', 'date', 'status'], 'description' => 'Horas extra aprobadas o rechazadas por el jefe (BHO-1)'],
+        self::TIME_BANK_CREDITED => ['version' => 1, 'required_fields' => ['time_bank_entry_id', 'employment_id', 'date', 'minutes'], 'description' => 'Sobretiempo aprobado para compensación acreditado (o corregido) en la bolsa de horas (BHO-3)'],
+        self::TIME_BANK_USED => ['version' => 1, 'required_fields' => ['time_bank_entry_id', 'employment_id', 'absence_request_id', 'minutes'], 'description' => 'Descanso compensatorio descontado de la bolsa de horas (BHO-4)'],
+        self::TIME_BANK_EXPIRED => ['version' => 1, 'required_fields' => ['time_bank_entry_id', 'employment_id', 'minutes', 'tier'], 'description' => 'Saldo vencido de la bolsa enviado a planilla como horas extra por pagar (BHO-5, RN-BHO-04)'],
+        self::TIMESHEET_SUBMITTED => ['version' => 1, 'required_fields' => ['timesheet_id', 'employment_id', 'period_start'], 'description' => 'Hoja de tiempo enviada a aprobación (TSH-2)'],
+        self::TIMESHEET_APPROVED => ['version' => 1, 'required_fields' => ['timesheet_id', 'employment_id', 'period_start'], 'description' => 'Hoja de tiempo aprobada; alimenta el costeo (TSH-3)'],
+        self::TIMESHEET_RETURNED => ['version' => 1, 'required_fields' => ['timesheet_id', 'employment_id', 'period_start', 'reason'], 'description' => 'Hoja de tiempo devuelta con observaciones (TSH-3)'],
         self::PAYROLL_CALCULATED => [
             'version' => 1,
             'required_fields' => ['payroll_run_id', 'total_net', 'currency'],
