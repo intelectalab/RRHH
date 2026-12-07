@@ -64,6 +64,17 @@ final class DomainEventTypes
 
     public const OFFBOARDING_CANCELLED = 'offboarding.cancelled.v1';
 
+    // OFF-2 a OFF-5 · ME-09: proceso de salida (tareas, accesos, encuesta y cierre).
+    public const OFFBOARDING_TASK_COMPLETED = 'offboarding.task_completed.v1';
+
+    public const OFFBOARDING_ACCESS_REVOKED = 'offboarding.access_revoked.v1';
+
+    public const OFFBOARDING_COMPLETED = 'offboarding.completed.v1';
+
+    public const OFFBOARDING_EXIT_SURVEY_REQUESTED = 'offboarding.exit_survey_requested.v1';
+
+    public const OFFBOARDING_ASSETS_PENDING = 'offboarding.assets_pending.v1';
+
     // HIS-2 · HIS-4: movimientos de personal (promoción y traslado para la analítica) y su trámite.
     public const EMPLOYEE_PROMOTED = 'employee.promoted.v1';
 
@@ -511,6 +522,11 @@ final class DomainEventTypes
             'required_fields' => ['employment_id', 'termination_id'],
             'description' => 'Cese revertido antes de su fecha: la relación vuelve a «Activa» (ME-01)',
         ],
+        self::OFFBOARDING_TASK_COMPLETED => ['version' => 1, 'required_fields' => ['process_id', 'task_id', 'employment_id', 'task_kind'], 'description' => 'Tarea de salida completada por su responsable o por el sistema; recalcula el avance (ME-09)'],
+        self::OFFBOARDING_ACCESS_REVOKED => ['version' => 1, 'required_fields' => ['process_id', 'employment_id', 'outcome'], 'description' => 'Accesos internos desactivados en la fecha de cese; queda el acceso de ex colaborador (RN-OFF-02)'],
+        self::OFFBOARDING_COMPLETED => ['version' => 1, 'required_fields' => ['process_id', 'employment_id', 'termination_id'], 'description' => 'Proceso de salida cerrado con tareas, liquidación pagada y documentos entregados (RN-OFF-06)'],
+        self::OFFBOARDING_EXIT_SURVEY_REQUESTED => ['version' => 1, 'required_fields' => ['process_id', 'employment_id', 'person_id', 'send_on'], 'description' => 'Encuesta de salida por enviar con el módulo de encuestas (RN-OFF-09)'],
+        self::OFFBOARDING_ASSETS_PENDING => ['version' => 1, 'required_fields' => ['process_id', 'employment_id', 'pending_assets'], 'description' => 'Activos o EPP sin devolver al iniciar la salida: se informa a liquidación para el descuento según política y norma (RN-OFF-04)'],
         self::EMPLOYEE_PROMOTED => [
             'version' => 1,
             'required_fields' => ['employment_id', 'personnel_action_id', 'effective_on', 'updated_fields'],

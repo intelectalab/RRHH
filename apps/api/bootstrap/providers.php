@@ -13,6 +13,7 @@ use App\Modules\Helpdesk\HelpdeskServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Imports\ImportsServiceProvider;
 use App\Modules\Notifications\NotificationsServiceProvider;
+use App\Modules\Offboarding\OffboardingServiceProvider;
 use App\Modules\Organization\OrganizationServiceProvider;
 use App\Modules\Payroll\PayrollServiceProvider;
 use App\Modules\Platform\PlatformServiceProvider;
@@ -49,5 +50,6 @@ return [
     PayrollServiceProvider::class,
     SchedulingServiceProvider::class,
     TimesheetsServiceProvider::class,
+    OffboardingServiceProvider::class,
     AttendanceServiceProvider::class,
 ];

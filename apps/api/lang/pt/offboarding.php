@@ -1,0 +1,72 @@
+<?php
+
+return [
+    'surveys_sent' => 'Pesquisas de desligamento enviadas: :count.',
+    'task_kinds' => [
+        'task' => 'Tarefa',
+        'letter' => 'Receber e arquivar a carta de desligamento',
+        'settlement' => 'Pagar a rescisão',
+        'asset_return' => 'Receber a devolução de ativos e EPI',
+        'access_revoke' => 'Desativar os acessos na data de desligamento',
+        'termination_documents' => 'Entregar os documentos de desligamento',
+        'exit_interview' => 'Realizar a entrevista de desligamento',
+        'survey' => 'Enviar a pesquisa de desligamento',
+        'handover' => 'Transferir funções e pendências',
+        'document_request' => 'Solicitar documentos',
+        'meeting' => 'Reunião',
+    ],
+    'requirements' => [
+        'letter_missing' => 'Falta anexar a carta de desligamento (pedido de demissão, dispensa ou acordo).',
+        'charge_letter_missing' => 'Uma dispensa precisa da carta de imputação.',
+        'dismissal_basis_missing' => 'Uma dispensa precisa de um caso disciplinar encerrado com essa medida ou de uma justificativa registrada pelo RH.',
+        'successor_missing' => 'A pessoa tem uma equipe ou aprovações pendentes: indique quem as assume.',
+        'tasks_pending' => 'Há tarefas obrigatórias sem concluir.',
+        'settlement_unpaid' => 'A rescisão ainda não foi paga.',
+        'documents_undelivered' => 'Os documentos de desligamento ainda não foram entregues ou assinados.',
+    ],
+    'process' => [
+        'closed' => 'O processo de desligamento já está encerrado ou cancelado.',
+        'not_running' => 'As tarefas só são trabalhadas com o processo em andamento.',
+        'requirements_unmet' => 'Ainda não é possível avançar: revise o que falta.',
+        'document_unknown' => 'O documento não existe ou não é desta pessoa.',
+        'successor_invalid' => 'O sucessor deve ser outra pessoa com vínculo ativo.',
+        'case_unknown' => 'O caso disciplinar não existe ou não é desta pessoa.',
+        'template_locked' => 'O modelo só é escolhido antes de planejar o processo.',
+        'cancel_needs_reversal' => 'Para cancelar o desligamento, primeiro reverta-o na ficha do colaborador.',
+        'cancelled_task' => 'Omitida: o desligamento foi revertido.',
+        'termination_reverted' => 'O desligamento foi revertido antes da data efetiva.',
+        'invalid_filter' => 'O filtro de status não é válido.',
+        'sensitive_forbidden' => 'Você não tem permissão para ver nem alterar o motivo detalhado do desligamento.',
+    ],
+    'tasks' => [
+        'not_assignee' => 'Esta tarefa não está atribuída a você.',
+        'automatic' => 'Esta tarefa é concluída sozinha quando se cumpre no seu módulo.',
+        'assets_pending' => 'Restam :count ativos ou EPI sem devolver.',
+        'required' => 'Uma tarefa obrigatória não pode ser omitida.',
+        'reason_required' => 'Informe o motivo para omitir a tarefa.',
+    ],
+    'templates' => [
+        'no_tasks' => 'O modelo precisa de pelo menos uma tarefa.',
+        'invalid_task' => 'A tarefa não é válida: revise o tipo, o responsável e o deslocamento em dias.',
+        'unknown_reference' => 'A referência indicada não existe.',
+        'published_tasks' => 'As tarefas de um modelo publicado não mudam: crie um modelo novo.',
+    ],
+    'interview' => [
+        'interviewer_unknown' => 'O entrevistador indicado não existe.',
+        'guide' => [
+            'main_reason' => 'Qual é o principal motivo da sua saída?',
+            'manager_relationship' => 'Como foi a relação com o seu gestor?',
+            'growth' => 'Você teve oportunidades de crescimento e aprendizado?',
+            'compensation' => 'Como você avalia sua remuneração e benefícios?',
+            'workload' => 'Como foi sua carga de trabalho?',
+            'would_return' => 'Você voltaria a trabalhar conosco?',
+            'suggestions' => 'O que você melhoraria?',
+        ],
+    ],
+    'turnover' => [
+        'invalid_range' => 'A data inicial não pode ser posterior à final.',
+    ],
+    'former' => [
+        'payslip' => 'Holerite :number (:period)',
+    ],
+];

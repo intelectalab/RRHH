@@ -26036,6 +26036,57 @@ paths:
       x-phase: 3
       x-permission: authenticated
       operationId: postMeExternalIncomeDeclarations
+  /me/former-employee-documents:
+    get:
+      summary: 'OFF-4 · Portal del ex colaborador: sus boletas publicadas y sus documentos de cese mientras dure el acceso
+        (offboarding.acceso_ex_colaborador_dias); access_until indica hasta cuándo'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: authenticated
+      operationId: getMeFormerEmployeeDocuments
+  /me/former-employee-documents/{id}/file:
+    get:
+      summary: OFF-4 · Descargar una boleta o documento de cese propio dentro del plazo de acceso
+      responses:
+        '200':
+          description: Archivo
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: authenticated
+      operationId: getMeFormerEmployeeDocumentsIdFile
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
   /me/home:
     get:
       summary: 'Inicio del colaborador (ESS-1): relaciones propias y la elegida (RN-ESS-04), pendientes de la bandeja y tarjetas
@@ -26193,6 +26244,24 @@ paths:
       x-phase: 0
       x-permission: authenticated
       operationId: postMeMfaTotpConfirm
+  /me/offboarding-tasks:
+    get:
+      summary: OFF-2 · Tareas de salida abiertas asignadas a quien consulta (por usuario o por su rol), con el proceso y la
+        persona que sale
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.offboardings.complete_task
+      operationId: getMeOffboardingTasks
   /me/password:
     post:
       summary: Cambiar la propia clave (exige la actual, aplica la política y cierra las demás sesiones)
@@ -27541,39 +27610,6 @@ paths:
       x-phase: 4
       x-permission: onboarding.offboardings.view
       operationId: getOffboardingProcesses
-    post:
-      summary: Crear OffboardingProcess
-      parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/OffboardingProcessInput'
-      responses:
-        '201':
-          description: Creado
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - data
-                properties:
-                  data:
-                    $ref: '#/components/schemas/OffboardingProcess'
-        '400': *id003
-        '401': *id001
-        '403': *id002
-        '409': *id005
-        '422': *id006
-        '429': *id007
-      tags:
-      - 'OFF'
-      x-phase: 4
-      x-permission: onboarding.offboardings.create
-      operationId: postOffboardingProcesses
   /offboarding-processes/{id}:
     get:
       summary: Ver OffboardingProcess
@@ -27721,6 +27757,66 @@ paths:
       x-phase: 4
       x-permission: onboarding.offboardings.complete
       operationId: postOffboardingProcessesIdComplete
+  /offboarding-processes/{id}/exit-interview:
+    get:
+      summary: 'OFF-3 · Entrevista de salida confidencial: entrevistador, fechas, motivo principal, si recomendaría la empresa,
+        respuestas de la guía y notas (descifradas; la lectura queda en data_access_logs, RN-OFF-05)'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.offboardings.exit_reason.view
+      operationId: getOffboardingProcessesIdExitInterview
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      summary: OFF-3 · Registrar o corregir la entrevista de salida (interviewer_user_id, scheduled_at, conducted_at, main_reason_code,
+        would_recommend 0-10, answers[{question, answer}], notes); exige también onboarding.offboardings.update. Con conducted_at
+        completa la tarea de entrevista. Un proceso cerrado o cancelado no se edita (409)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.offboardings.exit_reason.view
+      operationId: putOffboardingProcessesIdExitInterview
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
   /offboarding-processes/{id}/start:
     post:
       summary: Acción «start» sobre OffboardingProcess
@@ -27760,6 +27856,327 @@ paths:
       x-phase: 4
       x-permission: onboarding.offboardings.start
       operationId: postOffboardingProcessesIdStart
+  /offboarding-processes/{id}/tasks/{task_id}/complete:
+    post:
+      summary: OFF-2 · Completar una tarea de salida (su responsable, por usuario o por rol, o RRHH con onboarding.offboardings.update;
+        notes opcional). La devolución de activos no se completa con activos sin devolver (422 assets_pending, RN-OFF-04);
+        la liquidación, los documentos de cese y la desactivación de accesos se completan solos (409). Al quedar las obligatorias
+        completas el proceso pasa a «pendiente de liquidación» si la liquidación no está pagada
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.offboardings.complete_task
+      operationId: postOffboardingProcessesIdTasksTaskIdComplete
+  /offboarding-processes/{id}/tasks/{task_id}/skip:
+    post:
+      summary: OFF-2 · Omitir una tarea opcional con motivo (reason); una obligatoria no se omite (409)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.offboardings.update
+      operationId: postOffboardingProcessesIdTasksTaskIdSkip
+  /offboarding-templates:
+    get:
+      summary: Listar OffboardingTemplate
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Sort'
+      - $ref: '#/components/parameters/Filter'
+      - $ref: '#/components/parameters/Q'
+      - $ref: '#/components/parameters/AsOf'
+      - $ref: '#/components/parameters/Fields'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OffboardingTemplate'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '429': *id007
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.templates.view
+      operationId: getOffboardingTemplates
+    post:
+      summary: Crear OffboardingTemplate
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OffboardingTemplateInput'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OffboardingTemplate'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.templates.create
+      operationId: postOffboardingTemplates
+  /offboarding-templates/{id}:
+    get:
+      summary: Ver OffboardingTemplate
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/AsOf'
+      - $ref: '#/components/parameters/Fields'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OffboardingTemplate'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.templates.view
+      operationId: getOffboardingTemplatesId
+    patch:
+      summary: Actualizar OffboardingTemplate
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OffboardingTemplateInput'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OffboardingTemplate'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.templates.update
+      operationId: patchOffboardingTemplatesId
+  /offboarding-templates/{id}/publish:
+    post:
+      summary: Acción «publish» sobre OffboardingTemplate
+      description: Transición explícita; valida la máquina de estados y deja auditoría.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OffboardingTemplate'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.templates.publish
+      operationId: postOffboardingTemplatesIdPublish
+  /offboarding-templates/{id}/retire:
+    post:
+      summary: Acción «retire» sobre OffboardingTemplate
+      description: Transición explícita; valida la máquina de estados y deja auditoría.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OffboardingTemplate'
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.templates.retire
+      operationId: postOffboardingTemplatesIdRetire
+  /offboarding-turnover-reasons:
+    get:
+      summary: 'OFF-3 · Motivos de salida para la analítica de rotación (?from, ?to, ?legal_entity_id): ceses por tipo y por
+        motivo del catálogo, voluntarios e involuntarios; con onboarding.offboardings.exit_reason.view también el motivo principal
+        declarado en la entrevista. Solo cantidades'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+        '422': *id006
+      tags:
+      - 'OFF'
+      x-phase: 4
+      x-permission: onboarding.offboardings.view
+      operationId: getOffboardingTurnoverReasons
   /offers:
     get:
       summary: Listar Offer
@@ -63952,50 +64369,246 @@ components:
       required:
       - id
       - employment_id
-      - reason
-      - last_day
-      - tasks
+      - termination_id
+      - termination_category
+      - last_working_day
+      - termination_date
+      - progress
       - status
       properties:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id664
+        employment_id:
           type: string
           description: Identificador opaco
-        reason: &id665
+        employee_name:
           type: string
-        last_day: &id666
+          nullable: true
+        employee_code:
+          type: string
+          nullable: true
+        legal_entity_id:
+          type: string
+          description: Identificador opaco
+          nullable: true
+        termination_id:
+          type: string
+          description: Identificador opaco
+        termination_category:
+          type: string
+          enum:
+          - resignation
+          - dismissal
+          - contract_end
+          - mutual_agreement
+          - retirement
+          - death
+          - probation_failure
+          - other
+        reason_code:
+          type: string
+          nullable: true
+        reason_name:
+          type: string
+          nullable: true
+        reason_detail:
+          type: string
+          nullable: true
+        is_rehire_eligible: &id664
+          type: boolean
+          nullable: true
+        notice_date:
           type: string
           format: date
-        tasks: &id667
+          nullable: true
+        last_working_day:
+          type: string
+          format: date
+        termination_date:
+          type: string
+          format: date
+        template_id: &id665
+          type: string
+          description: Identificador opaco
+          nullable: true
+        template_name:
+          type: string
+          nullable: true
+        successor_employment_id: &id666
+          type: string
+          description: Identificador opaco
+          nullable: true
+        successor_name:
+          type: string
+          nullable: true
+        letter_document_id: &id667
+          type: string
+          description: Identificador opaco
+          nullable: true
+        charge_letter_document_id: &id668
+          type: string
+          description: Identificador opaco
+          nullable: true
+        disciplinary_case_id: &id669
+          type: string
+          description: Identificador opaco
+          nullable: true
+        dismissal_justification: &id670
+          type: string
+          nullable: true
+        progress:
+          type: integer
+        tasks:
+          type: array
+          items: *id008
+          nullable: true
+        settlement:
           type: object
           additionalProperties: true
-        exit_interview: &id668
-          type: object
-          additionalProperties: true
+          nullable: true
+        termination_documents:
+          type: array
+          items: *id008
+          nullable: true
+        pending_assets:
+          type: integer
+          nullable: true
+        direct_reports:
+          type: integer
+          nullable: true
+        pending_approvals:
+          type: integer
+          nullable: true
+        requirements:
+          type: array
+          items: *id008
+          nullable: true
+        exit_interview_recorded:
+          type: boolean
+          nullable: true
+        exit_survey_sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        access_revoked_at:
+          type: string
+          format: date-time
           nullable: true
         status:
           type: string
           enum:
-          - pending
+          - not_started
           - in_progress
+          - pending_settlement
           - completed
           - cancelled
+        allowed_actions:
+          type: array
+          items: *id009
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
         created_at:
           type: string
           format: date-time
         updated_at:
           type: string
           format: date-time
+      x-sensitive-fields:
+      - reason_code
+      - reason_name
+      - reason_detail
+      - is_rehire_eligible
+      - dismissal_justification
+      description: 'Campos sensibles (requieren permiso por campo; se omiten si no se tiene): reason_code, reason_name, reason_detail,
+        is_rehire_eligible, dismissal_justification'
     OffboardingProcessInput:
       type: object
       properties:
-        employment_id: *id664
-        reason: *id665
-        last_day: *id666
-        tasks: *id667
-        exit_interview: *id668
+        is_rehire_eligible: *id664
+        template_id: *id665
+        successor_employment_id: *id666
+        letter_document_id: *id667
+        charge_letter_document_id: *id668
+        disciplinary_case_id: *id669
+        dismissal_justification: *id670
+    OffboardingTemplate:
+      type: object
+      required:
+      - id
+      - name
+      - is_default
+      - tasks
+      - status
+      properties:
+        id:
+          type: string
+          description: Identificador opaco
+        name: &id671
+          type: string
+        termination_category: &id672
+          type: string
+          enum:
+          - resignation
+          - dismissal
+          - contract_end
+          - mutual_agreement
+          - retirement
+          - death
+          - probation_failure
+          - other
+          nullable: true
+        legal_entity_id: &id673
+          type: string
+          description: Identificador opaco
+          nullable: true
+        site_id: &id674
+          type: string
+          description: Identificador opaco
+          nullable: true
+        org_unit_id: &id675
+          type: string
+          description: Identificador opaco
+          nullable: true
+        job_profile_id: &id676
+          type: string
+          description: Identificador opaco
+          nullable: true
+        is_default: &id677
+          type: boolean
+        tasks: &id678
+          type: array
+          items: *id008
+        status:
+          type: string
+          enum:
+          - draft
+          - active
+          - inactive
+        allowed_actions:
+          type: array
+          items: *id009
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    OffboardingTemplateInput:
+      type: object
+      properties:
+        name: *id671
+        termination_category: *id672
+        legal_entity_id: *id673
+        site_id: *id674
+        org_unit_id: *id675
+        job_profile_id: *id676
+        is_default: *id677
+        tasks: *id678
     Offer:
       type: object
       required:
@@ -64008,15 +64621,15 @@ components:
         id:
           type: string
           description: Identificador opaco
-        application_id: &id669
+        application_id: &id679
           type: string
           description: Identificador opaco
-        template_id: &id670
+        template_id: &id680
           type: string
           description: Identificador opaco
-        salary: &id671
+        salary: &id681
           $ref: '#/components/schemas/Money'
-        start_date: &id672
+        start_date: &id682
           type: string
           format: date
         status:
@@ -64042,10 +64655,10 @@ components:
     OfferInput:
       type: object
       properties:
-        application_id: *id669
-        template_id: *id670
-        salary: *id671
-        start_date: *id672
+        application_id: *id679
+        template_id: *id680
+        salary: *id681
+        start_date: *id682
     OnboardingProcess:
       type: object
       required:
@@ -64059,15 +64672,15 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id673
+        employment_id: &id683
           type: string
           description: Identificador opaco
-        template_id: &id674
+        template_id: &id684
           type: string
           description: Identificador opaco
-        progress: &id675
+        progress: &id685
           type: integer
-        tasks: &id676
+        tasks: &id686
           type: object
           additionalProperties: true
         status:
@@ -64086,10 +64699,10 @@ components:
     OnboardingProcessInput:
       type: object
       properties:
-        employment_id: *id673
-        template_id: *id674
-        progress: *id675
-        tasks: *id676
+        employment_id: *id683
+        template_id: *id684
+        progress: *id685
+        tasks: *id686
     OneOnOne:
       type: object
       required:
@@ -64104,25 +64717,25 @@ components:
         id:
           type: string
           description: Identificador opaco
-        manager_employment_id: &id677
+        manager_employment_id: &id687
           type: string
           description: Identificador opaco
-        employment_id: &id678
+        employment_id: &id688
           type: string
           description: Identificador opaco
-        scheduled_at: &id679
+        scheduled_at: &id689
           type: string
           format: date-time
-        agenda: &id680
+        agenda: &id690
           type: object
           additionalProperties: true
-        notes: &id681
+        notes: &id691
           type: string
           nullable: true
-        private_notes: &id682
+        private_notes: &id692
           type: string
           nullable: true
-        commitments: &id683
+        commitments: &id693
           type: object
           additionalProperties: true
         status:
@@ -64140,13 +64753,13 @@ components:
     OneOnOneInput:
       type: object
       properties:
-        manager_employment_id: *id677
-        employment_id: *id678
-        scheduled_at: *id679
-        agenda: *id680
-        notes: *id681
-        private_notes: *id682
-        commitments: *id683
+        manager_employment_id: *id687
+        employment_id: *id688
+        scheduled_at: *id689
+        agenda: *id690
+        notes: *id691
+        private_notes: *id692
+        commitments: *id693
     OrgUnit:
       type: object
       required:
@@ -64159,38 +64772,38 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id684
+        code: &id694
           type: string
-        name: &id685
+        name: &id695
           type: string
-        type_id: &id686
-          type: string
-          description: Identificador opaco
-        type_name: &id687
-          type: string
-          nullable: true
-        legal_entity_id: &id688
+        type_id: &id696
           type: string
           description: Identificador opaco
+        type_name: &id697
+          type: string
           nullable: true
-        parent_id: &id689
+        legal_entity_id: &id698
           type: string
           description: Identificador opaco
           nullable: true
-        parent_name: &id690
-          type: string
-          nullable: true
-        head_position_id: &id691
+        parent_id: &id699
           type: string
           description: Identificador opaco
           nullable: true
-        head_position_title: &id692
+        parent_name: &id700
           type: string
           nullable: true
-        head_person_name: &id693
+        head_position_id: &id701
+          type: string
+          description: Identificador opaco
+          nullable: true
+        head_position_title: &id702
           type: string
           nullable: true
-        cost_center_id: &id694
+        head_person_name: &id703
+          type: string
+          nullable: true
+        cost_center_id: &id704
           type: string
           description: Identificador opaco
           nullable: true
@@ -64200,13 +64813,13 @@ components:
         path:
           type: string
           nullable: true
-        depth: &id695
+        depth: &id705
           type: integer
           nullable: true
-        children_count: &id696
+        children_count: &id706
           type: integer
           nullable: true
-        valid_from: &id697
+        valid_from: &id707
           type: string
           format: date
           nullable: true
@@ -64214,18 +64827,18 @@ components:
           type: string
           format: date
           nullable: true
-        effective_from: &id698
+        effective_from: &id708
           type: string
           format: date
           nullable: true
-        reason: &id699
+        reason: &id709
           type: string
           nullable: true
-        scheduled_change: &id700
+        scheduled_change: &id710
           type: object
           additionalProperties: true
           nullable: true
-        as_of: &id701
+        as_of: &id711
           type: string
           format: date
           nullable: true
@@ -64243,24 +64856,24 @@ components:
     OrgUnitInput:
       type: object
       properties:
-        code: *id684
-        name: *id685
-        type_id: *id686
-        type_name: *id687
-        legal_entity_id: *id688
-        parent_id: *id689
-        parent_name: *id690
-        head_position_id: *id691
-        head_position_title: *id692
-        head_person_name: *id693
-        cost_center_id: *id694
-        depth: *id695
-        children_count: *id696
-        valid_from: *id697
-        effective_from: *id698
-        reason: *id699
-        scheduled_change: *id700
-        as_of: *id701
+        code: *id694
+        name: *id695
+        type_id: *id696
+        type_name: *id697
+        legal_entity_id: *id698
+        parent_id: *id699
+        parent_name: *id700
+        head_position_id: *id701
+        head_position_title: *id702
+        head_person_name: *id703
+        cost_center_id: *id704
+        depth: *id705
+        children_count: *id706
+        valid_from: *id707
+        effective_from: *id708
+        reason: *id709
+        scheduled_change: *id710
+        as_of: *id711
     OvertimeRequest:
       type: object
       required:
@@ -64277,23 +64890,23 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id702
+        employment_id: &id712
           type: string
           description: Identificador opaco
         person_name:
           type: string
           nullable: true
-        date: &id703
+        date: &id713
           type: string
           format: date
         minutes:
           type: integer
-        compensation: &id704
+        compensation: &id714
           type: string
           enum:
           - pay
           - time_bank
-        reason: &id705
+        reason: &id715
           type: string
         status:
           type: string
@@ -64302,9 +64915,9 @@ components:
           - approved
           - rejected
           - cancelled
-        is_after_the_fact: &id706
+        is_after_the_fact: &id716
           type: boolean
-        detected_minutes: &id707
+        detected_minutes: &id717
           type: integer
           nullable: true
         requested_by_user_id:
@@ -64338,12 +64951,12 @@ components:
     OvertimeRequestInput:
       type: object
       properties:
-        employment_id: *id702
-        date: *id703
-        compensation: *id704
-        reason: *id705
-        is_after_the_fact: *id706
-        detected_minutes: *id707
+        employment_id: *id712
+        date: *id713
+        compensation: *id714
+        reason: *id715
+        is_after_the_fact: *id716
+        detected_minutes: *id717
     ParametricTable:
       type: object
       required:
@@ -64384,16 +64997,16 @@ components:
         id:
           type: string
           description: Identificador opaco
-        tenant_id: &id708
+        tenant_id: &id718
           type: string
           description: Identificador opaco
-        name: &id709
+        name: &id719
           type: string
-        tax_id: &id710
+        tax_id: &id720
           type: string
-        headcount: &id711
+        headcount: &id721
           type: integer
-        next_deadline: &id712
+        next_deadline: &id722
           type: string
           format: date
           nullable: true
@@ -64411,11 +65024,11 @@ components:
     PartnerClientInput:
       type: object
       properties:
-        tenant_id: *id708
-        name: *id709
-        tax_id: *id710
-        headcount: *id711
-        next_deadline: *id712
+        tenant_id: *id718
+        name: *id719
+        tax_id: *id720
+        headcount: *id721
+        next_deadline: *id722
     PayEquityCategory:
       type: object
       required:
@@ -64430,18 +65043,18 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id713
+        name: &id723
           type: string
-        job_profile_ids: &id714
+        job_profile_ids: &id724
           type: array
           items: *id009
-        functions: &id715
+        functions: &id725
           type: string
-        responsibility: &id716
+        responsibility: &id726
           type: string
-        requirements: &id717
+        requirements: &id727
           type: string
-        valid_from: &id718
+        valid_from: &id728
           type: string
           format: date
         created_at:
@@ -64453,12 +65066,12 @@ components:
     PayEquityCategoryInput:
       type: object
       properties:
-        name: *id713
-        job_profile_ids: *id714
-        functions: *id715
-        responsibility: *id716
-        requirements: *id717
-        valid_from: *id718
+        name: *id723
+        job_profile_ids: *id724
+        functions: *id725
+        responsibility: *id726
+        requirements: *id727
+        valid_from: *id728
     PayrollConcept:
       type: object
       required:
@@ -64470,11 +65083,11 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id719
+        code: &id729
           type: string
-        name: &id720
+        name: &id730
           type: string
-        kind: &id721
+        kind: &id731
           type: string
           enum:
           - earning
@@ -64485,16 +65098,16 @@ components:
           - benefit
           - provision
           - informative
-        category: &id722
+        category: &id732
           type: string
           nullable: true
-        is_system: &id723
+        is_system: &id733
           type: boolean
           nullable: true
-        is_remunerative: &id724
+        is_remunerative: &id734
           type: boolean
           nullable: true
-        calculation_method: &id725
+        calculation_method: &id735
           type: string
           enum:
           - fixed
@@ -64503,19 +65116,19 @@ components:
           - percentage
           - table
           nullable: true
-        print_on_payslip: &id726
+        print_on_payslip: &id736
           type: boolean
           nullable: true
-        sort_order: &id727
+        sort_order: &id737
           type: integer
           nullable: true
-        statutory_code: &id728
+        statutory_code: &id738
           type: string
           nullable: true
-        statutory_code_verified: &id729
+        statutory_code_verified: &id739
           type: boolean
           nullable: true
-        pack_version: &id730
+        pack_version: &id740
           type: string
           nullable: true
         status:
@@ -64525,13 +65138,13 @@ components:
           - active
           - inactive
           nullable: true
-        formula: &id731
+        formula: &id741
           type: string
           nullable: true
-        condition: &id732
+        condition: &id742
           type: string
           nullable: true
-        rounding: &id733
+        rounding: &id743
           type: string
           enum:
           - none
@@ -64539,27 +65152,27 @@ components:
           - down
           - up
           nullable: true
-        applies_to_regimes: &id734
+        applies_to_regimes: &id744
           type: array
           items: *id009
           nullable: true
-        applies_to_period_kinds: &id735
+        applies_to_period_kinds: &id745
           type: array
           items: *id009
           nullable: true
-        affectations: &id736
+        affectations: &id746
           type: array
           items: *id008
           nullable: true
-        depends_on: &id737
+        depends_on: &id747
           type: array
           items: *id009
           nullable: true
-        version_id: &id738
+        version_id: &id748
           type: string
           description: Identificador opaco
           nullable: true
-        valid_from: &id739
+        valid_from: &id749
           type: string
           format: date
           nullable: true
@@ -64570,27 +65183,27 @@ components:
         has_draft:
           type: boolean
           nullable: true
-        draft: &id740
+        draft: &id750
           type: object
           additionalProperties: true
           nullable: true
-        versions: &id741
+        versions: &id751
           type: array
           items: *id008
           nullable: true
-        accounting: &id742
+        accounting: &id752
           type: array
           items: *id008
           nullable: true
-        statutory_mappings: &id743
+        statutory_mappings: &id753
           type: array
           items: *id008
           nullable: true
-        template: &id744
+        template: &id754
           type: object
           additionalProperties: true
           nullable: true
-        notes: &id745
+        notes: &id755
           type: string
           nullable: true
         archived_at:
@@ -64616,33 +65229,33 @@ components:
     PayrollConceptInput:
       type: object
       properties:
-        code: *id719
-        name: *id720
-        kind: *id721
-        category: *id722
-        is_system: *id723
-        is_remunerative: *id724
-        calculation_method: *id725
-        print_on_payslip: *id726
-        sort_order: *id727
-        statutory_code: *id728
-        statutory_code_verified: *id729
-        pack_version: *id730
-        formula: *id731
-        condition: *id732
-        rounding: *id733
-        applies_to_regimes: *id734
-        applies_to_period_kinds: *id735
-        affectations: *id736
-        depends_on: *id737
-        version_id: *id738
-        valid_from: *id739
-        draft: *id740
-        versions: *id741
-        accounting: *id742
-        statutory_mappings: *id743
-        template: *id744
-        notes: *id745
+        code: *id729
+        name: *id730
+        kind: *id731
+        category: *id732
+        is_system: *id733
+        is_remunerative: *id734
+        calculation_method: *id735
+        print_on_payslip: *id736
+        sort_order: *id737
+        statutory_code: *id738
+        statutory_code_verified: *id739
+        pack_version: *id740
+        formula: *id741
+        condition: *id742
+        rounding: *id743
+        applies_to_regimes: *id744
+        applies_to_period_kinds: *id745
+        affectations: *id746
+        depends_on: *id747
+        version_id: *id748
+        valid_from: *id749
+        draft: *id750
+        versions: *id751
+        accounting: *id752
+        statutory_mappings: *id753
+        template: *id754
+        notes: *id755
     PayrollGroup:
       type: object
       required:
@@ -64711,10 +65324,10 @@ components:
         id:
           type: string
           description: Identificador opaco
-        payroll_period_id: &id746
+        payroll_period_id: &id756
           type: string
           description: Identificador opaco
-        employment_id: &id747
+        employment_id: &id757
           type: string
           description: Identificador opaco
         person_name:
@@ -64723,25 +65336,25 @@ components:
         employee_code:
           type: string
           nullable: true
-        payroll_concept_id: &id748
+        payroll_concept_id: &id758
           type: string
           description: Identificador opaco
           nullable: true
-        concept_code: &id749
+        concept_code: &id759
           type: string
           nullable: true
         concept_name:
           type: string
           nullable: true
-        quantity: &id750
+        quantity: &id760
           type: string
           nullable: true
-        rate: &id751
+        rate: &id761
           type: string
           nullable: true
-        amount: &id752
+        amount: &id762
           $ref: '#/components/schemas/Money'
-        source: &id753
+        source: &id763
           type: string
           enum:
           - manual
@@ -64767,7 +65380,7 @@ components:
           type: string
           description: Identificador opaco
           nullable: true
-        notes: &id754
+        notes: &id764
           type: string
           nullable: true
         status:
@@ -64802,15 +65415,15 @@ components:
     PayrollIncidentInput:
       type: object
       properties:
-        payroll_period_id: *id746
-        employment_id: *id747
-        payroll_concept_id: *id748
-        concept_code: *id749
-        quantity: *id750
-        rate: *id751
-        amount: *id752
-        source: *id753
-        notes: *id754
+        payroll_period_id: *id756
+        employment_id: *id757
+        payroll_concept_id: *id758
+        concept_code: *id759
+        quantity: *id760
+        rate: *id761
+        amount: *id762
+        source: *id763
+        notes: *id764
     PayrollPeriod:
       type: object
       required:
@@ -64827,17 +65440,17 @@ components:
         id:
           type: string
           description: Identificador opaco
-        payroll_group_id: &id755
+        payroll_group_id: &id765
           type: string
           description: Identificador opaco
         payroll_group_name:
           type: string
           nullable: true
-        legal_entity_id: &id756
+        legal_entity_id: &id766
           type: string
           description: Identificador opaco
           nullable: true
-        kind: &id757
+        kind: &id767
           type: string
           enum:
           - regular
@@ -64846,29 +65459,29 @@ components:
           - profit_sharing
           - settlement
           - special
-        period_year: &id758
+        period_year: &id768
           type: integer
-        period_number: &id759
+        period_number: &id769
           type: integer
-        starts_on: &id760
+        starts_on: &id770
           type: string
           format: date
-        ends_on: &id761
+        ends_on: &id771
           type: string
           format: date
-        payment_date: &id762
-          type: string
-          format: date
-          nullable: true
-        attendance_from: &id763
+        payment_date: &id772
           type: string
           format: date
           nullable: true
-        attendance_to: &id764
+        attendance_from: &id773
           type: string
           format: date
           nullable: true
-        statutory_period_code: &id765
+        attendance_to: &id774
+          type: string
+          format: date
+          nullable: true
+        statutory_period_code: &id775
           type: string
           nullable: true
         status:
@@ -64890,7 +65503,7 @@ components:
           type: string
           format: date-time
           nullable: true
-        closed_at: &id766
+        closed_at: &id776
           type: string
           format: date-time
           nullable: true
@@ -64908,26 +65521,26 @@ components:
           type: object
           additionalProperties: true
           nullable: true
-        last_run: &id767
+        last_run: &id777
           type: object
           additionalProperties: true
           nullable: true
-        complements_period_id: &id768
+        complements_period_id: &id778
           type: string
           description: Identificador opaco
           nullable: true
-        paid_at: &id769
+        paid_at: &id779
           type: string
           format: date-time
           nullable: true
-        payment_method: &id770
+        payment_method: &id780
           type: string
           nullable: true
         approval:
           type: object
           additionalProperties: true
           nullable: true
-        simulation_run_id: &id771
+        simulation_run_id: &id781
           type: string
           description: Identificador opaco
           nullable: true
@@ -64950,23 +65563,23 @@ components:
     PayrollPeriodInput:
       type: object
       properties:
-        payroll_group_id: *id755
-        legal_entity_id: *id756
-        kind: *id757
-        period_year: *id758
-        period_number: *id759
-        starts_on: *id760
-        ends_on: *id761
-        payment_date: *id762
-        attendance_from: *id763
-        attendance_to: *id764
-        statutory_period_code: *id765
-        closed_at: *id766
-        last_run: *id767
-        complements_period_id: *id768
-        paid_at: *id769
-        payment_method: *id770
-        simulation_run_id: *id771
+        payroll_group_id: *id765
+        legal_entity_id: *id766
+        kind: *id767
+        period_year: *id768
+        period_number: *id769
+        starts_on: *id770
+        ends_on: *id771
+        payment_date: *id772
+        attendance_from: *id773
+        attendance_to: *id774
+        statutory_period_code: *id775
+        closed_at: *id776
+        last_run: *id777
+        complements_period_id: *id778
+        paid_at: *id779
+        payment_method: *id780
+        simulation_run_id: *id781
     PayrollRegime:
       type: object
       required:
@@ -65177,20 +65790,20 @@ components:
         id:
           type: string
           description: Identificador opaco
-        first_names: &id772
+        first_names: &id782
           type: string
-        paternal_surname: &id773
+        paternal_surname: &id783
           type: string
-        maternal_surname: &id774
+        maternal_surname: &id784
           type: string
           nullable: true
-        preferred_name: &id775
+        preferred_name: &id785
           type: string
           nullable: true
         full_name:
           type: string
           nullable: true
-        document_type: &id776
+        document_type: &id786
           type: string
           enum:
           - dni
@@ -65199,30 +65812,30 @@ components:
           - ptp
           - cpp
           - other
-        document_country: &id777
+        document_country: &id787
           type: string
           nullable: true
-        document_number: &id778
+        document_number: &id788
           type: string
           nullable: true
         document_number_masked:
           type: string
           nullable: true
-        birth_date: &id779
+        birth_date: &id789
           type: string
           format: date
           nullable: true
-        sex: &id780
+        sex: &id790
           type: string
           enum:
           - female
           - male
           - unspecified
           nullable: true
-        nationality_code: &id781
+        nationality_code: &id791
           type: string
           nullable: true
-        marital_status: &id782
+        marital_status: &id792
           type: string
           enum:
           - single
@@ -65231,10 +65844,10 @@ components:
           - divorced
           - widowed
           nullable: true
-        personal_email: &id783
+        personal_email: &id793
           type: string
           nullable: true
-        mobile_phone: &id784
+        mobile_phone: &id794
           type: string
           nullable: true
         employments:
@@ -65262,19 +65875,19 @@ components:
     PersonInput:
       type: object
       properties:
-        first_names: *id772
-        paternal_surname: *id773
-        maternal_surname: *id774
-        preferred_name: *id775
-        document_type: *id776
-        document_country: *id777
-        document_number: *id778
-        birth_date: *id779
-        sex: *id780
-        nationality_code: *id781
-        marital_status: *id782
-        personal_email: *id783
-        mobile_phone: *id784
+        first_names: *id782
+        paternal_surname: *id783
+        maternal_surname: *id784
+        preferred_name: *id785
+        document_type: *id786
+        document_country: *id787
+        document_number: *id788
+        birth_date: *id789
+        sex: *id790
+        nationality_code: *id791
+        marital_status: *id792
+        personal_email: *id793
+        mobile_phone: *id794
     Plan:
       type: object
       required:
@@ -65294,24 +65907,24 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id785
+        code: &id795
           type: string
-        name: &id786
+        name: &id796
           type: string
-        description: &id787
+        description: &id797
           type: string
           nullable: true
-        billing_cycle: &id788
+        billing_cycle: &id798
           type: string
           enum:
           - monthly
           - annual
-        price: &id789
+        price: &id799
           $ref: '#/components/schemas/Money'
-        trial_days: &id790
+        trial_days: &id800
           type: integer
           nullable: true
-        is_public: &id791
+        is_public: &id801
           type: boolean
         status:
           type: string
@@ -65329,13 +65942,13 @@ components:
           type: string
           description: Identificador opaco
           nullable: true
-        modules: &id792
+        modules: &id802
           type: array
           items: *id009
-        limits: &id793
+        limits: &id803
           type: array
           items: *id008
-        features: &id794
+        features: &id804
           type: array
           items: *id009
         subscribers:
@@ -65352,16 +65965,16 @@ components:
     PlanInput:
       type: object
       properties:
-        code: *id785
-        name: *id786
-        description: *id787
-        billing_cycle: *id788
-        price: *id789
-        trial_days: *id790
-        is_public: *id791
-        modules: *id792
-        limits: *id793
-        features: *id794
+        code: *id795
+        name: *id796
+        description: *id797
+        billing_cycle: *id798
+        price: *id799
+        trial_days: *id800
+        is_public: *id801
+        modules: *id802
+        limits: *id803
+        features: *id804
     Position:
       type: object
       required:
@@ -65381,43 +65994,43 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id795
+        code: &id805
           type: string
-        title: &id796
+        title: &id806
           type: string
-        job_profile_id: &id797
+        job_profile_id: &id807
           type: string
           description: Identificador opaco
         job_profile_name:
           type: string
           nullable: true
-        legal_entity_id: &id798
+        legal_entity_id: &id808
           type: string
           description: Identificador opaco
         legal_entity_name:
           type: string
           nullable: true
-        org_unit_id: &id799
+        org_unit_id: &id809
           type: string
           description: Identificador opaco
         org_unit_name:
           type: string
           nullable: true
-        site_id: &id800
+        site_id: &id810
           type: string
           description: Identificador opaco
           nullable: true
         site_name:
           type: string
           nullable: true
-        cost_center_id: &id801
+        cost_center_id: &id811
           type: string
           description: Identificador opaco
           nullable: true
         cost_center_name:
           type: string
           nullable: true
-        reports_to_position_id: &id802
+        reports_to_position_id: &id812
           type: string
           description: Identificador opaco
           nullable: true
@@ -65428,20 +66041,20 @@ components:
           type: string
           description: Identificador opaco
           nullable: true
-        salary_band_id: &id803
+        salary_band_id: &id813
           type: string
           description: Identificador opaco
           nullable: true
-        is_critical: &id804
+        is_critical: &id814
           type: boolean
-        fte: &id805
+        fte: &id815
           type: number
-        is_shared: &id806
+        is_shared: &id816
           type: boolean
-        is_implicit: &id807
+        is_implicit: &id817
           type: boolean
           nullable: true
-        seats: &id808
+        seats: &id818
           type: integer
         occupied_seats:
           type: integer
@@ -65454,7 +66067,7 @@ components:
           type: array
           items: *id008
           nullable: true
-        valid_from: &id809
+        valid_from: &id819
           type: string
           format: date
         valid_to:
@@ -65475,7 +66088,7 @@ components:
           type: string
           description: Identificador opaco
           nullable: true
-        budget: &id810
+        budget: &id820
           $ref: '#/components/schemas/Money'
         allowed_actions:
           type: array
@@ -65496,22 +66109,22 @@ components:
     PositionInput:
       type: object
       properties:
-        code: *id795
-        title: *id796
-        job_profile_id: *id797
-        legal_entity_id: *id798
-        org_unit_id: *id799
-        site_id: *id800
-        cost_center_id: *id801
-        reports_to_position_id: *id802
-        salary_band_id: *id803
-        is_critical: *id804
-        fte: *id805
-        is_shared: *id806
-        is_implicit: *id807
-        seats: *id808
-        valid_from: *id809
-        budget: *id810
+        code: *id805
+        title: *id806
+        job_profile_id: *id807
+        legal_entity_id: *id808
+        org_unit_id: *id809
+        site_id: *id810
+        cost_center_id: *id811
+        reports_to_position_id: *id812
+        salary_band_id: *id813
+        is_critical: *id814
+        fte: *id815
+        is_shared: *id816
+        is_implicit: *id817
+        seats: *id818
+        valid_from: *id819
+        budget: *id820
     PpeDelivery:
       type: object
       required:
@@ -65524,20 +66137,20 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id811
+        employment_id: &id821
           type: string
           description: Identificador opaco
-        items: &id812
+        items: &id822
           type: object
           additionalProperties: true
-        delivered_on: &id813
+        delivered_on: &id823
           type: string
           format: date
-        expires_on: &id814
+        expires_on: &id824
           type: string
           format: date
           nullable: true
-        signature_request_id: &id815
+        signature_request_id: &id825
           type: string
           description: Identificador opaco
           nullable: true
@@ -65556,11 +66169,11 @@ components:
     PpeDeliveryInput:
       type: object
       properties:
-        employment_id: *id811
-        items: *id812
-        delivered_on: *id813
-        expires_on: *id814
-        signature_request_id: *id815
+        employment_id: *id821
+        items: *id822
+        delivered_on: *id823
+        expires_on: *id824
+        signature_request_id: *id825
     PrivacyIncident:
       type: object
       required:
@@ -65574,18 +66187,18 @@ components:
         id:
           type: string
           description: Identificador opaco
-        detected_at: &id816
+        detected_at: &id826
           type: string
           format: date-time
-        description: &id817
+        description: &id827
           type: string
-        affected: &id818
+        affected: &id828
           type: object
           additionalProperties: true
-        notify_before: &id819
+        notify_before: &id829
           type: string
           format: date-time
-        notified_at: &id820
+        notified_at: &id830
           type: string
           format: date-time
           nullable: true
@@ -65605,11 +66218,11 @@ components:
     PrivacyIncidentInput:
       type: object
       properties:
-        detected_at: *id816
-        description: *id817
-        affected: *id818
-        notify_before: *id819
-        notified_at: *id820
+        detected_at: *id826
+        description: *id827
+        affected: *id828
+        notify_before: *id829
+        notified_at: *id830
     ProcessTemplate:
       type: object
       required:
@@ -65623,18 +66236,18 @@ components:
         id:
           type: string
           description: Identificador opaco
-        kind: &id821
+        kind: &id831
           type: string
           enum:
           - pre_onboarding
           - onboarding
           - offboarding
-        name: &id822
+        name: &id832
           type: string
-        applies_to: &id823
+        applies_to: &id833
           type: object
           additionalProperties: true
-        tasks: &id824
+        tasks: &id834
           type: object
           additionalProperties: true
         status:
@@ -65652,10 +66265,10 @@ components:
     ProcessTemplateInput:
       type: object
       properties:
-        kind: *id821
-        name: *id822
-        applies_to: *id823
-        tasks: *id824
+        kind: *id831
+        name: *id832
+        applies_to: *id833
+        tasks: *id834
     ProfileChangeRequest:
       type: object
       required:
@@ -65666,14 +66279,14 @@ components:
         id:
           type: string
           description: Identificador opaco
-        person_id: &id825
+        person_id: &id835
           type: string
           description: Identificador opaco
           nullable: true
         person_name:
           type: string
           nullable: true
-        changes: &id826
+        changes: &id836
           type: object
           additionalProperties: true
         applied_fields:
@@ -65702,7 +66315,7 @@ components:
           type: string
           format: date-time
           nullable: true
-        rejection_reason: &id827
+        rejection_reason: &id837
           type: string
           nullable: true
         allowed_actions:
@@ -65718,9 +66331,9 @@ components:
     ProfileChangeRequestInput:
       type: object
       properties:
-        person_id: *id825
-        changes: *id826
-        rejection_reason: *id827
+        person_id: *id835
+        changes: *id836
+        rejection_reason: *id837
     Project:
       type: object
       required:
@@ -65736,46 +66349,46 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id828
+        code: &id838
           type: string
-        name: &id829
+        name: &id839
           type: string
-        client_name: &id830
+        client_name: &id840
           type: string
           nullable: true
-        legal_entity_id: &id831
+        legal_entity_id: &id841
           type: string
           description: Identificador opaco
           nullable: true
         legal_entity_name:
           type: string
           nullable: true
-        cost_center_id: &id832
+        cost_center_id: &id842
           type: string
           description: Identificador opaco
           nullable: true
         cost_center_name:
           type: string
           nullable: true
-        manager_employment_id: &id833
+        manager_employment_id: &id843
           type: string
           description: Identificador opaco
           nullable: true
         manager_name:
           type: string
           nullable: true
-        starts_on: &id834
+        starts_on: &id844
           type: string
           format: date
           nullable: true
-        ends_on: &id835
+        ends_on: &id845
           type: string
           format: date
           nullable: true
-        budget_hours: &id836
+        budget_hours: &id846
           type: string
           nullable: true
-        billable: &id837
+        billable: &id847
           type: boolean
         status:
           type: string
@@ -65784,15 +66397,15 @@ components:
           - active
           - on_hold
           - closed
-        member_count: &id838
+        member_count: &id848
           type: integer
-        task_count: &id839
+        task_count: &id849
           type: integer
-        tasks: &id840
+        tasks: &id850
           type: array
           items: *id008
           nullable: true
-        members: &id841
+        members: &id851
           type: array
           items: *id008
           nullable: true
@@ -65808,20 +66421,20 @@ components:
     ProjectInput:
       type: object
       properties:
-        code: *id828
-        name: *id829
-        client_name: *id830
-        legal_entity_id: *id831
-        cost_center_id: *id832
-        manager_employment_id: *id833
-        starts_on: *id834
-        ends_on: *id835
-        budget_hours: *id836
-        billable: *id837
-        member_count: *id838
-        task_count: *id839
-        tasks: *id840
-        members: *id841
+        code: *id838
+        name: *id839
+        client_name: *id840
+        legal_entity_id: *id841
+        cost_center_id: *id842
+        manager_employment_id: *id843
+        starts_on: *id844
+        ends_on: *id845
+        budget_hours: *id846
+        billable: *id847
+        member_count: *id848
+        task_count: *id849
+        tasks: *id850
+        members: *id851
     Provision:
       type: object
       required:
@@ -65957,11 +66570,11 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id842
+        code: &id852
           type: string
-        name: &id843
+        name: &id853
           type: string
-        kind: &id844
+        kind: &id854
           type: string
           enum:
           - biometric_clock
@@ -65970,20 +66583,20 @@ components:
           - mobile
           - qr_station
           - api
-        site_id: &id845
+        site_id: &id855
           type: string
           description: Identificador opaco
           nullable: true
         site_name:
           type: string
           nullable: true
-        serial_number: &id846
+        serial_number: &id856
           type: string
           nullable: true
-        timezone: &id847
+        timezone: &id857
           type: string
           nullable: true
-        connector: &id848
+        connector: &id858
           type: string
           enum:
           - generic_csv
@@ -65995,18 +66608,18 @@ components:
           - active
           - inactive
           - lost
-        last_sync_at: &id849
+        last_sync_at: &id859
           type: string
           format: date-time
           nullable: true
-        token_rotated_at: &id850
+        token_rotated_at: &id860
           type: string
           format: date-time
           nullable: true
-        pending_unmatched: &id851
+        pending_unmatched: &id861
           type: integer
           nullable: true
-        device_token: &id852
+        device_token: &id862
           type: string
           nullable: true
         allowed_actions:
@@ -66021,17 +66634,17 @@ components:
     PunchDeviceInput:
       type: object
       properties:
-        code: *id842
-        name: *id843
-        kind: *id844
-        site_id: *id845
-        serial_number: *id846
-        timezone: *id847
-        connector: *id848
-        last_sync_at: *id849
-        token_rotated_at: *id850
-        pending_unmatched: *id851
-        device_token: *id852
+        code: *id852
+        name: *id853
+        kind: *id854
+        site_id: *id855
+        serial_number: *id856
+        timezone: *id857
+        connector: *id858
+        last_sync_at: *id859
+        token_rotated_at: *id860
+        pending_unmatched: *id861
+        device_token: *id862
     Recognition:
       type: object
       required:
@@ -66044,21 +66657,21 @@ components:
         id:
           type: string
           description: Identificador opaco
-        from_employment_id: &id853
+        from_employment_id: &id863
           type: string
           description: Identificador opaco
-        to_employment_ids: &id854
+        to_employment_ids: &id864
           type: array
           items: *id009
-        value: &id855
+        value: &id865
           type: string
           nullable: true
-        badge: &id856
+        badge: &id866
           type: string
           nullable: true
-        message: &id857
+        message: &id867
           type: string
-        public: &id858
+        public: &id868
           type: boolean
         created_at:
           type: string
@@ -66069,12 +66682,12 @@ components:
     RecognitionInput:
       type: object
       properties:
-        from_employment_id: *id853
-        to_employment_ids: *id854
-        value: *id855
-        badge: *id856
-        message: *id857
-        public: *id858
+        from_employment_id: *id863
+        to_employment_ids: *id864
+        value: *id865
+        badge: *id866
+        message: *id867
+        public: *id868
     RegistryProfile:
       type: object
       required:
@@ -66103,86 +66716,86 @@ components:
         id:
           type: string
           description: Identificador opaco
-        worker_type_code: &id859
+        worker_type_code: &id869
           type: string
-        labor_regime_code: &id860
+        labor_regime_code: &id870
           type: string
-        occupational_category_code: &id861
+        occupational_category_code: &id871
           type: string
           nullable: true
-        occupation_code: &id862
+        occupation_code: &id872
           type: string
-        education_status_code: &id863
+        education_status_code: &id873
           type: string
-        contract_type_code: &id864
+        contract_type_code: &id874
           type: string
-        has_disability: &id865
+        has_disability: &id875
           type: boolean
-        is_unionized: &id866
+        is_unionized: &id876
           type: boolean
-        alternative_working_regime: &id867
+        alternative_working_regime: &id877
           type: boolean
-        subject_to_max_working_time: &id868
+        subject_to_max_working_time: &id878
           type: boolean
-        subject_to_night_shift: &id869
+        subject_to_night_shift: &id879
           type: boolean
-        special_situation_code: &id870
+        special_situation_code: &id880
           type: string
-        payment_type_code: &id871
+        payment_type_code: &id881
           type: string
-        pay_periodicity_code: &id872
+        pay_periodicity_code: &id882
           type: string
-        initial_basic_remuneration: &id873
+        initial_basic_remuneration: &id883
           $ref: '#/components/schemas/Money'
-        worker_situation_code: &id874
+        worker_situation_code: &id884
           type: string
-        fifth_category_exempt: &id875
+        fifth_category_exempt: &id885
           type: boolean
-        tax_treaty_code: &id876
+        tax_treaty_code: &id886
           type: string
-        is_tax_resident: &id877
+        is_tax_resident: &id887
           type: boolean
-        sctr_health: &id878
+        sctr_health: &id888
           type: string
           enum:
           - none
           - essalud
           - eps
-        sctr_pension: &id879
+        sctr_pension: &id889
           type: string
           enum:
           - none
           - onp
           - insurer
-        eps_code: &id880
+        eps_code: &id890
           type: string
           nullable: true
-        essalud_vida: &id881
+        essalud_vida: &id891
           type: boolean
           nullable: true
-        agrarian_benefit_payment: &id882
+        agrarian_benefit_payment: &id892
           type: string
           enum:
           - prorated_daily
           - semiannual
           nullable: true
-        completeness: &id883
+        completeness: &id893
           type: string
           enum:
           - draft
           - ready
           - blocked
-        missing_fields: &id884
+        missing_fields: &id894
           type: array
           items: *id009
-        valid_from: &id885
+        valid_from: &id895
           type: string
           format: date
         valid_to:
           type: string
           format: date
           nullable: true
-        validation: &id886
+        validation: &id896
           type: object
           additionalProperties: true
           nullable: true
@@ -66201,34 +66814,34 @@ components:
     RegistryProfileInput:
       type: object
       properties:
-        worker_type_code: *id859
-        labor_regime_code: *id860
-        occupational_category_code: *id861
-        occupation_code: *id862
-        education_status_code: *id863
-        contract_type_code: *id864
-        has_disability: *id865
-        is_unionized: *id866
-        alternative_working_regime: *id867
-        subject_to_max_working_time: *id868
-        subject_to_night_shift: *id869
-        special_situation_code: *id870
-        payment_type_code: *id871
-        pay_periodicity_code: *id872
-        initial_basic_remuneration: *id873
-        worker_situation_code: *id874
-        fifth_category_exempt: *id875
-        tax_treaty_code: *id876
-        is_tax_resident: *id877
-        sctr_health: *id878
-        sctr_pension: *id879
-        eps_code: *id880
-        essalud_vida: *id881
-        agrarian_benefit_payment: *id882
-        completeness: *id883
-        missing_fields: *id884
-        valid_from: *id885
-        validation: *id886
+        worker_type_code: *id869
+        labor_regime_code: *id870
+        occupational_category_code: *id871
+        occupation_code: *id872
+        education_status_code: *id873
+        contract_type_code: *id874
+        has_disability: *id875
+        is_unionized: *id876
+        alternative_working_regime: *id877
+        subject_to_max_working_time: *id878
+        subject_to_night_shift: *id879
+        special_situation_code: *id880
+        payment_type_code: *id881
+        pay_periodicity_code: *id882
+        initial_basic_remuneration: *id883
+        worker_situation_code: *id884
+        fifth_category_exempt: *id885
+        tax_treaty_code: *id886
+        is_tax_resident: *id887
+        sctr_health: *id888
+        sctr_pension: *id889
+        eps_code: *id890
+        essalud_vida: *id891
+        agrarian_benefit_payment: *id892
+        completeness: *id893
+        missing_fields: *id894
+        valid_from: *id895
+        validation: *id896
     RemoteWorkAgreement:
       type: object
       required:
@@ -66242,7 +66855,7 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id887
+        employment_id: &id897
           type: string
           description: Identificador opaco
         person_name:
@@ -66251,67 +66864,67 @@ components:
         employee_code:
           type: string
           nullable: true
-        legal_entity_id: &id888
+        legal_entity_id: &id898
           type: string
           description: Identificador opaco
           nullable: true
-        modality: &id889
+        modality: &id899
           type: string
           enum:
           - total
           - partial
-        starts_on: &id890
+        starts_on: &id900
           type: string
           format: date
-        ends_on: &id891
+        ends_on: &id901
           type: string
           format: date
           nullable: true
-        work_place: &id892
+        work_place: &id902
           type: string
           nullable: true
-        schedule_description: &id893
+        schedule_description: &id903
           type: string
           nullable: true
-        disconnection_hours: &id894
+        disconnection_hours: &id904
           type: integer
           nullable: true
-        supervision_mechanism: &id895
+        supervision_mechanism: &id905
           type: string
           nullable: true
-        equipment_provided_by: &id896
+        equipment_provided_by: &id906
           type: string
           enum:
           - employer
           - worker
           - mixed
           nullable: true
-        expense_compensation: &id897
+        expense_compensation: &id907
           $ref: '#/components/schemas/Money'
-        requested_by: &id898
+        requested_by: &id908
           type: string
           enum:
           - employee
           - employer
-        request_reason: &id899
+        request_reason: &id909
           type: string
           nullable: true
-        requested_on: &id900
-          type: string
-          format: date
-          nullable: true
-        response_due_on: &id901
+        requested_on: &id910
           type: string
           format: date
           nullable: true
-        responded_on: &id902
+        response_due_on: &id911
           type: string
           format: date
           nullable: true
-        due_soon: &id903
+        responded_on: &id912
+          type: string
+          format: date
+          nullable: true
+        due_soon: &id913
           type: boolean
           nullable: true
-        overdue: &id904
+        overdue: &id914
           type: boolean
           nullable: true
         decision_reason:
@@ -66326,7 +66939,7 @@ components:
           - pending_signature
           - active
           - ended
-        missing_content: &id905
+        missing_content: &id915
           type: array
           items: *id009
           nullable: true
@@ -66343,7 +66956,7 @@ components:
           - physical_scan
           - electronic
           nullable: true
-        end_reason: &id906
+        end_reason: &id916
           type: string
           nullable: true
         allowed_actions:
@@ -66362,26 +66975,26 @@ components:
     RemoteWorkAgreementInput:
       type: object
       properties:
-        employment_id: *id887
-        legal_entity_id: *id888
-        modality: *id889
-        starts_on: *id890
-        ends_on: *id891
-        work_place: *id892
-        schedule_description: *id893
-        disconnection_hours: *id894
-        supervision_mechanism: *id895
-        equipment_provided_by: *id896
-        expense_compensation: *id897
-        requested_by: *id898
-        request_reason: *id899
-        requested_on: *id900
-        response_due_on: *id901
-        responded_on: *id902
-        due_soon: *id903
-        overdue: *id904
-        missing_content: *id905
-        end_reason: *id906
+        employment_id: *id897
+        legal_entity_id: *id898
+        modality: *id899
+        starts_on: *id900
+        ends_on: *id901
+        work_place: *id902
+        schedule_description: *id903
+        disconnection_hours: *id904
+        supervision_mechanism: *id905
+        equipment_provided_by: *id906
+        expense_compensation: *id907
+        requested_by: *id908
+        request_reason: *id909
+        requested_on: *id910
+        response_due_on: *id911
+        responded_on: *id912
+        due_soon: *id913
+        overdue: *id914
+        missing_content: *id915
+        end_reason: *id916
     Report:
       type: object
       required:
@@ -66398,29 +67011,29 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id907
+        name: &id917
           type: string
-        source: &id908
+        source: &id918
           type: string
-        fields: &id909
+        fields: &id919
           type: array
           items: *id009
-        filters: &id910
+        filters: &id920
           type: object
           additionalProperties: true
-        group_by: &id911
+        group_by: &id921
           type: array
           items: *id009
-        metrics: &id912
+        metrics: &id922
           type: object
           additionalProperties: true
-        visualization: &id913
+        visualization: &id923
           type: string
-        schedule: &id914
+        schedule: &id924
           type: object
           additionalProperties: true
           nullable: true
-        shared: &id915
+        shared: &id925
           type: boolean
         created_at:
           type: string
@@ -66431,15 +67044,15 @@ components:
     ReportInput:
       type: object
       properties:
-        name: *id907
-        source: *id908
-        fields: *id909
-        filters: *id910
-        group_by: *id911
-        metrics: *id912
-        visualization: *id913
-        schedule: *id914
-        shared: *id915
+        name: *id917
+        source: *id918
+        fields: *id919
+        filters: *id920
+        group_by: *id921
+        metrics: *id922
+        visualization: *id923
+        schedule: *id924
+        shared: *id925
     RetentionPolicy:
       type: object
       required:
@@ -66454,19 +67067,19 @@ components:
         id:
           type: string
           description: Identificador opaco
-        entity: &id916
+        entity: &id926
           type: string
-        country: &id917
+        country: &id927
           type: string
-        keep_years: &id918
+        keep_years: &id928
           type: number
-        action: &id919
+        action: &id929
           type: string
           enum:
           - anonymize
           - delete
           - archive
-        legal_basis: &id920
+        legal_basis: &id930
           type: string
         status:
           type: string
@@ -66482,11 +67095,11 @@ components:
     RetentionPolicyInput:
       type: object
       properties:
-        entity: *id916
-        country: *id917
-        keep_years: *id918
-        action: *id919
-        legal_basis: *id920
+        entity: *id926
+        country: *id927
+        keep_years: *id928
+        action: *id929
+        legal_basis: *id930
     Review:
       type: object
       required:
@@ -66501,16 +67114,16 @@ components:
         id:
           type: string
           description: Identificador opaco
-        cycle_id: &id927
+        cycle_id: &id937
           type: string
           description: Identificador opaco
-        employment_id: &id928
+        employment_id: &id938
           type: string
           description: Identificador opaco
-        reviewer_id: &id929
+        reviewer_id: &id939
           type: string
           description: Identificador opaco
-        relation: &id930
+        relation: &id940
           type: string
           enum:
           - self
@@ -66518,10 +67131,10 @@ components:
           - peer
           - report
           - other
-        answers: &id931
+        answers: &id941
           type: object
           additionalProperties: true
-        score: &id932
+        score: &id942
           type: number
           nullable: true
         status:
@@ -66552,25 +67165,25 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id921
+        name: &id931
           type: string
-        kind: &id922
+        kind: &id932
           type: string
           enum:
           - '90'
           - '180'
           - '270'
           - '360'
-        starts_on: &id923
+        starts_on: &id933
           type: string
           format: date
-        ends_on: &id924
+        ends_on: &id934
           type: string
           format: date
-        participants: &id925
+        participants: &id935
           type: object
           additionalProperties: true
-        form: &id926
+        form: &id936
           type: object
           additionalProperties: true
         status:
@@ -66589,21 +67202,21 @@ components:
     ReviewCycleInput:
       type: object
       properties:
-        name: *id921
-        kind: *id922
-        starts_on: *id923
-        ends_on: *id924
-        participants: *id925
-        form: *id926
+        name: *id931
+        kind: *id932
+        starts_on: *id933
+        ends_on: *id934
+        participants: *id935
+        form: *id936
     ReviewInput:
       type: object
       properties:
-        cycle_id: *id927
-        employment_id: *id928
-        reviewer_id: *id929
-        relation: *id930
-        answers: *id931
-        score: *id932
+        cycle_id: *id937
+        employment_id: *id938
+        reviewer_id: *id939
+        relation: *id940
+        answers: *id941
+        score: *id942
     Role:
       type: object
       required:
@@ -66617,20 +67230,20 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id933
+        name: &id943
           type: string
-        system: &id934
+        system: &id944
           type: boolean
         mfa_required:
           type: boolean
           nullable: true
-        permissions: &id935
+        permissions: &id945
           type: array
           items: *id009
-        field_permissions: &id936
+        field_permissions: &id946
           type: array
           items: *id009
-        scope: &id937
+        scope: &id947
           type: string
           enum:
           - organization
@@ -66648,11 +67261,11 @@ components:
     RoleInput:
       type: object
       properties:
-        name: *id933
-        system: *id934
-        permissions: *id935
-        field_permissions: *id936
-        scope: *id937
+        name: *id943
+        system: *id944
+        permissions: *id945
+        field_permissions: *id946
+        scope: *id947
     SalaryAdvance:
       type: object
       required:
@@ -66667,26 +67280,26 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id938
+        employment_id: &id948
           type: string
           description: Identificador opaco
-        kind: &id939
+        kind: &id949
           type: string
           enum:
           - scheduled_advance
           - earned_wage
-        amount: &id940
+        amount: &id950
           $ref: '#/components/schemas/Money'
-        accrued_basis: &id941
+        accrued_basis: &id951
           $ref: '#/components/schemas/Money'
-        channel: &id942
+        channel: &id952
           type: string
           enum:
           - bank
           - wallet
-        period_code: &id943
+        period_code: &id953
           type: string
-        payroll_period_id: &id944
+        payroll_period_id: &id954
           type: string
           description: Identificador opaco
           nullable: true
@@ -66702,14 +67315,14 @@ components:
         decision_reason:
           type: string
           nullable: true
-        payment_reference: &id945
+        payment_reference: &id955
           type: string
           nullable: true
-        paid_at: &id946
+        paid_at: &id956
           type: string
           format: date-time
           nullable: true
-        moved_to_next_period: &id947
+        moved_to_next_period: &id957
           type: boolean
           nullable: true
         allowed_actions:
@@ -66728,16 +67341,16 @@ components:
     SalaryAdvanceInput:
       type: object
       properties:
-        employment_id: *id938
-        kind: *id939
-        amount: *id940
-        accrued_basis: *id941
-        channel: *id942
-        period_code: *id943
-        payroll_period_id: *id944
-        payment_reference: *id945
-        paid_at: *id946
-        moved_to_next_period: *id947
+        employment_id: *id948
+        kind: *id949
+        amount: *id950
+        accrued_basis: *id951
+        channel: *id952
+        period_code: *id953
+        payroll_period_id: *id954
+        payment_reference: *id955
+        paid_at: *id956
+        moved_to_next_period: *id957
     SalaryBand:
       type: object
       required:
@@ -66748,22 +67361,22 @@ components:
         id:
           type: string
           description: Identificador opaco
-        job_profile_id: &id948
+        job_profile_id: &id958
           type: string
           description: Identificador opaco
           nullable: true
-        category: &id949
+        category: &id959
           type: string
           nullable: true
-        currency: &id950
+        currency: &id960
           type: string
-        min: &id951
+        min: &id961
           type: number
-        mid: &id952
+        mid: &id962
           type: number
-        max: &id953
+        max: &id963
           type: number
-        valid_from: &id954
+        valid_from: &id964
           type: string
           format: date
         valid_to:
@@ -66784,13 +67397,13 @@ components:
     SalaryBandInput:
       type: object
       properties:
-        job_profile_id: *id948
-        category: *id949
-        currency: *id950
-        min: *id951
-        mid: *id952
-        max: *id953
-        valid_from: *id954
+        job_profile_id: *id958
+        category: *id959
+        currency: *id960
+        min: *id961
+        mid: *id962
+        max: *id963
+        valid_from: *id964
     SavedView:
       type: object
       required:
@@ -66806,19 +67419,19 @@ components:
         id:
           type: string
           description: Identificador opaco
-        resource: &id955
+        resource: &id965
           type: string
-        name: &id956
+        name: &id966
           type: string
-        filters: &id957
+        filters: &id967
           type: object
           additionalProperties: true
-        columns: &id958
+        columns: &id968
           type: array
           items: *id009
-        sort: &id959
+        sort: &id969
           type: string
-        shared: &id960
+        shared: &id970
           type: boolean
         mine:
           type: boolean
@@ -66831,12 +67444,12 @@ components:
     SavedViewInput:
       type: object
       properties:
-        resource: *id955
-        name: *id956
-        filters: *id957
-        columns: *id958
-        sort: *id959
-        shared: *id960
+        resource: *id965
+        name: *id966
+        filters: *id967
+        columns: *id968
+        sort: *id969
+        shared: *id970
     Scorecard:
       type: object
       required:
@@ -66849,23 +67462,23 @@ components:
         id:
           type: string
           description: Identificador opaco
-        interview_id: &id961
+        interview_id: &id971
           type: string
           description: Identificador opaco
-        interviewer_id: &id962
+        interviewer_id: &id972
           type: string
           description: Identificador opaco
-        ratings: &id963
+        ratings: &id973
           type: object
           additionalProperties: true
-        recommendation: &id964
+        recommendation: &id974
           type: string
           enum:
           - strong_yes
           - 'yes'
           - 'no'
           - strong_no
-        notes: &id965
+        notes: &id975
           type: string
           nullable: true
         created_at:
@@ -66877,11 +67490,11 @@ components:
     ScorecardInput:
       type: object
       properties:
-        interview_id: *id961
-        interviewer_id: *id962
-        ratings: *id963
-        recommendation: *id964
-        notes: *id965
+        interview_id: *id971
+        interviewer_id: *id972
+        ratings: *id973
+        recommendation: *id974
+        notes: *id975
     SensitiveAccessLog:
       type: object
       required:
@@ -66931,30 +67544,30 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id966
+        employment_id: &id976
           type: string
           description: Identificador opaco
-        employee_name: &id967
+        employee_name: &id977
           type: string
           nullable: true
         employee_code:
           type: string
           nullable: true
-        legal_entity_id: &id968
+        legal_entity_id: &id978
           type: string
           description: Identificador opaco
           nullable: true
-        termination_id: &id969
+        termination_id: &id979
           type: string
           description: Identificador opaco
           nullable: true
-        termination_date: &id970
+        termination_date: &id980
           type: string
           format: date
-        reason_code: &id971
+        reason_code: &id981
           type: string
           nullable: true
-        reason_name: &id972
+        reason_name: &id982
           type: string
           nullable: true
         status:
@@ -66967,15 +67580,15 @@ components:
           - paid
           - documents_delivered
           - voided
-        severance_applies: &id973
+        severance_applies: &id983
           type: boolean
-        include_pending_salary: &id974
+        include_pending_salary: &id984
           type: boolean
-        deductions: &id975
+        deductions: &id985
           type: array
           items: *id008
           nullable: true
-        lines: &id976
+        lines: &id986
           type: array
           items: *id008
           nullable: true
@@ -66983,13 +67596,13 @@ components:
           type: object
           additionalProperties: true
           nullable: true
-        total: &id977
+        total: &id987
           $ref: '#/components/schemas/Money'
         periods:
           type: object
           additionalProperties: true
           nullable: true
-        errors: &id978
+        errors: &id988
           type: array
           items: *id008
           nullable: true
@@ -66997,15 +67610,15 @@ components:
           type: array
           items: *id008
           nullable: true
-        due_on: &id979
+        due_on: &id989
           type: string
           format: date
           nullable: true
-        due_at: &id980
+        due_at: &id990
           type: string
           format: date-time
           nullable: true
-        due_status: &id981
+        due_status: &id991
           type: string
           enum:
           - no_deadline
@@ -67015,18 +67628,18 @@ components:
           - paid_on_time
           - paid_late
           nullable: true
-        paid_on: &id982
+        paid_on: &id992
           type: string
           format: date
           nullable: true
-        payment_reference: &id983
+        payment_reference: &id993
           type: string
           nullable: true
-        calculated_at: &id984
+        calculated_at: &id994
           type: string
           format: date-time
           nullable: true
-        calculated_by_user_id: &id985
+        calculated_by_user_id: &id995
           type: string
           description: Identificador opaco
           nullable: true
@@ -67038,17 +67651,17 @@ components:
           type: string
           format: date-time
           nullable: true
-        approved_by_user_id: &id986
+        approved_by_user_id: &id996
           type: string
           description: Identificador opaco
           nullable: true
         return_reason:
           type: string
           nullable: true
-        void_reason: &id987
+        void_reason: &id997
           type: string
           nullable: true
-        documents: &id988
+        documents: &id998
           type: array
           items: *id008
           nullable: true
@@ -67076,29 +67689,29 @@ components:
     SettlementInput:
       type: object
       properties:
-        employment_id: *id966
-        employee_name: *id967
-        legal_entity_id: *id968
-        termination_id: *id969
-        termination_date: *id970
-        reason_code: *id971
-        reason_name: *id972
-        severance_applies: *id973
-        include_pending_salary: *id974
-        deductions: *id975
-        lines: *id976
-        total: *id977
-        errors: *id978
-        due_on: *id979
-        due_at: *id980
-        due_status: *id981
-        paid_on: *id982
-        payment_reference: *id983
-        calculated_at: *id984
-        calculated_by_user_id: *id985
-        approved_by_user_id: *id986
-        void_reason: *id987
-        documents: *id988
+        employment_id: *id976
+        employee_name: *id977
+        legal_entity_id: *id978
+        termination_id: *id979
+        termination_date: *id980
+        reason_code: *id981
+        reason_name: *id982
+        severance_applies: *id983
+        include_pending_salary: *id984
+        deductions: *id985
+        lines: *id986
+        total: *id987
+        errors: *id988
+        due_on: *id989
+        due_at: *id990
+        due_status: *id991
+        paid_on: *id992
+        payment_reference: *id993
+        calculated_at: *id994
+        calculated_by_user_id: *id995
+        approved_by_user_id: *id996
+        void_reason: *id997
+        documents: *id998
     Shift:
       type: object
       required:
@@ -67118,11 +67731,11 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id999
+        code: &id1009
           type: string
-        name: &id1000
+        name: &id1010
           type: string
-        kind: &id1001
+        kind: &id1011
           type: string
           enum:
           - morning
@@ -67131,32 +67744,32 @@ components:
           - split
           - rotating
           - custom
-        site_id: &id1002
+        site_id: &id1012
           type: string
           description: Identificador opaco
           nullable: true
         site_name:
           type: string
           nullable: true
-        start_time: &id1003
+        start_time: &id1013
           type: string
-        end_time: &id1004
+        end_time: &id1014
           type: string
-        second_start_time: &id1005
+        second_start_time: &id1015
           type: string
           nullable: true
-        second_end_time: &id1006
+        second_end_time: &id1016
           type: string
           nullable: true
         crosses_midnight:
           type: boolean
-        break_minutes: &id1007
+        break_minutes: &id1017
           type: integer
         duration_minutes:
           type: integer
-        generates_night_hours: &id1008
+        generates_night_hours: &id1018
           type: boolean
-        color: &id1009
+        color: &id1019
           type: string
           nullable: true
         status:
@@ -67192,13 +67805,13 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id989
+        employment_id: &id999
           type: string
           description: Identificador opaco
-        date: &id990
+        date: &id1000
           type: string
           format: date
-        shift_id: &id991
+        shift_id: &id1001
           type: string
           description: Identificador opaco
           nullable: true
@@ -67208,13 +67821,13 @@ components:
         shift_code:
           type: string
           nullable: true
-        color: &id992
+        color: &id1002
           type: string
           nullable: true
-        start_time: &id993
+        start_time: &id1003
           type: string
           nullable: true
-        end_time: &id994
+        end_time: &id1004
           type: string
           nullable: true
         segments:
@@ -67222,13 +67835,13 @@ components:
           items: *id008
         minutes:
           type: integer
-        is_rest_day: &id995
+        is_rest_day: &id1005
           type: boolean
-        site_id: &id996
+        site_id: &id1006
           type: string
           description: Identificador opaco
           nullable: true
-        shift_pattern_id: &id997
+        shift_pattern_id: &id1007
           type: string
           description: Identificador opaco
           nullable: true
@@ -67239,7 +67852,7 @@ components:
           - published
           - changed
           - cancelled
-        notes: &id998
+        notes: &id1008
           type: string
           nullable: true
         published_at:
@@ -67262,30 +67875,30 @@ components:
     ShiftAssignmentInput:
       type: object
       properties:
-        employment_id: *id989
-        date: *id990
-        shift_id: *id991
-        color: *id992
-        start_time: *id993
-        end_time: *id994
-        is_rest_day: *id995
-        site_id: *id996
-        shift_pattern_id: *id997
-        notes: *id998
+        employment_id: *id999
+        date: *id1000
+        shift_id: *id1001
+        color: *id1002
+        start_time: *id1003
+        end_time: *id1004
+        is_rest_day: *id1005
+        site_id: *id1006
+        shift_pattern_id: *id1007
+        notes: *id1008
     ShiftInput:
       type: object
       properties:
-        code: *id999
-        name: *id1000
-        kind: *id1001
-        site_id: *id1002
-        start_time: *id1003
-        end_time: *id1004
-        second_start_time: *id1005
-        second_end_time: *id1006
-        break_minutes: *id1007
-        generates_night_hours: *id1008
-        color: *id1009
+        code: *id1009
+        name: *id1010
+        kind: *id1011
+        site_id: *id1012
+        start_time: *id1013
+        end_time: *id1014
+        second_start_time: *id1015
+        second_end_time: *id1016
+        break_minutes: *id1017
+        generates_night_hours: *id1018
+        color: *id1019
     ShiftPattern:
       type: object
       required:
@@ -67300,9 +67913,9 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id1010
+        code: &id1020
           type: string
-        name: &id1011
+        name: &id1021
           type: string
         cycle_length:
           type: integer
@@ -67326,8 +67939,8 @@ components:
     ShiftPatternInput:
       type: object
       properties:
-        code: *id1010
-        name: *id1011
+        code: *id1020
+        name: *id1021
     ShiftSwapRequest:
       type: object
       required:
@@ -67426,35 +68039,35 @@ components:
         id:
           type: string
           description: Identificador opaco
-        document_id: &id1012
+        document_id: &id1022
           type: string
           description: Identificador opaco
-        document_title: &id1013
+        document_title: &id1023
           type: string
           nullable: true
         category_name:
           type: string
           nullable: true
-        employment_id: &id1014
+        employment_id: &id1024
           type: string
           description: Identificador opaco
           nullable: true
-        subject_type: &id1015
+        subject_type: &id1025
           type: string
           nullable: true
-        title: &id1016
+        title: &id1026
           type: string
-        signing_order: &id1017
+        signing_order: &id1027
           type: string
           enum:
           - sequential
           - parallel
-        signature_kind: &id1018
+        signature_kind: &id1028
           type: string
           enum:
           - electronic
           - certificate
-        signature_level: &id1019
+        signature_level: &id1029
           type: string
           enum:
           - simple
@@ -67475,34 +68088,34 @@ components:
           type: string
           format: date-time
           nullable: true
-        expires_at: &id1020
+        expires_at: &id1030
           type: string
           format: date-time
           nullable: true
-        completed_at: &id1021
+        completed_at: &id1031
           type: string
           format: date-time
           nullable: true
-        final_hash: &id1022
+        final_hash: &id1032
           type: string
           nullable: true
         cancellation_reason:
           type: string
           nullable: true
-        has_certificate: &id1023
+        has_certificate: &id1033
           type: boolean
           nullable: true
-        signers: &id1024
+        signers: &id1034
           type: array
           items: *id008
         allowed_actions:
           type: array
           items: *id009
           nullable: true
-        my_turn: &id1025
+        my_turn: &id1035
           type: boolean
           nullable: true
-        my_status: &id1026
+        my_status: &id1036
           type: string
           nullable: true
         version:
@@ -67517,21 +68130,21 @@ components:
     SignatureRequestInput:
       type: object
       properties:
-        document_id: *id1012
-        document_title: *id1013
-        employment_id: *id1014
-        subject_type: *id1015
-        title: *id1016
-        signing_order: *id1017
-        signature_kind: *id1018
-        signature_level: *id1019
-        expires_at: *id1020
-        completed_at: *id1021
-        final_hash: *id1022
-        has_certificate: *id1023
-        signers: *id1024
-        my_turn: *id1025
-        my_status: *id1026
+        document_id: *id1022
+        document_title: *id1023
+        employment_id: *id1024
+        subject_type: *id1025
+        title: *id1026
+        signing_order: *id1027
+        signature_kind: *id1028
+        signature_level: *id1029
+        expires_at: *id1030
+        completed_at: *id1031
+        final_hash: *id1032
+        has_certificate: *id1033
+        signers: *id1034
+        my_turn: *id1035
+        my_status: *id1036
         send:
           type: boolean
           description: Enviar a firma al crear (requiere documents.signature_requests.send)
@@ -67548,15 +68161,15 @@ components:
         id:
           type: string
           description: Identificador opaco
-        legal_entity_id: &id1027
+        legal_entity_id: &id1037
           type: string
           description: Identificador opaco
           nullable: true
-        code: &id1028
+        code: &id1038
           type: string
-        name: &id1029
+        name: &id1039
           type: string
-        kind: &id1030
+        kind: &id1040
           type: string
           enum:
           - headquarters
@@ -67565,38 +68178,38 @@ components:
           - store
           - site
           - remote
-        address: &id1031
+        address: &id1041
           type: string
           nullable: true
-        district_code: &id1032
+        district_code: &id1042
           type: string
           nullable: true
-        country: &id1033
+        country: &id1043
           type: string
           nullable: true
-        latitude: &id1034
+        latitude: &id1044
           type: number
           nullable: true
-        longitude: &id1035
+        longitude: &id1045
           type: number
           nullable: true
-        geofence_radius_m: &id1036
+        geofence_radius_m: &id1046
           type: integer
           nullable: true
-        timezone: &id1037
+        timezone: &id1047
           type: string
           nullable: true
         effective_timezone:
           type: string
           nullable: true
-        holiday_calendar_id: &id1038
+        holiday_calendar_id: &id1048
           type: string
           description: Identificador opaco
           nullable: true
-        establishment_code: &id1039
+        establishment_code: &id1049
           type: string
           nullable: true
-        risk_site: &id1040
+        risk_site: &id1050
           type: boolean
         status:
           type: string
@@ -67619,20 +68232,20 @@ components:
     SiteInput:
       type: object
       properties:
-        legal_entity_id: *id1027
-        code: *id1028
-        name: *id1029
-        kind: *id1030
-        address: *id1031
-        district_code: *id1032
-        country: *id1033
-        latitude: *id1034
-        longitude: *id1035
-        geofence_radius_m: *id1036
-        timezone: *id1037
-        holiday_calendar_id: *id1038
-        establishment_code: *id1039
-        risk_site: *id1040
+        legal_entity_id: *id1037
+        code: *id1038
+        name: *id1039
+        kind: *id1040
+        address: *id1041
+        district_code: *id1042
+        country: *id1043
+        latitude: *id1044
+        longitude: *id1045
+        geofence_radius_m: *id1046
+        timezone: *id1047
+        holiday_calendar_id: *id1048
+        establishment_code: *id1049
+        risk_site: *id1050
     Skill:
       type: object
       required:
@@ -67643,9 +68256,9 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1041
+        name: &id1051
           type: string
-        category: &id1042
+        category: &id1052
           type: string
           nullable: true
         status:
@@ -67662,8 +68275,8 @@ components:
     SkillInput:
       type: object
       properties:
-        name: *id1041
-        category: *id1042
+        name: *id1051
+        category: *id1052
     SstCommittee:
       type: object
       required:
@@ -67678,21 +68291,21 @@ components:
         id:
           type: string
           description: Identificador opaco
-        legal_entity_id: &id1043
+        legal_entity_id: &id1053
           type: string
           description: Identificador opaco
-        kind: &id1044
+        kind: &id1054
           type: string
           enum:
           - committee
           - supervisor
-        members: &id1045
+        members: &id1055
           type: object
           additionalProperties: true
-        term_start: &id1046
+        term_start: &id1056
           type: string
           format: date
-        term_end: &id1047
+        term_end: &id1057
           type: string
           format: date
         minutes:
@@ -67707,11 +68320,11 @@ components:
     SstCommitteeInput:
       type: object
       properties:
-        legal_entity_id: *id1043
-        kind: *id1044
-        members: *id1045
-        term_start: *id1046
-        term_end: *id1047
+        legal_entity_id: *id1053
+        kind: *id1054
+        members: *id1055
+        term_start: *id1056
+        term_end: *id1057
     SstCommitteeMeeting:
       type: object
       required:
@@ -67725,34 +68338,34 @@ components:
         id:
           type: string
           description: Identificador opaco
-        sst_committee_id: &id1048
+        sst_committee_id: &id1058
           type: string
           description: Identificador opaco
-        held_on: &id1049
+        held_on: &id1059
           type: string
           format: date
-        kind: &id1050
+        kind: &id1060
           type: string
           enum:
           - ordinary
           - extraordinary
-        agenda: &id1051
+        agenda: &id1061
           type: string
           nullable: true
-        attendees: &id1052
+        attendees: &id1062
           type: object
           additionalProperties: true
-        quorum_required: &id1053
+        quorum_required: &id1063
           type: integer
           nullable: true
-        quorum_present: &id1054
+        quorum_present: &id1064
           type: integer
           nullable: true
-        agreements: &id1055
+        agreements: &id1065
           type: object
           additionalProperties: true
           nullable: true
-        minutes_document_id: &id1056
+        minutes_document_id: &id1066
           type: string
           description: Identificador opaco
           nullable: true
@@ -67775,15 +68388,15 @@ components:
     SstCommitteeMeetingInput:
       type: object
       properties:
-        sst_committee_id: *id1048
-        held_on: *id1049
-        kind: *id1050
-        agenda: *id1051
-        attendees: *id1052
-        quorum_required: *id1053
-        quorum_present: *id1054
-        agreements: *id1055
-        minutes_document_id: *id1056
+        sst_committee_id: *id1058
+        held_on: *id1059
+        kind: *id1060
+        agenda: *id1061
+        attendees: *id1062
+        quorum_required: *id1063
+        quorum_present: *id1064
+        agreements: *id1065
+        minutes_document_id: *id1066
     SstElection:
       type: object
       required:
@@ -67801,44 +68414,44 @@ components:
         id:
           type: string
           description: Identificador opaco
-        legal_entity_id: &id1057
+        legal_entity_id: &id1067
           type: string
           description: Identificador opaco
-        site_id: &id1058
+        site_id: &id1068
           type: string
           description: Identificador opaco
           nullable: true
-        body_kind: &id1059
+        body_kind: &id1069
           type: string
           enum:
           - committee
           - subcommittee
           - supervisor
-        headcount_at_start: &id1060
+        headcount_at_start: &id1070
           type: integer
-        total_members: &id1061
+        total_members: &id1071
           type: integer
-        worker_seats: &id1062
+        worker_seats: &id1072
           type: integer
-        convened_by: &id1063
+        convened_by: &id1073
           type: string
           enum:
           - majority_union
           - employer
           nullable: true
-        voting_mode: &id1064
+        voting_mode: &id1074
           type: string
           enum:
           - in_person
           - electronic
           nullable: true
-        schedule: &id1065
+        schedule: &id1075
           type: object
           additionalProperties: true
-        board: &id1066
+        board: &id1076
           type: object
           additionalProperties: true
-        candidates: &id1067
+        candidates: &id1077
           type: object
           additionalProperties: true
         status:
@@ -67864,17 +68477,17 @@ components:
     SstElectionInput:
       type: object
       properties:
-        legal_entity_id: *id1057
-        site_id: *id1058
-        body_kind: *id1059
-        headcount_at_start: *id1060
-        total_members: *id1061
-        worker_seats: *id1062
-        convened_by: *id1063
-        voting_mode: *id1064
-        schedule: *id1065
-        board: *id1066
-        candidates: *id1067
+        legal_entity_id: *id1067
+        site_id: *id1068
+        body_kind: *id1069
+        headcount_at_start: *id1070
+        total_members: *id1071
+        worker_seats: *id1072
+        convened_by: *id1073
+        voting_mode: *id1074
+        schedule: *id1075
+        board: *id1076
+        candidates: *id1077
     SstIncident:
       type: object
       required:
@@ -67889,28 +68502,28 @@ components:
         id:
           type: string
           description: Identificador opaco
-        occurred_at: &id1068
+        occurred_at: &id1078
           type: string
           format: date-time
-        kind: &id1069
+        kind: &id1079
           type: string
           enum:
           - accident
           - incident
           - dangerous_incident
           - occupational_disease
-        severity: &id1070
+        severity: &id1080
           type: string
-        site_id: &id1071
+        site_id: &id1081
           type: string
           description: Identificador opaco
-        employment_id: &id1072
+        employment_id: &id1082
           type: string
           description: Identificador opaco
           nullable: true
-        description: &id1073
+        description: &id1083
           type: string
-        medical_details: &id1074
+        medical_details: &id1084
           type: string
           nullable: true
         status:
@@ -67931,13 +68544,13 @@ components:
     SstIncidentInput:
       type: object
       properties:
-        occurred_at: *id1068
-        kind: *id1069
-        severity: *id1070
-        site_id: *id1071
-        employment_id: *id1072
-        description: *id1073
-        medical_details: *id1074
+        occurred_at: *id1078
+        kind: *id1079
+        severity: *id1080
+        site_id: *id1081
+        employment_id: *id1082
+        description: *id1083
+        medical_details: *id1084
     SstInspection:
       type: object
       required:
@@ -67951,16 +68564,16 @@ components:
         id:
           type: string
           description: Identificador opaco
-        site_id: &id1075
+        site_id: &id1085
           type: string
           description: Identificador opaco
-        date: &id1076
+        date: &id1086
           type: string
           format: date
-        inspector_id: &id1077
+        inspector_id: &id1087
           type: string
           description: Identificador opaco
-        findings: &id1078
+        findings: &id1088
           type: object
           additionalProperties: true
         status:
@@ -67978,10 +68591,10 @@ components:
     SstInspectionInput:
       type: object
       properties:
-        site_id: *id1075
-        date: *id1076
-        inspector_id: *id1077
-        findings: *id1078
+        site_id: *id1085
+        date: *id1086
+        inspector_id: *id1087
+        findings: *id1088
     SstRisk:
       type: object
       required:
@@ -67997,22 +68610,22 @@ components:
         id:
           type: string
           description: Identificador opaco
-        site_id: &id1079
+        site_id: &id1089
           type: string
           description: Identificador opaco
-        job_profile_id: &id1080
+        job_profile_id: &id1090
           type: string
           description: Identificador opaco
           nullable: true
-        hazard: &id1081
+        hazard: &id1091
           type: string
-        risk: &id1082
+        risk: &id1092
           type: string
-        probability: &id1083
+        probability: &id1093
           type: integer
-        severity: &id1084
+        severity: &id1094
           type: integer
-        controls: &id1085
+        controls: &id1095
           type: object
           additionalProperties: true
         status:
@@ -68029,13 +68642,13 @@ components:
     SstRiskInput:
       type: object
       properties:
-        site_id: *id1079
-        job_profile_id: *id1080
-        hazard: *id1081
-        risk: *id1082
-        probability: *id1083
-        severity: *id1084
-        controls: *id1085
+        site_id: *id1089
+        job_profile_id: *id1090
+        hazard: *id1091
+        risk: *id1092
+        probability: *id1093
+        severity: *id1094
+        controls: *id1095
     StatutoryFileLayout:
       type: object
       required:
@@ -68110,10 +68723,10 @@ components:
         id:
           type: string
           description: Identificador opaco
-        person_id: &id1086
+        person_id: &id1096
           type: string
           description: Identificador opaco
-        right: &id1087
+        right: &id1097
           type: string
           enum:
           - access
@@ -68121,10 +68734,10 @@ components:
           - cancellation
           - opposition
           - portability
-        due_on: &id1088
+        due_on: &id1098
           type: string
           format: date
-        resolution: &id1089
+        resolution: &id1099
           type: string
           nullable: true
         status:
@@ -68143,10 +68756,10 @@ components:
     SubjectRequestInput:
       type: object
       properties:
-        person_id: *id1086
-        right: *id1087
-        due_on: *id1088
-        resolution: *id1089
+        person_id: *id1096
+        right: *id1097
+        due_on: *id1098
+        resolution: *id1099
     Subscription:
       type: object
       required:
@@ -68162,17 +68775,17 @@ components:
         id:
           type: string
           description: Identificador opaco
-        tenant_id: &id1090
+        tenant_id: &id1100
           type: string
           description: Identificador opaco
-        tenant: &id1091
+        tenant: &id1101
           type: object
           additionalProperties: true
           nullable: true
-        plan_id: &id1092
+        plan_id: &id1102
           type: string
           description: Identificador opaco
-        plan: &id1093
+        plan: &id1103
           type: object
           additionalProperties: true
           nullable: true
@@ -68185,25 +68798,25 @@ components:
           - suspended
           - cancelled
           - expired
-        billing_cycle: &id1094
+        billing_cycle: &id1104
           type: string
           enum:
           - monthly
           - annual
-        price: &id1095
+        price: &id1105
           $ref: '#/components/schemas/Money'
-        starts_on: &id1096
+        starts_on: &id1106
           type: string
           format: date
-        ends_on: &id1097
-          type: string
-          format: date
-          nullable: true
-        trial_ends_on: &id1098
+        ends_on: &id1107
           type: string
           format: date
           nullable: true
-        expired_at: &id1099
+        trial_ends_on: &id1108
+          type: string
+          format: date
+          nullable: true
+        expired_at: &id1109
           type: string
           format: date-time
           nullable: true
@@ -68211,10 +68824,10 @@ components:
           type: string
           format: date-time
           nullable: true
-        cancel_reason: &id1100
+        cancel_reason: &id1110
           type: string
           nullable: true
-        addons: &id1101
+        addons: &id1111
           type: array
           items: *id008
         allowed_actions:
@@ -68229,18 +68842,18 @@ components:
     SubscriptionInput:
       type: object
       properties:
-        tenant_id: *id1090
-        tenant: *id1091
-        plan_id: *id1092
-        plan: *id1093
-        billing_cycle: *id1094
-        price: *id1095
-        starts_on: *id1096
-        ends_on: *id1097
-        trial_ends_on: *id1098
-        expired_at: *id1099
-        cancel_reason: *id1100
-        addons: *id1101
+        tenant_id: *id1100
+        tenant: *id1101
+        plan_id: *id1102
+        plan: *id1103
+        billing_cycle: *id1104
+        price: *id1105
+        starts_on: *id1106
+        ends_on: *id1107
+        trial_ends_on: *id1108
+        expired_at: *id1109
+        cancel_reason: *id1110
+        addons: *id1111
     SuccessionPlan:
       type: object
       required:
@@ -68252,12 +68865,12 @@ components:
         id:
           type: string
           description: Identificador opaco
-        position_id: &id1102
+        position_id: &id1112
           type: string
           description: Identificador opaco
-        critical: &id1103
+        critical: &id1113
           type: boolean
-        successors: &id1104
+        successors: &id1114
           type: object
           additionalProperties: true
         status:
@@ -68277,9 +68890,9 @@ components:
     SuccessionPlanInput:
       type: object
       properties:
-        position_id: *id1102
-        critical: *id1103
-        successors: *id1104
+        position_id: *id1112
+        critical: *id1113
+        successors: *id1114
     SunafilNotice:
       type: object
       required:
@@ -68294,22 +68907,22 @@ components:
         id:
           type: string
           description: Identificador opaco
-        legal_entity_id: &id1105
+        legal_entity_id: &id1115
           type: string
           description: Identificador opaco
-        reference: &id1106
+        reference: &id1116
           type: string
-        received_on: &id1107
-          type: string
-          format: date
-        due_on: &id1108
+        received_on: &id1117
           type: string
           format: date
-        owner_id: &id1109
+        due_on: &id1118
+          type: string
+          format: date
+        owner_id: &id1119
           type: string
           description: Identificador opaco
           nullable: true
-        summary: &id1110
+        summary: &id1120
           type: string
         status:
           type: string
@@ -68327,12 +68940,12 @@ components:
     SunafilNoticeInput:
       type: object
       properties:
-        legal_entity_id: *id1105
-        reference: *id1106
-        received_on: *id1107
-        due_on: *id1108
-        owner_id: *id1109
-        summary: *id1110
+        legal_entity_id: *id1115
+        reference: *id1116
+        received_on: *id1117
+        due_on: *id1118
+        owner_id: *id1119
+        summary: *id1120
     SupportSession:
       type: object
       required:
@@ -68348,27 +68961,27 @@ components:
         id:
           type: string
           description: Identificador opaco
-        tenant_id: &id1111
+        tenant_id: &id1121
           type: string
           description: Identificador opaco
-        tenant: &id1112
+        tenant: &id1122
           type: object
           additionalProperties: true
           nullable: true
-        agent: &id1113
+        agent: &id1123
           type: object
           additionalProperties: true
           nullable: true
-        target_user_id: &id1114
+        target_user_id: &id1124
           type: string
           description: Identificador opaco
-        target_user: &id1115
+        target_user: &id1125
           type: object
           additionalProperties: true
           nullable: true
-        reason: &id1116
+        reason: &id1126
           type: string
-        ticket_reference: &id1117
+        ticket_reference: &id1127
           type: string
           nullable: true
         status:
@@ -68378,23 +68991,23 @@ components:
           - active
           - ended
           - expired
-        allow_sensitive: &id1118
+        allow_sensitive: &id1128
           type: boolean
-        expires_at: &id1119
+        expires_at: &id1129
           type: string
           format: date-time
-        started_at: &id1120
-          type: string
-          format: date-time
-          nullable: true
-        ended_at: &id1121
+        started_at: &id1130
           type: string
           format: date-time
           nullable: true
-        entry_url: &id1122
+        ended_at: &id1131
+          type: string
+          format: date-time
+          nullable: true
+        entry_url: &id1132
           type: string
           nullable: true
-        actions: &id1123
+        actions: &id1133
           type: array
           items: *id008
           nullable: true
@@ -68410,19 +69023,19 @@ components:
     SupportSessionInput:
       type: object
       properties:
-        tenant_id: *id1111
-        tenant: *id1112
-        agent: *id1113
-        target_user_id: *id1114
-        target_user: *id1115
-        reason: *id1116
-        ticket_reference: *id1117
-        allow_sensitive: *id1118
-        expires_at: *id1119
-        started_at: *id1120
-        ended_at: *id1121
-        entry_url: *id1122
-        actions: *id1123
+        tenant_id: *id1121
+        tenant: *id1122
+        agent: *id1123
+        target_user_id: *id1124
+        target_user: *id1125
+        reason: *id1126
+        ticket_reference: *id1127
+        allow_sensitive: *id1128
+        expires_at: *id1129
+        started_at: *id1130
+        ended_at: *id1131
+        entry_url: *id1132
+        actions: *id1133
         duration_minutes:
           type: integer
           description: Duración de la sesión en minutos (hasta la configuración global support.max_session_minutes)
@@ -68440,9 +69053,9 @@ components:
         id:
           type: string
           description: Identificador opaco
-        title: &id1124
+        title: &id1134
           type: string
-        kind: &id1125
+        kind: &id1135
           type: string
           enum:
           - climate
@@ -68452,15 +69065,15 @@ components:
           - pulse
           - enps
           - custom
-        anonymous: &id1126
+        anonymous: &id1136
           type: boolean
-        min_segment_size: &id1127
+        min_segment_size: &id1137
           type: integer
           nullable: true
-        audience: &id1128
+        audience: &id1138
           type: object
           additionalProperties: true
-        questions: &id1129
+        questions: &id1139
           type: object
           additionalProperties: true
         status:
@@ -68478,12 +69091,12 @@ components:
     SurveyInput:
       type: object
       properties:
-        title: *id1124
-        kind: *id1125
-        anonymous: *id1126
-        min_segment_size: *id1127
-        audience: *id1128
-        questions: *id1129
+        title: *id1134
+        kind: *id1135
+        anonymous: *id1136
+        min_segment_size: *id1137
+        audience: *id1138
+        questions: *id1139
     TalentPool:
       type: object
       required:
@@ -68494,12 +69107,12 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1130
+        name: &id1140
           type: string
-        description: &id1131
+        description: &id1141
           type: string
           nullable: true
-        candidate_ids: &id1132
+        candidate_ids: &id1142
           type: array
           items: *id009
         created_at:
@@ -68511,9 +69124,9 @@ components:
     TalentPoolInput:
       type: object
       properties:
-        name: *id1130
-        description: *id1131
-        candidate_ids: *id1132
+        name: *id1140
+        description: *id1141
+        candidate_ids: *id1142
     TalentReview:
       type: object
       required:
@@ -68524,13 +69137,13 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1133
+        name: &id1143
           type: string
-        cycle_id: &id1134
+        cycle_id: &id1144
           type: string
           description: Identificador opaco
           nullable: true
-        placements: &id1135
+        placements: &id1145
           type: object
           additionalProperties: true
         status:
@@ -68551,9 +69164,9 @@ components:
     TalentReviewInput:
       type: object
       properties:
-        name: *id1133
-        cycle_id: *id1134
-        placements: *id1135
+        name: *id1143
+        cycle_id: *id1144
+        placements: *id1145
     Task:
       type: object
       required:
@@ -68565,30 +69178,30 @@ components:
         id:
           type: string
           description: Identificador opaco
-        title: &id1136
+        title: &id1146
           type: string
-        description: &id1137
+        description: &id1147
           type: string
           nullable: true
-        assignee_user_id: &id1138
+        assignee_user_id: &id1148
           type: string
           description: Identificador opaco
           nullable: true
-        assignee_role_id: &id1139
+        assignee_role_id: &id1149
           type: string
           description: Identificador opaco
           nullable: true
-        assignee_name: &id1140
+        assignee_name: &id1150
           type: string
           nullable: true
         created_by_name:
           type: string
           nullable: true
-        due_on: &id1141
+        due_on: &id1151
           type: string
           format: date
           nullable: true
-        priority: &id1142
+        priority: &id1152
           type: string
           enum:
           - low
@@ -68602,17 +69215,17 @@ components:
           - in_progress
           - done
           - cancelled
-        overdue: &id1143
+        overdue: &id1153
           type: boolean
           nullable: true
-        related_type: &id1144
+        related_type: &id1154
           type: string
           nullable: true
-        related_id: &id1145
+        related_id: &id1155
           type: string
           description: Identificador opaco
           nullable: true
-        completed_at: &id1146
+        completed_at: &id1156
           type: string
           format: date-time
           nullable: true
@@ -68620,7 +69233,7 @@ components:
           type: array
           items: *id009
           nullable: true
-        custom_fields: &id1147
+        custom_fields: &id1157
           type: object
           additionalProperties: true
           nullable: true
@@ -68633,18 +69246,18 @@ components:
     TaskInput:
       type: object
       properties:
-        title: *id1136
-        description: *id1137
-        assignee_user_id: *id1138
-        assignee_role_id: *id1139
-        assignee_name: *id1140
-        due_on: *id1141
-        priority: *id1142
-        overdue: *id1143
-        related_type: *id1144
-        related_id: *id1145
-        completed_at: *id1146
-        custom_fields: *id1147
+        title: *id1146
+        description: *id1147
+        assignee_user_id: *id1148
+        assignee_role_id: *id1149
+        assignee_name: *id1150
+        due_on: *id1151
+        priority: *id1152
+        overdue: *id1153
+        related_type: *id1154
+        related_id: *id1155
+        completed_at: *id1156
+        custom_fields: *id1157
     Tenant:
       type: object
       required:
@@ -68661,17 +69274,17 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1148
+        name: &id1158
           type: string
-        slug: &id1149
+        slug: &id1159
           type: string
-        country: &id1150
+        country: &id1160
           type: string
-        currency: &id1151
+        currency: &id1161
           type: string
-        timezone: &id1152
+        timezone: &id1162
           type: string
-        locale: &id1153
+        locale: &id1163
           type: string
         status:
           type: string
@@ -68683,31 +69296,31 @@ components:
           - blocked
           - cancelled
           - deleted
-        trial_ends_on: &id1154
+        trial_ends_on: &id1164
           type: string
           format: date
           nullable: true
-        contact_name: &id1155
+        contact_name: &id1165
           type: string
           nullable: true
-        contact_email: &id1156
+        contact_email: &id1166
           type: string
           nullable: true
-        contact_phone: &id1157
+        contact_phone: &id1167
           type: string
           nullable: true
-        suspension_reason: &id1158
+        suspension_reason: &id1168
           type: string
           nullable: true
         cancelled_at:
           type: string
           format: date-time
           nullable: true
-        retention_until: &id1159
+        retention_until: &id1169
           type: string
           format: date
           nullable: true
-        beta_groups: &id1160
+        beta_groups: &id1170
           type: array
           items: *id009
         created_at:
@@ -68719,19 +69332,19 @@ components:
     TenantInput:
       type: object
       properties:
-        name: *id1148
-        slug: *id1149
-        country: *id1150
-        currency: *id1151
-        timezone: *id1152
-        locale: *id1153
-        trial_ends_on: *id1154
-        contact_name: *id1155
-        contact_email: *id1156
-        contact_phone: *id1157
-        suspension_reason: *id1158
-        retention_until: *id1159
-        beta_groups: *id1160
+        name: *id1158
+        slug: *id1159
+        country: *id1160
+        currency: *id1161
+        timezone: *id1162
+        locale: *id1163
+        trial_ends_on: *id1164
+        contact_name: *id1165
+        contact_email: *id1166
+        contact_phone: *id1167
+        suspension_reason: *id1168
+        retention_until: *id1169
+        beta_groups: *id1170
         admin_name:
           type: string
           description: 'Alta (SAS-2): nombre del primer administrador, que recibe la invitación'
@@ -68771,30 +69384,30 @@ components:
         id:
           type: string
           description: Identificador opaco
-        number: &id1161
+        number: &id1171
           type: string
-        category_id: &id1162
+        category_id: &id1172
           type: string
           description: Identificador opaco
         category_name:
           type: string
           nullable: true
-        employment_id: &id1163
+        employment_id: &id1173
           type: string
           description: Identificador opaco
           nullable: true
         person_name:
           type: string
           nullable: true
-        requester_user_id: &id1164
+        requester_user_id: &id1174
           type: string
           description: Identificador opaco
         requester_name:
           type: string
           nullable: true
-        subject: &id1165
+        subject: &id1175
           type: string
-        description: &id1166
+        description: &id1176
           type: string
           nullable: true
         status:
@@ -68806,55 +69419,55 @@ components:
           - resolved
           - closed
           - cancelled
-        priority: &id1167
+        priority: &id1177
           type: string
           enum:
           - low
           - normal
           - high
           - urgent
-        assignee_user_id: &id1168
+        assignee_user_id: &id1178
           type: string
           description: Identificador opaco
           nullable: true
-        assignee_name: &id1169
+        assignee_name: &id1179
           type: string
           nullable: true
-        assignee_role_id: &id1170
+        assignee_role_id: &id1180
           type: string
           description: Identificador opaco
           nullable: true
-        first_response_due_at: &id1171
+        first_response_due_at: &id1181
           type: string
           format: date-time
           nullable: true
-        resolution_due_at: &id1172
+        resolution_due_at: &id1182
           type: string
           format: date-time
           nullable: true
-        first_responded_at: &id1173
+        first_responded_at: &id1183
           type: string
           format: date-time
           nullable: true
-        resolved_at: &id1174
+        resolved_at: &id1184
           type: string
           format: date-time
           nullable: true
-        closed_at: &id1175
+        closed_at: &id1185
           type: string
           format: date-time
           nullable: true
-        overdue: &id1176
+        overdue: &id1186
           type: boolean
           nullable: true
-        channel: &id1177
+        channel: &id1187
           type: string
           enum:
           - portal
           - email
           - whatsapp
           - ai_assistant
-        messages: &id1178
+        messages: &id1188
           type: array
           items: *id008
           nullable: true
@@ -68872,24 +69485,24 @@ components:
     TicketInput:
       type: object
       properties:
-        number: *id1161
-        category_id: *id1162
-        employment_id: *id1163
-        requester_user_id: *id1164
-        subject: *id1165
-        description: *id1166
-        priority: *id1167
-        assignee_user_id: *id1168
-        assignee_name: *id1169
-        assignee_role_id: *id1170
-        first_response_due_at: *id1171
-        resolution_due_at: *id1172
-        first_responded_at: *id1173
-        resolved_at: *id1174
-        closed_at: *id1175
-        overdue: *id1176
-        channel: *id1177
-        messages: *id1178
+        number: *id1171
+        category_id: *id1172
+        employment_id: *id1173
+        requester_user_id: *id1174
+        subject: *id1175
+        description: *id1176
+        priority: *id1177
+        assignee_user_id: *id1178
+        assignee_name: *id1179
+        assignee_role_id: *id1180
+        first_response_due_at: *id1181
+        resolution_due_at: *id1182
+        first_responded_at: *id1183
+        resolved_at: *id1184
+        closed_at: *id1185
+        overdue: *id1186
+        channel: *id1187
+        messages: *id1188
     TimeBankMovement:
       type: object
       required:
@@ -68902,15 +69515,15 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id1179
+        employment_id: &id1189
           type: string
           description: Identificador opaco
-        date: &id1180
+        date: &id1190
           type: string
           format: date
         minutes:
           type: integer
-        kind: &id1181
+        kind: &id1191
           type: string
           enum:
           - credit
@@ -68933,9 +69546,9 @@ components:
     TimeBankMovementInput:
       type: object
       properties:
-        employment_id: *id1179
-        date: *id1180
-        kind: *id1181
+        employment_id: *id1189
+        date: *id1190
+        kind: *id1191
     TimePolicy:
       type: object
       required:
@@ -68954,7 +69567,7 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1182
+        name: &id1192
           type: string
         scope_level:
           type: string
@@ -68963,79 +69576,79 @@ components:
           - legal_entity
           - site
           - org_unit
-        legal_entity_id: &id1183
+        legal_entity_id: &id1193
           type: string
           description: Identificador opaco
           nullable: true
         legal_entity_name:
           type: string
           nullable: true
-        site_id: &id1184
+        site_id: &id1194
           type: string
           description: Identificador opaco
           nullable: true
         site_name:
           type: string
           nullable: true
-        org_unit_id: &id1185
+        org_unit_id: &id1195
           type: string
           description: Identificador opaco
           nullable: true
         org_unit_name:
           type: string
           nullable: true
-        tolerance_minutes: &id1186
+        tolerance_minutes: &id1196
           type: integer
           nullable: true
-        rounding_minutes: &id1187
+        rounding_minutes: &id1197
           type: integer
           nullable: true
-        overtime_requires_approval: &id1188
+        overtime_requires_approval: &id1198
           type: boolean
-        overtime_compensation: &id1189
+        overtime_compensation: &id1199
           type: string
           enum:
           - pay
           - time_bank
           - choice
-        time_bank_expiry_days: &id1190
+        time_bank_expiry_days: &id1200
           type: integer
           nullable: true
-        night_start: &id1191
+        night_start: &id1201
           type: string
           nullable: true
-        night_end: &id1192
+        night_end: &id1202
           type: string
           nullable: true
-        min_overtime_minutes: &id1193
+        min_overtime_minutes: &id1203
           type: integer
           nullable: true
-        allowed_punch_methods: &id1194
+        allowed_punch_methods: &id1204
           type: array
           items: *id009
           nullable: true
-        require_geofence: &id1195
+        require_geofence: &id1205
           type: boolean
-        require_selfie: &id1196
+        require_selfie: &id1206
           type: boolean
-        offline_allowed: &id1197
+        offline_allowed: &id1207
           type: boolean
-        work_schedule_id: &id1198
+        work_schedule_id: &id1208
           type: string
           description: Identificador opaco
           nullable: true
         work_schedule_name:
           type: string
           nullable: true
-        limits_mode: &id1199
+        limits_mode: &id1209
           type: string
           enum:
           - warn
           - block
-        min_coverage: &id1200
+        min_coverage: &id1210
           type: integer
           nullable: true
-        valid_from: &id1201
+        valid_from: &id1211
           type: string
           format: date
         valid_to:
@@ -69059,26 +69672,26 @@ components:
     TimePolicyInput:
       type: object
       properties:
-        name: *id1182
-        legal_entity_id: *id1183
-        site_id: *id1184
-        org_unit_id: *id1185
-        tolerance_minutes: *id1186
-        rounding_minutes: *id1187
-        overtime_requires_approval: *id1188
-        overtime_compensation: *id1189
-        time_bank_expiry_days: *id1190
-        night_start: *id1191
-        night_end: *id1192
-        min_overtime_minutes: *id1193
-        allowed_punch_methods: *id1194
-        require_geofence: *id1195
-        require_selfie: *id1196
-        offline_allowed: *id1197
-        work_schedule_id: *id1198
-        limits_mode: *id1199
-        min_coverage: *id1200
-        valid_from: *id1201
+        name: *id1192
+        legal_entity_id: *id1193
+        site_id: *id1194
+        org_unit_id: *id1195
+        tolerance_minutes: *id1196
+        rounding_minutes: *id1197
+        overtime_requires_approval: *id1198
+        overtime_compensation: *id1199
+        time_bank_expiry_days: *id1200
+        night_start: *id1201
+        night_end: *id1202
+        min_overtime_minutes: *id1203
+        allowed_punch_methods: *id1204
+        require_geofence: *id1205
+        require_selfie: *id1206
+        offline_allowed: *id1207
+        work_schedule_id: *id1208
+        limits_mode: *id1209
+        min_coverage: *id1210
+        valid_from: *id1211
     TimePunch:
       type: object
       required:
@@ -69099,33 +69712,33 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id1202
+        employment_id: &id1212
           type: string
           description: Identificador opaco
-        employee_name: &id1203
+        employee_name: &id1213
           type: string
           nullable: true
         employee_code:
           type: string
           nullable: true
-        punched_at: &id1204
+        punched_at: &id1214
           type: string
           format: date-time
-        local_date: &id1205
+        local_date: &id1215
           type: string
           format: date
-        local_time: &id1206
+        local_time: &id1216
           type: string
-        timezone: &id1207
+        timezone: &id1217
           type: string
-        kind: &id1208
+        kind: &id1218
           type: string
           enum:
           - in
           - out
           - break_start
           - break_end
-        method: &id1209
+        method: &id1219
           type: string
           enum:
           - web
@@ -69139,7 +69752,7 @@ components:
           - import
           - manual
           - whatsapp
-        entry_type: &id1210
+        entry_type: &id1220
           type: string
           enum:
           - original
@@ -69153,72 +69766,72 @@ components:
           - validated
           - replaced
           - duplicate
-        site_id: &id1211
+        site_id: &id1221
           type: string
           description: Identificador opaco
           nullable: true
-        device_id: &id1212
+        device_id: &id1222
           type: string
           description: Identificador opaco
           nullable: true
-        is_offline: &id1213
+        is_offline: &id1223
           type: boolean
-        device_recorded_at: &id1214
+        device_recorded_at: &id1224
           type: string
           format: date-time
           nullable: true
-        client_id: &id1215
+        client_id: &id1225
           type: string
           nullable: true
-        corrects_punch_id: &id1216
-          type: string
-          description: Identificador opaco
-          nullable: true
-        correction_reason: &id1217
-          type: string
-          nullable: true
-        registered_by_user_id: &id1218
+        corrects_punch_id: &id1226
           type: string
           description: Identificador opaco
           nullable: true
-        observations: &id1219
+        correction_reason: &id1227
+          type: string
+          nullable: true
+        registered_by_user_id: &id1228
+          type: string
+          description: Identificador opaco
+          nullable: true
+        observations: &id1229
           type: array
           items: *id009
-        is_duplicate: &id1220
+        is_duplicate: &id1230
           type: boolean
-        source_ref: &id1221
+        source_ref: &id1231
           type: string
           nullable: true
-        geofence_id: &id1222
+        geofence_id: &id1232
           type: string
           description: Identificador opaco
           nullable: true
-        within_geofence: &id1223
+        within_geofence: &id1233
           type: boolean
           nullable: true
-        has_location: &id1224
+        has_location: &id1234
           type: boolean
           nullable: true
-        has_selfie: &id1225
+        has_selfie: &id1235
           type: boolean
           nullable: true
-        liveness_score: &id1226
+        liveness_score: &id1236
           type: number
           nullable: true
-        legal_entity_id: &id1227
+        legal_entity_id: &id1237
           type: string
           description: Identificador opaco
           nullable: true
-        employer_name: &id1228
+        employer_name: &id1238
           type: string
           nullable: true
-        employer_tax_id: &id1229
+        employer_tax_id: &id1239
           type: string
           nullable: true
-        registered_by_name: &id1230
+        registered_by_name: &id1240
           type: string
           nullable: true
-        history: &id1231
+        history: &id1241
           type: array
           items: *id008
           nullable: true
@@ -69231,36 +69844,36 @@ components:
     TimePunchInput:
       type: object
       properties:
-        employment_id: *id1202
-        employee_name: *id1203
-        punched_at: *id1204
-        local_date: *id1205
-        local_time: *id1206
-        timezone: *id1207
-        kind: *id1208
-        method: *id1209
-        entry_type: *id1210
-        site_id: *id1211
-        device_id: *id1212
-        is_offline: *id1213
-        device_recorded_at: *id1214
-        client_id: *id1215
-        corrects_punch_id: *id1216
-        correction_reason: *id1217
-        registered_by_user_id: *id1218
-        observations: *id1219
-        is_duplicate: *id1220
-        source_ref: *id1221
-        geofence_id: *id1222
-        within_geofence: *id1223
-        has_location: *id1224
-        has_selfie: *id1225
-        liveness_score: *id1226
-        legal_entity_id: *id1227
-        employer_name: *id1228
-        employer_tax_id: *id1229
-        registered_by_name: *id1230
-        history: *id1231
+        employment_id: *id1212
+        employee_name: *id1213
+        punched_at: *id1214
+        local_date: *id1215
+        local_time: *id1216
+        timezone: *id1217
+        kind: *id1218
+        method: *id1219
+        entry_type: *id1220
+        site_id: *id1221
+        device_id: *id1222
+        is_offline: *id1223
+        device_recorded_at: *id1224
+        client_id: *id1225
+        corrects_punch_id: *id1226
+        correction_reason: *id1227
+        registered_by_user_id: *id1228
+        observations: *id1229
+        is_duplicate: *id1230
+        source_ref: *id1231
+        geofence_id: *id1232
+        within_geofence: *id1233
+        has_location: *id1234
+        has_selfie: *id1235
+        liveness_score: *id1236
+        legal_entity_id: *id1237
+        employer_name: *id1238
+        employer_tax_id: *id1239
+        registered_by_name: *id1240
+        history: *id1241
     Timesheet:
       type: object
       required:
@@ -69274,16 +69887,16 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id1232
+        employment_id: &id1242
           type: string
           description: Identificador opaco
-        week_start: &id1233
+        week_start: &id1243
           type: string
           format: date
-        entries: &id1234
+        entries: &id1244
           type: object
           additionalProperties: true
-        total_minutes: &id1235
+        total_minutes: &id1245
           type: integer
         status:
           type: string
@@ -69301,10 +69914,10 @@ components:
     TimesheetInput:
       type: object
       properties:
-        employment_id: *id1232
-        week_start: *id1233
-        entries: *id1234
-        total_minutes: *id1235
+        employment_id: *id1242
+        week_start: *id1243
+        entries: *id1244
+        total_minutes: *id1245
     TrainingPlan:
       type: object
       required:
@@ -69316,13 +69929,13 @@ components:
         id:
           type: string
           description: Identificador opaco
-        year: &id1236
+        year: &id1246
           type: integer
-        legal_entity_id: &id1237
+        legal_entity_id: &id1247
           type: string
           description: Identificador opaco
           nullable: true
-        items: &id1238
+        items: &id1248
           type: object
           additionalProperties: true
         status:
@@ -69340,9 +69953,9 @@ components:
     TrainingPlanInput:
       type: object
       properties:
-        year: *id1236
-        legal_entity_id: *id1237
-        items: *id1238
+        year: *id1246
+        legal_entity_id: *id1247
+        items: *id1248
     TravelAdvance:
       type: object
       required:
@@ -69356,14 +69969,14 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id1239
+        employment_id: &id1249
           type: string
           description: Identificador opaco
-        amount: &id1240
+        amount: &id1250
           $ref: '#/components/schemas/Money'
-        purpose: &id1241
+        purpose: &id1251
           type: string
-        due_on: &id1242
+        due_on: &id1252
           type: string
           format: date
         status:
@@ -69383,10 +69996,10 @@ components:
     TravelAdvanceInput:
       type: object
       properties:
-        employment_id: *id1239
-        amount: *id1240
-        purpose: *id1241
-        due_on: *id1242
+        employment_id: *id1249
+        amount: *id1250
+        purpose: *id1251
+        due_on: *id1252
     Union:
       type: object
       required:
@@ -69398,15 +70011,15 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1243
+        name: &id1253
           type: string
-        legal_entity_id: &id1244
+        legal_entity_id: &id1254
           type: string
           description: Identificador opaco
-        registration: &id1245
+        registration: &id1255
           type: string
           nullable: true
-        dues_concept_code: &id1246
+        dues_concept_code: &id1256
           type: string
           nullable: true
         status:
@@ -69423,10 +70036,10 @@ components:
     UnionInput:
       type: object
       properties:
-        name: *id1243
-        legal_entity_id: *id1244
-        registration: *id1245
-        dues_concept_code: *id1246
+        name: *id1253
+        legal_entity_id: *id1254
+        registration: *id1255
+        dues_concept_code: *id1256
     UnionMembership:
       type: object
       required:
@@ -69436,20 +70049,20 @@ components:
         id:
           type: string
           description: Identificador opaco
-        union_id: &id1247
+        union_id: &id1257
           type: string
           description: Identificador opaco
-        employment_id: &id1248
+        employment_id: &id1258
           type: string
           description: Identificador opaco
-        valid_from: &id1249
+        valid_from: &id1259
           type: string
           format: date
         valid_to:
           type: string
           format: date
           nullable: true
-        role: &id1250
+        role: &id1260
           type: string
           nullable: true
         created_at:
@@ -69465,10 +70078,10 @@ components:
     UnionMembershipInput:
       type: object
       properties:
-        union_id: *id1247
-        employment_id: *id1248
-        valid_from: *id1249
-        role: *id1250
+        union_id: *id1257
+        employment_id: *id1258
+        valid_from: *id1259
+        role: *id1260
     User:
       type: object
       required:
@@ -69481,19 +70094,19 @@ components:
         id:
           type: string
           description: Identificador opaco
-        person_id: &id1251
+        person_id: &id1261
           type: string
           description: Identificador opaco
           nullable: true
-        login: &id1252
+        login: &id1262
           type: string
           nullable: true
-        display_name: &id1253
+        display_name: &id1263
           type: string
-        email: &id1254
+        email: &id1264
           type: string
           nullable: true
-        document_type: &id1255
+        document_type: &id1265
           type: string
           enum:
           - dni
@@ -69503,10 +70116,10 @@ components:
           - cpp
           - other
           nullable: true
-        document_number: &id1256
+        document_number: &id1266
           type: string
           nullable: true
-        phone: &id1257
+        phone: &id1267
           type: string
           nullable: true
         document_number_masked:
@@ -69523,12 +70136,12 @@ components:
           - locked
           - alumni
           - disabled
-        mfa_enabled: &id1258
+        mfa_enabled: &id1268
           type: boolean
-        role_ids: &id1259
+        role_ids: &id1269
           type: array
           items: *id009
-        role_assignments: &id1260
+        role_assignments: &id1270
           type: array
           items: *id008
           nullable: true
@@ -69545,16 +70158,16 @@ components:
     UserInput:
       type: object
       properties:
-        person_id: *id1251
-        login: *id1252
-        display_name: *id1253
-        email: *id1254
-        document_type: *id1255
-        document_number: *id1256
-        phone: *id1257
-        mfa_enabled: *id1258
-        role_ids: *id1259
-        role_assignments: *id1260
+        person_id: *id1261
+        login: *id1262
+        display_name: *id1263
+        email: *id1264
+        document_type: *id1265
+        document_number: *id1266
+        phone: *id1267
+        mfa_enabled: *id1268
+        role_ids: *id1269
+        role_assignments: *id1270
     VacationAgreement:
       type: object
       required:
@@ -69768,10 +70381,10 @@ components:
         id:
           type: string
           description: Identificador opaco
-        employment_id: &id1261
+        employment_id: &id1271
           type: string
           description: Identificador opaco
-        person_id: &id1262
+        person_id: &id1272
           type: string
           description: Identificador opaco
           nullable: true
@@ -69781,14 +70394,14 @@ components:
         employee_code:
           type: string
           nullable: true
-        legal_entity_id: &id1263
+        legal_entity_id: &id1273
           type: string
           description: Identificador opaco
           nullable: true
-        starts_on: &id1264
+        starts_on: &id1274
           type: string
           format: date
-        ends_on: &id1265
+        ends_on: &id1275
           type: string
           format: date
         days:
@@ -69796,12 +70409,12 @@ components:
         calendar_days:
           type: string
           nullable: true
-        advance_days: &id1266
+        advance_days: &id1276
           type: string
           nullable: true
-        advance: &id1267
+        advance: &id1277
           type: boolean
-        kind: &id1268
+        kind: &id1278
           type: string
           enum:
           - leave
@@ -69819,10 +70432,10 @@ components:
           - taken
           - rejected
           - cancelled
-        notes: &id1269
+        notes: &id1279
           type: string
           nullable: true
-        exception_reason: &id1270
+        exception_reason: &id1280
           type: string
           nullable: true
         requested_by_user_id:
@@ -69850,11 +70463,11 @@ components:
         cancellation_reason:
           type: string
           nullable: true
-        started_at: &id1271
+        started_at: &id1281
           type: string
           format: date-time
           nullable: true
-        completed_at: &id1272
+        completed_at: &id1282
           type: string
           format: date-time
           nullable: true
@@ -69882,18 +70495,18 @@ components:
     VacationRequestInput:
       type: object
       properties:
-        employment_id: *id1261
-        person_id: *id1262
-        legal_entity_id: *id1263
-        starts_on: *id1264
-        ends_on: *id1265
-        advance_days: *id1266
-        advance: *id1267
-        kind: *id1268
-        notes: *id1269
-        exception_reason: *id1270
-        started_at: *id1271
-        completed_at: *id1272
+        employment_id: *id1271
+        person_id: *id1272
+        legal_entity_id: *id1273
+        starts_on: *id1274
+        ends_on: *id1275
+        advance_days: *id1276
+        advance: *id1277
+        kind: *id1278
+        notes: *id1279
+        exception_reason: *id1280
+        started_at: *id1281
+        completed_at: *id1282
     VacationSchedule:
       type: object
       required:
@@ -69953,12 +70566,12 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1273
+        name: &id1283
           type: string
-        description: &id1274
+        description: &id1284
           type: string
           nullable: true
-        graph: &id1275
+        graph: &id1285
           type: object
           additionalProperties: true
         issues:
@@ -69995,9 +70608,9 @@ components:
     VisualFlowInput:
       type: object
       properties:
-        name: *id1273
-        description: *id1274
-        graph: *id1275
+        name: *id1283
+        description: *id1284
+        graph: *id1285
         created_at:
           type: string
           format: date-time
@@ -70109,25 +70722,25 @@ components:
         id:
           type: string
           description: Identificador opaco
-        web_lead_id: &id1276
+        web_lead_id: &id1286
           type: string
           description: Identificador opaco
-        starts_at: &id1277
+        starts_at: &id1287
           type: string
           format: date-time
-        ends_at: &id1278
+        ends_at: &id1288
           type: string
           format: date-time
-        channel: &id1279
+        channel: &id1289
           type: string
           enum:
           - video
           - phone
-        host_platform_user_id: &id1280
+        host_platform_user_id: &id1290
           type: string
           description: Identificador opaco
           nullable: true
-        meeting_url: &id1281
+        meeting_url: &id1291
           type: string
           nullable: true
         status:
@@ -70147,12 +70760,12 @@ components:
     WebDemoBookingInput:
       type: object
       properties:
-        web_lead_id: *id1276
-        starts_at: *id1277
-        ends_at: *id1278
-        channel: *id1279
-        host_platform_user_id: *id1280
-        meeting_url: *id1281
+        web_lead_id: *id1286
+        starts_at: *id1287
+        ends_at: *id1288
+        channel: *id1289
+        host_platform_user_id: *id1290
+        meeting_url: *id1291
     WebLead:
       type: object
       required:
@@ -70164,7 +70777,7 @@ components:
         id:
           type: string
           description: Identificador opaco
-        kind: &id1282
+        kind: &id1292
           type: string
           enum:
           - demo
@@ -70177,27 +70790,27 @@ components:
         full_name:
           type: string
           nullable: true
-        email: &id1283
+        email: &id1293
           type: string
-        phone: &id1284
-          type: string
-          nullable: true
-        company_name: &id1285
+        phone: &id1294
           type: string
           nullable: true
-        ruc: &id1286
+        company_name: &id1295
           type: string
           nullable: true
-        product_code: &id1287
+        ruc: &id1296
           type: string
           nullable: true
-        module_code: &id1288
+        product_code: &id1297
           type: string
           nullable: true
-        source_page: &id1289
+        module_code: &id1298
           type: string
           nullable: true
-        utm: &id1290
+        source_page: &id1299
+          type: string
+          nullable: true
+        utm: &id1300
           type: object
           additionalProperties: true
           nullable: true
@@ -70209,14 +70822,14 @@ components:
           - qualified
           - converted
           - discarded
-        assigned_platform_user_id: &id1291
+        assigned_platform_user_id: &id1301
           type: string
           description: Identificador opaco
           nullable: true
-        notes: &id1292
+        notes: &id1302
           type: string
           nullable: true
-        notified_at: &id1293
+        notified_at: &id1303
           type: string
           format: date-time
           nullable: true
@@ -70229,18 +70842,18 @@ components:
     WebLeadInput:
       type: object
       properties:
-        kind: *id1282
-        email: *id1283
-        phone: *id1284
-        company_name: *id1285
-        ruc: *id1286
-        product_code: *id1287
-        module_code: *id1288
-        source_page: *id1289
-        utm: *id1290
-        assigned_platform_user_id: *id1291
-        notes: *id1292
-        notified_at: *id1293
+        kind: *id1292
+        email: *id1293
+        phone: *id1294
+        company_name: *id1295
+        ruc: *id1296
+        product_code: *id1297
+        module_code: *id1298
+        source_page: *id1299
+        utm: *id1300
+        assigned_platform_user_id: *id1301
+        notes: *id1302
+        notified_at: *id1303
     WebProduct:
       type: object
       required:
@@ -70257,23 +70870,23 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id1294
+        code: &id1304
           type: string
-        name: &id1295
+        name: &id1305
           type: string
-        acronym: &id1296
+        acronym: &id1306
           type: string
-        slug: &id1297
+        slug: &id1307
           type: string
-        tagline: &id1298
+        tagline: &id1308
           type: string
           nullable: true
-        module_codes: &id1299
+        module_codes: &id1309
           type: array
           items: *id009
-        is_suite: &id1300
+        is_suite: &id1310
           type: boolean
-        sort_order: &id1301
+        sort_order: &id1311
           type: integer
         status:
           type: string
@@ -70290,14 +70903,14 @@ components:
     WebProductInput:
       type: object
       properties:
-        code: *id1294
-        name: *id1295
-        acronym: *id1296
-        slug: *id1297
-        tagline: *id1298
-        module_codes: *id1299
-        is_suite: *id1300
-        sort_order: *id1301
+        code: *id1304
+        name: *id1305
+        acronym: *id1306
+        slug: *id1307
+        tagline: *id1308
+        module_codes: *id1309
+        is_suite: *id1310
+        sort_order: *id1311
     WebhookDelivery:
       type: object
       required:
@@ -70353,12 +70966,12 @@ components:
         id:
           type: string
           description: Identificador opaco
-        url: &id1302
+        url: &id1312
           type: string
-        events: &id1303
+        events: &id1313
           type: array
           items: *id009
-        secret_hint: &id1304
+        secret_hint: &id1314
           type: string
         status:
           type: string
@@ -70375,9 +70988,9 @@ components:
     WebhookEndpointInput:
       type: object
       properties:
-        url: *id1302
-        events: *id1303
-        secret_hint: *id1304
+        url: *id1312
+        events: *id1313
+        secret_hint: *id1314
     WorkSchedule:
       type: object
       required:
@@ -70397,11 +71010,11 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id1305
+        code: &id1315
           type: string
-        name: &id1306
+        name: &id1316
           type: string
-        kind: &id1307
+        kind: &id1317
           type: string
           enum:
           - fixed
@@ -70409,24 +71022,24 @@ components:
           - rotating
           - shift_based
           - atypical
-        weekly_hours: &id1308
+        weekly_hours: &id1318
           type: string
-        tolerance_minutes: &id1309
+        tolerance_minutes: &id1319
           type: integer
-        break_minutes: &id1310
+        break_minutes: &id1320
           type: integer
-        break_is_paid: &id1311
+        break_is_paid: &id1321
           type: boolean
-        flex_window_minutes: &id1312
+        flex_window_minutes: &id1322
           type: integer
           nullable: true
-        holiday_calendar_id: &id1313
+        holiday_calendar_id: &id1323
           type: string
           description: Identificador opaco
           nullable: true
-        is_night: &id1314
+        is_night: &id1324
           type: boolean
-        cycle_days: &id1315
+        cycle_days: &id1325
           type: integer
           nullable: true
         days:
@@ -70459,17 +71072,17 @@ components:
     WorkScheduleInput:
       type: object
       properties:
-        code: *id1305
-        name: *id1306
-        kind: *id1307
-        weekly_hours: *id1308
-        tolerance_minutes: *id1309
-        break_minutes: *id1310
-        break_is_paid: *id1311
-        flex_window_minutes: *id1312
-        holiday_calendar_id: *id1313
-        is_night: *id1314
-        cycle_days: *id1315
+        code: *id1315
+        name: *id1316
+        kind: *id1317
+        weekly_hours: *id1318
+        tolerance_minutes: *id1319
+        break_minutes: *id1320
+        break_is_paid: *id1321
+        flex_window_minutes: *id1322
+        holiday_calendar_id: *id1323
+        is_night: *id1324
+        cycle_days: *id1325
     Workflow:
       type: object
       required:
@@ -70487,14 +71100,14 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1316
+        name: &id1326
           type: string
-        trigger_event: &id1317
+        trigger_event: &id1327
           type: string
-        conditions: &id1318
+        conditions: &id1328
           type: object
           additionalProperties: true
-        actions: &id1319
+        actions: &id1329
           type: array
           items: *id008
         status:
@@ -70507,7 +71120,7 @@ components:
         allowed_actions:
           type: array
           items: *id009
-        last_run_at: &id1320
+        last_run_at: &id1330
           type: string
           format: date-time
           nullable: true
@@ -70515,7 +71128,7 @@ components:
           type: string
           format: date-time
           nullable: true
-        owner_user_id: &id1321
+        owner_user_id: &id1331
           type: string
           description: Identificador opaco
           nullable: true
@@ -70546,12 +71159,12 @@ components:
     WorkflowInput:
       type: object
       properties:
-        name: *id1316
-        trigger_event: *id1317
-        conditions: *id1318
-        actions: *id1319
-        last_run_at: *id1320
-        owner_user_id: *id1321
+        name: *id1326
+        trigger_event: *id1327
+        conditions: *id1328
+        actions: *id1329
+        last_run_at: *id1330
+        owner_user_id: *id1331
     WorkflowRun:
       type: object
       required:

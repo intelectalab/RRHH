@@ -695,20 +695,24 @@
 @onboarding_templates soft lock | Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto.
   name ; kind enum(preboarding,onboarding,offboarding)! ; legal_entity_id ?-> legal_entities ; site_id ?-> sites
   org_unit_id ?-> org_units ; job_profile_id ?-> job_profiles ; is_default ; status enum(draft,active,inactive)=draft
+  termination_category enum(resignation,dismissal,contract_end,mutual_agreement,retirement,death,probation_failure,other)
 @onboarding_template_tasks | Tareas de una plantilla con desfase en días respecto de la fecha de referencia y responsable.
   onboarding_template_id -> onboarding_templates ; title ; description ; phase_label ; offset_days integer=0
   assignee_kind enum(new_hire,manager,hr,it,buddy,role,user)! ; assignee_role_id ?-> roles
-  task_kind enum(task,document_request,document_signature,course,form,asset_delivery,asset_return,access_grant,access_revoke,meeting,survey,review)=task
+  task_kind enum(task,document_request,document_signature,course,form,asset_delivery,asset_return,access_grant,access_revoke,meeting,survey,review,letter,settlement,termination_documents,exit_interview,handover)=task
   config j ; is_required bool=t ; sort_order
 @onboarding_processes main lock | Proceso en curso de pre-ingreso, ingreso o salida de una persona, con avance.
   onboarding_template_id ?-> onboarding_templates ; kind enum(preboarding,onboarding,offboarding)!
   employment_id ?-> employments ; application_id ?-> applications ; person_id ?-> people
-  buddy_employment_id ?-> employments ; reference_date date! ; status enum(not_started,in_progress,completed,cancelled,preboarding,paused)=not_started
+  buddy_employment_id ?-> employments ; reference_date date! ; status enum(not_started,in_progress,completed,cancelled,preboarding,paused,pending_settlement)=not_started
   progress_pct smallint=0 ; completed_at ; termination_id ?-> terminations
+  successor_employment_id ?-> employments ; letter_document_id ?-> documents ; charge_letter_document_id ?-> documents
+  disciplinary_case_id uuid ; dismissal_justification text #S ; access_revoked_at ; exit_survey_sent_at ; cancelled_reason
 @onboarding_tasks lock | Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan.
   onboarding_process_id -> onboarding_processes ; onboarding_template_task_id ?-> onboarding_template_tasks ; title
   task_kind text! ; assignee_user_id ?-> users ; due_on ; status enum(pending,in_progress,done,skipped,blocked)=pending
   completed_at ; completed_by_user_id ?-> users ; subject_type ; subject_id uuid ; is_required bool=t ; sort_order
+  assignee_role_id ?-> roles ; notes
 @preboarding_submissions lock sens | Datos que el futuro colaborador entrega antes de ingresar (personales, cuenta, contacto), cifrados hasta su validación.
   onboarding_process_id -> onboarding_processes ; access_token_hash text! ; personal_data_enc ; bank_data_enc
   emergency_contact_enc ; status enum(invited,in_progress,submitted,validated,rejected)=invited ; submitted_at

@@ -26,6 +26,14 @@ return [
         'certificate_number' => ['time.absences.medical_certificate.view', 'health'],
         'diagnosis' => ['time.absences.medical_certificate.view', 'health'],
     ],
+    // OFF-1 · RN-OFF-05: motivo detallado, marca de recontratable y justificación del despido; el jefe solo ve el tipo de salida.
+    'OffboardingProcess' => [
+        'reason_code' => ['onboarding.offboardings.exit_reason.view', 'other'],
+        'reason_name' => ['onboarding.offboardings.exit_reason.view', 'other'],
+        'reason_detail' => ['onboarding.offboardings.exit_reason.view', 'other'],
+        'is_rehire_eligible' => ['onboarding.offboardings.exit_reason.view', 'other'],
+        'dismissal_justification' => ['onboarding.offboardings.exit_reason.view', 'disciplinary'],
+    ],
     // ASI-3 · Evidencia de una marca de la app (respuesta de /time-punches/{id}/evidence): ubicación y selfie.
     'TimePunchEvidence' => [
         'latitude' => ['time.punches.biometric.view', 'biometric'],

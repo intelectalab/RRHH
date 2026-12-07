@@ -284,6 +284,8 @@ PARAMS = [
  ('reclutamiento.retencion_candidatos_meses', 'recruiting', 'Retención de candidatos (meses)', 'integer', 24, [O], 'Meses que se conservan los datos de candidatos no contratados, según el consentimiento.', None),
  ('reclutamiento.mostrar_rango_salarial', 'recruiting', 'Mostrar rango salarial', 'boolean', False, [O, E], 'Publica el rango salarial en el portal de empleos.', None),
  ('onboarding.dias_preingreso', 'onboarding', 'Inicio del pre-ingreso (días)', 'integer', 7, [O, E], 'Días antes del ingreso en que empieza el pre-onboarding.', None),
+ ('offboarding.acceso_ex_colaborador_dias', 'onboarding', 'Acceso del ex colaborador (días)', 'integer', 365, [O], 'OFF-4 · RN-OFF-02: días desde el cese en que el ex colaborador puede ingresar solo para descargar sus boletas y documentos de cese.', None),
+ ('offboarding.encuesta_salida_dias_antes', 'onboarding', 'Envío de la encuesta de salida (días antes)', 'integer', 3, [O, E], 'OFF-3 · RN-OFF-09: días antes del último día de labores en que se envía la encuesta de salida cuando la plantilla no fija otra anticipación.', None),
  ('desempeno.minimo_respuestas_anonimas', 'performance', 'Mínimo de respuestas de pares', 'integer', 3, [O], 'Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.', None),
  ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'integer', 7, [O], 'Días de anticipación del recordatorio.', None),
  ('compensaciones.tamano_minimo_grupo', 'compensation', 'Tamaño mínimo de grupo', 'integer', 3, [O], 'Grupo mínimo para mostrar promedios salariales en el reporte de brecha.', None),

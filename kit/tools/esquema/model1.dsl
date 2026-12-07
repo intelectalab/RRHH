@@ -197,7 +197,7 @@
 @users main soft lock | Cuenta de acceso (C-01). Puede o no estar ligada a una persona; el correo no es obligatorio (C-09).
   person_id ?-> people ; display_name text! ; email text #S ; locale ; timezone ; status enum(invited,active,locked,disabled,alumni)=invited
   password_hash text #S ; password_changed_at ; must_change_password bool=f ; failed_attempts integer=0 ; locked_until ts
-  last_login_at ; is_service_account ; uniq person_id
+  last_login_at ; is_service_account ; alumni_access_until date ; uniq person_id
 @user_identities | Identificadores con los que un usuario inicia sesión: correo, documento de identidad, teléfono, usuario o SSO (C-09).
   user_id -> users ; kind enum(email,national_id,phone,username,sso)! ; identifier_hash text! ; identifier_enc text!
   verified_at ; is_primary ; bounced_at ; bounce_reason ; uniq kind, identifier_hash

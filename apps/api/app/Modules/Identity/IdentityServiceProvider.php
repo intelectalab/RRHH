@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\Identity\Application\FormerEmployeeAccessService;
 use App\Modules\Identity\Application\SessionManager;
 use App\Modules\Identity\Application\Support\SupportAccess;
 use App\Modules\Identity\Infrastructure\Exports\UsersExportSource;
@@ -16,6 +17,7 @@ use App\Modules\Identity\Infrastructure\Subscribers\SendPasswordResetLink;
 use App\Modules\Identity\Infrastructure\Trash\RoleTrashSource;
 use App\Modules\Identity\Infrastructure\Usage\AdminsUsageSource;
 use App\Shared\Exports\ExportRegistry;
+use App\Shared\Identity\FormerEmployeeAccess;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Search\SearchRegistry;
 use App\Shared\Security\StepUpCodes;
@@ -38,6 +40,8 @@ final class IdentityServiceProvider extends ServiceProvider
         $this->app->singleton(SessionManager::class);
         // DOC-7 · Código de un solo uso para firmar documentos.
         $this->app->bind(StepUpCodes::class, MessageStepUpCodes::class);
+        // OFF-4 · Paso a ex colaborador al hacerse efectivo el cese (lo usa la salida por el puerto compartido).
+        $this->app->bind(FormerEmployeeAccess::class, FormerEmployeeAccessService::class);
     }
 
     public function boot(): void

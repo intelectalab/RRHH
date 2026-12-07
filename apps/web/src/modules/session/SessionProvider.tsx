@@ -7,7 +7,7 @@ import { setLocale } from '@/lib/locale'
 
 /** Respuesta de GET /me (el contrato la publica como sobre genérico). */
 export type SessionData = {
-  user: { id: string; display_name: string; locale: string | null; locale_preference?: string | null; tenant_locale?: string | null; timezone: string | null; must_change_password: boolean; mfa_step?: 'ok' | 'verify' | 'enroll' }
+  user: { id: string; display_name: string; locale: string | null; locale_preference?: string | null; tenant_locale?: string | null; timezone: string | null; must_change_password: boolean; mfa_step?: 'ok' | 'verify' | 'enroll'; former_employee_until?: string | null }
   tenant: { id: string; slug: string; name: string; currency: string } | null
   roles: Array<{ id: string; code: string; name: string; system: boolean }>
   permissions: string[]
