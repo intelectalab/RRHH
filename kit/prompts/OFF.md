@@ -3,7 +3,7 @@
 Proceso de salida con motivos, lista de verificación, entrevista de salida y cierre de accesos.
 
 - **Fase:** Fase 4 · Talento. **Módulo comercial:** Onboarding y offboarding.
-- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 7.
+- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 20.
 - **Especificación:** `kit/docs/modulos/M-OFF.md`.
 
 ## Prompt para una sesión nueva de Claude Code

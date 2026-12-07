@@ -3,7 +3,7 @@
 Vacantes ligadas a posiciones, portal público, pipeline configurable, ficha del candidato y base de talento.
 
 - **Fase:** Fase 4 · Talento. **Módulo comercial:** Reclutamiento.
-- **Actividades:** 9 (9 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 30.
+- **Actividades:** 9 (9 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 36.
 - **Especificación:** `kit/docs/modulos/M-ATS.md`.
 
 ## Prompt para una sesión nueva de Claude Code

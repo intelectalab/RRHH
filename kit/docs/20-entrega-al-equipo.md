@@ -81,23 +81,23 @@ Todas las épicas tienen especificación, tablas, operaciones de API e historias
 | 2 | [TUR](../prompts/TUR.md) · Horarios, jornadas y turnos | Asistencia y turnos | 6 | 0 | 0 | 52 | — | — |
 | 2 | [VAC](../prompts/VAC.md) · Vacaciones | Vacaciones y ausencias | 5 | 2 | 7 | 41 | — | — |
 | 2 | [AUS](../prompts/AUS.md) · Ausencias y permisos | Vacaciones y ausencias | 5 | 1 | 6 | 28 | — | — |
-| 2 | [BHO](../prompts/BHO.md) · Horas extra y bolsa de horas | Asistencia y turnos | 3 | 2 | 0 | 11 | — | — |
-| 2 | [TSH](../prompts/TSH.md) · Hojas de tiempo por proyecto | Hojas de tiempo | 4 | 0 | 0 | 19 | — | — |
+| 2 | [BHO](../prompts/BHO.md) · Horas extra y bolsa de horas | Asistencia y turnos | 3 | 2 | 0 | 14 | — | — |
+| 2 | [TSH](../prompts/TSH.md) · Hojas de tiempo por proyecto | Hojas de tiempo | 4 | 0 | 0 | 20 | — | — |
 | 3 | [NOM](../prompts/NOM.md) · Motor de nómina | Nómina Perú | 3 | 9 | 10 | 40 | Sí | — |
 | 3 | [CPT](../prompts/CPT.md) · Conceptos y fórmulas | Nómina Perú | 5 | 2 | 7 | 16 | Sí | — |
 | 3 | [PAR](../prompts/PAR.md) · Parámetros legales con vigencia | Nómina Perú | 6 | 1 | 7 | 21 | Sí | — |
 | 3 | [PER](../prompts/PER.md) · Periodos, incidencias, cálculo, simulación y cierre | Nómina Perú | 9 | 4 | 13 | 56 | Sí | — |
 | 3 | [BOL](../prompts/BOL.md) · Boletas de pago | Nómina Perú | 3 | 2 | 5 | 17 | — | — |
 | 3 | [BSO](../prompts/BSO.md) · Beneficios sociales | Nómina Perú | 3 | 2 | 5 | 13 | Sí | — |
-| 3 | [PRE](../prompts/PRE.md) · Préstamos, adelantos y adelanto de sueldo | Préstamos y adelanto de sueldo | 3 | 2 | 0 | 19 | — | — |
+| 3 | [PRE](../prompts/PRE.md) · Préstamos, adelantos y adelanto de sueldo | Préstamos y adelanto de sueldo | 3 | 2 | 0 | 22 | — | — |
 | 3 | [DEC](../prompts/DEC.md) · Declaraciones y archivos | Nómina Perú | 9 | 2 | 11 | 54 | — | — |
 | 3 | [PRV](../prompts/PRV.md) · Provisiones y asientos contables | Nómina Perú | 4 | 1 | 0 | 19 | — | — |
 | 3 | [LIQ](../prompts/LIQ.md) · Liquidación de beneficios sociales | Nómina Perú | 3 | 1 | 4 | 13 | Sí | — |
 | 3 | [LOC](../prompts/LOC.md) · Locadores y cuarta categoría | Locadores | 3 | 1 | 0 | 31 | — | — |
-| 4 | [ATS](../prompts/ATS.md) · Reclutamiento, portal de empleos y base de talento | Reclutamiento | 9 | 0 | 0 | 30 | — | — |
+| 4 | [ATS](../prompts/ATS.md) · Reclutamiento, portal de empleos y base de talento | Reclutamiento | 9 | 0 | 0 | 36 | — | — |
 | 4 | [ENT](../prompts/ENT.md) · Entrevistas y ofertas | Reclutamiento | 6 | 0 | 0 | 19 | — | — |
-| 4 | [ONB](../prompts/ONB.md) · Pre-onboarding y onboarding | Onboarding y offboarding | 6 | 0 | 0 | 12 | — | — |
-| 4 | [OFF](../prompts/OFF.md) · Offboarding | Onboarding y offboarding | 4 | 1 | 0 | 7 | — | — |
+| 4 | [ONB](../prompts/ONB.md) · Pre-onboarding y onboarding | Onboarding y offboarding | 6 | 0 | 0 | 30 | — | — |
+| 4 | [OFF](../prompts/OFF.md) · Offboarding | Onboarding y offboarding | 4 | 1 | 0 | 20 | — | — |
 | 4 | [DES](../prompts/DES.md) · Evaluación de desempeño | Desempeño y objetivos | 6 | 0 | 0 | 13 | — | — |
 | 4 | [OKR](../prompts/OKR.md) · Objetivos | Desempeño y objetivos | 4 | 1 | 0 | 7 | — | — |
 | 4 | [CMP](../prompts/CMP.md) · Competencias y habilidades | Desempeño y objetivos | 4 | 0 | 0 | 12 | — | — |

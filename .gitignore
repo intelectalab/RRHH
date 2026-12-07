@@ -62,3 +62,6 @@ apps/web/playwright-report/
 
 # QA-17 · copias de seguridad del servidor
 backups/
+
+# Un enlace simbólico llamado node_modules no coincide con «node_modules/»
+node_modules

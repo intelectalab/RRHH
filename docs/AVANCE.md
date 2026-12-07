@@ -7,7 +7,7 @@ Actualizado el **2026-12-07** con `python3 scripts/gen_avance.py` desde `kit/bac
 | Medida | Actividades | Hechas | En curso | Avance |
 |---|---|---|---|---|
 | Primer corte comercial (MVP) | 241 | 240 | 1 | 99,6 % |
-| Backlog completo | 512 | 287 | 1 | 56,1 % |
+| Backlog completo | 512 | 307 | 1 | 60,0 % |
 
 <!-- TABLE_START -->
 | Código | Título | Épica | Fase | Tipo | MVP | Estado | Fecha | Nota |
@@ -214,13 +214,13 @@ Actualizado el **2026-12-07** con `python3 scripts/gen_avance.py` desde `kit/bac
 | AUS-6 | Ausencias como incidencias para planilla | AUS | Fase 2 · Tiempo | Task | sí | hecha | 2026-11-20 | Resumen por trabajador y periodo para planilla (cada día explicado, totales con concepto y código de suspensión, incidencias importadas); cierre que congela y reporta diferencias; pantalla Resumen del periodo. |
 | BHO-1 | Solicitud y autorización de horas extra | BHO | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Solicitud previa o posterior, reconocimiento del no autorizado, destino pago o bolsa. |
 | BHO-2 | Cálculo de sobretiempo | BHO | Fase 2 · Tiempo | Task | — | hecha | 2026-12-07 | Calificación por tramos con explicación; tasas como parámetros «por validar». |
-| BHO-3 | Bolsa de horas con saldos | BHO | Fase 2 · Tiempo | Task | — | pendiente | — |  |
-| BHO-4 | Compensación con descanso | BHO | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| BHO-5 | Vencimiento de saldos y reporte | BHO | Fase 2 · Tiempo | Story | — | pendiente | — |  |
+| BHO-3 | Bolsa de horas con saldos | BHO | Fase 2 · Tiempo | Task | — | hecha | 2026-12-07 | Bolsa de horas como libro de movimientos con saldo por lotes y vencimiento; solo acredita el sobretiempo con destino bolsa. |
+| BHO-4 | Compensación con descanso | BHO | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Descanso compensatorio contra el saldo disponible (422 si no alcanza); se descuenta al aprobar y vuelve al cancelar. |
+| BHO-5 | Vencimiento de saldos y reporte | BHO | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Vencimiento diario que paga lo vencido en planilla y reporte de horas por unidad, empresa o sede exportable. |
 | TSH-1 | Proyectos y tareas imputables | TSH | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Proyectos, tareas y miembros con estados; imputabilidad RN-TSH-02. |
-| TSH-2 | Hoja de tiempo | TSH | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| TSH-3 | Aprobación de hojas de tiempo | TSH | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| TSH-4 | Costeo y reporte por proyecto | TSH | Fase 2 · Tiempo | Story | — | pendiente | — |  |
+| TSH-2 | Hoja de tiempo | TSH | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Hoja de tiempo semanal con copia de la semana anterior y diferencia contra la asistencia con justificación. |
+| TSH-3 | Aprobación de hojas de tiempo | TSH | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Aprobación por jefe, RRHH o responsable del proyecto, o por flujo; bloqueo al cerrar la planilla. |
+| TSH-4 | Costeo y reporte por proyecto | TSH | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Costeo al aprobar por tarifa o sueldo vigente; reporte de costos por proyecto, cliente, centro de costo o persona con permiso de costo. |
 | NOM-1 | Arquitectura del motor: núcleo, paquete de país y régimen | NOM | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Núcleo genérico de cálculo (fórmulas, dependencias, traza) sin reglas de país; paquete Perú por datos; parámetros con vigencia; prueba de arquitectura contra literales legales; casos dorados de la mecánica. |
 | NOM-2 | Regímenes laborales por empresa y por trabajador | NOM | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Régimen por relación con vigencia, heredado de la empresa; micro y pequeña exigen acreditación vigente; catálogo de regímenes. |
 | NOM-3 | Intérprete de fórmulas seguro | NOM | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Lenguaje de fórmulas propio sin eval (ADR 0015) con validación de sintaxis, datos y ciclos indicando la posición del error. |
@@ -273,8 +273,8 @@ Actualizado el **2026-12-07** con `python3 scripts/gen_avance.py` desde `kit/bac
 | PRE-1 | Préstamos con cronograma | PRE | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-05 | Tanda 25 |
 | PRE-2 | Adelantos | PRE | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-05 | Tanda 25 |
 | PRE-3 | Descuento automático en planilla | PRE | Fase 3 · Nómina Perú | Task | — | hecha | 2026-12-05 | Tanda 25 |
-| PRE-4 | Adelanto de sueldo sobre lo devengado | PRE | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
-| PRE-5 | Pago por billeteras digitales | PRE | Fase 3 · Nómina Perú | Task | — | pendiente | — |  |
+| PRE-4 | Adelanto de sueldo sobre lo devengado | PRE | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-07 | Adelanto de sueldo sobre lo devengado desde el portal, con tope y frecuencia de la política y descuento en boleta. |
+| PRE-5 | Pago por billeteras digitales | PRE | Fase 3 · Nómina Perú | Task | — | hecha | 2026-12-07 | Pago del adelanto a billetera digital por puerto y outbox, idempotente, con conciliación y reverso. |
 | DEC-1 | Mapeo de conceptos a tablas SUNAT | DEC | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Verificación del mapeo de conceptos a la Tabla 22 por periodo con historia; bloquea la PLAME e informa el concepto. |
 | DEC-2 | Archivos de PLAME | DEC | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | PLAME: validación previa por trabajador, totales contra la planilla cerrada, archivo con huella y versión (borrador mientras la estructura esté por validar), presentación, observación y rectificatoria; pendiente .jor. |
 | DEC-3 | T-Registro | DEC | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | T-Registro: altas y bajas pendientes con plazo, datos faltantes y conciliación con la relación laboral; derechohabientes pendientes. |
@@ -299,9 +299,9 @@ Actualizado el **2026-12-07** con `python3 scripts/gen_avance.py` desde `kit/bac
 | LOC-2 | Recibos por honorarios | LOC | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-07 | Recibos por honorarios con archivo, duplicados rechazados y conformidad del responsable o flujo. |
 | LOC-3 | Retención de cuarta categoría y pago | LOC | Fase 3 · Nómina Perú | Task | — | hecha | 2026-12-07 | Retención de cuarta por parámetros con vigencia (por validar), suspensiones y lotes de pago. |
 | LOC-4 | Declaración y reportes de locadores | LOC | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-07 | Reporte mensual y archivos PLAME .ps4/.4ta (borrador por confirmar); alertas de indicios con explicación. |
-| ATS-1 | Vacantes ligadas a posiciones | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ATS-2 | Aprobación y publicación de la vacante | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ATS-3 | Portal público de empleos | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
+| ATS-1 | Vacantes ligadas a posiciones | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Requerimientos ligados a posiciones aprobadas con vacante; rango salarial con permiso por campo. |
+| ATS-2 | Aprobación y publicación de la vacante | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Aprobación por flujo o directa y publicación en portal, interno y bolsas externas por puerto; pausar y cancelar. |
+| ATS-3 | Portal público de empleos | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Portal público de empleos por organización con URL, SEO y JobPosting; configuración de marca. |
 | ATS-4 | Formulario de postulación configurable | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
 | ATS-5 | Pipeline configurable con arrastrar y soltar | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
 | ATS-6 | Ficha del candidato | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
@@ -314,17 +314,17 @@ Actualizado el **2026-12-07** con `python3 scripts/gen_avance.py` desde `kit/bac
 | ENT-4 | Plantillas y generación de la oferta | ENT | Fase 4 · Talento | Story | — | pendiente | — |  |
 | ENT-5 | Flujo de la oferta | ENT | Fase 4 · Talento | Story | — | pendiente | — |  |
 | ENT-6 | Contratación del candidato | ENT | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ONB-1 | Portal de pre-onboarding | ONB | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ONB-2 | Validación y alta desde el pre-onboarding | ONB | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ONB-3 | Diseñador de plantillas de onboarding | ONB | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ONB-4 | Ejecución del proceso de onboarding | ONB | Fase 4 · Talento | Story | — | pendiente | — |  |
+| ONB-1 | Portal de pre-onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Pre-ingreso con enlace personal y código de un solo uso; datos y documentos cifrados hasta validar. |
+| ONB-2 | Validación y alta desde el pre-onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Validación por sección y documento con observaciones; el alta usa COL-2 y emite employee.hired. |
+| ONB-3 | Diseñador de plantillas de onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Plantillas versionadas por empresa, sede, unidad y puesto con tareas por hito y responsables; tareas de cumplimiento peruanas. |
+| ONB-4 | Ejecución del proceso de onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Proceso automático al alta con tareas en Pendientes, avance ponderado, pausa y cancelación. |
 | ONB-5 | Avance y seguimiento | ONB | Fase 4 · Talento | Story | — | pendiente | — |  |
 | ONB-6 | Evaluación del periodo de prueba | ONB | Fase 4 · Talento | Story | — | pendiente | — |  |
-| OFF-1 | Inicio del proceso de salida | OFF | Fase 4 · Talento | Story | — | pendiente | — |  |
-| OFF-2 | Lista de verificación de salida | OFF | Fase 4 · Talento | Story | — | pendiente | — |  |
-| OFF-3 | Entrevista y encuesta de salida | OFF | Fase 4 · Talento | Story | — | pendiente | — |  |
-| OFF-4 | Desactivación de accesos al cese | OFF | Fase 4 · Talento | Task | — | pendiente | — |  |
-| OFF-5 | Liquidación y documentos de salida en el proceso | OFF | Fase 4 · Talento | Story | — | pendiente | — |  |
+| OFF-1 | Inicio del proceso de salida | OFF | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Proceso de salida al cese con carta, sucesor y requisitos del despido. |
+| OFF-2 | Lista de verificación de salida | OFF | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Lista de verificación por plantilla de salida; no se cierra con tareas obligatorias pendientes. |
+| OFF-3 | Entrevista y encuesta de salida | OFF | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Entrevista de salida cifrada con permiso sensible y encuesta de salida si hay módulo de encuestas. |
+| OFF-4 | Desactivación de accesos al cese | OFF | Fase 4 · Talento | Task | — | hecha | 2026-12-07 | Desactivación de accesos al cese; portal de ex colaborador por tiempo limitado; aprobaciones al sucesor. |
+| OFF-5 | Liquidación y documentos de salida en el proceso | OFF | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Liquidación y documentos de cese de solo lectura; cierre con liquidación pagada y documentos entregados. |
 | DES-1 | Configuración de campañas | DES | Fase 4 · Talento | Story | — | pendiente | — |  |
 | DES-2 | Formularios, preguntas y escalas | DES | Fase 4 · Talento | Story | — | pendiente | — |  |
 | DES-3 | Red de evaluadores | DES | Fase 4 · Talento | Story | — | pendiente | — |  |

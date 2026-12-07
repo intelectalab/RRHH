@@ -3,7 +3,7 @@
 Autorización y cálculo de sobretiempo, y bolsa de horas con saldos para compensar con descanso.
 
 - **Fase:** Fase 2 · Tiempo. **Módulo comercial:** Asistencia y turnos.
-- **Actividades:** 5 (3 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 11.
+- **Actividades:** 5 (3 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 14.
 - **Especificación:** `kit/docs/modulos/M-BHO.md`.
 
 ## Prompt para una sesión nueva de Claude Code

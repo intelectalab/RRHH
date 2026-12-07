@@ -3,7 +3,7 @@
 Préstamos con cronograma, adelantos, descuento automático y adelanto de sueldo sobre lo devengado.
 
 - **Fase:** Fase 3 · Nómina Perú. **Módulo comercial:** Préstamos y adelanto de sueldo.
-- **Actividades:** 5 (3 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 19.
+- **Actividades:** 5 (3 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 22.
 - **Especificación:** `kit/docs/modulos/M-PRE.md`.
 
 ## Prompt para una sesión nueva de Claude Code

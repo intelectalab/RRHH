@@ -3,7 +3,7 @@
 Recolección previa de datos y documentos, diseñador de procesos de ingreso y seguimiento.
 
 - **Fase:** Fase 4 · Talento. **Módulo comercial:** Onboarding y offboarding.
-- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 12.
+- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 30.
 - **Especificación:** `kit/docs/modulos/M-ONB.md`.
 
 ## Prompt para una sesión nueva de Claude Code
