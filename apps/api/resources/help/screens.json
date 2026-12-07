@@ -302,6 +302,19 @@
         "payroll.entity_annual_figures.view"
       ]
     },
+    "payroll.construction": {
+      "module": "payroll",
+      "permissions": [
+        "payroll.construction_works.view"
+      ]
+    },
+    "payroll.agrarian": {
+      "module": "payroll",
+      "permissions": [
+        "payroll.agrarian_benefit_options.view",
+        "payroll.agrarian_season_calls.view"
+      ]
+    },
     "payroll.review": {
       "module": "payroll",
       "permissions": [

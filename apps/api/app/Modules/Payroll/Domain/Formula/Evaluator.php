@@ -41,6 +41,7 @@ final class Evaluator
             'str' => (string) $node[1],
             'bool' => (bool) $node[1],
             'ref' => $this->reference($node),
+            'pkey' => $this->scope->parameterKey((string) $node[1][2], $this->key($node[2], (int) $node[3])),
             'neg' => $this->num($node[1])->negated(),
             'not' => ! $this->bool($node[1]),
             'bin' => $this->binary($node),
@@ -61,6 +62,24 @@ final class Evaluator
             'base' => $this->scope->base($node[2]),
             default => throw new FormulaError('unknown_prefix', (int) $node[3], ['name' => (string) $node[2]]),
         };
+    }
+
+    /**
+     * Clave de un parámetro en escala: texto tal cual; un número entero se usa como texto («7», «12»).
+     *
+     * @param  array<int, mixed>  $node
+     */
+    private function key(array $node, int $pos): string
+    {
+        $v = $this->eval($node);
+        if ($v instanceof BigDecimal) {
+            return (string) $v->stripTrailingZeros();
+        }
+        if (! is_string($v)) {
+            throw new FormulaError('type_mismatch', $pos);
+        }
+
+        return $v;
     }
 
     /** @param array<int, mixed> $node */

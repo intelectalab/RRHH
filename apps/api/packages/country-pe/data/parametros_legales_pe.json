@@ -36,9 +36,9 @@
     }
   ],
   "totales": {
-    "parametros": 196,
-    "verificados": 135,
-    "sin_verificar": 61
+    "parametros": 202,
+    "verificados": 142,
+    "sin_verificar": 60
   },
   "parametros": [
     {
@@ -738,6 +738,21 @@
       "verificado": true,
       "base_legal": "DS 013-2013-PRODUCE",
       "nota": "Vigencia extendida al 1-1-2025 para periodos de 2025: el valor no cambió entre 2025 y 2026; su fecha real de inicio es anterior."
+    },
+    {
+      "codigo": "vacaciones_dias",
+      "nombre": "Días de vacaciones por año",
+      "pais": "PE",
+      "regimen": "pe_agrario",
+      "unidad": "days",
+      "valor": 30,
+      "valor_json": null,
+      "vigente_desde": "2021-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": true,
+      "base_legal": "Ley 31110 art. 3",
+      "nota": "NOM-12 · Mismo valor que agr_vacaciones_dias, para el libro de vacaciones y los conceptos generales."
     },
     {
       "codigo": "vacaciones_plazo_goce_meses",
@@ -2722,13 +2737,94 @@
       "regimen": "pe_agrario",
       "unidad": "scale",
       "valor": null,
-      "valor_json": null,
+      "valor_json": {
+        "A": 9,
+        "B": 6
+      },
       "vigente_desde": "2025-01-01",
+      "vigente_hasta": "2027-12-31",
+      "inicio_vigencia_verificado": false,
+      "verificado": true,
+      "base_legal": "Ley 31110 art. 9",
+      "nota": "Tramo A (100 o más trabajadores o ventas mayores de 1 700 UIT): 9 % desde 2025, verificado. Tramo B: 6 % de 2021 a 2027 (fuente secundaria)."
+    },
+    {
+      "codigo": "agr_essalud_pct",
+      "nombre": "Aporte a EsSalud por tramo de la razón social",
+      "pais": "PE",
+      "regimen": "pe_agrario",
+      "unidad": "scale",
+      "valor": null,
+      "valor_json": {
+        "A": 9,
+        "B": null
+      },
+      "vigente_desde": "2028-01-01",
       "vigente_hasta": null,
       "inicio_vigencia_verificado": false,
-      "verificado": false,
+      "verificado": true,
       "base_legal": "Ley 31110 art. 9",
-      "nota": "Tramo A (100 o más trabajadores o ventas mayores de 1 700 UIT): 9 % desde 2025, verificado. Tramo B: 6 % hasta 2027 y 9 % desde 2028, año por confirmar."
+      "nota": "Tramo A: 9 %. Tramo B: 9 % desde 2028 según una lectura; año de inicio por confirmar (sin valor, el tramo B no se calcula)."
+    },
+    {
+      "codigo": "agr_essalud_tramo_a_trabajadores",
+      "nombre": "Aporte agrario a EsSalud: trabajadores desde los que la razón social va al tramo A",
+      "pais": "PE",
+      "regimen": "pe_agrario",
+      "unidad": "count",
+      "valor": 100,
+      "valor_json": null,
+      "vigente_desde": "2021-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": true,
+      "verificado": true,
+      "base_legal": "Ley 31110 art. 9",
+      "nota": "Dotación promedio del ejercicio anterior."
+    },
+    {
+      "codigo": "agr_essalud_tramo_a_ventas_uit",
+      "nombre": "Aporte agrario a EsSalud: ventas anuales (en UIT) por encima de las que la razón social va al tramo A",
+      "pais": "PE",
+      "regimen": "pe_agrario",
+      "unidad": "multiple",
+      "valor": 1700,
+      "valor_json": null,
+      "vigente_desde": "2021-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": true,
+      "verificado": true,
+      "base_legal": "Ley 31110 art. 9",
+      "nota": "Ventas netas del ejercicio anterior en UIT de ese ejercicio."
+    },
+    {
+      "codigo": "indemnizacion_dias_por_anio",
+      "nombre": "Indemnización por despido: remuneraciones diarias por año",
+      "pais": "PE",
+      "regimen": "pe_agrario",
+      "unidad": "days",
+      "valor": 45,
+      "valor_json": null,
+      "vigente_desde": "2021-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": true,
+      "verificado": true,
+      "base_legal": "Ley 31110 art. 3",
+      "nota": "Valor del régimen agrario (agr_indemnizacion_dias_por_anio) para el concepto general de indemnización."
+    },
+    {
+      "codigo": "indemnizacion_tope_dias",
+      "nombre": "Indemnización por despido: tope en remuneraciones diarias",
+      "pais": "PE",
+      "regimen": "pe_agrario",
+      "unidad": "days",
+      "valor": 360,
+      "valor_json": null,
+      "vigente_desde": "2021-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": true,
+      "verificado": true,
+      "base_legal": "Ley 31110 art. 3",
+      "nota": "Valor del régimen agrario (agr_indemnizacion_tope_dias) para el concepto general de indemnización."
     },
     {
       "codigo": "agr_preferencia_contrataciones",

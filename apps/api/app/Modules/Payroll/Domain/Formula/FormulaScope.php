@@ -19,6 +19,9 @@ interface FormulaScope
     /** Valor numérico del parámetro legal vigente a la fecha del periodo. */
     public function parameter(string $code): BigDecimal;
 
+    /** NOM-11 · NOM-12 · Valor numérico de una clave de un parámetro en escala (JSON) vigente a la fecha del periodo. */
+    public function parameterKey(string $code, string $key): BigDecimal;
+
     /** Suma de los montos (incident) o de las cantidades (quantity) de las incidencias del concepto. */
     public function incident(string $code, string $field): BigDecimal;
 

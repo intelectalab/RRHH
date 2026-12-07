@@ -20,6 +20,7 @@ use App\Modules\Payroll\Http\Controllers\PublicLaborCostController;
 use App\Modules\Payroll\Http\Controllers\SettlementController;
 use App\Modules\Payroll\Http\Controllers\SmallBusinessController;
 use App\Modules\Payroll\Http\Controllers\SocialBenefitsController;
+use App\Modules\Payroll\Http\Controllers\SpecialRegimesController as SpecialRegimes;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): void {
@@ -53,6 +54,28 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::patch('/legal-entity-annual-figures/{id}', [SmallBusinessController::class, 'update'])->middleware('permission:payroll.entity_annual_figures.update');
     Route::get('/legal-entities/{id}/small-business-status', [SmallBusinessController::class, 'status'])->middleware('permission:payroll.entity_annual_figures.view');
     Route::post('/legal-entities/{id}/labor-regime-change', [SmallBusinessController::class, 'changeRegime'])->middleware('permission:org.legal_entities.update');
+
+    // NOM-11 · Construcción civil: obras (costo en UIT y si aplica el régimen) y categoría del trabajador por obra con vigencia.
+    Route::get('/construction-works', [SpecialRegimes::class, 'works'])->middleware('permission:payroll.construction_works.view');
+    Route::post('/construction-works', [SpecialRegimes::class, 'storeWork'])->middleware('permission:payroll.construction_works.create');
+    Route::get('/construction-works/{id}', [SpecialRegimes::class, 'work'])->middleware('permission:payroll.construction_works.view');
+    Route::patch('/construction-works/{id}', [SpecialRegimes::class, 'updateWork'])->middleware('permission:payroll.construction_works.update');
+    Route::post('/construction-works/{id}/finish', [SpecialRegimes::class, 'finishWork'])->middleware('permission:payroll.construction_works.finish');
+    Route::get('/construction-assignments', [SpecialRegimes::class, 'assignments'])->middleware('permission:payroll.construction_assignments.view');
+    Route::post('/construction-assignments', [SpecialRegimes::class, 'storeAssignment'])->middleware('permission:payroll.construction_assignments.create');
+    Route::get('/construction-assignments/{id}', [SpecialRegimes::class, 'assignment'])->middleware('permission:payroll.construction_assignments.view');
+    Route::post('/construction-assignments/{id}/cancel', [SpecialRegimes::class, 'cancelAssignment'])->middleware('permission:payroll.construction_assignments.cancel');
+
+    // NOM-12 · Agrario: opción del trabajador sobre gratificación y CTS (vigencia y documento) y convocatorias de temporada.
+    Route::get('/agrarian-benefit-options', [SpecialRegimes::class, 'agrarianOptions'])->middleware('permission:payroll.agrarian_benefit_options.view');
+    Route::post('/agrarian-benefit-options', [SpecialRegimes::class, 'storeAgrarianOption'])->middleware('permission:payroll.agrarian_benefit_options.create');
+    Route::get('/agrarian-benefit-options/{id}', [SpecialRegimes::class, 'agrarianOption'])->middleware('permission:payroll.agrarian_benefit_options.view');
+    Route::get('/legal-entities/{id}/agrarian-preferential-workers', [SpecialRegimes::class, 'preferentialWorkers'])->middleware('permission:payroll.agrarian_season_calls.view');
+    Route::get('/agrarian-season-calls', [SpecialRegimes::class, 'seasonCalls'])->middleware('permission:payroll.agrarian_season_calls.view');
+    Route::post('/agrarian-season-calls', [SpecialRegimes::class, 'storeSeasonCall'])->middleware('permission:payroll.agrarian_season_calls.create');
+    Route::get('/agrarian-season-calls/{id}', [SpecialRegimes::class, 'seasonCall'])->middleware('permission:payroll.agrarian_season_calls.view');
+    Route::post('/agrarian-season-calls/{id}/send', [SpecialRegimes::class, 'sendSeasonCall'])->middleware('permission:payroll.agrarian_season_calls.send');
+    Route::post('/agrarian-season-calls/{id}/close', [SpecialRegimes::class, 'closeSeasonCall'])->middleware('permission:payroll.agrarian_season_calls.close');
 
     // PER-1 · Grupos y periodos de planilla (ME-19); calcular, simular y registrar el pago llegan con PER-4, PER-7 y PER-10.
     Route::get('/payroll-groups', [PayrollPeriodController::class, 'groups'])->middleware('permission:payroll.periods.view');

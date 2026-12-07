@@ -83,6 +83,26 @@ final class EngineScope implements FormulaScope
         return BigDecimal::of($p['value']);
     }
 
+    public function parameterKey(string $code, string $key): BigDecimal
+    {
+        $p = $this->paramCache[$code] ??= $this->parameters->resolve($code);
+        if ($p === null) {
+            throw new FormulaError('unknown_parameter', 0, ['name' => $code]);
+        }
+        $table = $p['value'] === null ? null : json_decode((string) $p['value'], true);
+        if (! is_array($table)) {
+            throw new FormulaError($p['value'] === null ? 'parameter_without_value' : 'parameter_not_numeric', 0, ['name' => $code]);
+        }
+        $value = $table[$key] ?? null;
+        if ($value === null || ! is_numeric($value)) {
+            // Una clave sin valor (por validar) o inexistente impide calcular a quien la usa (RN-PAR-04).
+            throw new FormulaError('parameter_without_value', 0, ['name' => $code.'['.$key.']']);
+        }
+        $this->trace['parameters'][$code] = $p;
+
+        return BigDecimal::of((string) $value);
+    }
+
     public function incident(string $code, string $field): BigDecimal
     {
         $row = $this->context->incidents[$code] ?? ['amount' => '0', 'quantity' => '0'];

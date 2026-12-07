@@ -661,6 +661,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/agrarian-benefit-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar AgrarianBenefitOption */
+        get: operations["getAgrarianBenefitOptions"];
+        put?: never;
+        /** Crear AgrarianBenefitOption */
+        post: operations["postAgrarianBenefitOptions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agrarian-benefit-options/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver AgrarianBenefitOption */
+        get: operations["getAgrarianBenefitOptionsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agrarian-season-calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar AgrarianSeasonCall */
+        get: operations["getAgrarianSeasonCalls"];
+        put?: never;
+        /** Crear AgrarianSeasonCall */
+        post: operations["postAgrarianSeasonCalls"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agrarian-season-calls/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver AgrarianSeasonCall */
+        get: operations["getAgrarianSeasonCallsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agrarian-season-calls/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «close» sobre AgrarianSeasonCall
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postAgrarianSeasonCallsIdClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agrarian-season-calls/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «send» sobre AgrarianSeasonCall
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postAgrarianSeasonCallsIdSend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/conversations": {
         parameters: {
             query?: never;
@@ -9317,6 +9427,23 @@ export interface paths {
         head?: never;
         /** Actualizar LegalEntity */
         patch: operations["patchLegalEntitiesId"];
+        trace?: never;
+    };
+    "/legal-entities/{id}/agrarian-preferential-workers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** NOM-12 · RN-PE-AGR-09 · Extrabajadores de la razón social agraria con el mínimo de contrataciones que da el derecho preferencial (parámetro agr_preferencia_contrataciones), sin relación vigente al inicio de la temporada (season_starts_on), y fecha límite para convocarlos (agr_preferencia_convocatoria_dias); 422 si la empresa no está en el régimen agrario */
+        get: operations["getLegalEntitiesIdAgrarianPreferentialWorkers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/legal-entities/{id}/archive": {
@@ -23028,6 +23155,65 @@ export interface components {
             /** @enum {string} */
             billing_cycle?: "monthly" | "annual" | "one_time";
         };
+        AgrarianBenefitOption: {
+            /** @description Identificador opaco */
+            id: string;
+            /** @description Identificador opaco */
+            employment_id: string;
+            /** @enum {string} */
+            benefit_payment: "prorated_daily" | "semiannual";
+            /** @description Identificador opaco */
+            document_id?: string | null;
+            reason?: string | null;
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_to?: string | null;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        AgrarianBenefitOptionInput: {
+            /** @description Identificador opaco */
+            employment_id?: string;
+            /** @enum {string} */
+            benefit_payment?: "prorated_daily" | "semiannual";
+            /** @description Identificador opaco */
+            document_id?: string | null;
+            reason?: string | null;
+            /** Format: date */
+            valid_from?: string;
+        };
+        AgrarianSeasonCall: {
+            /** @description Identificador opaco */
+            id: string;
+            /** @description Identificador opaco */
+            legal_entity_id: string;
+            season_name: string;
+            /** Format: date */
+            season_starts_on: string;
+            /** Format: date */
+            call_deadline?: string | null;
+            /** @enum {string} */
+            status: "draft" | "sent" | "closed";
+            /** Format: date-time */
+            sent_at?: string | null;
+            invitees?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        AgrarianSeasonCallInput: {
+            /** @description Identificador opaco */
+            legal_entity_id?: string;
+            season_name?: string;
+            /** Format: date */
+            season_starts_on?: string;
+        };
         AiConversation: {
             /** @description Identificador opaco */
             id: string;
@@ -23506,8 +23692,6 @@ export interface components {
             kind?: string;
             /** Format: date-time */
             due_at?: string | null;
-            /** Format: date-time */
-            sent_at?: string | null;
             receipt_reference?: string | null;
             /** @description Identificador opaco */
             receipt_document_id?: string | null;
@@ -23953,6 +24137,8 @@ export interface components {
             employment_id: string;
             /** @description Identificador opaco */
             construction_work_id: string;
+            construction_work_code?: string | null;
+            construction_work_name?: string | null;
             /** @enum {string} */
             category: "operario" | "oficial" | "peon";
             specialty_code?: string | null;
@@ -23988,6 +24174,9 @@ export interface components {
             budget?: components["schemas"]["Money"];
             budget_in_uit?: number | null;
             special_regime_applies?: boolean | null;
+            /** @enum {string|null} */
+            regime_applied?: "pe_construccion" | "pe_general" | null;
+            assigned_workers?: number | null;
             /** Format: date */
             starts_on: string;
             /** Format: date */
@@ -24007,8 +24196,6 @@ export interface components {
             code?: string;
             name?: string;
             budget?: components["schemas"]["Money"];
-            budget_in_uit?: number | null;
-            special_regime_applies?: boolean | null;
             /** Format: date */
             starts_on?: string;
             /** Format: date */
@@ -28147,8 +28334,6 @@ export interface components {
             /** @enum {string} */
             signature_level?: "simple" | "advanced" | "digital_certificate";
             /** Format: date-time */
-            sent_at?: string | null;
-            /** Format: date-time */
             expires_at?: string | null;
             /** Format: date-time */
             completed_at?: string | null;
@@ -31565,6 +31750,296 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAgrarianBenefitOptions: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AgrarianBenefitOption"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAgrarianBenefitOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgrarianBenefitOptionInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AgrarianBenefitOption"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAgrarianBenefitOptionsId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AgrarianBenefitOption"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAgrarianSeasonCalls: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AgrarianSeasonCall"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAgrarianSeasonCalls: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgrarianSeasonCallInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AgrarianSeasonCall"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAgrarianSeasonCallsId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AgrarianSeasonCall"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postAgrarianSeasonCallsIdClose: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AgrarianSeasonCall"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postAgrarianSeasonCallsIdSend: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AgrarianSeasonCall"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     getAiConversations: {
@@ -52907,6 +53382,36 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getLegalEntitiesIdAgrarianPreferentialWorkers: {
+        parameters: {
+            query: {
+                /** @description Inicio de la temporada (AAAA-MM-DD) */
+                season_starts_on: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
         };
     };

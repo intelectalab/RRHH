@@ -2,7 +2,7 @@
 
 Lista de trabajo para el especialista laboral (decisiones D-15 y D-36). Se genera con `kit/tools/esquema/gen_pendientes.py` desde `database/catalogos/parametros_legales_pe.json`; no se edita a mano.
 
-Hay **59 parámetros sin valor verificado**; **52** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
+Hay **60 parámetros sin valor verificado**; **54** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
 
 Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y la norma oficial (no una fuente secundaria). Luego se carga en `catalogos.py` con `verified=True` y se regenera.
 
@@ -17,6 +17,7 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `asignacion_familiar_edad_max_estudios` | Asignación familiar: edad máxima del hijo que cursa estudios superiores | Todos | years | Ley 25129 art. 2 | Sí | Hijos mayores de edad que cursan estudios superiores hasta los 24 años; por confirmar. Sin valor, los hijos mayores que estudian no dan asignación familiar. | |
 | `boletas_conservacion_anios` | Conservación de documentos de pago | Todos | years | DL 1310 | Sí | Citado de memoria en la investigación; validar con el texto vigente. | |
 | `contrato_modalidad_tope_acumulado_anios` | Tope acumulado de contratos a modalidad | Todos | years | DS 003-97-TR | Sí | El tope general no consta en la investigación. | |
+| `descanso_minimo_entre_jornadas_horas` | Descanso mínimo entre el fin de una jornada y el inicio de la siguiente | Todos | hours | DS 007-2002-TR | Sí | TUR-4 · RN-TUR-02 · No consta en la investigación; por validar. | |
 | `discapacidad_cuota_minimo_trabajadores` | Trabajadores desde los que aplica la cuota | Todos | count | Ley 29973 | Sí | No confirmado en el texto. | |
 | `discapacidad_cuota_pct` | Cuota de empleo de personas con discapacidad | Todos | percent | Ley 29973 | Sí | No confirmado en el texto. | |
 | `eps_credito_pct` | Crédito por EPS contra el aporte de salud | Todos | percent | Ley 26790 | Sí | Porcentaje no verificado. | |
@@ -24,6 +25,7 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `host_alegatos_dias` | Hostigamiento: plazo interno de alegatos | Todos | days | DS 014-2019-MIMP art. 29.6 | Sí | Dentro de los 10 días de la decisión; por confirmar. | |
 | `host_descargos_dias` | Hostigamiento: plazo interno de descargos | Todos | days | DS 014-2019-MIMP art. 29.5 | Sí | Lo fija el comité dentro de sus 15 días; por confirmar. | |
 | `igv_tasa_pct` | Tasa del impuesto general a las ventas del comprobante del SaaS (%) | Todos | percent | TUO de la Ley del IGV (DS 055-99-EF) art. 17 | Sí | SAS-11: tasa total que se aplica al emitir el comprobante del SaaS a una organización peruana. Por confirmar con el contador (IGV más IPM) antes del primer cobro real; sin valor validado no se emite ningún comprobante. | |
+| `jornada_maxima_diaria_horas` | Jornada máxima diaria | Todos | hours | DS 007-2002-TR | Sí | TUR-1 · RN-TUR-01 · No consta en la investigación; por validar. | |
 | `jornada_maxima_semanal_horas` | Jornada máxima semanal | Todos | hours | DS 007-2002-TR | Sí | No consta en la investigación. | |
 | `lactario_minimo_mujeres_edad_fertil` | Mujeres en edad fértil por centro de trabajo que obligan a lactario | Todos | count | Ley 29896 | Sí | Umbral no verificado. | |
 | `licencia_fallecimiento_familiar_dias` | Licencia por fallecimiento de un familiar directo (días) | Todos | days | Por confirmar | Sí | Por confirmar si existe licencia general en el régimen privado o solo por convenio. | |
@@ -62,7 +64,6 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `vacaciones_record_dias_jornada_5` | Récord vacacional: días efectivos con jornada de 5 días a la semana | Todos | days | DL 713 art. 10 | Sí | Se espera 210 días de labor efectiva; por confirmar. | |
 | `vacaciones_record_dias_jornada_6` | Récord vacacional: días efectivos con jornada de 6 días a la semana | Todos | days | DL 713 art. 10 | Sí | Se espera 260 días de labor efectiva; por confirmar. | |
 | `vacaciones_venta_max_dias` | Días de vacaciones que se pueden vender (reducción del descanso) | Todos | days | DL 713 art. 19 · DL 1405 | Sí | Tope de la reducción por acuerdo escrito; por confirmar por régimen. | |
-| `agr_essalud_pct` | Aporte a EsSalud por tramo de la razón social | Agrario | scale | Ley 31110 art. 9 | No | Tramo A (100 o más trabajadores o ventas mayores de 1 700 UIT): 9 % desde 2025, verificado. Tramo B: 6 % hasta 2027 y 9 % desde 2028, año por confirmar. | |
 | `cc_altitud` | Bonificación por altitud | Construcción civil | amount | Convenio CAPECO-FTCCP | No | No verificado. | |
 | `cc_asignacion_escolar_modo` | Asignación escolar: devengo diario o pago en oportunidad única | Construcción civil | text | Convenio CAPECO-FTCCP | No | Por confirmar. | |
 | `cc_bae_pct` | Bonificación por alta especialización por especialidad | Construcción civil | scale | Convenio CAPECO-FTCCP | No | Las lecturas de la tabla discrepan. | |
@@ -72,12 +73,14 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 
 ## 2. Con valor, pero con fecha de inicio no verificada
 
-110 parámetros tienen valor verificado y una fecha «vigente_desde» de referencia. Basta con confirmar que el valor regía en esa fecha.
+114 parámetros tienen valor verificado y una fecha «vigente_desde» de referencia. Basta con confirmar que el valor regía en esa fecha.
 
 | Código | Parámetro | Régimen | Valor | Vigente desde | Base legal citada |
 |---|---|---|---|---|---|
 | `afp_aporte_obligatorio_pct` | Aporte obligatorio al fondo (AFP) | Todos | 10 | 2025-01-01 | Fuentes secundarias 2026 |
 | `afpnet_plazo_dias_habiles` | AFPnet: declaración y pago, días hábiles del mes siguiente | Todos | 5 | 2026-01-01 | TUO del SPP; Profuturo AFP |
+| `agr_essalud_pct` | Aporte a EsSalud por tramo de la razón social | Agrario | {"A": 9, "B": 6} | 2025-01-01 | Ley 31110 art. 9 |
+| `agr_essalud_pct` | Aporte a EsSalud por tramo de la razón social | Agrario | {"A": 9, "B": null} | 2028-01-01 | Ley 31110 art. 9 |
 | `agr_vacaciones_dias` | Días de vacaciones por año | Agrario | 30 | 2021-01-01 | Ley 31110 art. 3 |
 | `asignacion_familiar_aplica` | Corresponde asignación familiar | Todos | 1 | 2025-01-01 | Ley 25129 |
 | `asignacion_familiar_aplica` | Corresponde asignación familiar | Microempresa | 0 | 2025-01-01 | DS 013-2013-PRODUCE |
@@ -133,6 +136,7 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `indemnizacion_tope_dias` | Indemnización por despido: tope en remuneraciones diarias | Todos | 360 | 2025-01-01 | DS 003-97-TR art. 38 |
 | `indemnizacion_vacacional_aplica` | Corresponde indemnización por vacaciones no gozadas en el año siguiente | Todos | 1 | 2025-01-01 | DL 713 art. 23 |
 | `legajo_conservacion_anios` | Conservación del legajo después del cese | Todos | 5 | 2026-01-01 | DS 001-98-TR art. 21 (conservación de planillas y boletas por 5 años) |
+| `libro_reclamaciones_plazo_respuesta_dias` | Libro de reclamaciones: plazo para responder un reclamo o queja | Todos | 15 | 2026-01-01 | DS 011-2011-PCM, modificado por DS 101-2022-PCM |
 | `mayoria_edad_anios` | Edad en que un hijo derechohabiente pasa a revisión | Todos | 18 | 2026-01-01 | Código Civil, art. 42 |
 | `mype_anios_consecutivos_exceso` | Años consecutivos de exceso de ventas que inician la permanencia | Todos | 2 | 2026-01-01 | DS 013-2013-PRODUCE art. 42; guía MTPE |
 | `mype_permanencia_anios` | Permanencia en el régimen tras superar el tope de ventas | Microempresa | 1 | 2026-01-01 | DS 013-2013-PRODUCE art. 42; guía MTPE |
@@ -184,5 +188,6 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `vacaciones_dias` | Días de vacaciones por año | Régimen general | 30 | 2025-01-01 | DL 713 art. 10 |
 | `vacaciones_dias` | Días de vacaciones por año | Microempresa | 15 | 2025-01-01 | DS 013-2013-PRODUCE |
 | `vacaciones_dias` | Días de vacaciones por año | Pequeña empresa | 15 | 2025-01-01 | DS 013-2013-PRODUCE |
+| `vacaciones_dias` | Días de vacaciones por año | Agrario | 30 | 2021-01-01 | Ley 31110 art. 3 |
 | `vacaciones_plazo_goce_meses` | Plazo para gozar un periodo vacacional ganado | Todos | 12 | 2025-01-01 | DL 713 art. 23 |
 | `vida_ley_registro_poliza_dias` | Plazo para registrar la póliza de vida | Todos | 30 | 2026-01-01 | DS 009-2020-TR |

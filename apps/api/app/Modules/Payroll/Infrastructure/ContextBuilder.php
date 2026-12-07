@@ -5,6 +5,7 @@ namespace App\Modules\Payroll\Infrastructure;
 use App\Modules\Payroll\Domain\Engine\CalculationContext;
 use App\Modules\Payroll\Domain\Engine\ContextVariables;
 use App\Modules\Payroll\Infrastructure\Country\DataPayrollCountryPack;
+use App\Modules\Payroll\Infrastructure\Country\SpecialRegimeContext;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Labor\MasterData;
 use App\Shared\LegalParameters\LegalParameters;
@@ -37,7 +38,20 @@ final class ContextBuilder
         private readonly LegalParameters $legal,
         private readonly VacationPayrollIncidents $vacations,
         private readonly BenefitBases $benefits,
+        private readonly SpecialRegimeContext $special,
     ) {}
+
+    /** Paquete del país de la relación que se está armando (estrategia de cada régimen). */
+    private ?DataPayrollCountryPack $pack = null;
+
+    /** @var array{country: string, legal_entity_id: string, period_kind: string} */
+    private array $current = ['country' => '', 'legal_entity_id' => '', 'period_kind' => 'regular'];
+
+    /** Datos del contexto que dependen de la estrategia del régimen (NOM-11 · NOM-12); vacío en los demás. */
+    private function strategyOf(string $regime): ?string
+    {
+        return $this->pack?->regime($regime)['strategy'] ?? null;
+    }
 
     /**
      * @param  array<string, string|bool>  $overrides  datos hipotéticos del banco de pruebas (solo nombres conocidos)
@@ -60,6 +74,8 @@ final class ContextBuilder
         $errors = [];
         $segments = [];
         $pack = new DataPayrollCountryPack($country);
+        $this->pack = $pack;
+        $this->current = ['country' => $country, 'legal_entity_id' => (string) $emp->legal_entity_id, 'period_kind' => $periodKind];
         $base = null;
         $regimeAtEnd = null;
         $sources = ['pack_version' => $pack->version(), 'salary_rows' => [], 'regime_rows' => []];
@@ -89,12 +105,33 @@ final class ContextBuilder
                     break;
                 }
                 $segEnd = min($end, $salary['valid_to'] ?? $end, $regime['valid_to'] ?? $end);
+                $regimeCode = $regime['code'];
+                $construction = null;
+                if ($this->strategyOf($regimeCode) === SpecialRegimeContext::CONSTRUCTION) {
+                    // NOM-11 · RN-PE-CC-01/02/03 · Categoría de la obra vigente cada día; en obra bajo el umbral, régimen por defecto.
+                    $construction = $this->special->constructionAssignment($employmentId, $d);
+                    if ($construction === null) {
+                        $errors[] = self::error('construction_assignment_missing', ['date' => $d]);
+                        break;
+                    }
+                    $segEnd = min($segEnd, $construction['valid_to'] ?? $segEnd);
+                    if (! $construction['special_regime_applies']) {
+                        $regimeCode = (string) ($pack->defaultRegime() ?? $regimeCode);
+                        $sources['construction_below_threshold'][$construction['work_code']] = $regimeCode;
+                        $construction = null;
+                    } else {
+                        $segEnd = min($segEnd, $this->special->tableValidTo($country, $regimeCode, (string) $emp->legal_entity_id, $d) ?? $segEnd);
+                        $sources['construction_assignments'][$construction['id']] = ['work' => $construction['work_code'],
+                            'category' => $construction['category'], 'specialty' => $construction['specialty'], 'valid_from' => $construction['valid_from']];
+                    }
+                }
                 $segments[] = ['from' => $d, 'to' => $segEnd, 'calendar_days' => self::days($d, $segEnd), 'days' => self::days($d, $segEnd),
                     'salary' => ['amount' => $salary['amount'], 'currency' => $salary['currency'], 'basis' => $salary['salary_basis']],
-                    'regime' => $regime['code'], 'regime_source' => $regime['source']];
+                    'regime' => $regimeCode, 'regime_source' => $regime['source'],
+                    'construction' => $construction === null ? null : ['category' => $construction['category'], 'specialty' => $construction['specialty'], 'work' => $construction['work_code']]];
                 $sources['salary_rows'][$salary['id']] = $salary['valid_from'];
                 $sources['regime_rows'][$regime['code'].'@'.$regime['valid_from']] = $regime['source'];
-                $regimeAtEnd = $regime['code'];
+                $regimeAtEnd = $regimeCode;
                 $d = CarbonImmutable::parse($segEnd)->addDay()->toDateString();
             }
             $strategy = $regimeAtEnd === null ? null : $pack->regime($regimeAtEnd);
@@ -131,13 +168,16 @@ final class ContextBuilder
             $incidents = $this->incidents($employmentId, $periodId, $extraIncidents);
             // NOM-9 · Un cambio de régimen dentro del periodo: un contexto por tramo de régimen, cada uno con sus
             // días, su sueldo proporcional y sus ausencias; las incidencias del periodo van al último tramo.
+            // NOM-11 · RN-PE-CC-02/03 · En construcción civil también parte el cambio de categoría o de tabla salarial.
             $groups = [];
             foreach ($segments as $seg) {
                 $last = count($groups) - 1;
-                if ($last >= 0 && $groups[$last]['regime'] === $seg['regime']) {
+                // Cada tramo de construcción ya termina donde cambia la categoría, la tabla, el sueldo o el régimen: no se unen.
+                $key = $seg['regime'].($seg['construction'] === null ? '' : '|'.$seg['from']);
+                if ($last >= 0 && $groups[$last]['key'] === $key) {
                     $groups[$last]['segments'][] = $seg;
                 } else {
-                    $groups[] = ['regime' => (string) $seg['regime'], 'segments' => [$seg]];
+                    $groups[] = ['regime' => (string) $seg['regime'], 'key' => $key, 'segments' => [$seg]];
                 }
             }
             if (count($groups) > 1) {
@@ -151,6 +191,15 @@ final class ContextBuilder
                         $isLast ? $incidents : [], $g['segments'], [], $gSources + ['tramo' => ['index' => $i + 1, 'from' => $gFrom, 'to' => $gTo, 'regime' => $g['regime']]]);
                 }
             }
+        }
+
+        $special = (array) ($sources['special_errors'] ?? []);
+        if ($special !== []) {
+            // NOM-12 · Un dato faltante del régimen especial (p. ej. cifras anuales para el tramo de EsSalud) deja la relación con error.
+            /** @var list<array{code: string, message: string}> $specialList */
+            $specialList = array_values($special);
+            $errors = array_merge($errors, $specialList);
+            $tramos = [];
         }
 
         return [
@@ -233,7 +282,7 @@ final class ContextBuilder
             'afp_comision_tipo' => $commissionScheme,
             'tiene_asignacion_familiar' => $family['children'] !== [],
             'tiene_seguro_riesgo' => (bool) ($flags->has_risk_insurance ?? false),
-        ];
+        ] + $this->specialVariables($employmentId, $segments, $regime, $end, $hire, $termination, $sources);
         foreach ($overrides as $name => $value) {
             if (ContextVariables::has($name)) {
                 $variables[$name] = match (ContextVariables::ALL[$name]) {
@@ -245,6 +294,48 @@ final class ContextBuilder
         }
 
         return $variables;
+    }
+
+    /**
+     * NOM-11 · NOM-12 · Variables de los regímenes especiales (vacías o en cero en los demás): categoría y
+     * especialidad del tramo, hijos con asignación escolar y meses de la gratificación de construcción civil;
+     * opción de beneficios prorrateados y tramo de EsSalud del agrario.
+     *
+     * @param  list<array<string, mixed>>  $segments
+     * @param  array<string, mixed>  $sources
+     * @return array<string, BigDecimal|string|bool>
+     */
+    private function specialVariables(string $employmentId, array $segments, string $regime, string $end, string $hire, ?string $termination, array &$sources): array
+    {
+        $vars = ['cc_categoria' => '', 'cc_especialidad' => '', 'hijos_asignacion_escolar' => BigDecimal::zero(), 'cc_meses_gratificacion' => BigDecimal::zero(),
+            'cc_mes_gratificacion' => BigDecimal::zero(), 'beneficios_prorrateados' => false, 'agr_tramo_essalud' => ''];
+        $strategy = $this->strategyOf($regime);
+        ['country' => $country, 'legal_entity_id' => $entity, 'period_kind' => $kind] = $this->current;
+        if ($strategy === SpecialRegimeContext::CONSTRUCTION) {
+            $cc = $segments[count($segments) - 1]['construction'] ?? null;
+            $vars['cc_categoria'] = (string) ($cc['category'] ?? '');
+            $vars['cc_especialidad'] = (string) ($cc['specialty'] ?? '');
+            $school = $this->special->schoolAllowanceChildren($employmentId, $country, $regime, $entity, $end);
+            $vars['hijos_asignacion_escolar'] = BigDecimal::of($school['count']);
+            $sources['school_allowance'] = $school;
+            if (in_array($kind, ['gratification', 'settlement'], true)) {
+                $g = $this->special->gratificationMonths($end, $hire, $termination);
+                $vars['cc_meses_gratificacion'] = BigDecimal::of($g['months']);
+                $vars['cc_mes_gratificacion'] = BigDecimal::of($g['payment_month']);
+                $sources['construction_gratification'] = $g;
+            }
+        } elseif ($strategy === SpecialRegimeContext::AGRARIAN) {
+            $vars['beneficios_prorrateados'] = $this->special->proratedBenefits($employmentId, $end);
+            $tranche = $this->special->agrarianTranche($country, $regime, $entity, $end);
+            $sources['agrarian'] = ['prorated_benefits' => $vars['beneficios_prorrateados'], 'essalud_tranche' => $tranche];
+            if ($tranche === null) {
+                $sources['special_errors']['agrarian_annual_figures_missing'] = self::error('agrarian_annual_figures_missing', ['year' => (string) ((int) substr($end, 0, 4) - 1)]);
+            } else {
+                $vars['agr_tramo_essalud'] = $tranche['tranche'];
+            }
+        }
+
+        return $vars;
     }
 
     /**

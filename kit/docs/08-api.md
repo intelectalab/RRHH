@@ -1068,6 +1068,11 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/construction-assignments` | `payroll.construction_assignments.{view,create}` | 3 |
 | GET | `/construction-assignments/{id}` | `payroll.construction_assignments.view` | 3 |
 | POST | `/construction-assignments/{id}/cancel` | `payroll.construction_assignments.cancel` | 3 |
+| GET, POST | `/agrarian-benefit-options` | `payroll.agrarian_benefit_options.{view,create}` | 3 |
+| GET | `/agrarian-benefit-options/{id}` | `payroll.agrarian_benefit_options.view` | 3 |
+| GET, POST | `/agrarian-season-calls` | `payroll.agrarian_season_calls.{view,create}` | 3 |
+| GET | `/agrarian-season-calls/{id}` | `payroll.agrarian_season_calls.view` | 3 |
+| POST | `/agrarian-season-calls/{id}/{send,close}` | `payroll.agrarian_season_calls.{send,close}` | 3 |
 | GET | `/employments/{employment_id}/payroll-regime` | `payroll.regimes.view` | 3 |
 | POST | `/employments/{employment_id}/payroll-regime` | `people.employments.update` | 3 |
 | POST | `/payroll-formulas/validate` | `payroll.concepts.test` | 3 |
@@ -1082,6 +1087,7 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET | `/payroll-run-employments/{id}/lines` | `payroll.results.view` | 3 |
 | GET | `/payroll-run-lines/{id}/explanation` | `payroll.results.trace.view` | 3 |
 | POST | `/employments/{employment_id}/payroll-retroactive` | `payroll.periods.calculate` | 3 |
+| GET | `/legal-entities/{id}/agrarian-preferential-workers` | `payroll.agrarian_season_calls.view` | 3 |
 | GET | `/legal-entities/{id}/small-business-status` | `payroll.entity_annual_figures.view` | 3 |
 | POST | `/legal-entities/{id}/labor-regime-change` | `org.legal_entities.update` | 3 |
 

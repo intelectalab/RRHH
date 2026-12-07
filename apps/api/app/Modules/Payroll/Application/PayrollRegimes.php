@@ -117,6 +117,8 @@ final class PayrollRegimes
             'rules' => $strategy === null ? (object) [] : [
                 'proration_parameter' => $strategy['proration_parameter'], 'full_month_equals_base' => $strategy['full_month_equals_base'],
                 'requires_accreditation' => $strategy['requires_accreditation'], 'pending_validation' => $strategy['pending_validation'],
+                // NOM-11 · NOM-12 · Estrategia de cálculo, unidad de remuneración y procesos que genera el régimen.
+                'strategy' => $strategy['strategy'], 'pay_unit' => $strategy['pay_unit'], 'processes' => $strategy['processes'],
                 'pack_version' => $pack->version(),
             ],
             'status' => 'active', 'supported' => $strategy !== null,

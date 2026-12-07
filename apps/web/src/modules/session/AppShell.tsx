@@ -84,6 +84,8 @@ const MENU: NavLink[] = [
   { href: '/nomina/registro-laboral', key: 'shell.modules_registry_profiles', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.registry_profiles.view') && can('payroll.declaration_files.view') },
   { href: '/nomina/devoluciones-quinta', key: 'shell.modules_fifth_refunds', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.fifth_category_refunds.view') && can('payroll.fifth_category_ledger.view') },
   { href: '/nomina/micro-pequena-empresa', key: 'shell.modules_small_business', group: 'payroll', icon: 'building', module: 'payroll', visible: (can) => can('payroll.entity_annual_figures.view') },
+  { href: '/nomina/construccion-civil', key: 'shell.modules_construction', group: 'payroll', icon: 'building', module: 'payroll', visible: (can) => can('payroll.construction_works.view') },
+  { href: '/nomina/regimen-agrario', key: 'shell.modules_agrarian', group: 'payroll', icon: 'building', module: 'payroll', visible: (can) => can('payroll.agrarian_benefit_options.view') || can('payroll.agrarian_season_calls.view') },
 ]
 
 const SETTINGS_PERMS = ['settings.catalogs.update', 'identity.users.view', 'identity.roles.view', 'workflow.approval_flows.view', 'workflow.workflows.view', 'notifications.templates.view', 'settings.parameters.view', 'time.holiday_calendars.view', 'audit.trash.view', 'settings.custom_fields.view', 'settings.exchange_rates.view', 'audit.logs.view', 'contracts.contract_types.view', 'time.absence_types.view', 'time.vacation_policies.view', 'audit.activity.view', 'imports.imports.view', 'imports.setup.use', 'settings.organization.view']

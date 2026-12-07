@@ -62,6 +62,8 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/nomina/beneficios', key: 'payroll.benefits' },
   { route: '/nomina/liquidaciones', key: 'payroll.settlements' },
   { route: '/nomina/micro-pequena-empresa', key: 'payroll.small_business' },
+  { route: '/nomina/construccion-civil', key: 'payroll.construction' },
+  { route: '/nomina/regimen-agrario', key: 'payroll.agrarian' },
   { route: '/nomina/retenciones-quinta', key: 'payroll.fifth_ledger' },
   { route: '/nomina/paralelo', key: 'payroll.parallel' },
   { route: '/nomina/obligaciones', key: 'payroll.obligations' },
