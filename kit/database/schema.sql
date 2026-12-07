@@ -9160,6 +9160,13 @@ CREATE TABLE job_requisitions (
   workflow_instance_id uuid,
   opened_at timestamptz,
   closed_at timestamptz,
+  selection_team jsonb,
+  submitted_at timestamptz,
+  approved_at timestamptz,
+  approved_by_user_id uuid,
+  return_reason text,
+  cancellation_reason text,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9174,7 +9181,9 @@ CREATE TABLE job_requisitions (
   CONSTRAINT fk_job_requisitions_hiring_manager_user_id FOREIGN KEY (tenant_id, hiring_manager_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_job_requisitions_recruiter_user_id FOREIGN KEY (tenant_id, recruiter_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_job_requisitions_recruitment_pipeline_id FOREIGN KEY (tenant_id, recruitment_pipeline_id) REFERENCES recruitment_pipelines (tenant_id, id),
-  CONSTRAINT fk_job_requisitions_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id)
+  CONSTRAINT fk_job_requisitions_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
+  CONSTRAINT fk_job_requisitions_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_job_requisitions_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE job_requisitions IS 'Vacante: se abre contra una posición o una solicitud aprobada cuando la política lo exige.';
 CREATE UNIQUE INDEX uq_job_requisitions_code ON job_requisitions (tenant_id, code) WHERE deleted_at IS NULL;
@@ -9188,6 +9197,8 @@ CREATE INDEX ix_job_requisitions_hiring_manager_user_id ON job_requisitions (ten
 CREATE INDEX ix_job_requisitions_recruiter_user_id ON job_requisitions (tenant_id, recruiter_user_id);
 CREATE INDEX ix_job_requisitions_recruitment_pipeline_id ON job_requisitions (tenant_id, recruitment_pipeline_id);
 CREATE INDEX ix_job_requisitions_workflow_instance_id ON job_requisitions (tenant_id, workflow_instance_id);
+CREATE INDEX ix_job_requisitions_approved_by_user_id ON job_requisitions (tenant_id, approved_by_user_id);
+CREATE INDEX ix_job_requisitions_created_by_user_id ON job_requisitions (tenant_id, created_by_user_id);
 ALTER TABLE job_requisitions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_requisitions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON job_requisitions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -9235,6 +9246,8 @@ CREATE TABLE job_postings (
   expires_at timestamptz,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','paused','closed')),
   external_reference text,
+  job_board_code text,
+  opens_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9246,6 +9259,7 @@ CREATE TABLE job_postings (
 COMMENT ON TABLE job_postings IS 'Publicación de una vacante en un canal (portal propio, interno, bolsa externa, referidos).';
 CREATE INDEX ix_job_postings_job_requisition_id ON job_postings (tenant_id, job_requisition_id);
 CREATE INDEX ix_job_postings_career_site_id ON job_postings (tenant_id, career_site_id);
+CREATE INDEX ix_job_postings_slug ON job_postings (tenant_id, slug);
 ALTER TABLE job_postings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_postings FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON job_postings USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);

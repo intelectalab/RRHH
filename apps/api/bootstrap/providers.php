@@ -16,6 +16,7 @@ use App\Modules\Notifications\NotificationsServiceProvider;
 use App\Modules\Organization\OrganizationServiceProvider;
 use App\Modules\Payroll\PayrollServiceProvider;
 use App\Modules\Platform\PlatformServiceProvider;
+use App\Modules\Recruiting\RecruitingServiceProvider;
 use App\Modules\Reports\ReportsServiceProvider;
 use App\Modules\Scheduling\SchedulingServiceProvider;
 use App\Modules\SelfService\SelfServiceServiceProvider;
@@ -49,5 +50,6 @@ return [
     PayrollServiceProvider::class,
     SchedulingServiceProvider::class,
     TimesheetsServiceProvider::class,
+    RecruitingServiceProvider::class,
     AttendanceServiceProvider::class,
 ];

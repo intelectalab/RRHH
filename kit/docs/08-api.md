@@ -1401,6 +1401,12 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/applications/{id}/{move-stage,reject,withdraw,hire}` | `recruiting.applications.{move_stage,reject,withdraw,hire}` | 4 |
 | GET, POST | `/talent-pools` | `recruiting.talent_pools.{view,create}` | 4 |
 | GET, PATCH, DELETE | `/talent-pools/{id}` | `recruiting.talent_pools.{view,update,delete}` | 4 |
+| POST | `/job-requisitions/{id}/return` | `recruiting.requisitions.approve` | 4 |
+| POST | `/job-requisitions/{id}/cancel` | `recruiting.requisitions.close` | 4 |
+| GET | `/career-site` | `recruiting.requisitions.view` | 4 |
+| PATCH | `/career-site` | `recruiting.career_site.update` | 4 |
+| GET | `/public/careers` | público | 4 |
+| GET | `/public/careers/jobs/{slug}` | público | 4 |
 | GET | `/public/jobs` | público | 4 |
 | GET | `/public/jobs/{slug}` | público | 4 |
 | POST | `/public/jobs/{slug}/applications` | público | 4 |

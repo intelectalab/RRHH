@@ -472,6 +472,12 @@
         "payroll.loans.view"
       ]
     },
+    "recruiting.requisitions": {
+      "module": "recruiting",
+      "permissions": [
+        "recruiting.requisitions.view"
+      ]
+    },
     "time.attendance": {
       "module": "attendance",
       "permissions": [

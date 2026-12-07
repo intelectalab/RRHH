@@ -3052,6 +3052,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/career-site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ATS-3 · Configuración del portal de empleos de la organización: título, presentación, marca (color, logo, portada), metadatos y si está publicado */
+        get: operations["getCareerSite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** ATS-3 · Configurar el portal de empleos (title, intro, branding {primary_color, logo_url, cover_url}, seo {title, description}, is_published); queda auditado */
+        patch: operations["patchCareerSite"];
+        trace?: never;
+    };
     "/catalog-items/{id}": {
         parameters: {
             query?: never;
@@ -9904,6 +9922,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/job-requisitions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ATS-2 · ME-05 · Cancelar la vacante desde cualquier estado abierto (reason obligatorio): retira sus ofertas del portal y de las bolsas, cancela su aprobación pendiente y devuelve la posición a vacante */
+        post: operations["postJobRequisitionsIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/job-requisitions/{id}/close": {
         parameters: {
             query?: never;
@@ -9958,6 +9993,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postJobRequisitionsIdPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-requisitions/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ATS-2 · ME-05 · Devolver la vacante en aprobación a borrador con observaciones (reason obligatorio). Con flujo publicado la decisión es del flujo: 409 managed_by_flow */
+        post: operations["postJobRequisitionsIdReturn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17742,6 +17794,40 @@ export interface paths {
         put?: never;
         /** WEB-8 · Sitio: comentar un artículo (author_name, author_email, body, consent). Queda pendiente hasta que la consola lo apruebe; antiabuso como los demás formularios */
         post: operations["postPublicArticlesSlugComments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/careers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ATS-3 · Portal público de empleos de la organización del host (sin sesión): marca y ofertas publicadas de vacantes abiertas dentro de sus fechas, con filtros (q, modality, site_id). 404 sin el módulo o con el portal apagado */
+        get: operations["getPublicCareers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/careers/jobs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ATS-3 · Oferta publicada con dirección propia: descripción, requisitos, beneficios, ubicación, modalidad, rango salarial si la empresa lo publica, metadatos y datos estructurados schema.org/JobPosting. 404 si no está publicada */
+        get: operations["getPublicCareersJobsSlug"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -27263,44 +27349,95 @@ export interface components {
         JobRequisition: {
             /** @description Identificador opaco */
             id: string;
+            code: string;
             title: string;
             /** @description Identificador opaco */
             position_id?: string | null;
             /** @description Identificador opaco */
-            job_profile_id: string;
+            job_profile_id?: string | null;
             /** @description Identificador opaco */
-            org_unit_id: string;
-            description: string;
+            org_unit_id?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            openings: number;
+            /** @enum {string|null} */
+            work_modality?: "onsite" | "remote" | "hybrid" | null;
+            employment_kind?: string | null;
+            description?: string | null;
+            requirements?: string | null;
+            benefits_text?: string | null;
             salary_range?: {
                 [key: string]: unknown;
             } | null;
+            /** @description Identificador opaco */
+            recruiter_user_id?: string | null;
+            /** @description Identificador opaco */
+            hiring_manager_user_id?: string | null;
+            selection_team: string[];
             internal: boolean;
-            pipeline: {
-                [key: string]: unknown;
-            };
             /** @enum {string} */
-            status: "draft" | "pending_approval" | "approved" | "published" | "on_hold" | "closed";
+            status: "draft" | "pending_approval" | "approved" | "open" | "on_hold" | "filled" | "cancelled";
+            /** Format: date-time */
+            submitted_at?: string | null;
+            /** Format: date-time */
+            approved_at?: string | null;
+            /** Format: date-time */
+            opened_at?: string | null;
+            /** Format: date-time */
+            closed_at?: string | null;
+            return_reason?: string | null;
+            cancellation_reason?: string | null;
+            managed_by_flow: boolean;
+            approval?: {
+                [key: string]: unknown;
+            } | null;
+            postings: {
+                [key: string]: unknown;
+            }[];
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         JobRequisitionInput: {
+            code?: string;
             title?: string;
             /** @description Identificador opaco */
             position_id?: string | null;
             /** @description Identificador opaco */
-            job_profile_id?: string;
+            job_profile_id?: string | null;
             /** @description Identificador opaco */
-            org_unit_id?: string;
-            description?: string;
+            org_unit_id?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            openings?: number;
+            /** @enum {string|null} */
+            work_modality?: "onsite" | "remote" | "hybrid" | null;
+            employment_kind?: string | null;
+            description?: string | null;
+            requirements?: string | null;
+            benefits_text?: string | null;
             salary_range?: {
                 [key: string]: unknown;
             } | null;
+            /** @description Identificador opaco */
+            recruiter_user_id?: string | null;
+            /** @description Identificador opaco */
+            hiring_manager_user_id?: string | null;
+            selection_team?: string[];
             internal?: boolean;
-            pipeline?: {
+            /** Format: date-time */
+            opened_at?: string | null;
+            /** Format: date-time */
+            closed_at?: string | null;
+            postings?: {
                 [key: string]: unknown;
-            };
+            }[];
         };
         LegalEntity: {
             /** @description Identificador opaco */
@@ -38508,6 +38645,57 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getCareerSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    patchCareerSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     patchCatalogItemsId: {
@@ -55550,6 +55738,42 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postJobRequisitionsIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postJobRequisitionsIdClose: {
         parameters: {
             query?: never;
@@ -55656,6 +55880,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postJobRequisitionsIdReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postJobRequisitionsIdSubmit: {
@@ -73351,6 +73611,58 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPublicCareers: {
+        parameters: {
+            query?: {
+                /** @description Texto a buscar en el título, la descripción o los requisitos */
+                q?: string;
+                /** @description onsite, remote o hybrid */
+                modality?: string;
+                /** @description Sede */
+                site_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getPublicCareersJobsSlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     getPublicCatalog: {

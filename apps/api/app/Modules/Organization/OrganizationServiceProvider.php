@@ -14,6 +14,7 @@ use App\Modules\Organization\Infrastructure\Imports\OrgUnitsImporter;
 use App\Modules\Organization\Infrastructure\Imports\PositionsImporter;
 use App\Modules\Organization\Infrastructure\Provisioning\CreateFirstLegalEntity;
 use App\Modules\Organization\Infrastructure\Search\LegalEntitySearchSource;
+use App\Modules\Organization\Infrastructure\Subscribers\PositionRecruitmentFromRequisitions;
 use App\Modules\Organization\Infrastructure\Usage\LegalEntitiesUsageSource;
 use App\Modules\Organization\Infrastructure\Workflow\PositionRequestOutcome;
 use App\Shared\Exports\ExportRegistry;
@@ -21,6 +22,7 @@ use App\Shared\Home\HomeRegistry;
 use App\Shared\Imports\ImportRegistry;
 use App\Shared\Organization\PositionOccupancy;
 use App\Shared\Organization\StructureAvailability;
+use App\Shared\Outbox\OutboxService;
 use App\Shared\Search\SearchRegistry;
 use App\Shared\Tenancy\Provisioning\ProvisioningRegistry;
 use App\Shared\Usage\UsageRegistry;
@@ -54,6 +56,8 @@ final class OrganizationServiceProvider extends ServiceProvider
         $this->app->make(HomeRegistry::class)->register($this->app->make(VacantPositionsCard::class));
         // POS-3 · WFL-4 · La decisión del flujo sobre una solicitud de posición se aplica aquí al instante.
         $this->app->make(ApprovalOutcomeRegistry::class)->register($this->app->make(PositionRequestOutcome::class));
+        // ATS-1 · La vacante publicada pone su posición en reclutamiento; cancelada, la devuelve a vacante.
+        $this->app->make(OutboxService::class)->subscribe($this->app->make(PositionRecruitmentFromRequisitions::class));
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
 
         if ($this->app->runningInConsole()) {

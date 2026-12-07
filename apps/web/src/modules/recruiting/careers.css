@@ -1,0 +1,15 @@
+/* ATS-3 · Portal público de empleos: liviano y legible en el móvil. */
+.careers { --careers-accent: var(--pe-700); max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+.careers-head { border-bottom: 3px solid var(--careers-accent); padding-bottom: 16px; margin-bottom: 20px; }
+.careers-head h1 { font-size: 1.75rem; margin: 8px 0; }
+.careers-logo { max-height: 48px; width: auto; }
+.careers-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.careers-filters .form-control { flex: 1 1 180px; min-width: 0; }
+.careers-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.careers-list li { border: 1px solid var(--bd); border-radius: 8px; padding: 14px 16px; }
+.careers-list a { color: var(--careers-accent); text-decoration: none; font-size: 1.1rem; }
+.careers-meta { color: var(--tx3); font-size: 0.9rem; margin-top: 4px; }
+.careers-salary { font-weight: 600; }
+.careers-job h2 { font-size: 1.1rem; margin-top: 20px; }
+.careers-text { white-space: pre-line; }
+.careers-empty { color: var(--tx3); }

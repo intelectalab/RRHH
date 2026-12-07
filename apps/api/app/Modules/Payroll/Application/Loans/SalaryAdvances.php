@@ -136,8 +136,8 @@ final class SalaryAdvances
             ->where(fn ($w) => $w->whereNull('legal_entity_id')->orWhere('legal_entity_id', $legalEntityId));
         EffectiveDated::applyAsOf($q, CarbonImmutable::now()->toDateString(), 'valid_from', 'valid_to');
         $p = $q->orderByRaw('legal_entity_id IS NULL')->first();
-        $pct = $p?->max_percentage_of_earned ?? $this->parameters->value('prestamos.adelanto_tope_pct_devengado', $legalEntityId);
-        $limit = $p?->max_requests_per_period ?? $this->parameters->value('prestamos.adelantos_por_periodo', $legalEntityId);
+        $pct = $p->max_percentage_of_earned ?? $this->parameters->value('prestamos.adelanto_tope_pct_devengado', $legalEntityId);
+        $limit = $p->max_requests_per_period ?? $this->parameters->value('prestamos.adelantos_por_periodo', $legalEntityId);
         $auto = $p !== null ? ! (bool) $p->requires_approval : (bool) ($this->parameters->value('prestamos.adelanto_aprobacion_automatica', $legalEntityId) ?? false);
         $channels = $p === null || $p->payout_channels === null ? ['bank', 'wallet']
             : array_values(array_filter(explode(',', trim((string) $p->payout_channels, '{}')), fn ($c) => in_array($c, ['bank', 'wallet'], true)));
