@@ -358,3 +358,17 @@ test('QA-17 · el comando del servidor carga las tablas de AFP por CSV, deja «p
     @unlink($ok);
     @unlink($bad);
 });
+
+test('PAR-1 · RN-PAR-02 · la sincronización del paquete cierra una vigencia que seguía abierta antes de cargar la siguiente', function (): void {
+    // Una instalación anterior cargó la vigencia de 2025 sin fecha de fin; el paquete nuevo la cierra en 2027 y agrega 2028.
+    $q = fn () => DB::table('legal_parameters')->where('country_code', 'PE')->where('labor_regime_code', 'pe_agrario')->where('code', 'agr_essalud_pct');
+    $q()->where('valid_from', '>=', '2028-01-01')->delete();
+    $q()->where('valid_from', '2025-01-01')->update(['valid_to' => null]);
+
+    app(LegalParameters::class)->sync('PE');
+
+    expect(substr((string) $q()->where('valid_from', '2025-01-01')->value('valid_to'), 0, 10))->toBe('2027-12-31')
+        ->and($q()->where('valid_from', '2028-01-01')->exists())->toBeTrue();
+    // Repetirla no cambia nada.
+    expect(app(LegalParameters::class)->sync('PE'))->toBe(['inserted' => 0, 'updated' => 0]);
+});

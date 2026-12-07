@@ -85,6 +85,11 @@ final class LegalParameters
                 ];
                 if ($row === null) {
                     $previous = $this->rowBefore($p['pais'] ?? $country, (string) $p['codigo'], $regime, (string) $p['vigente_desde']);
+                    // RN-PAR-02 · La vigencia anterior que seguía abierta (o se solapa) se cierra el día previo a la nueva.
+                    $dayBefore = CarbonImmutable::parse((string) $p['vigente_desde'])->subDay()->toDateString();
+                    if ($previous !== null && ($previous->valid_to === null || substr((string) $previous->valid_to, 0, 10) > $dayBefore)) {
+                        DB::table('legal_parameters')->where('id', $previous->id)->update(['valid_to' => $dayBefore]);
+                    }
                     DB::table('legal_parameters')->insert($values + $meta + [
                         'country_code' => $p['pais'] ?? $country, 'labor_regime_code' => $regime, 'code' => (string) $p['codigo'],
                         'unit' => (string) $p['unidad'], 'currency' => $p['unidad'] === 'amount' ? ($catalog['moneda'] ?? null) : null,
@@ -100,7 +105,9 @@ final class LegalParameters
                     continue;
                 }
                 $fill = $row->value_numeric === null && $row->value_json === null ? array_filter($values, fn ($v) => $v !== null) : [];
-                $changes = array_filter($fill + $meta, fn ($v, $k) => $row->{$k} != $v, ARRAY_FILTER_USE_BOTH);
+                // El paquete cierra una vigencia que seguía abierta: se cierra la fila (no se cambia su valor).
+                $close = $row->valid_to === null && ($p['vigente_hasta'] ?? null) !== null ? ['valid_to' => (string) $p['vigente_hasta']] : [];
+                $changes = $close + array_filter($fill + $meta, fn ($v, $k) => $row->{$k} != $v, ARRAY_FILTER_USE_BOTH);
                 if ($changes !== []) {
                     DB::table('legal_parameters')->where('id', $row->id)->update($changes);
                     $updated++;
