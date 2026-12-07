@@ -20,27 +20,27 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 553 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 481 |
+| Tablas | 554 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 482 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 484 |
-| Claves foráneas | 1828 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1221 |
-| — simples `tenant_id` → `tenants(id)` | 494 |
+| Políticas RLS | 485 |
+| Claves foráneas | 1833 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1225 |
+| — simples `tenant_id` → `tenants(id)` | 495 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2572 |
-| — creados con `CREATE INDEX` | 1321 |
-| Triggers | 577 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2578 |
+| — creados con `CREATE INDEX` | 1324 |
+| Triggers | 578 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 33 |
-| Restricciones `CHECK` | 689 |
-| Restricciones `UNIQUE` | 665 |
-| Columnas | 7689 |
+| Restricciones `CHECK` | 690 |
+| Restricciones `UNIQUE` | 667 |
+| Columnas | 7733 |
 | Columnas marcadas `-- SENSIBLE` | 178 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 64 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 28 |
 | Tablas con borrado lógico (`deleted_at`) | 179 |
-| Tablas con concurrencia optimista (`lock_version`) | 272 |
+| Tablas con concurrencia optimista (`lock_version`) | 273 |
 | Funciones | 32 |
 | Vistas | 1 |
 | Permisos en el catálogo | 938 |
@@ -93,7 +93,7 @@ Tablas por épica:
 | 3 | LOC | Locadores | 4 |
 | 4 | ATS | Reclutamiento, portal de empleos y base de talento | 14 |
 | 4 | ENT | Entrevistas y ofertas | 7 |
-| 4 | ONB | Pre-onboarding y onboarding | 5 |
+| 4 | ONB | Pre-onboarding y onboarding | 6 |
 | 4 | OFF | Offboarding | 3 |
 | 4 | DES | Evaluación de desempeño | 11 |
 | 4 | OKR | Objetivos | 4 |
@@ -2727,6 +2727,7 @@ erDiagram
   applications |o--o{ onboarding_processes : "application_id"
   people |o--o{ onboarding_processes : "person_id"
   terminations |o--o{ onboarding_processes : "termination_id"
+  legal_entities |o--o{ onboarding_processes : "legal_entity_id"
   employments ||--o{ terminations : "employment_id"
   documents |o--o{ terminations : "resignation_document_id"
   legal_entities |o--o{ performance_cycles : "legal_entity_id"
@@ -2891,37 +2892,44 @@ erDiagram
 #### `onboarding_templates`
 
 - **Propósito:** Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto.
-- **Columnas clave:** `name`, `kind`, `is_default`, `status`.
-- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional).
+- **Columnas clave:** `name`, `kind`, `is_default`, `status`, `description`, `version`, `published_at`, `retired_at`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional); `replaces_template_id` → `onboarding_templates` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `onboarding_template_tasks`
 
 - **Propósito:** Tareas de una plantilla con desfase en días respecto de la fecha de referencia y responsable.
-- **Columnas clave:** `title`, `description`, `phase_label`, `offset_days`, `assignee_kind`, `task_kind`, `config`, `is_required`, `sort_order`.
+- **Columnas clave:** `title`, `description`, `phase_label`, `offset_days`, `assignee_kind`, `task_kind`, `config`, `is_required`, `sort_order`, `weight`, `is_compliance`.
 - **Relaciones:** `onboarding_template_id` → `onboarding_templates`; `assignee_role_id` → `roles` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 #### `onboarding_processes`
 
 - **Propósito:** Proceso en curso de pre-ingreso, ingreso o salida de una persona, con avance.
-- **Columnas clave:** `kind`, `reference_date`, `status`, `progress_pct`, `completed_at`.
-- **Relaciones:** `onboarding_template_id` → `onboarding_templates` (opcional); `employment_id` → `employments` (opcional); `application_id` → `applications` (opcional); `person_id` → `people` (opcional); `buddy_employment_id` → `employments` (opcional); `termination_id` → `terminations` (opcional).
+- **Columnas clave:** `kind`, `reference_date`, `status`, `progress_pct`, `completed_at`, `hire_proposal`, `status_reason`, `started_at`, `paused_at`, `cancelled_at`.
+- **Relaciones:** `onboarding_template_id` → `onboarding_templates` (opcional); `employment_id` → `employments` (opcional); `application_id` → `applications` (opcional); `person_id` → `people` (opcional); `buddy_employment_id` → `employments` (opcional); `termination_id` → `terminations` (opcional); `legal_entity_id` → `legal_entities` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `onboarding_tasks`
 
 - **Propósito:** Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan.
-- **Columnas clave:** `title`, `task_kind`, `due_on`, `status`, `completed_at`, `subject_type`, `subject_id`, `is_required`, `sort_order`.
+- **Columnas clave:** `title`, `task_kind`, `due_on`, `status`, `completed_at`, `subject_type`, `subject_id`, `is_required`, `sort_order`, `assignee_kind`, `description`, `weight`, `is_compliance`, `offset_days`, `skip_reason`, `completion_note`.
 - **Relaciones:** `onboarding_process_id` → `onboarding_processes`; `onboarding_template_task_id` → `onboarding_template_tasks` (opcional); `assignee_user_id` → `users` (opcional); `completed_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `preboarding_submissions`
 
 - **Propósito:** Datos que el futuro colaborador entrega antes de ingresar (personales, cuenta, contacto), cifrados hasta su validación.
-- **Columnas clave:** `access_token_hash`, `personal_data_enc` (S), `bank_data_enc` (S), `emergency_contact_enc` (S), `status`, `submitted_at`, `expires_at`.
+- **Columnas clave:** `access_token_hash`, `personal_data_enc` (S), `bank_data_enc` (S), `emergency_contact_enc` (S), `status`, `submitted_at`, `expires_at`, `document_hash`, `code_hash`, `code_expires_at`, `code_attempts`, `session_token_hash`, `session_expires_at`, `review`, `validated_at`, `invited_at`.
 - **Relaciones:** `onboarding_process_id` → `onboarding_processes`; `validated_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; columnas `_enc` cifradas en la aplicación; único: `access_token_hash`.
+
+#### `preboarding_documents`
+
+- **Propósito:** Documentos que el futuro colaborador sube en su pre-ingreso; RRHH los aprueba u observa con motivo (ONB-1, ONB-2).
+- **Columnas clave:** `document_code`, `title`, `stored_file_id`, `status`, `observation`, `reviewed_at`, `uploaded_at`, `document_id`.
+- **Relaciones:** `preboarding_submission_id` → `preboarding_submissions`; `reviewed_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `preboarding_submission_id`, `document_code`.
 
 
 ### OFF · Offboarding

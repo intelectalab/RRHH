@@ -491,6 +491,13 @@
         "time.timesheets.view",
         "time.timesheets.create"
       ]
+    },
+    "people.onboarding": {
+      "module": "onboarding",
+      "permissions": [
+        "onboarding.processes.view",
+        "onboarding.templates.view"
+      ]
     }
   }
 }

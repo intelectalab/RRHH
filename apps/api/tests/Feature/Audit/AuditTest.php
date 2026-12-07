@@ -194,6 +194,8 @@ test('el Auditor consulta todo y no puede modificar nada en el sistema', functio
     // IAR-9 · IAR-11: preguntar al asistente de ayuda es una lectura de la ayuda y valorar su respuesta es un
     // registro propio; el catálogo le da ai.help_assistant.use a todos los roles.
     $readOnlyPosts = [...$readOnlyPosts, 'api/v1/ai/help-assistant/ask', 'api/v1/ai/help-assistant/answers/{id}/feedback'];
+    // ONB-3: probar una plantilla de onboarding con un ingreso de ejemplo calcula fechas y responsables sin guardar nada.
+    $readOnlyPosts = [...$readOnlyPosts, 'api/v1/onboarding-templates/{id}/preview'];
 
     $writes = [];
     foreach (Route::getRoutes()->getRoutes() as $route) {

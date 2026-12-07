@@ -1423,12 +1423,31 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
-| GET, POST | `/process-templates` | `onboarding.templates.{view,create}` | 4 |
-| GET, PATCH | `/process-templates/{id}` | `onboarding.templates.{view,update}` | 4 |
-| POST | `/process-templates/{id}/{publish,retire}` | `onboarding.templates.{publish,retire}` | 4 |
+| GET, POST | `/onboarding-templates` | `onboarding.templates.{view,create}` | 4 |
+| GET, PATCH | `/onboarding-templates/{id}` | `onboarding.templates.{view,update}` | 4 |
+| POST | `/onboarding-templates/{id}/{publish,retire}` | `onboarding.templates.{publish,retire}` | 4 |
 | GET, POST | `/onboarding-processes` | `onboarding.processes.{view,create}` | 4 |
 | GET | `/onboarding-processes/{id}` | `onboarding.processes.view` | 4 |
-| POST | `/onboarding-processes/{id}/{start,complete,cancel}` | `onboarding.processes.{start,complete,cancel}` | 4 |
+| POST | `/onboarding-processes/{id}/{complete,cancel}` | `onboarding.processes.{complete,cancel}` | 4 |
+| POST | `/onboarding-templates/{id}/new-version` | `onboarding.templates.create` | 4 |
+| POST | `/onboarding-templates/{id}/preview` | `onboarding.templates.view` | 4 |
+| POST | `/onboarding-processes/{id}/pause` | `onboarding.processes.create` | 4 |
+| POST | `/onboarding-processes/{id}/resume` | `onboarding.processes.create` | 4 |
+| POST | `/onboarding-processes/{id}/tasks/{task_id}/complete` | `onboarding.processes.complete_task` | 4 |
+| POST | `/onboarding-processes/{id}/tasks/{task_id}/skip` | `onboarding.processes.complete` | 4 |
+| POST | `/onboarding-processes/{id}/resend-invitation` | `onboarding.processes.create` | 4 |
+| GET | `/onboarding-processes/{id}/preboarding` | `onboarding.processes.review_preboarding` | 4 |
+| POST | `/onboarding-processes/{id}/preboarding/review` | `onboarding.processes.review_preboarding` | 4 |
+| POST | `/onboarding-processes/{id}/preboarding/documents/{document_id}/review` | `onboarding.processes.review_preboarding` | 4 |
+| GET | `/onboarding-processes/{id}/preboarding/documents/{document_id}/file` | `onboarding.processes.review_preboarding` | 4 |
+| POST | `/onboarding-processes/{id}/confirm-hire` | `onboarding.processes.start` | 4 |
+| GET | `/preboarding/{token}` | público | 4 |
+| POST | `/preboarding/{token}/verification-code` | público | 4 |
+| POST | `/preboarding/{token}/session` | público | 4 |
+| GET | `/preboarding/{token}/form` | público | 4 |
+| PUT | `/preboarding/{token}/form` | público | 4 |
+| POST | `/preboarding/{token}/documents/{code}` | público | 4 |
+| POST | `/preboarding/{token}/submit` | público | 4 |
 
 **OFF · Offboarding**
 

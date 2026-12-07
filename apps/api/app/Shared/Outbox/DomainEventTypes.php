@@ -346,6 +346,31 @@ final class DomainEventTypes
 
     public const ONBOARDING_SETUP_COMPLETED = 'onboarding_setup.completed.v1';
 
+    // ONB-1 a ONB-4 · Pre-ingreso y onboarding (ME-08).
+    public const PREBOARDING_INVITED = 'preboarding.invited.v1';
+
+    public const PREBOARDING_CODE_REQUESTED = 'preboarding.code_requested.v1';
+
+    public const PREBOARDING_SUBMITTED = 'preboarding.submitted.v1';
+
+    public const PREBOARDING_OBSERVED = 'preboarding.observed.v1';
+
+    public const PREBOARDING_COMPLETED = 'preboarding.completed.v1';
+
+    public const ONBOARDING_STARTED = 'onboarding.started.v1';
+
+    public const ONBOARDING_TASK_ASSIGNED = 'onboarding.task_assigned.v1';
+
+    public const ONBOARDING_TASK_COMPLETED = 'onboarding.task_completed.v1';
+
+    public const ONBOARDING_PAUSED = 'onboarding.paused.v1';
+
+    public const ONBOARDING_RESUMED = 'onboarding.resumed.v1';
+
+    public const ONBOARDING_COMPLETED = 'onboarding.completed.v1';
+
+    public const ONBOARDING_CANCELLED = 'onboarding.cancelled.v1';
+
     // Organización
     public const COMPANY_CREATED = 'company.created.v1';
 
@@ -867,6 +892,18 @@ final class DomainEventTypes
             'required_fields' => ['steps'],
             'description' => 'Puesta en marcha guiada terminada: todos los pasos hechos u omitidos (IMP-3)',
         ],
+        self::PREBOARDING_INVITED => ['version' => 1, 'required_fields' => ['process_id', 'submission_id', 'token_enc', 'email_enc'], 'description' => 'Enlace personal de pre-ingreso enviado al futuro colaborador; el token y el correo viajan cifrados (ONB-1)'],
+        self::PREBOARDING_CODE_REQUESTED => ['version' => 1, 'required_fields' => ['process_id', 'submission_id', 'code_enc', 'email_enc'], 'description' => 'Código de verificación del pre-ingreso pedido con el documento correcto; viaja cifrado (ONB-1)'],
+        self::PREBOARDING_SUBMITTED => ['version' => 1, 'required_fields' => ['process_id', 'submission_id'], 'description' => 'El futuro colaborador envió su pre-ingreso para revisión de RRHH (ONB-1)'],
+        self::PREBOARDING_OBSERVED => ['version' => 1, 'required_fields' => ['process_id', 'submission_id', 'item', 'reason'], 'description' => 'RRHH observó un dato o documento del pre-ingreso y vuelve al futuro colaborador con el motivo (ONB-2)'],
+        self::PREBOARDING_COMPLETED => ['version' => 1, 'required_fields' => ['process_id', 'submission_id', 'employment_id'], 'description' => 'Pre-ingreso validado y alta confirmada (ONB-2)'],
+        self::ONBOARDING_STARTED => ['version' => 1, 'required_fields' => ['process_id', 'employment_id', 'template_id', 'tasks'], 'description' => 'Proceso de onboarding iniciado desde su plantilla al registrarse el alta (ME-08)'],
+        self::ONBOARDING_TASK_ASSIGNED => ['version' => 1, 'required_fields' => ['process_id', 'task_id', 'assignee_user_id', 'due_on'], 'description' => 'Tarea de onboarding asignada a su responsable (ONB-4)'],
+        self::ONBOARDING_TASK_COMPLETED => ['version' => 1, 'required_fields' => ['process_id', 'task_id', 'progress'], 'description' => 'Tarea de onboarding completada; el avance se recalcula (ME-08)'],
+        self::ONBOARDING_PAUSED => ['version' => 1, 'required_fields' => ['process_id', 'reason'], 'description' => 'Proceso de onboarding pausado (ME-08)'],
+        self::ONBOARDING_RESUMED => ['version' => 1, 'required_fields' => ['process_id'], 'description' => 'Proceso de onboarding reanudado con fechas recalculadas (ME-08)'],
+        self::ONBOARDING_COMPLETED => ['version' => 1, 'required_fields' => ['process_id', 'employment_id'], 'description' => 'Proceso de onboarding cerrado con todas las tareas obligatorias completas (RN-ONB-04)'],
+        self::ONBOARDING_CANCELLED => ['version' => 1, 'required_fields' => ['process_id', 'reason'], 'description' => 'Proceso de onboarding cancelado: tareas pendientes anuladas (RN-ONB-07)'],
         self::TENANT_STATUS_CHANGED => [
             'version' => 1,
             'required_fields' => ['tenant_id', 'from_status', 'to_status', 'reason'],

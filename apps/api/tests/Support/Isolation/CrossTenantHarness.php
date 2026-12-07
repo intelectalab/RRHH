@@ -43,6 +43,7 @@ use App\Modules\Imports\Infrastructure\Models\TenantCountryPack;
 use App\Modules\Notifications\Infrastructure\Models\Notification;
 use App\Modules\Notifications\Infrastructure\Models\NotificationDelivery;
 use App\Modules\Notifications\Infrastructure\Models\PushDevice;
+use App\Modules\Onboarding\Infrastructure\Models\PreboardingSubmission;
 use App\Modules\Organization\Infrastructure\Models\DirectoryEmployment;
 use App\Modules\Organization\Infrastructure\Models\EmploymentCostDistribution;
 use App\Modules\Organization\Infrastructure\Models\HeadcountBudget;
@@ -371,6 +372,13 @@ final class CrossTenantHarness
         '/attendance-unmatched-punches' => AttendanceUnmatchedPunch::class,
         '/attendance-unmatched-punches/{id}/resolve' => AttendanceUnmatchedPunch::class,
         '/attendance-unmatched-punches/{id}/discard' => AttendanceUnmatchedPunch::class,
+        // ONB-1 · Portal de pre-ingreso: el enlace de un expediente de A no existe desde el host de B.
+        '/preboarding/{token}' => PreboardingSubmission::class,
+        '/preboarding/{token}/verification-code' => PreboardingSubmission::class,
+        '/preboarding/{token}/session' => PreboardingSubmission::class,
+        '/preboarding/{token}/form' => PreboardingSubmission::class,
+        '/preboarding/{token}/documents/{code}' => PreboardingSubmission::class,
+        '/preboarding/{token}/submit' => PreboardingSubmission::class,
         '/kiosk/{device_id}' => AttendanceDevice::class,
         '/kiosk/{device_id}/punches' => AttendanceDevice::class,
         '/integrations/biometric/{device_id}/punches' => AttendanceDevice::class,
