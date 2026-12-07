@@ -18,7 +18,7 @@ class ContractorInvoiceFactory extends Factory
     public function definition(): array
     {
         return [
-            'contractor_engagement_id' => fn (): string => (string) ContractorEngagementFactory::new()->create()->getKey(),
+            'contractor_engagement_id' => fn (): string => (string) ContractorEngagementFactory::new()->createOne()->getKey(),
             'contractor_id' => fn (array $a): string => (string) DB::table('contractor_engagements')->where('id', $a['contractor_engagement_id'])->value('contractor_id'),
             'invoice_series' => 'E001',
             'invoice_number' => (string) random_int(1, 99999999),

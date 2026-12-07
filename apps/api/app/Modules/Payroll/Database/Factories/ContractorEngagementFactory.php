@@ -18,7 +18,7 @@ class ContractorEngagementFactory extends Factory
     public function definition(): array
     {
         return [
-            'contractor_id' => fn (): string => (string) ContractorFactory::new()->create()->getKey(),
+            'contractor_id' => fn (): string => (string) ContractorFactory::new()->createOne()->getKey(),
             'title' => 'Servicio '.Str::random(6),
             'starts_on' => '2026-01-01',
             'fee_amount' => '1000.00',

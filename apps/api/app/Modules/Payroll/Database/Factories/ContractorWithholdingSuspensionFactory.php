@@ -18,7 +18,7 @@ class ContractorWithholdingSuspensionFactory extends Factory
     public function definition(): array
     {
         return [
-            'contractor_id' => fn (): string => (string) ContractorFactory::new()->create()->getKey(),
+            'contractor_id' => fn (): string => (string) ContractorFactory::new()->createOne()->getKey(),
             'fiscal_year' => 2026,
             'reference' => 'SUNAT '.Str::random(6),
             'valid_from' => '2026-01-01',
