@@ -24,7 +24,7 @@ final class AgrarianHealthContributionStep implements PayrollStep
     {
         $tier = (string) ($state->employee->agrarian_tier ?? '');
         $rates = $state->param('agr_essalud_pct')->json();
-        if (! array_key_exists($tier, $rates)) {
+        if (! isset($rates[$tier])) {
             throw PayrollException::invalid("Falta el tramo de EsSalud agrario de {$state->employee->full_name} o su tasa en agr_essalud_pct.");
         }
         $rate = BigDecimal::of((string) $rates[$tier])->dividedBy(100, 10);

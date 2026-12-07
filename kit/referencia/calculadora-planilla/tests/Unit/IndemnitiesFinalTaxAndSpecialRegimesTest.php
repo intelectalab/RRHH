@@ -214,9 +214,11 @@ final class IndemnitiesFinalTaxAndSpecialRegimesTest extends TestCase
         return $this->employee(['base_salary' => '1500.00', 'labor_regime_code' => 'pe_agrario', 'agrarian_prorated_benefits' => true, 'agrarian_tier' => 'A', 'hire_date' => '2026-01-05']);
     }
 
-    public function test_agrario_sin_tasa_de_essalud_confirmada_queda_con_error(): void
+    public function test_agrario_sin_tasa_de_essalud_vigente_queda_con_error(): void
     {
-        $r = $this->payroll()->calculate($this->agrario(), PayrollContext::forMonth(2026, 11));
+        // Desde 2028 el catálogo no tiene tasa confirmada para el tramo B: el cálculo no inventa una.
+        $tramoB = $this->employee(['base_salary' => '1500.00', 'labor_regime_code' => 'pe_agrario', 'agrarian_prorated_benefits' => true, 'agrarian_tier' => 'B', 'hire_date' => '2026-01-05']);
+        $r = $this->payroll()->calculate($tramoB, PayrollContext::forMonth(2028, 1));
 
         $this->assertSame(PayrollResult::STATUS_ERROR, $r->status);
         $this->assertStringContainsString('agr_essalud_pct', (string) $r->error);

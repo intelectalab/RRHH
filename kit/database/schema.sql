@@ -20905,3 +20905,10 @@ COMMENT ON FUNCTION purge_ai_interactions(timestamptz) IS 'IAR-2: vacía el cont
 REVOKE ALL ON FUNCTION purge_ai_interactions(timestamptz) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION purge_ai_interactions(timestamptz) TO gestia_app;
 
+-- PRV-5 · Organización fija del simulador público de costo laboral (igual a LaborCostSimulator::SIMULATION_TENANT y a la
+-- migración 2026_12_06_400001). Demostración, suspendida y sin usuarios: el simulador arma el caso en ella y revierte.
+INSERT INTO tenants (id, slug, name, status, country_code, default_currency, default_locale, timezone, is_demo, suspended_at, suspension_reason)
+SELECT '019a0000-0000-7000-8000-00000000c0a7'::uuid, 'sistema-simulador-costo-laboral', 'Simulador de costo laboral (sistema)', 'suspended', 'PE', 'PEN', 'es', 'America/Lima', true, now(),
+       'Organización de sistema del simulador público: sin usuarios; cada simulación se revierte.'
+WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE id = '019a0000-0000-7000-8000-00000000c0a7'::uuid);
+
