@@ -16949,7 +16949,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** TSH-1 · Editar una tarea (name, billable) o cerrarla (status = closed): una tarea cerrada no admite imputaciones */
+        /** TSH-1 · Editar una tarea (name, billable) o desactivarla (status = inactive): una tarea inactiva no admite imputaciones */
         patch: operations["patchProjectsIdTasksTaskId"];
         trace?: never;
     };
@@ -70638,6 +70638,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
@@ -70707,6 +70708,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };

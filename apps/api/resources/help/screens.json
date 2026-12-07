@@ -421,6 +421,20 @@
         "time.devices.view"
       ]
     },
+    "time.crews": {
+      "module": "attendance",
+      "permissions": [
+        "time.punches.create_for_crew",
+        "time.crews.view"
+      ]
+    },
+    "time.projects": {
+      "module": "timesheets",
+      "permissions": [
+        "time.projects.create",
+        "time.projects.update"
+      ]
+    },
     "portal.attendance": {
       "module": "attendance",
       "permissions": [

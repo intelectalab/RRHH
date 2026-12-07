@@ -68,6 +68,26 @@ export type PunchEvidence = {
   selfie_available: boolean
 }
 
+/** ASI-5 · Cuadrilla de campo con su supervisor, punto de trabajo e integrantes con vigencia. */
+export type CrewMember = { id: string; employment_id: string; employee_code?: string | null; employee_name: string; valid_from: string; valid_to: string | null; current: boolean }
+
+export type AttendanceCrew = {
+  id: string
+  name: string
+  supervisor_employment_id: string
+  supervisor_name?: string | null
+  site_id?: string | null
+  site_name?: string | null
+  geofence_id?: string | null
+  geofence_name?: string | null
+  status: 'active' | 'archived'
+  member_count: number
+  members?: CrewMember[]
+  allowed_actions: string[]
+}
+
+export type MyCrew = Omit<AttendanceCrew, 'members'> & { date: string; members: Array<CrewMember & { last_kind: PunchKind | null; last_time: string | null }> }
+
 export type Geofence = {
   id: string
   name: string

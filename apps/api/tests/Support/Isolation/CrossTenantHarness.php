@@ -8,6 +8,7 @@ use App\Modules\Absences\Infrastructure\Models\AbsenceType;
 use App\Modules\Ai\Infrastructure\Models\AiInteraction;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceAllowedNetwork;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceDevice;
+use App\Modules\Attendance\Infrastructure\Models\AttendanceGeofence;
 use App\Modules\Attendance\Infrastructure\Models\AttendancePunch;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceUnmatchedPunch;
 use App\Modules\Certificates\Infrastructure\Models\CertificateRequest;
@@ -346,6 +347,8 @@ final class CrossTenantHarness
         'TimePunch' => AttendancePunch::class,
         'PunchDevice' => AttendanceDevice::class,
         'AttendanceNetwork' => AttendanceAllowedNetwork::class,
+        // ASI-3 · Geocercas de A.
+        'Geofence' => AttendanceGeofence::class,
         '/attendance-unmatched-punches' => AttendanceUnmatchedPunch::class,
         '/attendance-unmatched-punches/{id}/resolve' => AttendanceUnmatchedPunch::class,
         '/attendance-unmatched-punches/{id}/discard' => AttendanceUnmatchedPunch::class,

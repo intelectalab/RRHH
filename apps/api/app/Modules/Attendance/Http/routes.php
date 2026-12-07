@@ -2,6 +2,7 @@
 
 use App\Modules\Attendance\Http\Controllers\AttendanceNetworkController;
 use App\Modules\Attendance\Http\Controllers\BiometricIngestController;
+use App\Modules\Attendance\Http\Controllers\CrewController;
 use App\Modules\Attendance\Http\Controllers\GeofenceController;
 use App\Modules\Attendance\Http\Controllers\KioskController;
 use App\Modules\Attendance\Http\Controllers\MyAttendanceController;
@@ -41,6 +42,18 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::patch('/geofences/{id}', [GeofenceController::class, 'update'])->middleware('permission:time.geofences.update');
     Route::post('/geofences/{id}/archive', [GeofenceController::class, 'archive'])->middleware('permission:time.geofences.archive');
     Route::post('/geofences/{id}/restore', [GeofenceController::class, 'restore'])->middleware('permission:time.geofences.restore');
+
+    // ASI-5 · Cuadrillas de campo: RRHH las arma; el supervisor marca a sus integrantes vigentes.
+    Route::get('/attendance-crews', [CrewController::class, 'index'])->middleware('permission:time.crews.view');
+    Route::post('/attendance-crews', [CrewController::class, 'store'])->middleware('permission:time.crews.create');
+    Route::get('/attendance-crews/{id}', [CrewController::class, 'show'])->middleware('permission:time.crews.view');
+    Route::patch('/attendance-crews/{id}', [CrewController::class, 'update'])->middleware('permission:time.crews.update');
+    Route::post('/attendance-crews/{id}/archive', [CrewController::class, 'archive'])->middleware('permission:time.crews.archive');
+    Route::post('/attendance-crews/{id}/restore', [CrewController::class, 'restore'])->middleware('permission:time.crews.restore');
+    Route::post('/attendance-crews/{id}/members', [CrewController::class, 'addMember'])->middleware('permission:time.crews.update');
+    Route::post('/attendance-crews/{id}/members/{member_id}/end', [CrewController::class, 'endMember'])->middleware('permission:time.crews.update');
+    Route::post('/attendance-crews/{id}/punches', [CrewController::class, 'punch'])->middleware('permission:time.punches.create_for_crew');
+    Route::get('/me/crews', [CrewController::class, 'mine'])->middleware('permission:time.punches.create_for_crew');
 
     // ASI-4 · ASI-7 · Dispositivos de marcación, su credencial, el mapeo de usuarios del reloj y su archivo de marcas.
     Route::get('/punch-devices', [PunchDeviceController::class, 'index'])->middleware('permission:time.devices.view');

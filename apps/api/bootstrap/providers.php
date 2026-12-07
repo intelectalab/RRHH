@@ -20,6 +20,7 @@ use App\Modules\Reports\ReportsServiceProvider;
 use App\Modules\Scheduling\SchedulingServiceProvider;
 use App\Modules\SelfService\SelfServiceServiceProvider;
 use App\Modules\Settings\SettingsServiceProvider;
+use App\Modules\Timesheets\TimesheetsServiceProvider;
 use App\Modules\Vacations\VacationsServiceProvider;
 use App\Modules\Workflow\WorkflowServiceProvider;
 use App\Providers\AppServiceProvider;
@@ -47,5 +48,6 @@ return [
     DocumentsServiceProvider::class,
     PayrollServiceProvider::class,
     SchedulingServiceProvider::class,
+    TimesheetsServiceProvider::class,
     AttendanceServiceProvider::class,
 ];

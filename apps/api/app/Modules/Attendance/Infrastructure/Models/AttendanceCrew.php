@@ -2,8 +2,10 @@
 
 namespace App\Modules\Attendance\Infrastructure\Models;
 
+use App\Modules\Attendance\Database\Factories\AttendanceCrewFactory;
 use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -24,10 +26,19 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class AttendanceCrew extends Model
 {
     use BelongsToTenant;
+
+    /** @use HasFactory<AttendanceCrewFactory> */
+    use HasFactory;
+
     use HasUuids;
     use SoftDeletes;
 
     protected $table = 'attendance_crews';
 
     protected $guarded = ['id', 'tenant_id', 'lock_version'];
+
+    protected static function newFactory(): AttendanceCrewFactory
+    {
+        return AttendanceCrewFactory::new();
+    }
 }

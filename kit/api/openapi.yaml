@@ -40447,6 +40447,7 @@ paths:
         '401': *id001
         '403': *id002
         '404': *id004
+        '409': *id005
         '422': *id006
         '429': *id007
       tags:
@@ -40503,7 +40504,8 @@ paths:
       operationId: postProjectsIdTasks
   /projects/{id}/tasks/{task_id}:
     patch:
-      summary: 'TSH-1 · Editar una tarea (name, billable) o cerrarla (status = closed): una tarea cerrada no admite imputaciones'
+      summary: 'TSH-1 · Editar una tarea (name, billable) o desactivarla (status = inactive): una tarea inactiva no admite
+        imputaciones'
       requestBody:
         required: true
         content:
@@ -40521,6 +40523,7 @@ paths:
         '401': *id001
         '403': *id002
         '404': *id004
+        '409': *id005
         '422': *id006
         '429': *id007
       tags:

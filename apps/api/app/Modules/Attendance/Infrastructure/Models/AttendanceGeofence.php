@@ -2,8 +2,10 @@
 
 namespace App\Modules\Attendance\Infrastructure\Models;
 
+use App\Modules\Attendance\Database\Factories\AttendanceGeofenceFactory;
 use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -25,6 +27,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class AttendanceGeofence extends Model
 {
     use BelongsToTenant;
+
+    /** @use HasFactory<AttendanceGeofenceFactory> */
+    use HasFactory;
+
     use HasUuids;
     use SoftDeletes;
 
@@ -33,4 +39,9 @@ class AttendanceGeofence extends Model
     protected $guarded = ['id', 'tenant_id'];
 
     protected $casts = ['is_active' => 'boolean', 'radius_m' => 'integer'];
+
+    protected static function newFactory(): AttendanceGeofenceFactory
+    {
+        return AttendanceGeofenceFactory::new();
+    }
 }
