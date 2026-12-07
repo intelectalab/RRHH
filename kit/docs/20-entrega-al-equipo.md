@@ -77,13 +77,13 @@ Todas las épicas tienen especificación, tablas, operaciones de API e historias
 | 1 | [MSS](../prompts/MSS.md) · Portal del manager | Core HR | 4 | 0 | 4 | 4 | — | — |
 | 1 | [IMP](../prompts/IMP.md) · Importador y puesta en marcha | Core HR | 4 | 3 | 7 | 20 | — | — |
 | 1 | [AYU](../prompts/AYU.md) · Centro de ayuda | Core HR | 6 | 1 | 7 | 25 | — | — |
-| 2 | [ASI](../prompts/ASI.md) · Asistencia y marcación | Asistencia y turnos | 7 | 4 | 0 | 37 | — | — |
+| 2 | [ASI](../prompts/ASI.md) · Asistencia y marcación | Asistencia y turnos | 7 | 4 | 0 | 64 | — | — |
 | 2 | [TUR](../prompts/TUR.md) · Horarios, jornadas y turnos | Asistencia y turnos | 6 | 0 | 0 | 52 | — | — |
 | 2 | [VAC](../prompts/VAC.md) · Vacaciones | Vacaciones y ausencias | 5 | 2 | 7 | 41 | — | — |
 | 2 | [AUS](../prompts/AUS.md) · Ausencias y permisos | Vacaciones y ausencias | 5 | 1 | 6 | 28 | — | — |
-| 2 | [BHO](../prompts/BHO.md) · Horas extra y bolsa de horas | Asistencia y turnos | 3 | 2 | 0 | 8 | — | — |
-| 2 | [TSH](../prompts/TSH.md) · Hojas de tiempo por proyecto | Hojas de tiempo | 4 | 0 | 0 | 12 | — | — |
-| 3 | [NOM](../prompts/NOM.md) · Motor de nómina | Nómina Perú | 3 | 9 | 10 | 31 | Sí | — |
+| 2 | [BHO](../prompts/BHO.md) · Horas extra y bolsa de horas | Asistencia y turnos | 3 | 2 | 0 | 11 | — | — |
+| 2 | [TSH](../prompts/TSH.md) · Hojas de tiempo por proyecto | Hojas de tiempo | 4 | 0 | 0 | 19 | — | — |
+| 3 | [NOM](../prompts/NOM.md) · Motor de nómina | Nómina Perú | 3 | 9 | 10 | 40 | Sí | — |
 | 3 | [CPT](../prompts/CPT.md) · Conceptos y fórmulas | Nómina Perú | 5 | 2 | 7 | 16 | Sí | — |
 | 3 | [PAR](../prompts/PAR.md) · Parámetros legales con vigencia | Nómina Perú | 6 | 1 | 7 | 21 | Sí | — |
 | 3 | [PER](../prompts/PER.md) · Periodos, incidencias, cálculo, simulación y cierre | Nómina Perú | 9 | 4 | 13 | 56 | Sí | — |
@@ -93,7 +93,7 @@ Todas las épicas tienen especificación, tablas, operaciones de API e historias
 | 3 | [DEC](../prompts/DEC.md) · Declaraciones y archivos | Nómina Perú | 9 | 2 | 11 | 54 | — | — |
 | 3 | [PRV](../prompts/PRV.md) · Provisiones y asientos contables | Nómina Perú | 4 | 1 | 0 | 19 | — | — |
 | 3 | [LIQ](../prompts/LIQ.md) · Liquidación de beneficios sociales | Nómina Perú | 3 | 1 | 4 | 13 | Sí | — |
-| 3 | [LOC](../prompts/LOC.md) · Locadores y cuarta categoría | Locadores | 3 | 1 | 0 | 12 | — | — |
+| 3 | [LOC](../prompts/LOC.md) · Locadores y cuarta categoría | Locadores | 3 | 1 | 0 | 31 | — | — |
 | 4 | [ATS](../prompts/ATS.md) · Reclutamiento, portal de empleos y base de talento | Reclutamiento | 9 | 0 | 0 | 30 | — | — |
 | 4 | [ENT](../prompts/ENT.md) · Entrevistas y ofertas | Reclutamiento | 6 | 0 | 0 | 19 | — | — |
 | 4 | [ONB](../prompts/ONB.md) · Pre-onboarding y onboarding | Onboarding y offboarding | 6 | 0 | 0 | 12 | — | — |
@@ -159,7 +159,7 @@ El MVP puede empezar con todas: se aplica la recomendación detrás de un parám
 
 ## 8. Lo que aporta el negocio
 
-- **Parámetros legales:** 59 sin valor verificado, 52 de ellos del MVP (`kit/docs/19`). Los valida el especialista laboral y se cargan en `kit/tools/esquema/catalogos.py`.
+- **Parámetros legales:** 60 sin valor verificado, 54 de ellos del MVP (`kit/docs/19`). Los valida el especialista laboral y se cargan en `kit/tools/esquema/catalogos.py`.
 - **Textos legales:** revisión del abogado de lo marcado [validar] y datos de la empresa marcados [por definir] (`kit/tools/sitio/legales.py`).
 - **Precios definitivos**, razón social, RUC, dominio `gestiahr.com` y registro de la marca.
 - **Clientes, logos y testimonios reales**, con su permiso.

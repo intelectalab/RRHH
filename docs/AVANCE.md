@@ -1,13 +1,13 @@
 # AVANCE — GestiaHR
 
-Actualizado el **2026-12-04** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
+Actualizado el **2026-12-07** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
 
 > **Leyenda de estado:** `pendiente` · `en_curso` · `hecha` · `bloqueada`. La columna MVP marca el primer corte comercial (`kit/backlog/ruta-mvp.md`).
 
 | Medida | Actividades | Hechas | En curso | Avance |
 |---|---|---|---|---|
 | Primer corte comercial (MVP) | 241 | 240 | 1 | 99,6 % |
-| Backlog completo | 512 | 272 | 2 | 53,1 % |
+| Backlog completo | 512 | 287 | 1 | 56,1 % |
 
 <!-- TABLE_START -->
 | Código | Título | Épica | Fase | Tipo | MVP | Estado | Fecha | Nota |
@@ -184,14 +184,14 @@ Actualizado el **2026-12-04** con `python3 scripts/gen_avance.py` desde `kit/bac
 | AYU-7 | Recorridos guiados y novedades de versión | AYU | Fase 1 · Core HR | Story | sí | hecha | 2026-11-19 | Recorrido de primer ingreso por rol (saltable y reabrible) y novedades de versión solo de módulos contratados. |
 | ASI-1 | Registro de marcaciones inalterable | ASI | Fase 2 · Tiempo | Task | — | hecha | 2026-12-05 | Tanda 25 |
 | ASI-2 | Marcación web | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
-| ASI-3 | Marcación desde la app con selfie y geocerca | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
+| ASI-3 | Marcación desde la app con selfie y geocerca | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Marcación desde la app (PWA) con geocerca y selfie opcional con consentimiento; foto restringida con retención y purga diaria; evidencia con registro de accesos. |
 | ASI-4 | Kiosko con QR y PIN | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
-| ASI-5 | Marcación de cuadrilla | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| ASI-6 | Marcación sin conexión | ASI | Fase 2 · Tiempo | Task | — | en_curso | 2026-12-05 | Servidor listo (lote idempotente por client_id, desfase de reloj); falta el guardado cifrado en el dispositivo (depende de ASI-3/PLT-8). |
+| ASI-5 | Marcación de cuadrilla | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Cuadrillas con supervisor e integrantes con vigencia; marcación por supervisor uno a uno o en bloque (método crew). |
+| ASI-6 | Marcación sin conexión | ASI | Fase 2 · Tiempo | Task | — | hecha | 2026-12-07 | Servidor (lote idempotente por client_id) y dispositivo: cola cifrada AES-GCM en IndexedDB con reintentos. |
 | ASI-7 | Conectores abiertos a relojes biométricos | ASI | Fase 2 · Tiempo | Task | — | hecha | 2026-12-05 | Tanda 25 |
-| ASI-8 | Cálculo diario de asistencia | ASI | Fase 2 · Tiempo | Task | — | pendiente | — |  |
-| ASI-9 | Incidencias y regularización | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| ASI-10 | Tablero y reporte legal de asistencia | ASI | Fase 2 · Tiempo | Story | — | pendiente | — |  |
+| ASI-8 | Cálculo diario de asistencia | ASI | Fase 2 · Tiempo | Task | — | hecha | 2026-12-07 | Cálculo diario por puerto ScheduledWork: tardanzas, salidas, faltas, horas, nocturnas y sobretiempo; recálculo por eventos; cierre del periodo; retroactivo a planilla. |
+| ASI-9 | Incidencias y regularización | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Incidencias por equipo y regularización con flujo attendance_correction; marca correctiva enlazada. |
+| ASI-10 | Tablero y reporte legal de asistencia | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Tablero por sede y registro de control DS 004-2006-TR exportable (UI-11). |
 | ASI-11 | Importación de asistencia | ASI | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
 | TUR-1 | Jornadas y horarios | TUR | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
 | TUR-2 | Políticas de tiempo por empresa, sede o grupo | TUR | Fase 2 · Tiempo | Story | — | hecha | 2026-12-05 | Tanda 25 |
@@ -212,12 +212,12 @@ Actualizado el **2026-12-04** con `python3 scripts/gen_avance.py` desde `kit/bac
 | AUS-4 | Licencias de maternidad, paternidad y otras de ley | AUS | Fase 2 · Tiempo | Story | sí | hecha | 2026-11-13 | Licencias de ley con duración desde parámetros con vigencia y ampliaciones por causal; documentos requeridos y fin propuesto; fecha de retorno visible para el jefe; duración validada no admite menos (422), por validar solo avisa. Por validar: duraciones y ampliaciones de maternidad, paternidad y fallecimiento. |
 | AUS-5 | Trabajo remoto y desconexión digital | AUS | Fase 2 · Tiempo | Story | sí | hecha | 2026-11-20 | Días remotos distinguidos (no son falta); desconexión digital: avisos no urgentes fuera de jornada se difieren hasta cumplir la desconexión mínima (acuerdo o parámetro legal). |
 | AUS-6 | Ausencias como incidencias para planilla | AUS | Fase 2 · Tiempo | Task | sí | hecha | 2026-11-20 | Resumen por trabajador y periodo para planilla (cada día explicado, totales con concepto y código de suspensión, incidencias importadas); cierre que congela y reporta diferencias; pantalla Resumen del periodo. |
-| BHO-1 | Solicitud y autorización de horas extra | BHO | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| BHO-2 | Cálculo de sobretiempo | BHO | Fase 2 · Tiempo | Task | — | pendiente | — |  |
+| BHO-1 | Solicitud y autorización de horas extra | BHO | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Solicitud previa o posterior, reconocimiento del no autorizado, destino pago o bolsa. |
+| BHO-2 | Cálculo de sobretiempo | BHO | Fase 2 · Tiempo | Task | — | hecha | 2026-12-07 | Calificación por tramos con explicación; tasas como parámetros «por validar». |
 | BHO-3 | Bolsa de horas con saldos | BHO | Fase 2 · Tiempo | Task | — | pendiente | — |  |
 | BHO-4 | Compensación con descanso | BHO | Fase 2 · Tiempo | Story | — | pendiente | — |  |
 | BHO-5 | Vencimiento de saldos y reporte | BHO | Fase 2 · Tiempo | Story | — | pendiente | — |  |
-| TSH-1 | Proyectos y tareas imputables | TSH | Fase 2 · Tiempo | Story | — | pendiente | — |  |
+| TSH-1 | Proyectos y tareas imputables | TSH | Fase 2 · Tiempo | Story | — | hecha | 2026-12-07 | Proyectos, tareas y miembros con estados; imputabilidad RN-TSH-02. |
 | TSH-2 | Hoja de tiempo | TSH | Fase 2 · Tiempo | Story | — | pendiente | — |  |
 | TSH-3 | Aprobación de hojas de tiempo | TSH | Fase 2 · Tiempo | Story | — | pendiente | — |  |
 | TSH-4 | Costeo y reporte por proyecto | TSH | Fase 2 · Tiempo | Story | — | pendiente | — |  |
@@ -231,8 +231,8 @@ Actualizado el **2026-12-04** con `python3 scripts/gen_avance.py` desde `kit/bac
 | NOM-8 | Cálculo masivo en segundo plano | NOM | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Corridas en segundo plano por relación con avance, reanudación idempotente y descarte; una relación con error no detiene a las demás. |
 | NOM-9 | Estrategia por régimen laboral | NOM | Fase 3 · Nómina Perú | Task | sí | hecha | 2026-11-20 | Estrategia por régimen desde el paquete de país, cálculo por tramos ante cambio de régimen y procesos no aplicables excluidos con motivo. |
 | NOM-10 | Micro y pequeña empresa: acreditación, ventas y permanencia | NOM | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Ventas y dotación por ejercicio, estado MYPE con alerta y permanencia, cambio masivo de régimen con fecha efectiva; Nómina → Micro y pequeña empresa. |
-| NOM-11 | Construcción civil: obras, categorías y planilla semanal | NOM | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
-| NOM-12 | Régimen agrario | NOM | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
+| NOM-11 | Construcción civil: obras, categorías y planilla semanal | NOM | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-07 | Construcción civil: obras, categorías, planilla semanal por tramos, BUC, movilidad, CONAFOVICER; casos dorados. |
+| NOM-12 | Régimen agrario | NOM | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-07 | Régimen agrario: RB + gratificación + CTS prorrateadas, opción del trabajador, convocatoria de temporada, EsSalud por tramo; casos dorados. |
 | CPT-1 | Catálogo de conceptos | CPT | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Catálogo de conceptos con borrador, revisión, publicación con vigencia, baja, duplicado e historial de versiones; Nómina → Conceptos. |
 | CPT-2 | Editor de fórmulas y condiciones | CPT | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Editor de fórmula y condición con revisión en vivo, sugerencias, dependencias, detección de ciclos y probador sin guardar. |
 | CPT-3 | Afectaciones de cada concepto | CPT | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Afectaciones por datos con sustento y naturaleza en la proyección; matriz conceptos × bases. |
@@ -295,10 +295,10 @@ Actualizado el **2026-12-04** con `python3 scripts/gen_avance.py` desde `kit/bac
 | LIQ-2 | Simulador de liquidación | LIQ | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Simulador de liquidación sin guardar con una o dos fechas de cese y comparación del neto. |
 | LIQ-3 | Aprobación, pago y plazo de la liquidación | LIQ | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Aprobación por flujo con segregación, devolución, plazo de pago como parámetro con aviso, pago y anulación. |
 | LIQ-4 | Documentos de cese | LIQ | Fase 3 · Nómina Perú | Story | sí | hecha | 2026-11-20 | Hoja de liquidación, certificado de trabajo, carta de liberación de CTS y constancia de cese con firma y entrega al portal; Nómina → Liquidaciones. |
-| LOC-1 | Registro de prestadores | LOC | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
-| LOC-2 | Recibos por honorarios | LOC | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
-| LOC-3 | Retención de cuarta categoría y pago | LOC | Fase 3 · Nómina Perú | Task | — | pendiente | — |  |
-| LOC-4 | Declaración y reportes de locadores | LOC | Fase 3 · Nómina Perú | Story | — | pendiente | — |  |
+| LOC-1 | Registro de prestadores | LOC | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-07 | Prestadores con RUC cifrado, contratos de servicios con renovación; honorario con permiso por campo. |
+| LOC-2 | Recibos por honorarios | LOC | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-07 | Recibos por honorarios con archivo, duplicados rechazados y conformidad del responsable o flujo. |
+| LOC-3 | Retención de cuarta categoría y pago | LOC | Fase 3 · Nómina Perú | Task | — | hecha | 2026-12-07 | Retención de cuarta por parámetros con vigencia (por validar), suspensiones y lotes de pago. |
+| LOC-4 | Declaración y reportes de locadores | LOC | Fase 3 · Nómina Perú | Story | — | hecha | 2026-12-07 | Reporte mensual y archivos PLAME .ps4/.4ta (borrador por confirmar); alertas de indicios con explicación. |
 | ATS-1 | Vacantes ligadas a posiciones | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
 | ATS-2 | Aprobación y publicación de la vacante | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
 | ATS-3 | Portal público de empleos | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |

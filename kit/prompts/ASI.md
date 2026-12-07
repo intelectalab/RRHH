@@ -3,7 +3,7 @@
 Registro inalterable de marcaciones por múltiples medios, cálculo diario, incidencias y reportes legales.
 
 - **Fase:** Fase 2 · Tiempo. **Módulo comercial:** Asistencia y turnos.
-- **Actividades:** 11 (7 historias y 4 tareas); 0 del MVP. **Operaciones de API:** 37.
+- **Actividades:** 11 (7 historias y 4 tareas); 0 del MVP. **Operaciones de API:** 64.
 - **Especificación:** `kit/docs/modulos/M-ASI.md`.
 
 ## Prompt para una sesión nueva de Claude Code

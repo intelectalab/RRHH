@@ -3,7 +3,7 @@
 Prestadores de servicios con recibos por honorarios, separados de la planilla.
 
 - **Fase:** Fase 3 · Nómina Perú. **Módulo comercial:** Locadores.
-- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 12.
+- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 31.
 - **Especificación:** `kit/docs/modulos/M-LOC.md`.
 
 ## Prompt para una sesión nueva de Claude Code

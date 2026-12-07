@@ -3,7 +3,7 @@
 Registro de tiempo por proyecto y tarea con aprobación y costeo.
 
 - **Fase:** Fase 2 · Tiempo. **Módulo comercial:** Hojas de tiempo.
-- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 12.
+- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 19.
 - **Especificación:** `kit/docs/modulos/M-TSH.md`.
 
 ## Prompt para una sesión nueva de Claude Code
