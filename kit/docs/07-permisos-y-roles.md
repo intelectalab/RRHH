@@ -681,6 +681,12 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `payroll.construction_assignments.view` | Ver categorías de construcción civil por obra |  | ✓ | ✓ | ✓ |  |  |  | ✓ |  |  |  |
 | `payroll.construction_assignments.cancel` | Cancelar categorías de construcción civil por obra |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
 | `payroll.construction_assignments.create` | Crear categorías de construcción civil por obra |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
+| `payroll.agrarian_benefit_options.view` | Ver la opción del trabajador agrario sobre gratificación y CTS |  | ✓ | ✓ | ✓ |  |  |  | ✓ |  |  |  |
+| `payroll.agrarian_benefit_options.create` | Registrar la opción del trabajador agrario sobre gratificación y CTS |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
+| `payroll.agrarian_season_calls.view` | Ver convocatorias de temporada agraria y extrabajadores con derecho preferencial |  | ✓ | ✓ | ✓ |  |  |  | ✓ |  |  | ✓ |
+| `payroll.agrarian_season_calls.create` | Crear convocatorias de temporada agraria |  | ✓ |  | ✓ |  |  |  |  |  |  |  |
+| `payroll.agrarian_season_calls.send` | Enviar convocatorias de temporada agraria |  | ✓ |  | ✓ |  |  |  |  |  |  |  |
+| `payroll.agrarian_season_calls.close` | Cerrar convocatorias de temporada agraria |  | ✓ |  | ✓ |  |  |  |  |  |  |  |
 | `payroll.results.view` **(S)** | Ver resultados de planilla por persona y concepto |  | ✓ |  | ✓ |  |  |  | ✓ |  |  | ✓ |
 | `payroll.payroll_groups.update` **(+)** | Configurar grupos, procesos y calendarios |  | ✓ |  | ✓ |  |  |  |  |  |  |  |
 | `payroll.results.trace.view` **(S)** **(+)** | Ver el detalle de cálculo (fórmula, entradas y parámetros) de un resultado |  | ✓ |  | ✓ |  |  |  | ✓ |  |  | ✓ |

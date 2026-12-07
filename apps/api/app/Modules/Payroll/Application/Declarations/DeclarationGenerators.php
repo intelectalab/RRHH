@@ -125,6 +125,42 @@ final class DeclarationGenerators
         return array_values($out);
     }
 
+    /**
+     * NOM-11 · Si el periodo es de un grupo semanal, las corridas cerradas de todas las semanas regulares de la misma
+     * empresa con el mismo mes tributario (statutory_period_code) y las semanas que faltan cerrar (AR-10: sin todas
+     * cerradas no se genera). null si el periodo no es semanal.
+     *
+     * @return array{runs: list<string>, open: list<string>, from: string, to: string}|null
+     */
+    public function weeklyRuns(?string $periodId): ?array
+    {
+        if ($periodId === null) {
+            return null;
+        }
+        $p = DB::table('payroll_periods AS p')->join('payroll_groups AS g', 'g.id', '=', 'p.payroll_group_id')->where('p.id', $periodId)
+            ->first(['g.pay_frequency', 'g.legal_entity_id', 'p.statutory_period_code', 'p.kind']);
+        if ($p === null || $p->pay_frequency !== 'weekly' || $p->kind !== 'regular' || $p->statutory_period_code === null) {
+            return null;
+        }
+        $weeks = DB::table('payroll_periods AS p')->join('payroll_groups AS g', 'g.id', '=', 'p.payroll_group_id')
+            ->where('g.legal_entity_id', $p->legal_entity_id)->where('g.pay_frequency', 'weekly')->whereNull('g.deleted_at')
+            ->where('p.kind', 'regular')->where('p.statutory_period_code', $p->statutory_period_code)
+            ->orderBy('p.starts_on')->get(['p.id', 'p.period_year', 'p.period_number', 'p.status']);
+        $runs = [];
+        $open = [];
+        foreach ($weeks as $w) {
+            $run = in_array((string) $w->status, ['closed', 'paid', 'accounted'], true) ? $this->closedRun((string) $w->id) : null;
+            if ($run === null) {
+                $open[] = sprintf('%04d-%02d', (int) $w->period_year, (int) $w->period_number);
+            } else {
+                $runs[] = $run;
+            }
+        }
+        $month = CarbonImmutable::createFromFormat('Ym', (string) $p->statutory_period_code)?->startOfMonth() ?? CarbonImmutable::now()->startOfMonth();
+
+        return ['runs' => $runs, 'open' => $open, 'from' => $month->toDateString(), 'to' => $month->endOfMonth()->toDateString()];
+    }
+
     /** Corrida cerrada vigente del periodo (la de mayor número). */
     public function closedRun(?string $periodId): ?string
     {
@@ -174,17 +210,33 @@ final class DeclarationGenerators
      */
     private function plameRows(array $f, string $from, string $to, array &$out): array
     {
-        $runId = $this->closedRun($f['payroll_period_id']);
-        if ($runId === null) {
-            $out['errors'][] = ['ref' => null, 'field' => 'payroll_period_id', 'rule' => 'period_not_closed'];
+        // NOM-11 · Planilla semanal: un solo PLAME por mes tributario con todas las semanas cerradas del mes (docs/18 §4.6).
+        $weekly = $this->weeklyRuns($f['payroll_period_id']);
+        if ($weekly !== null) {
+            foreach ($weekly['open'] as $label) {
+                $out['errors'][] = ['ref' => $label, 'field' => 'payroll_period_id', 'rule' => 'weekly_period_not_closed'];
+            }
+            if ($weekly['open'] !== [] || $weekly['runs'] === []) {
+                return [];
+            }
+            $runIds = $weekly['runs'];
+            [$from, $to] = [$weekly['from'], $weekly['to']];
+        } else {
+            $runId = $this->closedRun($f['payroll_period_id']);
+            if ($runId === null) {
+                $out['errors'][] = ['ref' => null, 'field' => 'payroll_period_id', 'rule' => 'period_not_closed'];
 
-            return [];
+                return [];
+            }
+            $runIds = [$runId];
         }
-        foreach ($this->unmappedConcepts($runId, $to) as $u) {
-            $out['errors'][] = ['ref' => null, 'field' => 'concept:'.$u['code'], 'rule' => $u['rule'], 'payroll_concept_id' => $u['payroll_concept_id'], 'concept_name' => $u['name']];
+        foreach ($runIds as $rid) {
+            foreach ($this->unmappedConcepts($rid, $to) as $u) {
+                $out['errors'][] = ['ref' => null, 'field' => 'concept:'.$u['code'], 'rule' => $u['rule'], 'payroll_concept_id' => $u['payroll_concept_id'], 'concept_name' => $u['name']];
+            }
         }
         $lines = DB::table('payroll_run_lines AS l')->join('payroll_run_employments AS re', 're.id', '=', 'l.payroll_run_employment_id')
-            ->join('payroll_concepts AS c', 'c.id', '=', 'l.payroll_concept_id')->where('l.payroll_run_id', $runId)->where('re.status', 'calculated')
+            ->join('payroll_concepts AS c', 'c.id', '=', 'l.payroll_concept_id')->whereIn('l.payroll_run_id', $runIds)->where('re.status', 'calculated')
             ->orderBy('re.employment_id')->orderBy('c.code')->get(['re.employment_id', 'c.id AS concept_id', 'c.kind', 'l.amount']);
         $workers = [];
         $rem = [];
@@ -231,7 +283,7 @@ final class DeclarationGenerators
         }
         $snl = $this->suspensions(array_keys($workers), $from, $to, $workers);
         // Los totales del archivo cuadran con la corrida cerrada (RN-DEC-02 · AR-05).
-        $run = DB::table('payroll_run_employments')->where('payroll_run_id', $runId)->where('status', 'calculated')
+        $run = DB::table('payroll_run_employments')->whereIn('payroll_run_id', $runIds)->where('status', 'calculated')
             ->selectRaw('COALESCE(sum(gross_amount),0) AS g, COALESCE(sum(deductions_amount),0) AS d, COALESCE(sum(employer_cost),0) - COALESCE(sum(gross_amount),0) AS e')->first();
         $payroll = ['earnings' => BigDecimal::of((string) ($run->g ?? '0')), 'deductions' => BigDecimal::of((string) ($run->d ?? '0')), 'employer' => BigDecimal::of((string) ($run->e ?? '0'))];
         $matches = $file['earnings']->isEqualTo($payroll['earnings']) && $file['deductions']->isEqualTo($payroll['deductions']);

@@ -78,6 +78,8 @@ return [
     'pantalla-devoluciones-quinta' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.fifth_refunds']],
     'pantalla-rentas-otros-empleadores' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['portal.external_income']],
     'pantalla-micro-pequena-empresa' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.small_business']],
+    'pantalla-construccion-civil' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.construction']],
+    'pantalla-regimen-agrario' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.agrarian']],
     'pantalla-planilla-periodos' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.periods']],
     'pantalla-parametros-legales' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.legal_parameters']],
     'pantalla-resumen-periodo' => ['kind' => 'screen', 'module' => 'time_off', 'roles' => [], 'screens' => ['time.period_summary']],

@@ -184,6 +184,9 @@ final class DomainEventTypes
 
     public const LOAN_PAID_OFF = 'loan.paid_off.v1';
 
+    /** NOM-12 · Convocatoria de temporada agraria enviada a los extrabajadores con derecho preferencial. */
+    public const AGRARIAN_SEASON_CALL_SENT = 'agrarian_season_call.sent.v1';
+
     public const ADVANCE_PAID = 'advance.paid.v1';
 
     public const ADVANCE_DEDUCTED = 'advance.deducted.v1';
@@ -649,6 +652,7 @@ final class DomainEventTypes
         self::FEE_RECEIPT_PAID => ['version' => 1, 'required_fields' => ['contractor_invoice_id', 'contractor_id', 'paid_on'], 'description' => 'Recibo por honorarios pagado con su retención'],
         self::LOAN_DISBURSED => ['version' => 1, 'required_fields' => ['loan_id', 'employment_id'], 'description' => 'Préstamo desembolsado con su cronograma'],
         self::LOAN_INSTALLMENT_RESCHEDULED => ['version' => 1, 'required_fields' => ['loan_id', 'installment_id', 'pending_amount'], 'description' => 'Cuota descontada en parte por el tope; el saldo pasa a una cuota nueva'],
+        self::AGRARIAN_SEASON_CALL_SENT => ['version' => 1, 'required_fields' => ['season_call_id', 'legal_entity_id', 'invitees'], 'description' => 'Convocatoria de temporada agraria enviada a los extrabajadores con derecho preferencial (RN-PE-AGR-09)'],
         self::LOAN_PAID_OFF => ['version' => 1, 'required_fields' => ['loan_id', 'employment_id'], 'description' => 'Préstamo pagado por completo'],
         self::ADVANCE_PAID => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id'], 'description' => 'Adelanto pagado; su descuento queda en el periodo indicado'],
         self::ADVANCE_DEDUCTED => ['version' => 1, 'required_fields' => ['advance_id', 'period_id'], 'description' => 'Adelanto descontado al cerrar el periodo'],

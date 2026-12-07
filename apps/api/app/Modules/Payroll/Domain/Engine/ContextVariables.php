@@ -56,6 +56,16 @@ final class ContextVariables
         'afp_comision_tipo' => 'text',
         'tiene_asignacion_familiar' => 'boolean',
         'tiene_seguro_riesgo' => 'boolean',
+        // NOM-11 · Construcción civil: categoría y especialidad de la obra en el tramo, hijos con asignación escolar y
+        // meses laborados del periodo de la gratificación (sétimos hasta julio, quintos hasta diciembre) con su mes de pago.
+        'cc_categoria' => 'text',
+        'cc_especialidad' => 'text',
+        'hijos_asignacion_escolar' => 'number',
+        'cc_meses_gratificacion' => 'number',
+        'cc_mes_gratificacion' => 'number',
+        // NOM-12 · Agrario: gratificación y CTS prorrateadas en la remuneración diaria y tramo de EsSalud de la razón social.
+        'beneficios_prorrateados' => 'boolean',
+        'agr_tramo_essalud' => 'text',
     ];
 
     public static function has(string $name): bool

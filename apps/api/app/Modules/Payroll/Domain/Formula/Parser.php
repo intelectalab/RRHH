@@ -14,11 +14,14 @@ namespace App\Modules\Payroll\Domain\Formula;
  *   suma       := producto { ("+" | "-") producto }
  *   producto   := unario { ("*" | "/") unario }
  *   unario     := "-" unario | primario
- *   primario   := número | "texto" | verdadero | falso | nombre | prefijo.CÓDIGO | función "(" args ")" | "(" expresión ")"
+ *   primario   := número | "texto" | verdadero | falso | nombre | prefijo.CÓDIGO | param.CÓDIGO "[" expresión "]" | función "(" args ")" | "(" expresión ")"
  *
  * Prefijos: concepto.X (resultado de otro concepto), param.x (parámetro legal con vigencia a la fecha del
  * periodo), incidencia.X (monto de las incidencias del periodo) y cantidad.X (cantidad de esas incidencias).
  * Un nombre sin prefijo es un dato del contexto de cálculo (ContextVariables).
+ *
+ * NOM-11 · NOM-12 · param.x[clave] lee una fila de un parámetro en escala (JSON con claves): el jornal de la categoría
+ * del trabajador (param.cc_jornal_basico[cc_categoria]) o la tasa del tramo de la empresa (param.agr_essalud_pct[...]).
  */
 final class Parser
 {
@@ -212,7 +215,16 @@ final class Parser
             throw new FormulaError('unknown_prefix', $t[2], ['name' => $name]);
         }
 
-        return ['ref', self::PREFIXES[$prefix], $code, $t[2]];
+        $ref = ['ref', self::PREFIXES[$prefix], $code, $t[2]];
+        if ($prefix === 'param' && $this->peek()[0] === 'op' && $this->peek()[1] === '[') {
+            $this->next();
+            $key = $this->orExpr();
+            $this->expect(']');
+
+            return ['pkey', $ref, $key, $t[2]];
+        }
+
+        return $ref;
     }
 
     /** @return array<int, mixed> */
@@ -319,7 +331,7 @@ final class Parser
 
                 continue;
             }
-            if (str_contains('+-*/(),=<>', $c)) {
+            if (str_contains('+-*/(),=<>[]', $c)) {
                 $out[] = ['op', $c, $i];
                 $i++;
 

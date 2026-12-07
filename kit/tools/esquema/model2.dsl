@@ -242,6 +242,14 @@
 @pe_construction_assignments lock | Categoría (operario, oficial, peón) y especialidad del trabajador en una obra, con vigencia; define el jornal y las bonificaciones del convenio.
   employment_id -> employments ; construction_work_id -> pe_construction_works ; category enum(operario,oficial,peon)! ; specialty_code
   check specialty_code IS NULL OR category = 'operario' ; vig employment_id
+@pe_agrarian_benefit_options lock | NOM-12 · RN-PE-AGR-02 · Opción del trabajador agrario sobre la gratificación y la CTS (prorrateadas en la remuneración diaria o en las oportunidades del régimen general), con vigencia y el documento de elección; el cambio rige desde el periodo siguiente.
+  employment_id -> employments ; benefit_payment enum(prorated_daily,semiannual)! ; document_id ?-> documents ; reason ; recorded_by_user_id ?-> users ; vig employment_id
+@pe_agrarian_season_calls soft lock | NOM-12 · RN-PE-AGR-09 · Convocatoria de una temporada agraria a los extrabajadores con derecho preferencial de contratación, con constancia de envío.
+  legal_entity_id -> legal_entities ; season_name text! ; season_starts_on date! ; call_deadline date ; status enum(draft,sent,closed)=draft
+  sent_at ; closed_at ; created_by_user_id ?-> users ; sent_by_user_id ?-> users
+@pe_agrarian_season_call_invitees lock | NOM-12 · Extrabajador convocado a una temporada agraria: contrataciones previas que dan la preferencia y constancia del aviso.
+  season_call_id -> pe_agrarian_season_calls ; person_id -> people ; previous_hires smallint! ; last_employment_id ?-> employments
+  notified_at ; notification_channel ; uniq season_call_id, person_id
 @payroll_groups main soft lock | Grupo de planilla: empresa, frecuencia de pago, régimen y moneda.
   code ; name ; legal_entity_id -> legal_entities ; pay_frequency enum(monthly,biweekly,weekly)=monthly
   labor_regime_code ?~> labor_regimes.code ; currency cur ; payment_day smallint ; cutoff_day smallint ; status ; uniq code

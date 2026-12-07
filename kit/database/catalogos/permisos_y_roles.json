@@ -42,7 +42,7 @@
     "La matriz se carga en system_role_permissions y seed_tenant_defaults la copia a cada organización."
   ],
   "totales": {
-    "permisos": 924,
+    "permisos": 930,
     "permisos_por_campo": 28,
     "sensibles": 108,
     "fuera_del_contrato_api": 143,
@@ -4764,6 +4764,78 @@
       "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Crear categorías de construcción civil por obra"
+    },
+    {
+      "codigo": "payroll.agrarian_benefit_options.view",
+      "epica": "NOM",
+      "modulo": "payroll",
+      "recurso": "agrarian_benefit_options",
+      "accion": "view",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Ver la opción del trabajador agrario sobre gratificación y CTS"
+    },
+    {
+      "codigo": "payroll.agrarian_benefit_options.create",
+      "epica": "NOM",
+      "modulo": "payroll",
+      "recurso": "agrarian_benefit_options",
+      "accion": "create",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Registrar la opción del trabajador agrario sobre gratificación y CTS"
+    },
+    {
+      "codigo": "payroll.agrarian_season_calls.view",
+      "epica": "NOM",
+      "modulo": "payroll",
+      "recurso": "agrarian_season_calls",
+      "accion": "view",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Ver convocatorias de temporada agraria y extrabajadores con derecho preferencial"
+    },
+    {
+      "codigo": "payroll.agrarian_season_calls.create",
+      "epica": "NOM",
+      "modulo": "payroll",
+      "recurso": "agrarian_season_calls",
+      "accion": "create",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Crear convocatorias de temporada agraria"
+    },
+    {
+      "codigo": "payroll.agrarian_season_calls.send",
+      "epica": "NOM",
+      "modulo": "payroll",
+      "recurso": "agrarian_season_calls",
+      "accion": "send",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Enviar convocatorias de temporada agraria"
+    },
+    {
+      "codigo": "payroll.agrarian_season_calls.close",
+      "epica": "NOM",
+      "modulo": "payroll",
+      "recurso": "agrarian_season_calls",
+      "accion": "close",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Cerrar convocatorias de temporada agraria"
     },
     {
       "codigo": "payroll.results.view",
@@ -12716,6 +12788,30 @@
           "alcance": "organization"
         },
         {
+          "codigo": "payroll.agrarian_benefit_options.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_benefit_options.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.send",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.close",
+          "alcance": "organization"
+        },
+        {
           "codigo": "payroll.results.view",
           "alcance": "organization"
         },
@@ -15785,6 +15881,18 @@
           "alcance": "organization"
         },
         {
+          "codigo": "payroll.agrarian_benefit_options.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_benefit_options.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.view",
+          "alcance": "organization"
+        },
+        {
           "codigo": "payroll.legal_parameters.view",
           "alcance": "organization"
         },
@@ -17495,6 +17603,30 @@
         },
         {
           "codigo": "payroll.construction_assignments.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_benefit_options.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_benefit_options.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.send",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.close",
           "alcance": "organization"
         },
         {
@@ -20370,6 +20502,14 @@
           "alcance": "organization"
         },
         {
+          "codigo": "payroll.agrarian_benefit_options.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.view",
+          "alcance": "organization"
+        },
+        {
           "codigo": "payroll.results.view",
           "alcance": "organization"
         },
@@ -21658,6 +21798,10 @@
         },
         {
           "codigo": "payroll.construction_works.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "payroll.agrarian_season_calls.view",
           "alcance": "organization"
         },
         {

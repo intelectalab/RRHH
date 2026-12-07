@@ -79,13 +79,14 @@ function nomCall(User $user, string $method, string $path, array $body = []): Te
         ->json($method, '/api/v1'.$path, $body);
 }
 
-test('NOM-2 · los regímenes vienen del país con la estrategia del paquete; construcción y agrario aún no se soportan', function (): void {
+test('NOM-2 · los regímenes vienen del país con la estrategia del paquete (NOM-11 y NOM-12: construcción civil y agrario)', function (): void {
     $r = nomCall($this->payroll, 'GET', '/payroll-regimes')->assertOk();
     $this->assertMatchesOpenApi($r, 'get', '/payroll-regimes', 200);
     $byCode = collect($r->json('data'))->keyBy('code');
     expect($byCode['pe_general']['supported'])->toBeTrue()->and($byCode['pe_general']['rules']['proration_parameter'])->toBe('dias_base_mes')
         ->and($byCode['pe_micro']['rules']['requires_accreditation'])->toBeTrue()
-        ->and($byCode['pe_construccion']['supported'])->toBeFalse();
+        ->and($byCode['pe_construccion']['supported'])->toBeTrue()->and($byCode['pe_construccion']['rules']['strategy'] ?? null)->toBe('construccion_civil')
+        ->and($byCode['pe_agrario']['supported'])->toBeTrue()->and($byCode['pe_agrario']['rules']['pay_unit'] ?? null)->toBe('diaria');
     $one = nomCall($this->payroll, 'GET', '/payroll-regimes/'.$byCode['pe_general']['id'])->assertOk();
     $this->assertMatchesOpenApi($one, 'get', '/payroll-regimes/{id}', 200);
     nomCall($this->employee, 'GET', '/payroll-regimes')->assertStatus(403);

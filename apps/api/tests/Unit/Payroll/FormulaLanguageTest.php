@@ -36,6 +36,13 @@ function nomScope(array $vars = [], array $concepts = [], array $params = []): F
             return BigDecimal::of($this->params[$code] ?? throw new FormulaError('unknown_parameter', 0, ['name' => $code]));
         }
 
+        public function parameterKey(string $code, string $key): BigDecimal
+        {
+            $table = (array) ($this->params[$code] ?? throw new FormulaError('unknown_parameter', 0, ['name' => $code]));
+
+            return BigDecimal::of($table[$key] ?? throw new FormulaError('parameter_without_value', 0, ['name' => $code.'['.$key.']']));
+        }
+
         public function incident(string $code, string $field): BigDecimal
         {
             return BigDecimal::of($field === 'amount' ? '120.50' : '3');
@@ -130,4 +137,15 @@ test('NOM-4 · el orden respeta dependencias y es determinista; un ciclo indica 
 test('CPT-3 · una fórmula lee una base de cálculo con el prefijo base.', function (): void {
     expect(nomEval('base.pension * 2', nomScope()))->toBe('3000')
         ->and(Parser::references((new Parser)->parse('base.pension + base.essalud'))['base'])->toBe(['pension', 'essalud']);
+});
+
+test('NOM-11 · NOM-12 · lee una clave de un parámetro en escala y registra el parámetro y las variables de la clave', function (): void {
+    $scope = nomScope(['cc_categoria' => 'oficial', 'mes' => '7'], [], ['cc_jornal_basico' => ['operario' => '89.30', 'oficial' => '69.75'], 'fr' => ['7' => '7', '12' => '5']]);
+    expect(nomEval('param.cc_jornal_basico[cc_categoria] * 6', $scope))->toBe('418.50')
+        ->and(nomEval('param.fr[12]', $scope))->toBe('5')
+        ->and(nomEval('param.cc_jornal_basico["operario"]', $scope))->toBe('89.30');
+    $refs = Parser::references((new Parser)->parse('param.cc_jornal_basico[cc_categoria] * 2'));
+    expect($refs['param'])->toBe(['cc_jornal_basico'])->and($refs['var'])->toBe(['cc_categoria']);
+    expect(fn () => nomEval('param.cc_jornal_basico["capataz"]', $scope))->toThrow(FormulaError::class);
+    expect(fn () => (new Parser)->parse('param.cc_jornal_basico[cc_categoria'))->toThrow(FormulaError::class);
 });

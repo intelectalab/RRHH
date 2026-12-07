@@ -9,6 +9,7 @@
 use App\Modules\Identity\Infrastructure\Models\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Payroll\Application\Accounting\JournalEntries;
+use App\Modules\Payroll\Application\Accounting\LaborCostSimulator;
 use App\Modules\Payroll\Application\PayrollEngine;
 use App\Modules\Payroll\Application\PayrollRuns;
 use App\Modules\Payroll\Infrastructure\Setup\PayrollConceptsPackComponent;
@@ -362,6 +363,10 @@ test('PRV-5 · el simulador público coincide con la planilla, no guarda datos, 
     $sim = acxCall(null, 'POST', '/public/labor-cost-simulations', ['monthly_salary' => '2500.00', 'labor_regime' => 'pe_general', 'pension_system' => 'onp', 'family_allowance' => false, 'captcha_token' => 'ok'])->assertOk();
     $this->assertMatchesOpenApi($sim, 'post', '/public/labor-cost-simulations', 200);
     expect(DB::table('tenants')->count())->toBe($tenants)->and(DB::table('people')->count())->toBe($people);
+    // Usa la organización fija de simulación (sembrada por migración, sin usuarios) y no deja nada en ella.
+    $sim_tenant = LaborCostSimulator::SIMULATION_TENANT;
+    expect(DB::table('tenants')->where('id', $sim_tenant)->where('is_demo', true)->where('status', 'suspended')->exists())->toBeTrue()
+        ->and(TenancyScope::runAs($sim_tenant, fn () => DB::table('users')->count() + DB::table('employments')->count() + DB::table('legal_entities')->count() + DB::table('payroll_concepts')->count()))->toBe(0);
 
     // El mismo caso calculado por la planilla de una organización real.
     $expected = TenancyScope::runAs(ACX_OTHER, function (): array {

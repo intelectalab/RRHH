@@ -6622,6 +6622,90 @@ ALTER TABLE pe_construction_assignments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON pe_construction_assignments USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_pe_construction_assignments_touch BEFORE UPDATE ON pe_construction_assignments FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
+CREATE TABLE pe_agrarian_benefit_options (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  employment_id uuid NOT NULL,
+  benefit_payment text NOT NULL CHECK (benefit_payment IN ('prorated_daily','semiannual')),
+  document_id uuid,
+  reason text,
+  recorded_by_user_id uuid,
+  valid_from date NOT NULL,
+  valid_to date,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_pe_agrarian_benefit_options_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT ck_pe_agrarian_benefit_options_vigencia CHECK (valid_to IS NULL OR valid_to >= valid_from),
+  CONSTRAINT ex_pe_agrarian_benefit_options_vigencia EXCLUDE USING gist (tenant_id WITH =, employment_id WITH =, daterange(valid_from, valid_to, '[]') WITH &&) DEFERRABLE INITIALLY IMMEDIATE,
+  CONSTRAINT fk_pe_agrarian_benefit_options_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_pe_agrarian_benefit_options_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_pe_agrarian_benefit_options_recorded_by_user_id FOREIGN KEY (tenant_id, recorded_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE pe_agrarian_benefit_options IS 'NOM-12 · RN-PE-AGR-02 · Opción del trabajador agrario sobre la gratificación y la CTS (prorrateadas en la remuneración diaria o en las oportunidades del régimen general), con vigencia y el documento de elección; el cambio rige desde el periodo siguiente.';
+CREATE INDEX ix_pe_agrarian_benefit_options_document_id ON pe_agrarian_benefit_options (tenant_id, document_id);
+CREATE INDEX ix_pe_agrarian_benefit_options_recorded_by_user_id ON pe_agrarian_benefit_options (tenant_id, recorded_by_user_id);
+ALTER TABLE pe_agrarian_benefit_options ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pe_agrarian_benefit_options FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON pe_agrarian_benefit_options USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_pe_agrarian_benefit_options_touch BEFORE UPDATE ON pe_agrarian_benefit_options FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE pe_agrarian_season_calls (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  legal_entity_id uuid NOT NULL,
+  season_name text NOT NULL,
+  season_starts_on date NOT NULL,
+  call_deadline date,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sent','closed')),
+  sent_at timestamptz,
+  closed_at timestamptz,
+  created_by_user_id uuid,
+  sent_by_user_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_pe_agrarian_season_calls_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_pe_agrarian_season_calls_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_pe_agrarian_season_calls_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_pe_agrarian_season_calls_sent_by_user_id FOREIGN KEY (tenant_id, sent_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE pe_agrarian_season_calls IS 'NOM-12 · RN-PE-AGR-09 · Convocatoria de una temporada agraria a los extrabajadores con derecho preferencial de contratación, con constancia de envío.';
+CREATE INDEX ix_pe_agrarian_season_calls_legal_entity_id ON pe_agrarian_season_calls (tenant_id, legal_entity_id);
+CREATE INDEX ix_pe_agrarian_season_calls_created_by_user_id ON pe_agrarian_season_calls (tenant_id, created_by_user_id);
+CREATE INDEX ix_pe_agrarian_season_calls_sent_by_user_id ON pe_agrarian_season_calls (tenant_id, sent_by_user_id);
+ALTER TABLE pe_agrarian_season_calls ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pe_agrarian_season_calls FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON pe_agrarian_season_calls USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_pe_agrarian_season_calls_touch BEFORE UPDATE ON pe_agrarian_season_calls FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE pe_agrarian_season_call_invitees (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  season_call_id uuid NOT NULL,
+  person_id uuid NOT NULL,
+  previous_hires smallint NOT NULL,
+  last_employment_id uuid,
+  notified_at timestamptz,
+  notification_channel text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_pe_agrarian_season_call_invitees_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_pe_agrarian_season_call_invitees_season_call_id_person_id UNIQUE (tenant_id, season_call_id, person_id),
+  CONSTRAINT fk_pe_agrarian_season_call_invitees_season_call_id FOREIGN KEY (tenant_id, season_call_id) REFERENCES pe_agrarian_season_calls (tenant_id, id),
+  CONSTRAINT fk_pe_agrarian_season_call_invitees_person_id FOREIGN KEY (tenant_id, person_id) REFERENCES people (tenant_id, id),
+  CONSTRAINT fk_pe_agrarian_season_call_invitees_last_employment_id FOREIGN KEY (tenant_id, last_employment_id) REFERENCES employments (tenant_id, id)
+);
+COMMENT ON TABLE pe_agrarian_season_call_invitees IS 'NOM-12 · Extrabajador convocado a una temporada agraria: contrataciones previas que dan la preferencia y constancia del aviso.';
+CREATE INDEX ix_pe_agrarian_season_call_invitees_person_id ON pe_agrarian_season_call_invitees (tenant_id, person_id);
+CREATE INDEX ix_pe_agrarian_season_call_invitees_last_employment_id ON pe_agrarian_season_call_invitees (tenant_id, last_employment_id);
+ALTER TABLE pe_agrarian_season_call_invitees ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pe_agrarian_season_call_invitees FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON pe_agrarian_season_call_invitees USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_pe_agrarian_season_call_invitees_touch BEFORE UPDATE ON pe_agrarian_season_call_invitees FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
 CREATE TABLE payroll_groups (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
@@ -16623,6 +16707,12 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('payroll.construction_assignments.view', 'payroll', 'construction_assignments', 'view', 'action', false, 'Ver categorías de construcción civil por obra'),
   ('payroll.construction_assignments.cancel', 'payroll', 'construction_assignments', 'cancel', 'action', false, 'Cancelar categorías de construcción civil por obra'),
   ('payroll.construction_assignments.create', 'payroll', 'construction_assignments', 'create', 'action', false, 'Crear categorías de construcción civil por obra'),
+  ('payroll.agrarian_benefit_options.view', 'payroll', 'agrarian_benefit_options', 'view', 'action', false, 'Ver la opción del trabajador agrario sobre gratificación y CTS'),
+  ('payroll.agrarian_benefit_options.create', 'payroll', 'agrarian_benefit_options', 'create', 'action', false, 'Registrar la opción del trabajador agrario sobre gratificación y CTS'),
+  ('payroll.agrarian_season_calls.view', 'payroll', 'agrarian_season_calls', 'view', 'action', false, 'Ver convocatorias de temporada agraria y extrabajadores con derecho preferencial'),
+  ('payroll.agrarian_season_calls.create', 'payroll', 'agrarian_season_calls', 'create', 'action', false, 'Crear convocatorias de temporada agraria'),
+  ('payroll.agrarian_season_calls.send', 'payroll', 'agrarian_season_calls', 'send', 'action', false, 'Enviar convocatorias de temporada agraria'),
+  ('payroll.agrarian_season_calls.close', 'payroll', 'agrarian_season_calls', 'close', 'action', false, 'Cerrar convocatorias de temporada agraria'),
   ('payroll.results.view', 'payroll', 'results', 'view', 'action', true, 'Ver resultados de planilla por persona y concepto'),
   ('payroll.payroll_groups.update', 'payroll', 'payroll_groups', 'update', 'action', false, 'Configurar grupos, procesos y calendarios'),
   ('payroll.results.trace.view', 'payroll', 'results.trace', 'view', 'field', true, 'Ver el detalle de cálculo (fórmula, entradas y parámetros) de un resultado'),
@@ -17546,6 +17636,12 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'payroll.construction_assignments.view', 'organization'),
   ('admin_empresa', 'payroll.construction_assignments.cancel', 'organization'),
   ('admin_empresa', 'payroll.construction_assignments.create', 'organization'),
+  ('admin_empresa', 'payroll.agrarian_benefit_options.view', 'organization'),
+  ('admin_empresa', 'payroll.agrarian_benefit_options.create', 'organization'),
+  ('admin_empresa', 'payroll.agrarian_season_calls.view', 'organization'),
+  ('admin_empresa', 'payroll.agrarian_season_calls.create', 'organization'),
+  ('admin_empresa', 'payroll.agrarian_season_calls.send', 'organization'),
+  ('admin_empresa', 'payroll.agrarian_season_calls.close', 'organization'),
   ('admin_empresa', 'payroll.results.view', 'organization'),
   ('admin_empresa', 'payroll.payroll_groups.update', 'organization'),
   ('admin_empresa', 'payroll.results.trace.view', 'organization'),
@@ -18312,6 +18408,9 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('rrhh', 'payroll.construction_assignments.view', 'organization'),
   ('rrhh', 'payroll.construction_assignments.cancel', 'organization'),
   ('rrhh', 'payroll.construction_assignments.create', 'organization'),
+  ('rrhh', 'payroll.agrarian_benefit_options.view', 'organization'),
+  ('rrhh', 'payroll.agrarian_benefit_options.create', 'organization'),
+  ('rrhh', 'payroll.agrarian_season_calls.view', 'organization'),
   ('rrhh', 'payroll.legal_parameters.view', 'organization'),
   ('rrhh', 'payroll.wage_tables.view', 'organization'),
   ('rrhh', 'payroll.incidents.view', 'organization'),
@@ -18739,6 +18838,12 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('payroll', 'payroll.construction_assignments.view', 'organization'),
   ('payroll', 'payroll.construction_assignments.cancel', 'organization'),
   ('payroll', 'payroll.construction_assignments.create', 'organization'),
+  ('payroll', 'payroll.agrarian_benefit_options.view', 'organization'),
+  ('payroll', 'payroll.agrarian_benefit_options.create', 'organization'),
+  ('payroll', 'payroll.agrarian_season_calls.view', 'organization'),
+  ('payroll', 'payroll.agrarian_season_calls.create', 'organization'),
+  ('payroll', 'payroll.agrarian_season_calls.send', 'organization'),
+  ('payroll', 'payroll.agrarian_season_calls.close', 'organization'),
   ('payroll', 'payroll.results.view', 'organization'),
   ('payroll', 'payroll.payroll_groups.update', 'organization'),
   ('payroll', 'payroll.results.trace.view', 'organization'),
@@ -19452,6 +19557,8 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('auditor', 'payroll.entity_annual_figures.view', 'organization'),
   ('auditor', 'payroll.construction_works.view', 'organization'),
   ('auditor', 'payroll.construction_assignments.view', 'organization'),
+  ('auditor', 'payroll.agrarian_benefit_options.view', 'organization'),
+  ('auditor', 'payroll.agrarian_season_calls.view', 'organization'),
   ('auditor', 'payroll.results.view', 'organization'),
   ('auditor', 'payroll.results.trace.view', 'organization'),
   ('auditor', 'payroll.concepts.view', 'organization'),
@@ -19771,6 +19878,7 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('contador', 'payroll.regimes.view', 'organization'),
   ('contador', 'payroll.entity_annual_figures.view', 'organization'),
   ('contador', 'payroll.construction_works.view', 'organization'),
+  ('contador', 'payroll.agrarian_season_calls.view', 'organization'),
   ('contador', 'payroll.results.view', 'organization'),
   ('contador', 'payroll.results.trace.view', 'organization'),
   ('contador', 'payroll.concepts.view', 'organization'),
