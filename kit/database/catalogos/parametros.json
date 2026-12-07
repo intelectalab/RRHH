@@ -1718,6 +1718,30 @@
       "opciones": null
     },
     {
+      "codigo": "onboarding.preingreso_vigencia_dias",
+      "modulo": "onboarding",
+      "nombre": "Vigencia del enlace de pre-ingreso (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ONB-1 · Días que dura el enlace personal de pre-ingreso; vencido, RRHH lo reenvía.",
+      "opciones": null
+    },
+    {
+      "codigo": "onboarding.codigo_verificacion_minutos",
+      "modulo": "onboarding",
+      "nombre": "Vigencia del código de verificación (minutos)",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ONB-1 · Minutos que dura el código que recibe el futuro colaborador para entrar a su pre-ingreso.",
+      "opciones": null
+    },
+    {
       "codigo": "desempeno.minimo_respuestas_anonimas",
       "modulo": "performance",
       "nombre": "Mínimo de respuestas de pares",

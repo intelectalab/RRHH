@@ -20,6 +20,7 @@ use App\Modules\CoreHR\Infrastructure\Imports\CompensationHistoryImporter;
 use App\Modules\CoreHR\Infrastructure\Imports\EmployeesImporter;
 use App\Modules\CoreHR\Infrastructure\Labor\AssignmentChangesAdapter;
 use App\Modules\CoreHR\Infrastructure\Labor\MasterDataAdapter;
+use App\Modules\CoreHR\Infrastructure\Labor\NewHiresAdapter;
 use App\Modules\CoreHR\Infrastructure\Labor\PaymentAccountsAdapter;
 use App\Modules\CoreHR\Infrastructure\SelfService\ProfileHomeCard;
 use App\Modules\CoreHR\Infrastructure\Setup\TerminationReasonsPackComponent;
@@ -32,6 +33,7 @@ use App\Shared\Home\HomeRegistry;
 use App\Shared\Imports\ImportRegistry;
 use App\Shared\Labor\AssignmentChanges;
 use App\Shared\Labor\MasterData;
+use App\Shared\Labor\NewHires;
 use App\Shared\Labor\PaymentAccounts;
 use App\Shared\SelfService\HomeCardRegistry;
 use App\Shared\Setup\CountryPackRegistry;
@@ -55,6 +57,8 @@ final class CoreHRServiceProvider extends ServiceProvider
         $this->app->bind(MasterData::class, MasterDataAdapter::class);
         // PER-10 · Cuenta de pago vigente para el lote de pago de la planilla.
         $this->app->bind(PaymentAccounts::class, PaymentAccountsAdapter::class);
+        // ONB-2 · Alta y datos aprobados del pre-ingreso con los casos de uso de la ficha.
+        $this->app->bind(NewHires::class, NewHiresAdapter::class);
     }
 
     public function boot(): void

@@ -9713,6 +9713,11 @@ CREATE TABLE onboarding_templates (
   job_profile_id uuid,
   is_default boolean NOT NULL DEFAULT false,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','inactive')),
+  description text,
+  version integer NOT NULL DEFAULT 1,
+  replaces_template_id uuid,
+  published_at timestamptz,
+  retired_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9721,13 +9726,15 @@ CREATE TABLE onboarding_templates (
   CONSTRAINT fk_onboarding_templates_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_onboarding_templates_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
   CONSTRAINT fk_onboarding_templates_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
-  CONSTRAINT fk_onboarding_templates_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id)
+  CONSTRAINT fk_onboarding_templates_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
+  CONSTRAINT fk_onboarding_templates_replaces_template_id FOREIGN KEY (tenant_id, replaces_template_id) REFERENCES onboarding_templates (tenant_id, id)
 );
 COMMENT ON TABLE onboarding_templates IS 'Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto.';
 CREATE INDEX ix_onboarding_templates_legal_entity_id ON onboarding_templates (tenant_id, legal_entity_id);
 CREATE INDEX ix_onboarding_templates_site_id ON onboarding_templates (tenant_id, site_id);
 CREATE INDEX ix_onboarding_templates_org_unit_id ON onboarding_templates (tenant_id, org_unit_id);
 CREATE INDEX ix_onboarding_templates_job_profile_id ON onboarding_templates (tenant_id, job_profile_id);
+CREATE INDEX ix_onboarding_templates_replaces_template_id ON onboarding_templates (tenant_id, replaces_template_id);
 ALTER TABLE onboarding_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE onboarding_templates FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON onboarding_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -9747,6 +9754,8 @@ CREATE TABLE onboarding_template_tasks (
   config jsonb,
   is_required boolean NOT NULL DEFAULT true,
   sort_order integer NOT NULL DEFAULT 0,
+  weight smallint NOT NULL DEFAULT 1,
+  is_compliance boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_onboarding_template_tasks_tenant_id UNIQUE (tenant_id, id),
@@ -9775,6 +9784,12 @@ CREATE TABLE onboarding_processes (
   progress_pct smallint NOT NULL DEFAULT 0,
   completed_at timestamptz,
   termination_id uuid,
+  legal_entity_id uuid,
+  hire_proposal jsonb,
+  status_reason text,
+  started_at timestamptz,
+  paused_at timestamptz,
+  cancelled_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -9783,7 +9798,8 @@ CREATE TABLE onboarding_processes (
   CONSTRAINT fk_onboarding_processes_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_onboarding_processes_application_id FOREIGN KEY (tenant_id, application_id) REFERENCES applications (tenant_id, id),
   CONSTRAINT fk_onboarding_processes_person_id FOREIGN KEY (tenant_id, person_id) REFERENCES people (tenant_id, id),
-  CONSTRAINT fk_onboarding_processes_buddy_employment_id FOREIGN KEY (tenant_id, buddy_employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_onboarding_processes_buddy_employment_id FOREIGN KEY (tenant_id, buddy_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_onboarding_processes_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id)
 );
 COMMENT ON TABLE onboarding_processes IS 'Proceso en curso de pre-ingreso, ingreso o salida de una persona, con avance.';
 CREATE INDEX ix_onboarding_processes_onboarding_template_id ON onboarding_processes (tenant_id, onboarding_template_id);
@@ -9792,6 +9808,7 @@ CREATE INDEX ix_onboarding_processes_application_id ON onboarding_processes (ten
 CREATE INDEX ix_onboarding_processes_person_id ON onboarding_processes (tenant_id, person_id);
 CREATE INDEX ix_onboarding_processes_buddy_employment_id ON onboarding_processes (tenant_id, buddy_employment_id);
 CREATE INDEX ix_onboarding_processes_termination_id ON onboarding_processes (tenant_id, termination_id);
+CREATE INDEX ix_onboarding_processes_legal_entity_id ON onboarding_processes (tenant_id, legal_entity_id);
 ALTER TABLE onboarding_processes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE onboarding_processes FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON onboarding_processes USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -9813,6 +9830,13 @@ CREATE TABLE onboarding_tasks (
   subject_id uuid,
   is_required boolean NOT NULL DEFAULT true,
   sort_order integer NOT NULL DEFAULT 0,
+  assignee_kind text,
+  description text,
+  weight smallint NOT NULL DEFAULT 1,
+  is_compliance boolean NOT NULL DEFAULT false,
+  offset_days integer,
+  skip_reason text,
+  completion_note text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -9844,6 +9868,15 @@ CREATE TABLE preboarding_submissions (
   submitted_at timestamptz,
   validated_by_user_id uuid,
   expires_at timestamptz,
+  document_hash text,
+  code_hash text,
+  code_expires_at timestamptz,
+  code_attempts integer NOT NULL DEFAULT 0,
+  session_token_hash text,
+  session_expires_at timestamptz,
+  review jsonb,
+  validated_at timestamptz,
+  invited_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -9859,6 +9892,34 @@ ALTER TABLE preboarding_submissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE preboarding_submissions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON preboarding_submissions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_preboarding_submissions_touch BEFORE UPDATE ON preboarding_submissions FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE preboarding_documents (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  preboarding_submission_id uuid NOT NULL,
+  document_code text NOT NULL,
+  title text NOT NULL,
+  stored_file_id uuid,
+  status text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested','uploaded','approved','observed')),
+  observation text,
+  reviewed_by_user_id uuid,
+  reviewed_at timestamptz,
+  uploaded_at timestamptz,
+  document_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_preboarding_documents_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_preboarding_documents_preboarding_submission_id_doc_a30cebbf UNIQUE (tenant_id, preboarding_submission_id, document_code),
+  CONSTRAINT fk_preboarding_documents_preboarding_submission_id FOREIGN KEY (tenant_id, preboarding_submission_id) REFERENCES preboarding_submissions (tenant_id, id),
+  CONSTRAINT fk_preboarding_documents_reviewed_by_user_id FOREIGN KEY (tenant_id, reviewed_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE preboarding_documents IS 'Documentos que el futuro colaborador sube en su pre-ingreso; RRHH los aprueba u observa con motivo (ONB-1, ONB-2).';
+CREATE INDEX ix_preboarding_documents_reviewed_by_user_id ON preboarding_documents (tenant_id, reviewed_by_user_id);
+ALTER TABLE preboarding_documents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE preboarding_documents FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON preboarding_documents USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_preboarding_documents_touch BEFORE UPDATE ON preboarding_documents FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 -- --------------------------------------------------------------------------------------------------
 -- OFF · Offboarding
@@ -20137,6 +20198,8 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('reclutamiento.retencion_candidatos_meses', 'recruiting', 'Retención de candidatos (meses)', 'Meses que se conservan los datos de candidatos no contratados, según el consentimiento.', 'integer', '24'::jsonb, ARRAY['organization'], NULL),
   ('reclutamiento.mostrar_rango_salarial', 'recruiting', 'Mostrar rango salarial', 'Publica el rango salarial en el portal de empleos.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('onboarding.dias_preingreso', 'onboarding', 'Inicio del pre-ingreso (días)', 'Días antes del ingreso en que empieza el pre-onboarding.', 'integer', '7'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('onboarding.preingreso_vigencia_dias', 'onboarding', 'Vigencia del enlace de pre-ingreso (días)', 'ONB-1 · Días que dura el enlace personal de pre-ingreso; vencido, RRHH lo reenvía.', 'integer', '30'::jsonb, ARRAY['organization'], NULL),
+  ('onboarding.codigo_verificacion_minutos', 'onboarding', 'Vigencia del código de verificación (minutos)', 'ONB-1 · Minutos que dura el código que recibe el futuro colaborador para entrar a su pre-ingreso.', 'integer', '15'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.minimo_respuestas_anonimas', 'performance', 'Mínimo de respuestas de pares', 'Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'Días de anticipación del recordatorio.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
   ('compensaciones.tamano_minimo_grupo', 'compensation', 'Tamaño mínimo de grupo', 'Grupo mínimo para mostrar promedios salariales en el reporte de brecha.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
