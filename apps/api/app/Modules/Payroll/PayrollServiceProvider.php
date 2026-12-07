@@ -21,6 +21,7 @@ use App\Modules\Payroll\Infrastructure\Subscribers\ProcessPayrollRun;
 use App\Modules\Payroll\Infrastructure\Subscribers\RecalculateRetroactively;
 use App\Modules\Payroll\Infrastructure\Subscribers\SendAccountingExport;
 use App\Modules\Payroll\Infrastructure\Subscribers\SettleLoanDeductions;
+use App\Modules\Payroll\Infrastructure\Workflow\ContractorInvoiceOutcome;
 use App\Modules\Payroll\Infrastructure\Workflow\PayrollPeriodOutcome;
 use App\Modules\Payroll\Infrastructure\Workflow\SettlementOutcome;
 use App\Shared\Exports\ExportRegistry;
@@ -99,5 +100,7 @@ final class PayrollServiceProvider extends ServiceProvider
         // LIQ-3 · Aprobación de la liquidación por el flujo configurado; LIQ-4 · firma de los documentos de cese (DOC-6).
         $this->app->make(ApprovalOutcomeRegistry::class)->register($this->app->make(SettlementOutcome::class));
         $this->app->make(SignatureSubjectRegistry::class)->register($this->app->make(SettlementDocuments::class));
+        // LOC-2 · Conformidad de los recibos por honorarios por el flujo publicado (WFL-2).
+        $this->app->make(ApprovalOutcomeRegistry::class)->register($this->app->make(ContractorInvoiceOutcome::class));
     }
 }

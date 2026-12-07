@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Payroll\Http\Controllers\AccountingController;
+use App\Modules\Payroll\Http\Controllers\ContractorController;
 use App\Modules\Payroll\Http\Controllers\DeclarationComplianceController as Compliance;
 use App\Modules\Payroll\Http\Controllers\DeclarationController;
 use App\Modules\Payroll\Http\Controllers\FifthCategoryLedgerController;
@@ -276,6 +277,42 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::patch('/accounting-export-templates/{id}', [AccountingController::class, 'updateTemplate'])->middleware('permission:payroll.accounting_accounts.update');
     // PRV-4 · Costo laboral del mes por empresa, unidad y centro de costo.
     Route::get('/labor-cost', [AccountingController::class, 'laborCost'])->middleware('permission:payroll.accounting_entries.view');
+
+    // LOC-1 · Prestadores de servicios (locadores), contratos de servicios y suspensión de retenciones.
+    Route::get('/contractors', [ContractorController::class, 'index'])->middleware('permission:payroll.contractors.view');
+    Route::post('/contractors', [ContractorController::class, 'store'])->middleware('permission:payroll.contractors.create');
+    Route::get('/contractors/{id}', [ContractorController::class, 'show'])->middleware('permission:payroll.contractors.view');
+    Route::patch('/contractors/{id}', [ContractorController::class, 'update'])->middleware('permission:payroll.contractors.update');
+    Route::post('/contractors/{id}/end', [ContractorController::class, 'end'])->middleware('permission:payroll.contractors.end');
+    Route::post('/contractors/{id}/engagements', [ContractorController::class, 'storeEngagement'])->middleware('permission:payroll.contractors.create');
+    Route::patch('/contractor-engagements/{id}', [ContractorController::class, 'updateEngagement'])->middleware('permission:payroll.contractors.update');
+    Route::post('/contractor-engagements/{id}/activate', [ContractorController::class, 'activateEngagement'])->middleware('permission:payroll.contractors.update');
+    Route::post('/contractor-engagements/{id}/end', [ContractorController::class, 'endEngagement'])->middleware('permission:payroll.contractors.end');
+    Route::post('/contractor-engagements/{id}/cancel', [ContractorController::class, 'cancelEngagement'])->middleware('permission:payroll.contractors.update');
+    Route::post('/contractor-engagements/{id}/renew', [ContractorController::class, 'renewEngagement'])->middleware('permission:payroll.contractors.create');
+    Route::post('/contractors/{id}/withholding-suspensions', [ContractorController::class, 'storeSuspension'])->middleware('permission:payroll.contractors.update');
+    Route::post('/contractor-withholding-suspensions/{id}/revoke', [ContractorController::class, 'revokeSuspension'])->middleware('permission:payroll.contractors.update');
+    // LOC-2 · Recibos por honorarios con conformidad del responsable o del flujo (WFL-2).
+    Route::get('/contractor-invoices', [ContractorController::class, 'invoices'])->middleware('permission:payroll.contractor_invoices.view');
+    Route::post('/contractor-invoices', [ContractorController::class, 'storeInvoice'])->middleware('permission:payroll.contractor_invoices.create');
+    Route::get('/contractor-invoices/{id}', [ContractorController::class, 'invoice'])->middleware('permission:payroll.contractor_invoices.view');
+    Route::patch('/contractor-invoices/{id}', [ContractorController::class, 'updateInvoice'])->middleware('permission:payroll.contractor_invoices.update');
+    Route::post('/contractor-invoices/{id}/approve', [ContractorController::class, 'approveInvoice'])->middleware('permission:payroll.contractor_invoices.approve');
+    Route::post('/contractor-invoices/{id}/reject', [ContractorController::class, 'rejectInvoice'])->middleware('permission:payroll.contractor_invoices.reject');
+    Route::post('/contractor-invoices/{id}/void', [ContractorController::class, 'voidInvoice'])->middleware('permission:payroll.contractor_invoices.update');
+    Route::post('/contractor-invoices/{id}/mark-paid', [ContractorController::class, 'markInvoicePaid'])->middleware('permission:payroll.contractor_invoices.mark_paid');
+    Route::get('/contractor-invoices/{id}/file', [ContractorController::class, 'invoiceFile'])->middleware('permission:payroll.contractor_invoices.view');
+    // LOC-3 · Pago de recibos por los mismos lotes y archivos bancarios que la planilla.
+    Route::get('/contractor-payment-batches', [ContractorController::class, 'batches'])->middleware('permission:payroll.contractor_invoices.view');
+    Route::post('/contractor-payment-batches', [ContractorController::class, 'prepareBatches'])->middleware('permission:payroll.contractor_invoices.mark_paid');
+    Route::get('/contractor-payment-batches/{id}', [ContractorController::class, 'batch'])->middleware('permission:payroll.contractor_invoices.view');
+    Route::post('/contractor-payment-batches/{id}/generate', [ContractorController::class, 'generateBatch'])->middleware('permission:payroll.contractor_invoices.mark_paid');
+    Route::get('/contractor-payment-batches/{id}/file', [ContractorController::class, 'downloadBatch'])->middleware('permission:payroll.contractor_invoices.mark_paid');
+    Route::post('/contractor-payment-batches/{id}/confirm', [ContractorController::class, 'confirmBatch'])->middleware('permission:payroll.contractor_invoices.mark_paid');
+    Route::post('/contractor-payment-batches/{id}/cancel', [ContractorController::class, 'cancelBatch'])->middleware('permission:payroll.contractor_invoices.mark_paid');
+    // LOC-4 · Cuarta categoría del mes (con los archivos de la PLAME para prestadores) e indicios de laboralidad.
+    Route::get('/contractor-reports/fourth-category', [ContractorController::class, 'fourthCategory'])->middleware('permission:payroll.contractor_invoices.view');
+    Route::get('/contractor-labor-indicators', [ContractorController::class, 'laborIndicators'])->middleware('permission:payroll.contractors.view');
 
     // PRE-1 · Préstamos con cronograma, refinanciación y pago anticipado.
     Route::get('/loans', [LoanController::class, 'index'])->middleware('permission:payroll.loans.view');

@@ -1536,6 +1536,71 @@
       "opciones": null
     },
     {
+      "codigo": "locadores.indicio_continuidad_meses",
+      "modulo": "contractors",
+      "nombre": "Continuidad que cuenta como indicio de laboralidad (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 12,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: meses seguidos de servicio con la misma empresa desde los que la continuidad cuenta como indicio. La decisión es humana.",
+      "opciones": null
+    },
+    {
+      "codigo": "locadores.indicio_exclusividad",
+      "modulo": "contractors",
+      "nombre": "Contar la exclusividad como indicio",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: el contrato de servicios marcado como exclusivo cuenta como indicio de relación laboral.",
+      "opciones": null
+    },
+    {
+      "codigo": "locadores.indicio_horario_fijo",
+      "modulo": "contractors",
+      "nombre": "Contar el horario fijo como indicio",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: el contrato de servicios con horario fijo cuenta como indicio de relación laboral.",
+      "opciones": null
+    },
+    {
+      "codigo": "locadores.indicio_pagos_mensuales_seguidos",
+      "modulo": "contractors",
+      "nombre": "Pagos mensuales seguidos que cuentan como indicio",
+      "tipo": "integer",
+      "valor_por_defecto": 6,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: recibos pagados en meses consecutivos por montos similares (remuneración encubierta); 0 = no se evalúa.",
+      "opciones": null
+    },
+    {
+      "codigo": "locadores.indicios_para_alertar",
+      "modulo": "contractors",
+      "nombre": "Indicios para alertar",
+      "tipo": "integer",
+      "valor_por_defecto": 2,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: cantidad de indicios desde la que el reporte alerta a RRHH con su explicación.",
+      "opciones": null
+    },
+    {
       "codigo": "prestamos.adelanto_tope_pct_devengado",
       "modulo": "advances",
       "nombre": "Tope de adelanto sobre lo devengado (%)",

@@ -1,0 +1,1941 @@
+{
+  "nota": "Parámetros configurables del producto (no legales). Se guardan en parameter_definitions y su valor por organización, empresa, sede o unidad en tenant_settings. Los valores por defecto son propuestas de producto a confirmar.",
+  "alcances": {
+    "organization": "Organización",
+    "legal_entity": "Empresa",
+    "location": "Sede",
+    "org_unit": "Unidad"
+  },
+  "parametros": [
+    {
+      "codigo": "org.idioma_defecto",
+      "modulo": "base",
+      "nombre": "Idioma por defecto",
+      "tipo": "select",
+      "valor_por_defecto": "es",
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Idioma de la interfaz y de los documentos.",
+      "opciones": [
+        "es",
+        "en",
+        "pt"
+      ]
+    },
+    {
+      "codigo": "org.zona_horaria",
+      "modulo": "base",
+      "nombre": "Zona horaria",
+      "tipo": "text",
+      "valor_por_defecto": "America/Lima",
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site"
+      ],
+      "descripcion": "Zona horaria para fechas, marcaciones y vencimientos.",
+      "opciones": null
+    },
+    {
+      "codigo": "org.moneda_defecto",
+      "modulo": "base",
+      "nombre": "Moneda por defecto",
+      "tipo": "text",
+      "valor_por_defecto": "PEN",
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Moneda ISO 4217 de los montos nuevos.",
+      "opciones": null
+    },
+    {
+      "codigo": "org.tipo_cambio_faltante",
+      "modulo": "base",
+      "nombre": "Sin tipo de cambio de la fecha",
+      "tipo": "select",
+      "valor_por_defecto": "use_previous",
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "RN-CFG-07 · Si falta el tipo de cambio de la fecha al convertir o consolidar: usar el último anterior disponible (el resultado se marca como «tipo de cambio referencial») o bloquear la conversión.",
+      "opciones": [
+        "use_previous",
+        "block"
+      ]
+    },
+    {
+      "codigo": "org.inicio_semana",
+      "modulo": "base",
+      "nombre": "Primer día de la semana",
+      "tipo": "select",
+      "valor_por_defecto": "lunes",
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Día en que empieza la semana en calendarios.",
+      "opciones": [
+        "lunes",
+        "domingo"
+      ]
+    },
+    {
+      "codigo": "seguridad.acceso_con_documento",
+      "modulo": "base",
+      "nombre": "Acceso con documento de identidad",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Permite ingresar con documento y clave u OTP, sin correo (C-09).",
+      "opciones": null
+    },
+    {
+      "codigo": "seguridad.canal_otp",
+      "modulo": "base",
+      "nombre": "Canal de clave temporal",
+      "tipo": "select",
+      "valor_por_defecto": "sms",
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Canal para enviar la clave temporal.",
+      "opciones": [
+        "sms",
+        "whatsapp",
+        "email"
+      ]
+    },
+    {
+      "codigo": "seguridad.clave_longitud_minima",
+      "modulo": "base",
+      "nombre": "Longitud mínima de la clave",
+      "tipo": "integer",
+      "valor_por_defecto": 12,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Cantidad mínima de caracteres de una clave nueva.",
+      "opciones": {
+        "min": 10,
+        "max": 64
+      }
+    },
+    {
+      "codigo": "seguridad.clave_historial",
+      "modulo": "base",
+      "nombre": "Claves anteriores que no se pueden repetir",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Cuántas claves anteriores se recuerdan para impedir reutilizarlas. 0: no se controla.",
+      "opciones": {
+        "min": 0,
+        "max": 24
+      }
+    },
+    {
+      "codigo": "seguridad.clave_vencimiento_dias",
+      "modulo": "base",
+      "nombre": "Vencimiento de la clave (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 0,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Días tras los cuales se pide cambiar la clave. 0: no vence.",
+      "opciones": {
+        "min": 0,
+        "max": 365
+      }
+    },
+    {
+      "codigo": "seguridad.intentos_maximos",
+      "modulo": "base",
+      "nombre": "Intentos fallidos antes del bloqueo",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Ingresos fallidos seguidos que bloquean la cuenta temporalmente.",
+      "opciones": {
+        "min": 3,
+        "max": 10
+      }
+    },
+    {
+      "codigo": "seguridad.bloqueo_minutos",
+      "modulo": "base",
+      "nombre": "Duración del bloqueo (minutos)",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Tiempo que la cuenta queda bloqueada tras superar los intentos.",
+      "opciones": {
+        "min": 5,
+        "max": 1440
+      }
+    },
+    {
+      "codigo": "seguridad.sesion_duracion_minutos",
+      "modulo": "base",
+      "nombre": "Duración máxima de la sesión (minutos)",
+      "tipo": "integer",
+      "valor_por_defecto": 480,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Tiempo tras el cual hay que volver a ingresar aunque se esté usando.",
+      "opciones": {
+        "min": 30,
+        "max": 1440
+      }
+    },
+    {
+      "codigo": "seguridad.inactividad_minutos",
+      "modulo": "base",
+      "nombre": "Cierre por inactividad (minutos)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Minutos sin uso tras los cuales la sesión se cierra.",
+      "opciones": {
+        "min": 5,
+        "max": 240
+      }
+    },
+    {
+      "codigo": "seguridad.mfa_todos",
+      "modulo": "base",
+      "nombre": "Verificación en dos pasos para todos",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Exige el segundo factor a todos los usuarios, además de los roles que ya lo exigen.",
+      "opciones": null
+    },
+    {
+      "codigo": "seguridad.otp_minutos",
+      "modulo": "base",
+      "nombre": "Vigencia del código por mensaje (minutos)",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Minutos que dura el código de ingreso o de activación enviado por SMS o WhatsApp.",
+      "opciones": {
+        "min": 2,
+        "max": 15
+      }
+    },
+    {
+      "codigo": "seguridad.otp_intentos",
+      "modulo": "base",
+      "nombre": "Intentos por código",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Intentos fallidos que admite un código antes de anularse.",
+      "opciones": {
+        "min": 3,
+        "max": 10
+      }
+    },
+    {
+      "codigo": "seguridad.otp_reenvio_segundos",
+      "modulo": "base",
+      "nombre": "Espera para pedir otro código (segundos)",
+      "tipo": "integer",
+      "valor_por_defecto": 60,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Tiempo mínimo entre dos envíos de código al mismo usuario.",
+      "opciones": {
+        "min": 30,
+        "max": 600
+      }
+    },
+    {
+      "codigo": "seguridad.marca_agua_descargas",
+      "modulo": "base",
+      "nombre": "Marca de agua en exportaciones",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Agrega a cada archivo exportado el nombre de quien lo descargó y la fecha.",
+      "opciones": null
+    },
+    {
+      "codigo": "seguridad.pin_dias_vigencia",
+      "modulo": "base",
+      "nombre": "Vigencia del PIN de reingreso (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ESS-6 · Días que dura el reingreso rápido con PIN en un teléfono; al vencer se vuelve a ingresar con clave o código. 0: el PIN no se ofrece.",
+      "opciones": {
+        "min": 0,
+        "max": 180
+      }
+    },
+    {
+      "codigo": "seguridad.pin_intentos",
+      "modulo": "base",
+      "nombre": "Intentos de PIN antes de olvidarlo",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ESS-6 · PIN incorrectos seguidos tras los cuales el teléfono olvida el reingreso rápido.",
+      "opciones": {
+        "min": 3,
+        "max": 10
+      }
+    },
+    {
+      "codigo": "exportaciones.umbral_segundo_plano",
+      "modulo": "base",
+      "nombre": "Filas para exportar en segundo plano",
+      "tipo": "integer",
+      "valor_por_defecto": 1000,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "UI-11 · RN-UI-08: una exportación con más filas que este número se genera en segundo plano y avisa con un enlace cuando está lista; las más chicas se descargan al instante.",
+      "opciones": {
+        "min": 100,
+        "max": 50000
+      }
+    },
+    {
+      "codigo": "seguridad.acceso_soporte",
+      "modulo": "base",
+      "nombre": "Acceso del soporte de GestiaHR",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Permite que el soporte de GestiaHR entre a la organización con motivo registrado y por tiempo limitado (RN-SAS-08). Desactivado, ninguna sesión de soporte puede abrirse.",
+      "opciones": null
+    },
+    {
+      "codigo": "seguridad.registrar_acceso_sensible",
+      "modulo": "base",
+      "nombre": "Registrar accesos a datos sensibles",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Deja constancia de cada consulta de sueldo, salud, denuncias, sanciones o biometría.",
+      "opciones": null
+    },
+    {
+      "codigo": "importacion.politica_errores",
+      "modulo": "core",
+      "nombre": "Filas con error al importar",
+      "tipo": "select",
+      "valor_por_defecto": "only_valid",
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Si una importación tiene filas con error: importar solo las válidas (las demás se descargan con su motivo) o exigir que se corrija todo antes (RN-IMP-02).",
+      "opciones": [
+        "only_valid",
+        "fix_all"
+      ]
+    },
+    {
+      "codigo": "importacion.tamano_lote",
+      "modulo": "core",
+      "nombre": "Filas por lote de importación",
+      "tipo": "integer",
+      "valor_por_defecto": 500,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Filas que se confirman juntas en una transacción; si un lote falla, se deshace la importación completa.",
+      "opciones": {
+        "min": 50,
+        "max": 5000
+      }
+    },
+    {
+      "codigo": "importacion.max_filas",
+      "modulo": "core",
+      "nombre": "Filas máximas por archivo",
+      "tipo": "integer",
+      "valor_por_defecto": 50000,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Filas que admite un archivo de importación; los archivos más grandes se dividen.",
+      "opciones": {
+        "min": 100,
+        "max": 200000
+      }
+    },
+    {
+      "codigo": "papelera.dias_restauracion",
+      "modulo": "base",
+      "nombre": "Días en papelera",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Días durante los que un registro eliminado puede restaurarse desde la papelera.",
+      "opciones": null
+    },
+    {
+      "codigo": "aprobaciones.recordatorio_horas",
+      "modulo": "base",
+      "nombre": "Recordatorio de aprobación",
+      "tipo": "integer",
+      "valor_por_defecto": 24,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Horas tras las que se recuerda una aprobación pendiente.",
+      "opciones": null
+    },
+    {
+      "codigo": "aprobaciones.escalar_horas",
+      "modulo": "base",
+      "nombre": "Escalamiento de aprobación",
+      "tipo": "integer",
+      "valor_por_defecto": 72,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Horas tras las que una aprobación pendiente sube al siguiente nivel.",
+      "opciones": null
+    },
+    {
+      "codigo": "aprobaciones.permitir_masivas",
+      "modulo": "base",
+      "nombre": "Aprobaciones masivas",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Permite aprobar varias solicitudes a la vez cuando el tipo lo admite.",
+      "opciones": null
+    },
+    {
+      "codigo": "automatizaciones.max_ejecuciones_hora",
+      "modulo": "base",
+      "nombre": "Ejecuciones por hora de una regla",
+      "tipo": "integer",
+      "valor_por_defecto": 100,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Ejecuciones de una misma regla en una hora a partir de las cuales se pausa sola y se avisa al administrador (protección contra bucles, RN-WFL-11).",
+      "opciones": {
+        "min": 10,
+        "max": 10000
+      }
+    },
+    {
+      "codigo": "automatizaciones.reintentos",
+      "modulo": "base",
+      "nombre": "Reintentos de una acción fallida",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Veces que se reintenta automáticamente una ejecución fallida antes de dejarla para revisión manual (RN-WFL-10).",
+      "opciones": {
+        "min": 0,
+        "max": 10
+      }
+    },
+    {
+      "codigo": "automatizaciones.errores_seguidos",
+      "modulo": "base",
+      "nombre": "Fallas seguidas para avisar",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "WFL-7 · Ejecuciones fallidas seguidas de una regla a partir de las cuales se marca «con errores» y se avisa una vez a su responsable.",
+      "opciones": {
+        "min": 1,
+        "max": 50
+      }
+    },
+    {
+      "codigo": "notificaciones.canales_activos",
+      "modulo": "base",
+      "nombre": "Canales de notificación",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "in_app",
+        "email",
+        "push"
+      ],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Canales habilitados para la organización.",
+      "opciones": [
+        "in_app",
+        "email",
+        "push",
+        "whatsapp",
+        "sms"
+      ]
+    },
+    {
+      "codigo": "notificaciones.silencio_desde",
+      "modulo": "base",
+      "nombre": "Inicio del horario de silencio",
+      "tipo": "time",
+      "valor_por_defecto": null,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Hora local desde la que los avisos no urgentes por correo se envían al terminar el silencio. Vacío: sin silencio.",
+      "opciones": null
+    },
+    {
+      "codigo": "notificaciones.silencio_hasta",
+      "modulo": "base",
+      "nombre": "Fin del horario de silencio",
+      "tipo": "time",
+      "valor_por_defecto": null,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Hora local en que se entregan los avisos que esperaron por el silencio.",
+      "opciones": null
+    },
+    {
+      "codigo": "jornada.hora_inicio",
+      "modulo": "core",
+      "nombre": "Inicio de la jornada",
+      "tipo": "time",
+      "valor_por_defecto": null,
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site"
+      ],
+      "descripcion": "AUS-5 · Hora local de inicio de la jornada. Con el fin de la jornada define la desconexión digital del teletrabajador (los avisos no urgentes esperan al inicio de la siguiente jornada) hasta que el módulo de turnos asigne un horario por trabajador. Vacío: no se difieren avisos.",
+      "opciones": null
+    },
+    {
+      "codigo": "jornada.hora_fin",
+      "modulo": "core",
+      "nombre": "Fin de la jornada",
+      "tipo": "time",
+      "valor_por_defecto": null,
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site"
+      ],
+      "descripcion": "AUS-5 · Hora local de fin de la jornada. Desde aquí corre la desconexión mínima (la mayor entre la del acuerdo de teletrabajo y el parámetro legal teletrabajo_desconexion_horas).",
+      "opciones": null
+    },
+    {
+      "codigo": "notificaciones.obligatorias",
+      "modulo": "base",
+      "nombre": "Avisos obligatorios",
+      "tipo": "list",
+      "valor_por_defecto": [],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Tipos de aviso que el usuario no puede desactivar en la aplicación, además de los del producto.",
+      "opciones": [
+        "approval.pending",
+        "approval.reminder",
+        "approval.escalated",
+        "approval.approved",
+        "approval.rejected",
+        "task.assigned",
+        "task.overdue"
+      ]
+    },
+    {
+      "codigo": "notificaciones.canal_sin_correo",
+      "modulo": "base",
+      "nombre": "Canal para quien no tiene correo",
+      "tipo": "select",
+      "valor_por_defecto": "sms",
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Canal externo por el que salen los avisos a quien no tiene correo válido (RN-NOT-07): un mensaje corto con el enlace, sin datos sensibles. none: solo en la aplicación.",
+      "opciones": [
+        "sms",
+        "whatsapp",
+        "none"
+      ]
+    },
+    {
+      "codigo": "directorio.campos_contacto",
+      "modulo": "core",
+      "nombre": "Contacto visible en el directorio",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "work_email",
+        "work_phone"
+      ],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Datos de contacto laboral que todos ven en el directorio y el organigrama (RN-ORG-08). Nunca incluye correo ni celular personal ni datos sensibles.",
+      "opciones": [
+        "work_email",
+        "work_phone",
+        "work_phone_ext"
+      ]
+    },
+    {
+      "codigo": "limites.porcentaje_alerta",
+      "modulo": "base",
+      "nombre": "Aviso de consumo del plan (%)",
+      "tipo": "integer",
+      "valor_por_defecto": 80,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Porcentaje de un límite del plan (colaboradores, administradores, empresas, almacenamiento) a partir del cual se avisa a los administradores (RN-SAS-02); al 100 % se bloquean las nuevas altas y subidas.",
+      "opciones": {
+        "min": 50,
+        "max": 99
+      }
+    },
+    {
+      "codigo": "notificaciones.retencion_dias",
+      "modulo": "base",
+      "nombre": "Retención de avisos leídos (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 180,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Días que un aviso leído se muestra en el centro de notificaciones antes de archivarse.",
+      "opciones": null
+    },
+    {
+      "codigo": "colaboradores.codigo_automatico",
+      "modulo": "core",
+      "nombre": "Código de colaborador automático",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Genera el código con el correlativo de la empresa.",
+      "opciones": null
+    },
+    {
+      "codigo": "colaboradores.registrar_sexo",
+      "modulo": "core",
+      "nombre": "Registrar sexo",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Activa el campo cuando la norma lo exige (planilla, igualdad salarial).",
+      "opciones": null
+    },
+    {
+      "codigo": "colaboradores.cambios_perfil_requieren_aprobacion",
+      "modulo": "core",
+      "nombre": "Cambios de perfil con aprobación",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Los cambios que pide el colaborador pasan por RRHH antes de aplicarse.",
+      "opciones": null
+    },
+    {
+      "codigo": "compensacion.cambio_requiere_aprobacion",
+      "modulo": "core",
+      "nombre": "Cambios de sueldo con aprobación",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "HIS-3 · Un cambio de sueldo o de componentes fijos pasa por el flujo de aprobación publicado para salary_change antes de registrarse; con falso se registra en el acto (siempre con motivo y auditoría).",
+      "opciones": null
+    },
+    {
+      "codigo": "colaboradores.cese_bloquea_pendientes",
+      "modulo": "core",
+      "nombre": "Bloquear el cese con pendientes",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Si el cese se registra con activos sin devolver, préstamos o adelantos con saldo o vacaciones aprobadas posteriores a la fecha de cese, se rechaza en lugar de solo advertir (RN-COL-10).",
+      "opciones": null
+    },
+    {
+      "codigo": "colaboradores.relaciones_simultaneas",
+      "modulo": "core",
+      "nombre": "Relaciones simultáneas en empresas del grupo",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Permite que una persona tenga a la vez relaciones laborales abiertas con distintas empresas de la organización (COL-10). Con la misma empresa nunca se permite (RN-COL-02).",
+      "opciones": null
+    },
+    {
+      "codigo": "colaboradores.campos_requieren_aprobacion",
+      "modulo": "core",
+      "nombre": "Datos que el colaborador cambia con aprobación",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "first_names",
+        "paternal_surname",
+        "maternal_surname",
+        "birth_date",
+        "sex",
+        "marital_status",
+        "nationality_code",
+        "address"
+      ],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "RN-COL-06 · Datos personales que, propuestos por el propio colaborador, esperan a RRHH; los demás (nombre preferido, correo y celular personales) se aplican en el acto.",
+      "opciones": [
+        "first_names",
+        "paternal_surname",
+        "maternal_surname",
+        "preferred_name",
+        "birth_date",
+        "sex",
+        "marital_status",
+        "nationality_code",
+        "personal_email",
+        "mobile_phone",
+        "address"
+      ]
+    },
+    {
+      "codigo": "colaboradores.campos_editables_portal",
+      "modulo": "core",
+      "nombre": "Datos que el colaborador cambia desde el portal",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "preferred_name",
+        "birth_date",
+        "marital_status",
+        "nationality_code",
+        "personal_email",
+        "mobile_phone",
+        "address"
+      ],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ESS-2 · Datos personales que el colaborador puede proponer cambiar desde su perfil; los demás solo los cambia RRHH (con sustento). Los de colaboradores.campos_requieren_aprobacion esperan a RRHH.",
+      "opciones": [
+        "first_names",
+        "paternal_surname",
+        "maternal_surname",
+        "preferred_name",
+        "birth_date",
+        "sex",
+        "marital_status",
+        "nationality_code",
+        "personal_email",
+        "mobile_phone",
+        "address"
+      ]
+    },
+    {
+      "codigo": "contratos.requiere_aprobacion",
+      "modulo": "core",
+      "nombre": "Contratos con aprobación antes de la firma",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "CON-2 · ME-11: con «sí», el contrato y la renovación pasan por aprobación (Borrador → En aprobación → En firma); con «no», al enviarlos se genera el documento y quedan listos para firmar.",
+      "opciones": null
+    },
+    {
+      "codigo": "contratos.aviso_fin_prueba_dias",
+      "modulo": "core",
+      "nombre": "Aviso del fin del periodo de prueba (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 7,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "CON-2: días antes del fin del periodo de prueba en que se avisa al jefe y a RRHH. 0: el mismo día.",
+      "opciones": {
+        "min": 0,
+        "max": 60
+      }
+    },
+    {
+      "codigo": "celebraciones.mostrar_cumpleanos",
+      "modulo": "core",
+      "nombre": "Mostrar cumpleaños",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "MSS-4 · RN-CIN-04: con «no», los cumpleaños no aparecen en ningún tablero, en las fechas clave del equipo ni en los recordatorios. Cuando se muestran, solo viaja el día (nunca el año ni la edad).",
+      "opciones": null
+    },
+    {
+      "codigo": "puesta_en_marcha.omitida",
+      "modulo": "core",
+      "nombre": "Ocultar el asistente de primeros pasos",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "IMP-3: con «sí», el asistente de primeros pasos deja de mostrarse en el inicio aunque falten pasos; se vuelve a mostrar desde Primeros pasos. Se oculta solo cuando todos los pasos están hechos u omitidos.",
+      "opciones": null
+    },
+    {
+      "codigo": "equipo.aviso_fechas_clave_dias",
+      "modulo": "core",
+      "nombre": "Recordatorio de cumpleaños y aniversarios (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 1,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "MSS-4: días antes de un cumpleaños o aniversario de ingreso en que se avisa al jefe. 0: el mismo día. El fin del periodo de prueba y el vencimiento de contrato se avisan con sus propios parámetros.",
+      "opciones": {
+        "min": 0,
+        "max": 30
+      }
+    },
+    {
+      "codigo": "colaboradores.cuenta_bancaria_requiere_aprobacion",
+      "modulo": "core",
+      "nombre": "Cambio de cuenta de pago con aprobación",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "COL-8 · RN-COL-11: una cuenta nueva o cambiada queda pendiente hasta que otra persona con permiso la aprueba; sin aprobación la registra activa quien la carga.",
+      "opciones": null
+    },
+    {
+      "codigo": "movimientos.tipos_con_aprobacion",
+      "modulo": "core",
+      "nombre": "Movimientos que pasan por aprobación",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "promotion"
+      ],
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "HIS-2: tipos de movimiento de personal que, aunque los registre RRHH, esperan el flujo de aprobación publicado para «personnel_action» antes de aplicarse. Lo que propone un jefe siempre pasa por aprobación.",
+      "opciones": [
+        "promotion",
+        "transfer",
+        "manager_change",
+        "cost_center_change",
+        "data_correction"
+      ]
+    },
+    {
+      "codigo": "posiciones.factor_carga_pct",
+      "modulo": "core",
+      "nombre": "Cargas del empleador para el costo proyectado (%)",
+      "tipo": "decimal",
+      "valor_por_defecto": 0,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Porcentaje que se suma al sueldo vigente o al punto medio de la banda para estimar el costo mensual de una posición (aportes del empleador, gratificaciones, CTS). Es una estimación de la organización, por validar con planilla; 0: el costo proyectado es solo el sueldo (RN-POS-07).",
+      "opciones": {
+        "min": 0,
+        "max": 200
+      }
+    },
+    {
+      "codigo": "posiciones.contratar_solo_con_posicion",
+      "modulo": "core",
+      "nombre": "Contratar solo contra posición aprobada",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "POS-6 · RN-POS-01 · Activa: un ingreso sin una posición aprobada y libre se rechaza. Desactivada: el ingreso sin posición crea una posición implícita para la persona, así la dotación siempre cuenta plazas.",
+      "opciones": null
+    },
+    {
+      "codigo": "contratos.alerta_vencimiento_dias",
+      "modulo": "core",
+      "nombre": "Aviso de vencimiento de contrato",
+      "tipo": "list",
+      "valor_por_defecto": [
+        60,
+        30,
+        15
+      ],
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Días de anticipación con que se avisa el vencimiento.",
+      "opciones": null
+    },
+    {
+      "codigo": "teletrabajo.aviso_respuesta_dias",
+      "modulo": "core",
+      "nombre": "Aviso antes del plazo de respuesta a una solicitud de teletrabajo (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 2,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "CON-6: días antes de que venza el plazo legal de respuesta (parámetro legal teletrabajo_respuesta_dias_habiles) en que se avisa a RRHH de una solicitud de teletrabajo sin responder. 0: el mismo día del vencimiento.",
+      "opciones": {
+        "min": 0,
+        "max": 10
+      }
+    },
+    {
+      "codigo": "contratos.alerta_tope_acumulado_dias",
+      "modulo": "core",
+      "nombre": "Aviso de tope acumulado",
+      "tipo": "integer",
+      "valor_por_defecto": 90,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Días de anticipación con que se avisa que un contrato a modalidad se acerca a su plazo máximo.",
+      "opciones": null
+    },
+    {
+      "codigo": "documentos.firma_nivel_defecto",
+      "modulo": "core",
+      "nombre": "Nivel de firma por defecto",
+      "tipo": "select",
+      "valor_por_defecto": "simple",
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Nivel de firma electrónica para documentos laborales.",
+      "opciones": [
+        "simple",
+        "advanced",
+        "digital_certificate"
+      ]
+    },
+    {
+      "codigo": "documentos.firma_otp_obligatorio",
+      "modulo": "core",
+      "nombre": "OTP al firmar",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Exige clave temporal como parte de la evidencia de firma.",
+      "opciones": null
+    },
+    {
+      "codigo": "documentos.tamano_maximo_mb",
+      "modulo": "core",
+      "nombre": "Tamaño máximo de archivo (MB)",
+      "tipo": "integer",
+      "valor_por_defecto": 20,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Tamaño máximo por archivo subido.",
+      "opciones": null
+    },
+    {
+      "codigo": "constancias.emision_automatica",
+      "modulo": "core",
+      "nombre": "Constancias de emisión automática",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "employment_certificate"
+      ],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ESS-4 · Constancias que el colaborador obtiene al instante desde el portal, sin intervención de RRHH; las demás pasan por el flujo de aprobación de constancias o las emite RRHH.",
+      "opciones": [
+        "employment_certificate",
+        "income_certificate",
+        "vacation_certificate"
+      ]
+    },
+    {
+      "codigo": "firma.tipos_con_certificado",
+      "modulo": "core",
+      "nombre": "Tipos documentales que se firman con certificado",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "contracts"
+      ],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DOC-8 · ADR 0019 (D-10): códigos de tipo o carpeta documental que se firman con proveedor y certificado digital; el resto usa la firma electrónica propia con evidencia (OTP, IP, huella, sello de tiempo). Por defecto los contratos, sus adendas y acuerdos de teletrabajo (carpeta contracts). Por validar con el área legal (D-15).",
+      "opciones": null
+    },
+    {
+      "codigo": "firma.vigencia_dias",
+      "modulo": "core",
+      "nombre": "Días para firmar",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DOC-6 · Días que tiene un envío a firma antes de vencer; vencido, se reenvía como un envío nuevo.",
+      "opciones": null
+    },
+    {
+      "codigo": "firma.recordatorio_dias",
+      "modulo": "core",
+      "nombre": "Recordatorio de firma pendiente",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DOC-6 · Cada cuántos días se recuerda al firmante de turno que tiene un documento por firmar (0: sin recordatorios automáticos).",
+      "opciones": null
+    },
+    {
+      "codigo": "documentos.aviso_vencimiento_dias",
+      "modulo": "core",
+      "nombre": "Aviso de vencimiento de documentos",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "DOC-2 · RN-DOC-09: días de anticipación con que se avisa al responsable y al titular que un documento vence, cuando su tipo no fija los suyos.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.metodos_permitidos",
+      "modulo": "attendance",
+      "nombre": "Métodos de marcación",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "web",
+        "app"
+      ],
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site",
+        "org_unit"
+      ],
+      "descripcion": "Métodos de marcación habilitados.",
+      "opciones": [
+        "web",
+        "app",
+        "qr",
+        "kiosk",
+        "pin",
+        "biometric",
+        "crew",
+        "api"
+      ]
+    },
+    {
+      "codigo": "asistencia.tolerancia_minutos",
+      "modulo": "attendance",
+      "nombre": "Tolerancia de ingreso (min)",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site",
+        "org_unit"
+      ],
+      "descripcion": "Minutos de tolerancia antes de contar tardanza.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.exigir_geocerca",
+      "modulo": "attendance",
+      "nombre": "Exigir geocerca",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site",
+        "org_unit"
+      ],
+      "descripcion": "Solo acepta marcaciones de la app dentro de una geocerca.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.exigir_selfie",
+      "modulo": "attendance",
+      "nombre": "Exigir selfie",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site",
+        "org_unit"
+      ],
+      "descripcion": "Pide foto al marcar desde la app. Requiere evaluación de impacto aprobada.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.modo_sin_conexion",
+      "modulo": "attendance",
+      "nombre": "Marcación sin conexión",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site"
+      ],
+      "descripcion": "El dispositivo guarda y sincroniza después.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.redondeo_minutos",
+      "modulo": "attendance",
+      "nombre": "Redondeo (min)",
+      "tipo": "integer",
+      "valor_por_defecto": 0,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Redondeo del tiempo trabajado; 0 = sin redondeo.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.ventana_duplicado_segundos",
+      "modulo": "attendance",
+      "nombre": "Ventana de marca duplicada (s)",
+      "tipo": "integer",
+      "valor_por_defecto": 60,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Dos marcas del mismo tipo dentro de esta ventana: la segunda queda como duplicada y no entra al cálculo (RN-ASI-14).",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.tolerancia_reloj_minutos",
+      "modulo": "attendance",
+      "nombre": "Tolerancia del reloj del dispositivo (min)",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Diferencia máxima entre la hora del dispositivo y la del servidor; si se supera, la marca queda observada.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.margen_turno_minutos",
+      "modulo": "attendance",
+      "nombre": "Margen para asociar marcas al turno (min)",
+      "tipo": "integer",
+      "valor_por_defecto": 240,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "ASI-8 · Minutos después del fin de una jornada que cruza la medianoche durante los que las marcas del día siguiente aún pertenecen a esa jornada (se imputan al día de inicio).",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.qr_vigencia_segundos",
+      "modulo": "attendance",
+      "nombre": "Vigencia del QR personal (s)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Segundos que dura el QR personal para marcar en el kiosko; cada código sirve una sola vez.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.pin_intentos_maximos",
+      "modulo": "attendance",
+      "nombre": "Intentos de PIN antes del bloqueo",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "PIN incorrectos seguidos antes de bloquear la marcación con PIN en el kiosko.",
+      "opciones": null
+    },
+    {
+      "codigo": "asistencia.pin_bloqueo_minutos",
+      "modulo": "attendance",
+      "nombre": "Bloqueo del PIN (min)",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Minutos que el PIN queda bloqueado tras superar los intentos.",
+      "opciones": null
+    },
+    {
+      "codigo": "vacaciones.anticipacion_minima_dias",
+      "modulo": "time_off",
+      "nombre": "Anticipación mínima",
+      "tipo": "integer",
+      "valor_por_defecto": 7,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Días de anticipación para solicitar vacaciones.",
+      "opciones": null
+    },
+    {
+      "codigo": "vacaciones.valida_rrhh",
+      "modulo": "time_off",
+      "nombre": "Validación de RRHH",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Tras el jefe, RRHH valida la solicitud.",
+      "opciones": null
+    },
+    {
+      "codigo": "vacaciones.maximo_ausentes_simultaneos",
+      "modulo": "time_off",
+      "nombre": "Máximo de ausentes simultáneos por unidad",
+      "tipo": "integer",
+      "valor_por_defecto": 0,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "VAC-4 · Si más personas de una misma unidad estarán ausentes el mismo día (vacaciones y ausencias aprobadas o pendientes), el calendario del equipo y la aprobación lo alertan. 0 = sin límite.",
+      "opciones": null
+    },
+    {
+      "codigo": "vacaciones.alerta_acumulacion_dias",
+      "modulo": "time_off",
+      "nombre": "Aviso de vacaciones acumuladas",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Saldo desde el que se alerta acumulación.",
+      "opciones": null
+    },
+    {
+      "codigo": "vacaciones.aviso_vencimiento_dias",
+      "modulo": "time_off",
+      "nombre": "Aviso de periodos por vencer",
+      "tipo": "integer",
+      "valor_por_defecto": 60,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "VAC-5 · Días de anticipación con que se alerta al jefe y a RRHH que un periodo vacacional ganado vence sin gozarse (fecha límite de goce). Política de la organización, no valor legal.",
+      "opciones": null
+    },
+    {
+      "codigo": "ausencias.dias_descanso_semanal",
+      "modulo": "time_off",
+      "nombre": "Días de descanso semanal (cómputo en días hábiles)",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "saturday",
+        "sunday"
+      ],
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site"
+      ],
+      "descripcion": "AUS-2 · Días de la semana que no cuentan cuando un tipo de ausencia se computa en días hábiles (además de los feriados del calendario de la sede). Se reemplaza por el horario del trabajador cuando exista el módulo de Tiempo.",
+      "opciones": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ]
+    },
+    {
+      "codigo": "horas_extra.requiere_autorizacion",
+      "modulo": "attendance",
+      "nombre": "Autorización previa",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity",
+        "site",
+        "org_unit"
+      ],
+      "descripcion": "El sobretiempo solo se reconoce si fue autorizado.",
+      "opciones": null
+    },
+    {
+      "codigo": "horas_extra.compensacion",
+      "modulo": "attendance",
+      "nombre": "Compensación del sobretiempo",
+      "tipo": "select",
+      "valor_por_defecto": "pay",
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Pago, bolsa de horas o a elección.",
+      "opciones": [
+        "pay",
+        "time_bank",
+        "choice"
+      ]
+    },
+    {
+      "codigo": "horas_extra.vencimiento_bolsa_dias",
+      "modulo": "attendance",
+      "nombre": "Vencimiento de la bolsa (días)",
+      "tipo": "integer",
+      "valor_por_defecto": null,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Días tras los que vence un abono en bolsa; vacío = según acuerdo.",
+      "opciones": null
+    },
+    {
+      "codigo": "nomina.variacion_neto_alerta_pct",
+      "modulo": "payroll",
+      "nombre": "Variación de neto para alertar (%)",
+      "tipo": "decimal",
+      "valor_por_defecto": 20,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Variación frente al periodo anterior que genera una anomalía a revisar.",
+      "opciones": null
+    },
+    {
+      "codigo": "nomina.publicar_boletas_al_cerrar",
+      "modulo": "payroll",
+      "nombre": "Publicar boletas al cerrar",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Publica las boletas en el portal al cerrar el periodo.",
+      "opciones": null
+    },
+    {
+      "codigo": "nomina.exigir_acuse_boleta",
+      "modulo": "payroll",
+      "nombre": "Exigir acuse de boleta",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "El trabajador confirma la recepción de su boleta.",
+      "opciones": null
+    },
+    {
+      "codigo": "boletas.publicar_al_cerrar",
+      "modulo": "payroll",
+      "nombre": "Publicar boletas al cerrar el periodo",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "BOL-1 · BOL-2 · RN-BOL-01: al cerrar el periodo las boletas generadas se publican solas en el portal y se avisa a cada trabajador; sin esto quedan generadas hasta que Payroll las publique.",
+      "opciones": null
+    },
+    {
+      "codigo": "boletas.exige_acuse",
+      "modulo": "payroll",
+      "nombre": "Exigir acuse de recibo de la boleta",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "BOL-2 · RN-BOL-03: la boleta publicada queda pendiente de acuse del trabajador y se le recuerda cada día hasta que lo dé. Política de la empresa.",
+      "opciones": null
+    },
+    {
+      "codigo": "boletas.tolerancia_explicacion",
+      "modulo": "payroll",
+      "nombre": "Diferencia de neto que se explica en la boleta",
+      "tipo": "decimal",
+      "valor_por_defecto": 0,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "BOL-5: una diferencia de neto frente a la boleta anterior mayor que este monto lleva al menos un motivo explicado. 0: se explica toda diferencia. Política de la organización, no valor legal.",
+      "opciones": {
+        "min": 0
+      }
+    },
+    {
+      "codigo": "nomina.paralelo_tolerancia",
+      "modulo": "payroll",
+      "nombre": "Tolerancia de redondeo en la planilla en paralelo",
+      "tipo": "decimal",
+      "valor_por_defecto": 0.1,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "PER-13 · Una diferencia con el sistema anterior igual o menor que este monto se clasifica sola como redondeo.",
+      "opciones": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "codigo": "cumplimiento.aviso_dias",
+      "modulo": "payroll",
+      "nombre": "Aviso previo de vencimientos de planilla (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "CUM-9 · Días antes del vencimiento en que se avisa al responsable de cada obligación de planilla. 0: solo al vencer.",
+      "opciones": {
+        "min": 0,
+        "max": 60
+      }
+    },
+    {
+      "codigo": "nomina.incidencia_monto_visto_bueno",
+      "modulo": "payroll",
+      "nombre": "Monto de incidencia que requiere visto bueno",
+      "tipo": "decimal",
+      "valor_por_defecto": 0,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "PER-2 · RN-PER-10: una incidencia manual cuyo monto supera este valor necesita el visto bueno de alguien con payroll.incidents.approve antes de entrar al cálculo. 0: sin visto bueno. Política de la organización, no valor legal.",
+      "opciones": {
+        "min": 0
+      }
+    },
+    {
+      "codigo": "nomina.doble_aprobacion_cierre",
+      "modulo": "payroll",
+      "nombre": "Doble aprobación de cierre",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Quien procesa no puede aprobar ni cerrar.",
+      "opciones": null
+    },
+    {
+      "codigo": "nomina.doble_control_conceptos",
+      "modulo": "payroll",
+      "nombre": "Doble control de conceptos",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "CPT-2 · RN-CPT-07 · Quien edita un concepto no puede publicarlo: lo publica otra persona con permiso de publicar.",
+      "opciones": null
+    },
+    {
+      "codigo": "locadores.indicio_continuidad_meses",
+      "modulo": "contractors",
+      "nombre": "Continuidad que cuenta como indicio de laboralidad (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 12,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: meses seguidos de servicio con la misma empresa desde los que la continuidad cuenta como indicio. La decisión es humana.",
+      "opciones": null
+    },
+    {
+      "codigo": "locadores.indicio_exclusividad",
+      "modulo": "contractors",
+      "nombre": "Contar la exclusividad como indicio",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: el contrato de servicios marcado como exclusivo cuenta como indicio de relación laboral.",
+      "opciones": null
+    },
+    {
+      "codigo": "locadores.indicio_horario_fijo",
+      "modulo": "contractors",
+      "nombre": "Contar el horario fijo como indicio",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: el contrato de servicios con horario fijo cuenta como indicio de relación laboral.",
+      "opciones": null
+    },
+    {
+      "codigo": "locadores.indicio_pagos_mensuales_seguidos",
+      "modulo": "contractors",
+      "nombre": "Pagos mensuales seguidos que cuentan como indicio",
+      "tipo": "integer",
+      "valor_por_defecto": 6,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: recibos pagados en meses consecutivos por montos similares (remuneración encubierta); 0 = no se evalúa.",
+      "opciones": null
+    },
+    {
+      "codigo": "locadores.indicios_para_alertar",
+      "modulo": "contractors",
+      "nombre": "Indicios para alertar",
+      "tipo": "integer",
+      "valor_por_defecto": 2,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "LOC-4 · RN-LOC-05: cantidad de indicios desde la que el reporte alerta a RRHH con su explicación.",
+      "opciones": null
+    },
+    {
+      "codigo": "prestamos.adelanto_tope_pct_devengado",
+      "modulo": "advances",
+      "nombre": "Tope de adelanto sobre lo devengado (%)",
+      "tipo": "decimal",
+      "valor_por_defecto": 50,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Porcentaje máximo de lo ya devengado que puede adelantarse (E-09).",
+      "opciones": null
+    },
+    {
+      "codigo": "prestamos.adelantos_por_periodo",
+      "modulo": "advances",
+      "nombre": "Adelantos por periodo",
+      "tipo": "integer",
+      "valor_por_defecto": 2,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Número máximo de adelantos por periodo de planilla.",
+      "opciones": null
+    },
+    {
+      "codigo": "reclutamiento.retencion_candidatos_meses",
+      "modulo": "recruiting",
+      "nombre": "Retención de candidatos (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 24,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Meses que se conservan los datos de candidatos no contratados, según el consentimiento.",
+      "opciones": null
+    },
+    {
+      "codigo": "reclutamiento.mostrar_rango_salarial",
+      "modulo": "recruiting",
+      "nombre": "Mostrar rango salarial",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Publica el rango salarial en el portal de empleos.",
+      "opciones": null
+    },
+    {
+      "codigo": "onboarding.dias_preingreso",
+      "modulo": "onboarding",
+      "nombre": "Inicio del pre-ingreso (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 7,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Días antes del ingreso en que empieza el pre-onboarding.",
+      "opciones": null
+    },
+    {
+      "codigo": "desempeno.minimo_respuestas_anonimas",
+      "modulo": "performance",
+      "nombre": "Mínimo de respuestas de pares",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.",
+      "opciones": null
+    },
+    {
+      "codigo": "aprendizaje.aviso_vencimiento_dias",
+      "modulo": "learning",
+      "nombre": "Aviso de curso por vencer",
+      "tipo": "integer",
+      "valor_por_defecto": 7,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Días de anticipación del recordatorio.",
+      "opciones": null
+    },
+    {
+      "codigo": "compensaciones.tamano_minimo_grupo",
+      "modulo": "compensation",
+      "nombre": "Tamaño mínimo de grupo",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Grupo mínimo para mostrar promedios salariales en el reporte de brecha.",
+      "opciones": null
+    },
+    {
+      "codigo": "encuestas.umbral_anonimato",
+      "modulo": "engagement",
+      "nombre": "Umbral de anonimato",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Mínimo de respuestas por segmento para mostrar resultados (C-06).",
+      "opciones": null
+    },
+    {
+      "codigo": "ayuda.revision_anticipacion_dias",
+      "modulo": "core",
+      "nombre": "Aviso de revisión de artículos (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 7,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "AYU-4 · RN-AYU-04: días antes de la fecha de revisión de un artículo de la organización en que se avisa a su responsable y el artículo pasa a «por revisar» (sigue visible).",
+      "opciones": {
+        "min": 0,
+        "max": 90
+      }
+    },
+    {
+      "codigo": "ia.retencion_bitacora_dias",
+      "modulo": "core",
+      "nombre": "Retención del contenido de la bitácora de IA (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 365,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "IAR-2 · RN-IAR: días que se conserva el texto cifrado de la pregunta y la respuesta de cada uso de IA. Pasado el plazo se vacía el contenido; la fila (quién, cuándo, propósito, consumo) se conserva.",
+      "opciones": {
+        "min": 30,
+        "max": 3650
+      }
+    },
+    {
+      "codigo": "mesa_ayuda.sla_respuesta_horas",
+      "modulo": "helpdesk",
+      "nombre": "Primera respuesta (horas)",
+      "tipo": "integer",
+      "valor_por_defecto": 8,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Plazo por defecto de primera respuesta.",
+      "opciones": null
+    },
+    {
+      "codigo": "mesa_ayuda.sla_resolucion_horas",
+      "modulo": "helpdesk",
+      "nombre": "Resolución (horas)",
+      "tipo": "integer",
+      "valor_por_defecto": 48,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Plazo por defecto de resolución.",
+      "opciones": null
+    },
+    {
+      "codigo": "sst.aviso_examen_dias",
+      "modulo": "sst",
+      "nombre": "Aviso de examen médico",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Días de anticipación del aviso de examen ocupacional por vencer.",
+      "opciones": null
+    },
+    {
+      "codigo": "sst.aviso_epp_dias",
+      "modulo": "sst",
+      "nombre": "Aviso de equipo por vencer",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Días de anticipación del aviso de vencimiento de equipo de protección.",
+      "opciones": null
+    },
+    {
+      "codigo": "denuncias.permitir_anonimas",
+      "modulo": "grievances",
+      "nombre": "Permitir denuncias anónimas",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Acepta denuncias sin identificar al denunciante.",
+      "opciones": null
+    },
+    {
+      "codigo": "gastos.dias_para_rendir",
+      "modulo": "expenses",
+      "nombre": "Días para rendir",
+      "tipo": "integer",
+      "valor_por_defecto": 10,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Días para rendir un anticipo tras el viaje.",
+      "opciones": null
+    },
+    {
+      "codigo": "gastos.descontar_no_rendido",
+      "modulo": "expenses",
+      "nombre": "Descontar lo no rendido",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "El saldo no rendido se descuenta por planilla, con autorización del trabajador.",
+      "opciones": null
+    },
+    {
+      "codigo": "cumplimiento.aviso_vencimiento_dias",
+      "modulo": "compliance",
+      "nombre": "Aviso de obligación por vencer",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "Días de anticipación del semáforo en ámbar.",
+      "opciones": null
+    },
+    {
+      "codigo": "privacidad.retencion_actividad_dias",
+      "modulo": "base",
+      "nombre": "Conservación de la actividad de usuarios (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 365,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Días que se conserva la actividad de los usuarios (ingresos, vistas, descargas, búsquedas). No afecta la auditoría ni los logs técnicos.",
+      "opciones": null
+    },
+    {
+      "codigo": "privacidad.retencion_auditoria_anios",
+      "modulo": "compliance",
+      "nombre": "Conservación de auditoría (años)",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Años de conservación de la auditoría de negocio.",
+      "opciones": null
+    },
+    {
+      "codigo": "analitica.tamano_minimo_segmento",
+      "modulo": "analytics",
+      "nombre": "Tamaño mínimo de segmento",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "No se muestran indicadores de segmentos más pequeños.",
+      "opciones": null
+    },
+    {
+      "codigo": "ia.habilitada",
+      "modulo": "ai",
+      "nombre": "Asistente de IA habilitado",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Activa la capa de IA; requiere evaluación de impacto aprobada.",
+      "opciones": null
+    },
+    {
+      "codigo": "ia.casos_de_uso",
+      "modulo": "ai",
+      "nombre": "Casos de uso de IA",
+      "tipo": "list",
+      "valor_por_defecto": [],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Casos de uso permitidos (redacción, resumen, consulta en lenguaje natural...).",
+      "opciones": null
+    },
+    {
+      "codigo": "api.limite_por_minuto",
+      "modulo": "integrations",
+      "nombre": "Límite de llamadas por minuto",
+      "tipo": "integer",
+      "valor_por_defecto": 120,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Límite por token.",
+      "opciones": null
+    },
+    {
+      "codigo": "whatsapp.acciones_permitidas",
+      "modulo": "whatsapp",
+      "nombre": "Acciones por WhatsApp",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "boleta",
+        "vacaciones",
+        "constancia"
+      ],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "Trámites habilitados en el canal.",
+      "opciones": [
+        "boleta",
+        "vacaciones",
+        "constancia",
+        "marcacion"
+      ]
+    }
+  ]
+}

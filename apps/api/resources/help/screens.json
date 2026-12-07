@@ -450,6 +450,13 @@
       "permissions": [
         "time.overtime_requests.view"
       ]
+    },
+    "payroll.contractors": {
+      "module": "contractors",
+      "permissions": [
+        "payroll.contractors.view",
+        "payroll.contractor_invoices.view"
+      ]
     }
   }
 }

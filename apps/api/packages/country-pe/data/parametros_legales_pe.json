@@ -36,9 +36,9 @@
     }
   ],
   "totales": {
-    "parametros": 198,
+    "parametros": 202,
     "verificados": 135,
-    "sin_verificar": 63
+    "sin_verificar": 67
   },
   "parametros": [
     {
@@ -588,6 +588,66 @@
       "verificado": false,
       "base_legal": "Reglamento LIR art. 40",
       "nota": "proporcional o ultimo_pago; por confirmar."
+    },
+    {
+      "codigo": "cuarta_retencion_tasa_pct",
+      "nombre": "Retención de renta de cuarta categoría sobre el recibo por honorarios (%)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "percent",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "LIR art. 71 y 74; SUNAT, Rentas de cuarta categoría",
+      "nota": "LOC-3 · RN-LOC-02 · Por cargar y validar con el especialista tributario antes del primer pago (referencia publicada: 8 %). Sin valor, el pago de recibos responde 422."
+    },
+    {
+      "codigo": "cuarta_monto_minimo_retencion",
+      "nombre": "Monto del recibo por honorarios hasta el que no se retiene cuarta categoría",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "amount",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "LIR art. 74; SUNAT, Rentas de cuarta categoría",
+      "nota": "LOC-3 · RN-LOC-02 · Moneda PEN; se retiene solo si el recibo lo supera. Por cargar y validar (referencia publicada: 1 500)."
+    },
+    {
+      "codigo": "cuarta_no_domiciliado_tasa_pct",
+      "nombre": "Retención a prestadores no domiciliados por servicios en el país (%)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "percent",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "LIR art. 54 y 76",
+      "nota": "LOC-3 · Sin monto mínimo ni suspensión. Por cargar y validar (referencia publicada: 30 %; convenios para evitar la doble imposición)."
+    },
+    {
+      "codigo": "cuarta_suspension_ingreso_anual_max",
+      "nombre": "Ingreso anual proyectado hasta el que el prestador puede pedir la suspensión de retenciones",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "amount",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "Resolución de Superintendencia anual de SUNAT",
+      "nota": "LOC-3 · Referencial: la suspensión la concede SUNAT y aquí solo se registra la constancia. Por cargar cada ejercicio."
     },
     {
       "codigo": "utilidades_minimo_trabajadores",

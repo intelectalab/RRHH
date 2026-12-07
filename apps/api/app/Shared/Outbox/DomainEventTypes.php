@@ -168,6 +168,15 @@ final class DomainEventTypes
 
     public const ACCOUNTING_ENTRY_EXPORTED = 'accounting.entry_exported.v1';
 
+    // LOC-1 a LOC-3 · Locadores: alta del prestador y recibos por honorarios registrados, aprobados y pagados.
+    public const CONTRACTOR_CREATED = 'contractor.created.v1';
+
+    public const FEE_RECEIPT_REGISTERED = 'fee_receipt.registered.v1';
+
+    public const FEE_RECEIPT_APPROVED = 'fee_receipt.approved.v1';
+
+    public const FEE_RECEIPT_PAID = 'fee_receipt.paid.v1';
+
     // PRE-1 a PRE-3 · ME-21 y ME-22: préstamos, adelantos y su descuento en planilla.
     public const LOAN_DISBURSED = 'loan.disbursed.v1';
 
@@ -634,6 +643,10 @@ final class DomainEventTypes
         self::ACCOUNTING_PROVISION_POSTED => ['version' => 1, 'required_fields' => ['provision_run_id', 'legal_entity_id', 'period_code'], 'description' => 'Provisión mensual de beneficios calculada'],
         self::ACCOUNTING_ENTRY_GENERATED => ['version' => 1, 'required_fields' => ['journal_entry_id', 'source', 'period_code'], 'description' => 'Asiento contable generado'],
         self::ACCOUNTING_ENTRY_EXPORTED => ['version' => 1, 'required_fields' => ['journal_entry_id', 'export_id', 'channel'], 'description' => 'Asiento contable exportado a archivo o enviado al ERP'],
+        self::CONTRACTOR_CREATED => ['version' => 1, 'required_fields' => ['contractor_id', 'legal_entity_id'], 'description' => 'Prestador de servicios (locador) registrado'],
+        self::FEE_RECEIPT_REGISTERED => ['version' => 1, 'required_fields' => ['contractor_invoice_id', 'contractor_id'], 'description' => 'Recibo por honorarios registrado'],
+        self::FEE_RECEIPT_APPROVED => ['version' => 1, 'required_fields' => ['contractor_invoice_id', 'contractor_id'], 'description' => 'Conformidad del servicio dada al recibo por honorarios'],
+        self::FEE_RECEIPT_PAID => ['version' => 1, 'required_fields' => ['contractor_invoice_id', 'contractor_id', 'paid_on'], 'description' => 'Recibo por honorarios pagado con su retención'],
         self::LOAN_DISBURSED => ['version' => 1, 'required_fields' => ['loan_id', 'employment_id'], 'description' => 'Préstamo desembolsado con su cronograma'],
         self::LOAN_INSTALLMENT_RESCHEDULED => ['version' => 1, 'required_fields' => ['loan_id', 'installment_id', 'pending_amount'], 'description' => 'Cuota descontada en parte por el tope; el saldo pasa a una cuota nueva'],
         self::LOAN_PAID_OFF => ['version' => 1, 'required_fields' => ['loan_id', 'employment_id'], 'description' => 'Préstamo pagado por completo'],

@@ -354,6 +354,7 @@
   payroll_payment_batch_id -> payroll_payment_batches ; employment_id ?-> employments
   person_bank_account_id ?-> person_bank_accounts ; amount money! #S ; currency cur
   status enum(pending,paid,rejected,returned)=pending ; payslip_id ?-> payslips ; reference ; rejection_reason
+  contractor_invoice_id ?-> contractor_invoices
 @payroll_legacy_results soft sens | PER-13 · Resultado del sistema anterior por trabajador y concepto, importado (perfil de origen de IMP-7) para la planilla en paralelo durante la migración.
   payroll_period_id -> payroll_periods ; employment_id -> employments ; concept_code text! ; amount money! #S ; currency cur
   import_job_id ?-> import_jobs ; idx payroll_period_id, employment_id
@@ -568,18 +569,28 @@
   title ; status enum(generated,pending_signature,signed,declined)=generated ; signature_request_id ?-> signature_requests ; signed_at
 
 #E LOC | Locadores
-@contractors main soft lock | Prestador de servicios independiente (E-18), separado de la planilla.
+@contractors main soft lock | Prestador de servicios independiente (E-18), separado de la planilla: una persona con un vínculo de locación por empresa (RN-LOC-01), con su RUC (cifrado y con huella para buscarlo) y la cuenta donde se le paga. LOC-1: has_withholding_suspension y suspension_valid_until quedan por compatibilidad; la suspensión de retenciones vive con su vigencia en contractor_withholding_suspensions.
   person_id ?-> people ; legal_entity_id -> legal_entities ; business_name ; tax_id_enc text! ; tax_id_hash text!
-  service_description ; status ; has_withholding_suspension ; suspension_valid_until date
-@contractor_engagements soft lock | Encargo o contrato de locación de servicios.
-  contractor_id -> contractors ; title ; starts_on date! ; ends_on ; fee_amount money #S ; currency cur
+  service_description ; status ; has_withholding_suspension ; suspension_valid_until date ; is_tax_resident bool=t
+  bank_code ; bank_account_type enum(savings,checking) ; bank_account_number_enc ; bank_interbank_code_enc ; bank_currency cur?
+  ended_on date ; end_reason ; created_by_user_id ?-> users ; uniq legal_entity_id, tax_id_hash
+@contractor_engagements soft lock | Encargo o contrato de locación de servicios. LOC-1: lo económico (honorario, fechas) solo se edita en borrador; activo se renueva con un contrato nuevo enlazado (renewal_of_engagement_id) y se termina cerrando ends_on (regla 2). responsible_user_id da la conformidad de los recibos (LOC-2); is_exclusive y has_fixed_schedule alimentan los indicios de laboralidad (RN-LOC-05).
+  contractor_id -> contractors ; title ; description ; starts_on date! ; ends_on ; fee_amount money #S ; currency cur
   fee_basis enum(monthly,per_deliverable,hourly,fixed)=monthly ; org_unit_id ?-> org_units ; cost_center_id ?-> cost_centers
-  document_id ?-> documents ; status enum(draft,active,ended,cancelled)=draft
-@contractor_invoices lock | Recibos por honorarios del locador, con retención y pago.
-  contractor_engagement_id -> contractor_engagements ; invoice_series ; invoice_number text! ; issued_on date! ; period_code
+  document_id ?-> documents ; status enum(draft,active,ended,cancelled)=draft ; responsible_user_id ?-> users
+  is_exclusive bool=f ; has_fixed_schedule bool=f ; renewal_of_engagement_id ?-> contractor_engagements ; end_reason ; activated_at ; ended_at
+@contractor_withholding_suspensions lock | LOC-3 · Constancia de suspensión de retenciones de cuarta categoría del prestador para un ejercicio, con su vigencia (sin solapes por prestador) y el documento del legajo. Revocarla cierra su efecto con motivo; nada se borra.
+  contractor_id -> contractors ; fiscal_year integer! ; reference text! ; document_id ?-> documents
+  status enum(active,revoked)=active ; revoked_reason ; revoked_at ; registered_by_user_id ?-> users
+  vig contractor_id | status = 'active'
+@contractor_invoices lock | Recibos por honorarios del locador, con retención y pago. LOC-2: serie y número únicos por prestador (RN-LOC-04); la conformidad la da el responsable del servicio o el flujo publicado (WFL-2). LOC-3: la retención se calcula con los parámetros y la suspensión vigentes a la fecha de pago y su traza queda en withholding_detail.
+  contractor_id -> contractors ; contractor_engagement_id -> contractor_engagements ; invoice_series ; invoice_number text! ; issued_on date! ; period_code
+  service_from date ; service_to date ; description
   gross_amount money! ; withholding_amount money=0 ; net_amount money! ; currency cur ; file_id ?-> stored_files
-  status enum(received,approved,rejected,paid,voided)=received ; approved_by_user_id ?-> users
-  payroll_payment_item_id ?-> payroll_payment_items ; paid_on
+  withholding_rate numeric(7,4) ; withholding_detail j
+  status enum(received,approved,rejected,paid,voided)=received ; approved_by_user_id ?-> users ; approved_at ; rejection_reason ; void_reason
+  payroll_payment_item_id ?-> payroll_payment_items ; paid_on ; payment_reference ; registered_by_user_id ?-> users
+  raw UNIQUE NULLS NOT DISTINCT (tenant_id, contractor_id, invoice_series, invoice_number)
 
 #F 4 | Talento
 

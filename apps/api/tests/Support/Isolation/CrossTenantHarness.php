@@ -56,6 +56,8 @@ use App\Modules\Payroll\Infrastructure\Models\AccountingAccount;
 use App\Modules\Payroll\Infrastructure\Models\AccountingExport;
 use App\Modules\Payroll\Infrastructure\Models\AccountingExportTemplate;
 use App\Modules\Payroll\Infrastructure\Models\BankFileTemplate;
+use App\Modules\Payroll\Infrastructure\Models\ContractorEngagement;
+use App\Modules\Payroll\Infrastructure\Models\ContractorWithholdingSuspension;
 use App\Modules\Payroll\Infrastructure\Models\CtsDeposit;
 use App\Modules\Payroll\Infrastructure\Models\FifthCategoryLedgerEntry;
 use App\Modules\Payroll\Infrastructure\Models\PayrollPaymentBatch;
@@ -220,6 +222,18 @@ final class CrossTenantHarness
         '/payroll-payment-batches/{id}/file' => PayrollPaymentBatch::class,
         '/payroll-payment-batches/{id}/confirm' => PayrollPaymentBatch::class,
         '/payroll-payment-batches/{id}/cancel' => PayrollPaymentBatch::class,
+        // LOC-1 a LOC-3 · Contratos de servicios, constancias de suspensión y lotes de pago de locadores (mismos lotes).
+        '/contractor-engagements/{id}' => ContractorEngagement::class,
+        '/contractor-engagements/{id}/activate' => ContractorEngagement::class,
+        '/contractor-engagements/{id}/end' => ContractorEngagement::class,
+        '/contractor-engagements/{id}/cancel' => ContractorEngagement::class,
+        '/contractor-engagements/{id}/renew' => ContractorEngagement::class,
+        '/contractor-withholding-suspensions/{id}/revoke' => ContractorWithholdingSuspension::class,
+        '/contractor-payment-batches/{id}' => PayrollPaymentBatch::class,
+        '/contractor-payment-batches/{id}/generate' => PayrollPaymentBatch::class,
+        '/contractor-payment-batches/{id}/file' => PayrollPaymentBatch::class,
+        '/contractor-payment-batches/{id}/confirm' => PayrollPaymentBatch::class,
+        '/contractor-payment-batches/{id}/cancel' => PayrollPaymentBatch::class,
         '/cts-deposits/{id}/deposit' => CtsDeposit::class,
         '/profit-sharing-distributions/{id}' => ProfitSharingDistribution::class,
         '/profit-sharing-distributions/{id}/calculate' => ProfitSharingDistribution::class,
