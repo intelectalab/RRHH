@@ -116,6 +116,8 @@ test('el usuario activa la aplicación autenticadora y el ingreso pide el segund
 });
 
 test('un mismo código no sirve dos veces y los fallos cuentan para el bloqueo', function (): void {
+    // El tiempo queda fijo: si la prueba cruzara el límite de 30 s, el código «repetido» sería otro y la prueba fallaría al azar.
+    $this->freezeSecond();
     $cookie = mfLogin('rosa@andes.pe')->getCookie('gestia_session', false)->getValue();
     [$secret] = mfEnroll($cookie);
 
