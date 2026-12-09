@@ -72994,6 +72994,10 @@ components:
         cancellation_reason:
           type: string
           nullable: true
+        period_feedback:
+          type: object
+          additionalProperties: true
+          nullable: true
         allowed_actions:
           type: array
           items: *id009

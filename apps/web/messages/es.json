@@ -9015,7 +9015,9 @@
     "goal": "Objetivo",
     "goal_weight": "Peso",
     "goal_attainment": "Cumplimiento",
-    "goals_total": "Cumplimiento del periodo: {pct} % · nota de la sección: {rating}"
+    "goals_total": "Cumplimiento del periodo: {pct} % · nota de la sección: {rating}",
+    "period_feedback_title": "Feedback y compromisos del periodo ({from} al {to})",
+    "period_commitments": "Compromisos de reuniones 1:1"
   },
   "conv": {
     "title": "Conversaciones",

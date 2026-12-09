@@ -32079,6 +32079,9 @@ export interface components {
             submitted_at?: string | null;
             reopen_reason?: string | null;
             cancellation_reason?: string | null;
+            period_feedback?: {
+                [key: string]: unknown;
+            } | null;
             allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;

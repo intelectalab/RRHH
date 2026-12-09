@@ -115,8 +115,17 @@ export type Review = {
   overall_comment?: string | null
   form?: ReviewForm
   answers?: Answer[]
+  /** FBK-4 · Feedback y compromisos de 1:1 del periodo, de solo lectura y según su visibilidad. */
+  period_feedback?: PeriodFeedback | null
   reopen_reason: string | null
   allowed_actions: string[]
+}
+
+export type PeriodFeedback = {
+  period_start: string
+  period_end: string
+  feedback: Array<{ id: string; kind: 'praise' | 'constructive' | 'note'; content: string; author_name: string | null; created_at: string; competency_name: string | null; goal_title: string | null }>
+  commitments: Array<{ id: string; content: string; due_on: string | null; status: 'open' | 'done' | 'dropped' }>
 }
 
 export type MyReviews = {

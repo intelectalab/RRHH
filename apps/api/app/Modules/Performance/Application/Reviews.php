@@ -36,6 +36,7 @@ final class Reviews
         private readonly AuditLogger $audit,
         private readonly OutboxService $outbox,
         private readonly GoalAttainment $goals,
+        private readonly PeriodFeedback $periodFeedback,
     ) {}
 
     /**
@@ -114,7 +115,7 @@ final class Reviews
             throw new AyniException('not_found', 404, (string) trans('errors.not_found'));
         }
 
-        return $this->present($r, $reviewer);
+        return $this->present($r, $reviewer, $reviewer ? $userId : null);
     }
 
     /**
@@ -204,7 +205,7 @@ final class Reviews
             $this->audit->record('review.'.$action, 'review', (string) $r->id, ['status' => (string) $r->status],
                 ['status' => DB::table('reviews')->where('id', $r->id)->value('status')], $reason);
 
-            return $this->present($this->find((string) $r->id), $this->isReviewer($userId, $r));
+            return $this->present($this->find((string) $r->id), $this->isReviewer($userId, $r), $this->isReviewer($userId, $r) ? $userId : null);
         });
     }
 
@@ -438,7 +439,7 @@ final class Reviews
     /**
      * @return array<string, mixed>
      */
-    private function present(\stdClass $r, bool $withAnswers): array
+    private function present(\stdClass $r, bool $withAnswers, ?string $viewerUserId = null): array
     {
         if (! isset($r->cycle_id)) {
             $r = $this->find((string) $r->id);
@@ -461,6 +462,10 @@ final class Reviews
             $data['form'] = $this->form($r);
             $data['answers'] = DB::table('review_answers')->where('review_id', $r->id)->get()->map(fn (\stdClass $a): array => ['question_id' => $a->review_template_question_id,
                 'section_id' => $a->review_template_section_id, 'competency_id' => $a->competency_id, 'rating' => $a->rating === null ? null : (string) $a->rating, 'comment' => $a->comment])->all();
+            // FBK-4 · Feedback y compromisos de 1:1 del periodo, de solo lectura y según su visibilidad, para quien evalúa.
+            if ($viewerUserId !== null) {
+                $data['period_feedback'] = $this->periodFeedback->forReview($r, $viewerUserId);
+            }
         }
 
         return $data;

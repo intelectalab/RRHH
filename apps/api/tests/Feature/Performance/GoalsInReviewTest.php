@@ -148,3 +148,54 @@ test('OKR-5 · sin ciclo vinculado se toman los objetivos que se cruzan con el p
     $question = collect($form)->firstWhere('kind', 'questions')['questions'][0]['id'];
     expect(gir($this->boss, 'POST', "/reviews/{$reviewId}/submit", ['answers' => [['question_id' => $question, 'rating' => 4]]])->assertOk()->json('data.overall_score'))->toBe('4.000');
 });
+
+test('FBK-4 · quien evalúa ve, sin salir del formulario, el feedback y los compromisos de 1:1 del periodo según su visibilidad; lo privado no se expone', function (): void {
+    $template = girForm($this);
+    $cycle = gir($this->hr, 'POST', '/review-cycles', ['name' => 'Evaluación 180', 'kind' => 'd180', 'period_start' => '2026-01-01', 'period_end' => '2026-11-30',
+        'evaluation_due_on' => '2026-12-15', 'review_template_id' => $template, 'legal_entity_id' => $this->org['entity']])->assertCreated()->json('data.id');
+    $participant = gir($this->hr, 'POST', "/review-cycles/{$cycle}/participants", ['employment_id' => $this->org['employment']])->assertCreated()->json('data.id');
+    gir($this->hr, 'POST', "/review-cycles/{$cycle}/launch")->assertOk();
+    [$managerReview, $selfReview] = TenancyScope::runAs(GIR_TENANT, fn (): array => [
+        (string) DB::table('reviews')->where('performance_cycle_participant_id', $participant)->where('relationship', 'manager')->value('id'),
+        (string) DB::table('reviews')->where('performance_cycle_participant_id', $participant)->where('relationship', 'self')->value('id'),
+    ]);
+
+    // Feedback sobre Juan con cada visibilidad (uno fuera del periodo) y compromisos de su 1:1 con su jefa (uno privado).
+    TenancyScope::runAs(GIR_TENANT, function (): void {
+        $t = GIR_TENANT;
+        $row = fn (string $content, string $visibility, string $at, bool $anonymous = false): array => ['tenant_id' => $t, 'about_employment_id' => $this->org['employment'],
+            'author_user_id' => $this->hr->id, 'kind' => 'praise', 'content' => $content, 'visibility' => $visibility, 'is_anonymous' => $anonymous, 'created_at' => $at];
+        DB::table('feedback_entries')->insert([
+            $row('Para Juan', 'recipient', '2026-03-10 10:00:00'),
+            $row('Para Juan y su jefa', 'recipient_and_manager', '2026-04-10 10:00:00'),
+            $row('Solo para la jefa', 'manager_only', '2026-05-10 10:00:00'),
+            $row('Anónimo para la jefa', 'manager_only', '2026-06-10 10:00:00', true),
+            $row('Nota privada del autor', 'private', '2026-07-10 10:00:00'),
+            $row('Del periodo anterior', 'recipient_and_manager', '2025-12-15 10:00:00'),
+        ]);
+        $series = (string) DB::table('one_on_one_series')->insertGetId(['tenant_id' => $t, 'manager_employment_id' => $this->org['bossEmployment'], 'report_employment_id' => $this->org['employment'], 'cadence' => 'monthly']);
+        $meeting = (string) DB::table('one_on_one_meetings')->insertGetId(['tenant_id' => $t, 'one_on_one_series_id' => $series, 'scheduled_at' => '2026-06-01 15:00:00', 'status' => 'held']);
+        DB::table('one_on_one_items')->insert([
+            ['tenant_id' => $t, 'one_on_one_meeting_id' => $meeting, 'kind' => 'commitment', 'author_user_id' => $this->boss->id, 'content' => 'Curso de negociación', 'is_private' => false, 'owner_employment_id' => $this->org['employment'], 'due_on' => '2026-07-01', 'status' => 'done', 'created_at' => '2026-06-01 15:30:00'],
+            ['tenant_id' => $t, 'one_on_one_meeting_id' => $meeting, 'kind' => 'commitment', 'author_user_id' => $this->boss->id, 'content' => 'Compromiso privado de la jefa', 'is_private' => true, 'owner_employment_id' => $this->org['bossEmployment'], 'due_on' => '2026-07-01', 'status' => 'open', 'created_at' => '2026-06-01 15:31:00'],
+        ]);
+    });
+
+    $asManager = gir($this->boss, 'GET', "/reviews/{$managerReview}");
+    $this->assertMatchesOpenApi($asManager, 'get', '/reviews/{id}', 200);
+    $period = $asManager->json('data.period_feedback');
+    expect($period['period_start'])->toBe('2026-01-01')
+        ->and(array_column($period['feedback'], 'content'))->toBe(['Para Juan y su jefa', 'Solo para la jefa', 'Anónimo para la jefa'])
+        ->and(collect($period['feedback'])->firstWhere('content', 'Anónimo para la jefa')['author_name'])->toBeNull()
+        ->and(collect($period['feedback'])->firstWhere('content', 'Solo para la jefa')['author_name'])->toBe($this->hr->display_name)
+        ->and(array_column($period['commitments'], 'content'))->toBe(['Curso de negociación']);
+
+    // En la autoevaluación, el evaluado ve el que recibió; nunca el privado ni el que era solo para la jefa.
+    $asSelf = gir($this->employee, 'GET', "/reviews/{$selfReview}")->assertOk();
+    expect(array_column($asSelf->json('data.period_feedback.feedback'), 'content'))->toBe(['Para Juan', 'Para Juan y su jefa'])
+        ->and(json_encode($asSelf->json('data')))->not->toContain('privad');
+
+    // RRHH, que administra la campaña pero no evalúa, no recibe el feedback; tampoco otra organización.
+    expect(gir($this->hr, 'GET', "/reviews/{$managerReview}")->assertOk()->json('data'))->not->toHaveKey('period_feedback');
+    gir($this->other, 'GET', "/reviews/{$managerReview}")->assertNotFound();
+});
