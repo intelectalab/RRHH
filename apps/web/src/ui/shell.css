@@ -1001,3 +1001,7 @@ button.portal-nav-i { background: none; border: 0; font: inherit; cursor: pointe
 .dl-grid dt { font-size: var(--fs-s); color: var(--tx2); font-weight: 400; }
 .dl-grid dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .dl-grid { grid-template-columns: 1fr; } }
+
+/* OKR-2 · Barra de avance de objetivos y resultados clave (el porcentaje lo calcula la API). */
+.okr-bar { height: 6px; border-radius: 3px; background: var(--bd2); overflow: hidden; margin-top: 4px; }
+.okr-bar span { display: block; height: 100%; background: var(--ok); }

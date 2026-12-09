@@ -20,25 +20,25 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 554 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 482 |
+| Tablas | 556 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 484 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 485 |
-| Claves foráneas | 1840 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1232 |
-| — simples `tenant_id` → `tenants(id)` | 495 |
+| Políticas RLS | 487 |
+| Claves foráneas | 1850 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1240 |
+| — simples `tenant_id` → `tenants(id)` | 497 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2587 |
-| — creados con `CREATE INDEX` | 1333 |
-| Triggers | 578 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2599 |
+| — creados con `CREATE INDEX` | 1339 |
+| Triggers | 582 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 33 |
-| Restricciones `CHECK` | 693 |
-| Restricciones `UNIQUE` | 667 |
-| Columnas | 7768 |
+| Restricciones `CHECK` | 699 |
+| Restricciones `UNIQUE` | 671 |
+| Columnas | 7833 |
 | Columnas marcadas `-- SENSIBLE` | 180 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 64 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
-| Tablas inalterables (solo inserción, por trigger) | 28 |
+| Tablas inalterables (solo inserción, por trigger) | 30 |
 | Tablas con borrado lógico (`deleted_at`) | 179 |
 | Tablas con concurrencia optimista (`lock_version`) | 273 |
 | Funciones | 32 |
@@ -96,8 +96,8 @@ Tablas por épica:
 | 4 | ONB | Pre-onboarding y onboarding | 6 |
 | 4 | OFF | Offboarding | 3 |
 | 4 | DES | Evaluación de desempeño | 11 |
-| 4 | OKR | Objetivos | 4 |
-| 4 | CMP | Competencias y habilidades | 7 |
+| 4 | OKR | Objetivos | 5 |
+| 4 | CMP | Competencias y habilidades | 8 |
 | 4 | FBK | Reuniones 1:1 y feedback | 5 |
 | 5 | LMS | Aprendizaje y plan anual | 15 |
 | 5 | CAR | Desarrollo, carrera, sucesión y 9-box | 7 |
@@ -218,7 +218,7 @@ EXCLUDE USING gist (tenant_id WITH =, employment_id WITH =,
 
 ### 2.4 Registros inalterables y auditoría (C-07)
 
-- Tablas de solo inserción, protegidas por trigger (`reject_mutation`, SQLSTATE `AY001`) contra `UPDATE`, `DELETE` y `TRUNCATE`, y además sin esos privilegios para `gestia_app` y `gestia_platform`: `absence_period_closings`, `ai_interactions`, `application_stage_events`, `asset_events`, `attendance_punches`, `audit_events`, `calibration_adjustments`, `complaint_events`, `compliance_ledger_anchors`, `compliance_ledger_entries`, `data_access_logs`, `employment_status_events`, `evidence_exports`, `fifth_category_ledger`, `help_article_versions`, `job_profile_versions`, `kb_article_versions`, `legal_parameter_confirmations`, `payroll_obligation_alerts`, `payroll_period_time_cutoffs`, `platform_audit_events`, `position_status_events`, `signature_events`, `tenant_status_events`, `time_bank_entries`, `vacation_ledger_entries`, `wage_table_verifications`, `workflow_decisions`.
+- Tablas de solo inserción, protegidas por trigger (`reject_mutation`, SQLSTATE `AY001`) contra `UPDATE`, `DELETE` y `TRUNCATE`, y además sin esos privilegios para `gestia_app` y `gestia_platform`: `absence_period_closings`, `ai_interactions`, `application_stage_events`, `asset_events`, `attendance_punches`, `audit_events`, `calibration_adjustments`, `complaint_events`, `compliance_ledger_anchors`, `compliance_ledger_entries`, `data_access_logs`, `employment_status_events`, `evidence_exports`, `fifth_category_ledger`, `goal_revisions`, `help_article_versions`, `job_profile_competency_versions`, `job_profile_versions`, `kb_article_versions`, `legal_parameter_confirmations`, `payroll_obligation_alerts`, `payroll_period_time_cutoffs`, `platform_audit_events`, `position_status_events`, `signature_events`, `tenant_status_events`, `time_bank_entries`, `vacation_ledger_entries`, `wage_table_verifications`, `workflow_decisions`.
 - Los saldos (vacaciones, bolsa de horas) son libros de movimientos: el saldo es la suma y un error se corrige con un contraasiento.
 - Una marcación (`attendance_punches`) no se edita: la corrección es otra fila con `entry_type = 'correction'`, `corrects_punch_id` y `correction_reason`.
 - Boletas y corridas de planilla se pueden modificar mientras son borrador; cerradas (`closed_at`), cualquier cambio falla con `AY002`.
@@ -2733,6 +2733,7 @@ erDiagram
   documents |o--o{ terminations : "resignation_document_id"
   legal_entities |o--o{ performance_cycles : "legal_entity_id"
   employments |o--o{ goals : "owner_employment_id"
+  users |o--o{ goals : "approved_by_user_id"
 ```
 
 ### ATS · Reclutamiento, portal de empleos y base de talento
@@ -3041,60 +3042,74 @@ erDiagram
 
 #### `goal_cycles`
 
-- **Propósito:** Periodos de objetivos.
-- **Columnas clave:** `name`, `starts_on`, `ends_on`, `status`.
-- **Relaciones:** ninguna además de la organización.
+- **Propósito:** Periodos de objetivos (OKR-1): fechas de definición, seguimiento y cierre. checkin_frequency_days fija cada cuántos días se espera una actualización de avance (OKR-4, RN-OKR-06; sin valor rige el parámetro objetivos.frecuencia_actualizacion_dias). requires_approval: los objetivos individuales pasan por su jefe. uses_weights: la suma de pesos debe ser 100 para enviarlos (RN-OKR-03). Cerrado no admite avances (RN-OKR-05).
+- **Columnas clave:** `name`, `starts_on`, `ends_on`, `status`, `definition_ends_on`, `checkin_frequency_days`, `requires_approval`, `uses_weights`, `closed_at`.
+- **Relaciones:** `closed_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
 
 #### `goals`
 
-- **Propósito:** Objetivo corporativo, de unidad o individual, enlazado jerárquicamente.
-- **Columnas clave:** `level`, `title`, `description`, `weight`, `progress_pct`, `status`, `starts_on`, `due_on`, `visibility`.
-- **Relaciones:** `goal_cycle_id` → `goal_cycles` (opcional); `parent_goal_id` → `goals` (opcional); `org_unit_id` → `org_units` (opcional); `owner_employment_id` → `employments` (opcional).
+- **Propósito:** Objetivo corporativo, de unidad o individual, enlazado jerárquicamente (OKR-1, OKR-3). Estados ME-27; el avance es el promedio ponderado de sus resultados clave (RN-OKR-01). Privado: solo lo ven su dueño, su línea de jefes y RRHH (RN-OKR-07). last_checkin_on alimenta «sin actualizar» (RN-OKR-06).
+- **Columnas clave:** `level`, `title`, `description`, `weight`, `progress_pct`, `status`, `starts_on`, `due_on`, `visibility`, `approved_at`, `return_reason`, `last_checkin_on`, `confidence`, `final_score`, `closing_comment`, `closed_at`, `cancel_reason`, `stale_reminded_on`, `revision`.
+- **Relaciones:** `goal_cycle_id` → `goal_cycles` (opcional); `parent_goal_id` → `goals` (opcional); `org_unit_id` → `org_units` (opcional); `owner_employment_id` → `employments` (opcional); `approved_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `key_results`
 
-- **Propósito:** Resultados clave de un objetivo.
-- **Columnas clave:** `title`, `metric_kind`, `start_value`, `target_value`, `current_value`, `unit`, `weight`, `status`, `sort_order`.
+- **Propósito:** Resultados clave de un objetivo (OKR-2): métrica con valor inicial, meta y unidad; avance numérico, porcentual o por hitos (milestones: lista de {title, done}). progress_pct = (actual − inicial) / (meta − inicial), acotado entre 0 y 100 (RN-OKR-02; vale también para metas decrecientes).
+- **Columnas clave:** `title`, `metric_kind`, `start_value`, `target_value`, `current_value`, `unit`, `weight`, `status`, `sort_order`, `progress_pct`, `milestones`.
 - **Relaciones:** `goal_id` → `goals`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `goal_checkins`
 
-- **Propósito:** Actualizaciones de avance.
-- **Columnas clave:** `value`, `progress_pct`, `confidence`, `comment`, `checked_on`.
-- **Relaciones:** `goal_id` → `goals`; `key_result_id` → `key_results` (opcional); `author_user_id` → `users`.
+- **Propósito:** Actualizaciones de avance (OKR-2, OKR-4): historial con valor, avance resultante, nivel de confianza, comentario y evidencia.
+- **Columnas clave:** `value`, `progress_pct`, `confidence`, `comment`, `checked_on`, `evidence_url`.
+- **Relaciones:** `goal_id` → `goals`; `key_result_id` → `key_results` (opcional); `author_user_id` → `users`; `evidence_document_id` → `documents` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
+
+#### `goal_revisions`
+
+- **Propósito:** Historial de cambios de meta o peso de un objetivo ya aprobado (RN-OKR-04): fotografía de lo anterior y lo propuesto, con motivo; inalterable.
+- **Columnas clave:** `revision`, `previous`, `proposed`, `reason`.
+- **Relaciones:** `goal_id` → `goals`; `changed_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **inalterable**: solo inserción; UPDATE, DELETE y TRUNCATE fallan (AY001); único: `goal_id`, `revision`.
 
 
 ### CMP · Competencias y habilidades
 
 #### `competencies`
 
-- **Propósito:** Catálogo de competencias.
-- **Columnas clave:** `code`, `name`, `kind`, `description`.
+- **Propósito:** Catálogo de competencias (CMP-1) agrupado por familia; scope distingue transversales (todos los puestos) y específicas. Con vigencia (active_from / active_until) y archivo en lugar de borrado si está en uso (RN-CMP-01). scale_version sube cuando cambia la escala de niveles (RN-CMP-05).
+- **Columnas clave:** `code`, `name`, `kind`, `description`, `family`, `scope`, `active_from`, `active_until`, `status`, `archived_at`, `scale_version`.
 - **Relaciones:** ninguna además de la organización.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
 
 #### `competency_levels`
 
-- **Propósito:** Niveles de una competencia con sus conductas.
-- **Columnas clave:** `level`, `name`, `behaviors`.
+- **Propósito:** Niveles de una competencia con sus conductas observables, por versión de escala (RN-CMP-05: los niveles históricos conservan su escala).
+- **Columnas clave:** `level`, `name`, `behaviors`, `scale_version`.
 - **Relaciones:** `competency_id` → `competencies`.
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `competency_id`, `level`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `competency_id`, `scale_version`, `level`.
 
 #### `job_profile_competencies`
 
-- **Propósito:** Competencias requeridas por puesto y nivel esperado.
+- **Propósito:** Perfil de competencias vigente de un puesto de catálogo (CMP-2): competencia y nivel esperado. Cada cambio guarda una versión en job_profile_competency_versions.
 - **Columnas clave:** `required_level`, `weight`.
 - **Relaciones:** `job_profile_id` → `job_profiles`; `competency_id` → `competencies`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `job_profile_id`, `competency_id`.
 
+#### `job_profile_competency_versions`
+
+- **Propósito:** Versiones inalterables del perfil de competencias de un puesto (CMP-2): requisitos completos, desde cuándo rigen, motivo y autor.
+- **Columnas clave:** `version`, `effective_on`, `requirements`, `change_reason`.
+- **Relaciones:** `job_profile_id` → `job_profiles`; `changed_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **inalterable**: solo inserción; UPDATE, DELETE y TRUNCATE fallan (AY001); único: `job_profile_id`, `version`.
+
 #### `skills`
 
-- **Propósito:** Catálogo de habilidades (E-14).
-- **Columnas clave:** `code`, `name`, `category`, `description`.
+- **Propósito:** Catálogo de habilidades técnicas y certificaciones (CMP-3, E-14), separado del de competencias. validity_months: vigencia de una validación (RN-CMP-06; sin valor rige habilidades.vigencia_validacion_meses). max_level: escala de la habilidad.
+- **Columnas clave:** `code`, `name`, `category`, `description`, `kind`, `max_level`, `validity_months`, `status`, `archived_at`.
 - **Relaciones:** ninguna además de la organización.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); único: `code`.
 
@@ -3107,16 +3122,16 @@ erDiagram
 
 #### `employment_skills`
 
-- **Propósito:** Matriz de habilidades del colaborador, con origen y validación.
-- **Columnas clave:** `level`, `source`, `validated_at`.
+- **Propósito:** Matriz de habilidades del colaborador (CMP-3): nivel declarado y validado por el jefe (RN-CMP-04), certificación con vencimiento y fecha de revalidación (RN-CMP-06).
+- **Columnas clave:** `level`, `source`, `validated_at`, `declared_level`, `status`, `expires_on`, `revalidate_on`, `certificate_number`, `issuer`, `evidence_note`, `decision_comment`, `expiry_alerted_on`.
 - **Relaciones:** `employment_id` → `employments`; `skill_id` → `skills`; `validated_by_user_id` → `users` (opcional); `evidence_document_id` → `documents` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `employment_id`, `skill_id`.
 
 #### `employment_competency_levels`
 
-- **Propósito:** Nivel observado de una competencia por colaborador y fecha.
-- **Columnas clave:** `level`, `assessed_on`, `source`.
-- **Relaciones:** `employment_id` → `employments`; `competency_id` → `competencies`; `review_id` → `reviews` (opcional).
+- **Propósito:** Nivel observado de una competencia por colaborador y fecha (CMP-4, RN-CMP-02): fuente, autor y la escala con la que se registró (RN-CMP-05).
+- **Columnas clave:** `level`, `assessed_on`, `source`, `scale_version`, `scale_max`, `comment`.
+- **Relaciones:** `employment_id` → `employments`; `competency_id` → `competencies`; `review_id` → `reviews` (opcional); `recorded_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 

@@ -49,6 +49,7 @@ export function MyHomeScreen() {
   const documents = home ? cardOf(home.cards, 'documents') : undefined
   const certificates = home ? cardOf(home.cards, 'certificates') : undefined
   const hrRequests = home ? cardOf(home.cards, 'hr_requests') : undefined
+  const objectives = home ? cardOf(home.cards, 'objectives') : undefined
   const name = profile?.data.first_names ?? session.user.display_name
   const readOnly = home?.employment?.read_only ?? false
 
@@ -140,6 +141,20 @@ export function MyHomeScreen() {
                         <li key={r.id}><b>{r.number} · {r.subject}</b> <StatusBadge tone={ticketTone(r.status)}>{t(`tickets.status_${r.status}`)}</StatusBadge></li>
                       ))}
                     </ul>
+                  )}
+                </Card>
+              )}
+
+              {objectives && (
+                <Card title={t('portal.card_objectives')} actions={<Link className="btn btn-ter btn-sm" href={objectives.href}>{t('portal.see_more')}</Link>}>
+                  {objectives.data.stale > 0 && <p><StatusBadge tone="wa">{t('portal.objectives_stale', { n: objectives.data.stale })}</StatusBadge></p>}
+                  {objectives.data.items.length === 0 ? <p className="text-secondary">{t('portal.no_objectives')}</p> : (
+                    <>
+                      <p>{t('portal.objectives_avg', { n: objectives.data.active, pct: objectives.data.avg_progress_pct })}</p>
+                      <ul className="portal-list">
+                        {objectives.data.items.map((o) => <li key={o.id}><b>{o.title}</b> · {o.progress_pct}%</li>)}
+                      </ul>
+                    </>
                   )}
                 </Card>
               )}

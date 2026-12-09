@@ -3673,6 +3673,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/competencies/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CMP-1 · Restaurar una competencia archivada */
+        post: operations["postCompetenciesIdRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/competency-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CMP-4 · Brechas agregadas por equipo o unidad (org_unit_id): personas por debajo del nivel requerido y brecha promedio por competencia */
+        get: operations["getCompetencyGaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/competency-profile-coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CMP-2 · Reporte de puestos activos con y sin perfil de competencias (filter[missing]=1 para solo los que no tienen) */
+        get: operations["getCompetencyProfileCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/compliance/authority-communications": {
         parameters: {
             query?: never;
@@ -6357,6 +6408,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employment-skills/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CMP-3 · Rechazar una habilidad declarada con comentario */
+        post: operations["postEmploymentSkillsIdReject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employment-skills/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CMP-3 · RN-CMP-04 · Validar una habilidad declarada de alguien de su equipo (level, comment); fija la fecha de revalidación (RN-CMP-06) */
+        post: operations["postEmploymentSkillsIdValidate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employments": {
         parameters: {
             query?: never;
@@ -6595,6 +6680,40 @@ export interface paths {
         get: operations["getEmploymentsEmploymentIdCompensationsId"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employments/{employment_id}/competency-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CMP-4 · RN-CMP-03 · Nivel actual frente al requerido por su puesto, por competencia; sin nivel actual se muestra «sin evaluar», no cero */
+        get: operations["getEmploymentsEmploymentIdCompetencyGaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employments/{employment_id}/competency-levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CMP-4 · RN-CMP-02 · Registrar el nivel observado de una competencia (competency_id, level, assessed_on, source manager o assessment, comment) de alguien de su alcance; guarda fuente, fecha, autor y escala */
+        post: operations["postEmploymentsEmploymentIdCompetencyLevels"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7048,10 +7167,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Habilidades y brechas de un colaborador */
+        /** CMP-3 · Habilidades y certificaciones de un colaborador de su alcance */
         get: operations["getEmploymentsEmploymentIdSkills"];
-        /** Actualizar habilidades de un colaborador */
-        put: operations["putEmploymentsEmploymentIdSkills"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -8063,6 +8181,75 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postGeofencesIdRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goal-cycles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OKR-1 · Ciclos de objetivos (filter[status]) con conteo de objetivos y avance promedio */
+        get: operations["getGoalCycles"];
+        put?: never;
+        /** OKR-1 · Crear un ciclo (name, starts_on, ends_on, definition_ends_on, checkin_frequency_days, requires_approval, uses_weights); nace en borrador */
+        post: operations["postGoalCycles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goal-cycles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** OKR-1 · Editar un ciclo que no está cerrado (fechas, frecuencia, aprobación, pesos) */
+        patch: operations["patchGoalCyclesId"];
+        trace?: never;
+    };
+    "/goal-cycles/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** OKR-1 · Abrir el ciclo: desde ahí se definen y siguen sus objetivos */
+        post: operations["postGoalCyclesIdActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goal-cycles/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** OKR-1 · RN-OKR-05 · Cerrar el ciclo: cierra con su avance los objetivos activos o en riesgo y ya no admite avances */
+        post: operations["postGoalCyclesIdClose"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9829,6 +10016,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/job-profiles/{id}/competency-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CMP-2 · Perfil de competencias vigente del puesto: competencias, nivel esperado y peso, con su versión */
+        get: operations["getJobProfilesIdCompetencyProfile"];
+        /** CMP-2 · Reemplazar el perfil de competencias del puesto (requirements[{competency_id, required_level, weight}], effective_on, change_reason): guarda una versión nueva */
+        put: operations["putJobProfilesIdCompetencyProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-profiles/{id}/competency-profile/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CMP-2 · Versiones del perfil de competencias del puesto */
+        get: operations["getJobProfilesIdCompetencyProfileVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/job-profiles/{id}/restore": {
         parameters: {
             query?: never;
@@ -10845,6 +11067,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OKR-4 · Mis objetivos de los ciclos abiertos con su avance y si están sin actualizar */
+        get: operations["getMeObjectives"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/offboarding-tasks": {
         parameters: {
             query?: never;
@@ -11237,6 +11476,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CMP-3 · Mis habilidades y certificaciones con su estado (declarada, validada, rechazada, vencida o por revalidar) */
+        get: operations["getMeSkills"];
+        put?: never;
+        /** CMP-3 · RN-CMP-04 · Declarar una habilidad propia (skill_id, declared_level, expires_on, certificate_number, issuer, evidence_note): queda declarada hasta que el jefe la valide */
+        post: operations["postMeSkills"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/skills/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** CMP-3 · Actualizar una habilidad propia (nivel, vencimiento, evidencia): vuelve a quedar declarada */
+        patch: operations["patchMeSkillsId"];
+        trace?: never;
+    };
     "/me/time-bank": {
         parameters: {
             query?: never;
@@ -11497,6 +11771,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/objectives-dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OKR-4 · Tablero por unidad (cycle_id, org_unit_id): objetivos, avance promedio, en riesgo y sin actualizar (RN-OKR-06) */
+        get: operations["getObjectivesDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/objectives-tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OKR-3 · Árbol de alineación del ciclo (cycle_id): objetivos corporativos con lo que aporta cada nivel; meta.unaligned lista los de unidad o individuales sin objetivo superior */
+        get: operations["getObjectivesTree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/objectives/{id}": {
         parameters: {
             query?: never;
@@ -11515,7 +11823,7 @@ export interface paths {
         patch: operations["patchObjectivesId"];
         trace?: never;
     };
-    "/objectives/{id}/activate": {
+    "/objectives/{id}/approve": {
         parameters: {
             query?: never;
             header?: never;
@@ -11524,18 +11832,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «activate» sobre Objective
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postObjectivesIdActivate"];
+        /** ME-27 · Aprobar un objetivo en aprobación (su jefe o RRHH; nunca el dueño) */
+        post: operations["postObjectivesIdApprove"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/objectives/{id}/check-in": {
+    "/objectives/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -11544,11 +11849,43 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «check-in» sobre Objective
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postObjectivesIdCheckIn"];
+        /** ME-27 · Cancelar con motivo (reason) */
+        post: operations["postObjectivesIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/objectives/{id}/change-target": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ME-27 · RN-OKR-04 · Modificar la meta o el peso de un objetivo aprobado (reason, weight, key_results[{id, target_value, weight}]): vuelve a aprobación y queda en el historial */
+        post: operations["postObjectivesIdChangeTarget"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/objectives/{id}/check-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OKR-2 · Historial de actualizaciones del objetivo (valor, avance, confianza, comentario, evidencia y autor) */
+        get: operations["getObjectivesIdCheckIns"];
+        put?: never;
+        /** OKR-2 · OKR-4 · Registrar avance de un resultado clave (key_result_id, value o milestones, confidence, comment, evidence_url o evidence_document_id); recalcula el avance (RN-OKR-01, RN-OKR-02); 409 con el ciclo cerrado (RN-OKR-05) */
+        post: operations["postObjectivesIdCheckIns"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11569,6 +11906,91 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postObjectivesIdClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/objectives/{id}/key-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** OKR-2 · Agregar un resultado clave (title, metric_kind, start_value, target_value, unit, weight, milestones) a un objetivo en borrador */
+        post: operations["postObjectivesIdKeyResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/objectives/{id}/key-results/{key_result_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** OKR-2 · Editar un resultado clave de un objetivo en borrador (la meta de uno aprobado se cambia con change-target) */
+        patch: operations["patchObjectivesIdKeyResultsKeyResultId"];
+        trace?: never;
+    };
+    "/objectives/{id}/mark-at-risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ME-27 · Marcar en riesgo (comment); avisa al jefe */
+        post: operations["postObjectivesIdMarkAtRisk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/objectives/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ME-27 · Devolver a borrador con comentario (reason) */
+        post: operations["postObjectivesIdReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/objectives/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ME-27 · Enviar: con resultados clave con meta y, si el ciclo usa pesos, pesos individuales que suman 100 (RN-OKR-03); sin aprobación pendiente queda activo */
+        post: operations["postObjectivesIdSubmit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -20746,6 +21168,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/skill-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CMP-3 · Certificaciones vencidas o por vencer (habilidades.aviso_vencimiento_dias) y validaciones por revalidar de su alcance */
+        get: operations["getSkillAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/skill-matrix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CMP-3 · Matriz personas × habilidades de su alcance (org_unit_id, skill_id, min_level, status): también responde quién tiene una habilidad y con qué nivel */
+        get: operations["getSkillMatrix"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/skills": {
         parameters: {
             query?: never;
@@ -20796,6 +21252,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postSkillsIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/skills/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CMP-3 · Restaurar una habilidad archivada */
+        post: operations["postSkillsIdRestore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25641,26 +26114,48 @@ export interface components {
         Competency: {
             /** @description Identificador opaco */
             id: string;
+            code: string;
             name: string;
             description?: string | null;
-            levels: {
-                [key: string]: unknown;
-            };
-            job_profile_ids: string[];
+            /** @enum {string} */
+            kind: "core" | "leadership" | "functional" | "technical";
+            family?: string | null;
+            /** @enum {string} */
+            scope: "transversal" | "specific";
+            /** Format: date */
+            active_from?: string | null;
+            /** Format: date */
+            active_until?: string | null;
             /** @enum {string} */
             status: "active" | "archived";
+            scale_version: number;
+            levels: {
+                [key: string]: unknown;
+            }[];
+            in_use: boolean;
+            /** Format: date-time */
+            archived_at?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         CompetencyInput: {
+            code?: string;
             name?: string;
             description?: string | null;
+            /** @enum {string} */
+            kind?: "core" | "leadership" | "functional" | "technical";
+            family?: string | null;
+            /** @enum {string} */
+            scope?: "transversal" | "specific";
+            /** Format: date */
+            active_from?: string | null;
+            /** Format: date */
+            active_until?: string | null;
             levels?: {
                 [key: string]: unknown;
-            };
-            job_profile_ids?: string[];
+            }[];
         };
         ComplianceDeadline: {
             /** @description Identificador opaco */
@@ -28200,42 +28695,81 @@ export interface components {
         Objective: {
             /** @description Identificador opaco */
             id: string;
+            /** @description Identificador opaco */
+            goal_cycle_id?: string | null;
+            cycle_name?: string | null;
             /** @enum {string} */
-            level: "company" | "unit" | "individual";
+            level: "company" | "org_unit" | "individual";
             /** @description Identificador opaco */
             owner_employment_id?: string | null;
+            owner_name?: string | null;
             /** @description Identificador opaco */
             org_unit_id?: string | null;
+            org_unit_name?: string | null;
             /** @description Identificador opaco */
-            parent_id?: string | null;
+            parent_goal_id?: string | null;
+            parent_title?: string | null;
             title: string;
+            description?: string | null;
+            weight?: string | null;
+            progress_pct: string;
+            /** @enum {string} */
+            status: "draft" | "pending_approval" | "active" | "at_risk" | "closed" | "cancelled";
+            /** @enum {string} */
+            visibility: "public" | "team" | "private";
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            /** @enum {string|null} */
+            confidence?: "low" | "medium" | "high" | null;
+            /** Format: date */
+            last_checkin_on?: string | null;
+            stale: boolean;
+            /** Format: date-time */
+            approved_at?: string | null;
+            return_reason?: string | null;
+            final_score?: string | null;
+            closing_comment?: string | null;
+            /** Format: date-time */
+            closed_at?: string | null;
+            cancel_reason?: string | null;
+            revision: number;
             key_results: {
                 [key: string]: unknown;
-            };
-            progress: number;
-            period: string;
-            /** @enum {string} */
-            status: "draft" | "active" | "closed" | "cancelled";
+            }[];
+            revisions?: {
+                [key: string]: unknown;
+            }[] | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         ObjectiveInput: {
+            /** @description Identificador opaco */
+            goal_cycle_id?: string | null;
             /** @enum {string} */
-            level?: "company" | "unit" | "individual";
+            level?: "company" | "org_unit" | "individual";
             /** @description Identificador opaco */
             owner_employment_id?: string | null;
             /** @description Identificador opaco */
             org_unit_id?: string | null;
             /** @description Identificador opaco */
-            parent_id?: string | null;
+            parent_goal_id?: string | null;
             title?: string;
+            description?: string | null;
+            weight?: string | null;
+            /** @enum {string} */
+            visibility?: "public" | "team" | "private";
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            due_on?: string | null;
             key_results?: {
                 [key: string]: unknown;
-            };
-            progress?: number;
-            period?: string;
+            }[];
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): reason_code, reason_name, reason_detail, is_rehire_eligible, dismissal_justification */
         OffboardingProcess: {
@@ -30475,18 +31009,33 @@ export interface components {
         Skill: {
             /** @description Identificador opaco */
             id: string;
+            code: string;
             name: string;
             category?: string | null;
+            description?: string | null;
+            /** @enum {string} */
+            kind: "skill" | "certification";
+            max_level: number;
+            validity_months?: number | null;
             /** @enum {string} */
             status: "active" | "archived";
+            holders?: number | null;
+            /** Format: date-time */
+            archived_at?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         SkillInput: {
+            code?: string;
             name?: string;
             category?: string | null;
+            description?: string | null;
+            /** @enum {string} */
+            kind?: "skill" | "certification";
+            max_level?: number;
+            validity_months?: number | null;
         };
         SstCommittee: {
             /** @description Identificador opaco */
@@ -40986,6 +41535,88 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postCompetenciesIdRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getCompetencyGaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getCompetencyProfileCoverage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getComplianceAuthorityCommunications: {
         parameters: {
             query?: {
@@ -47766,6 +48397,78 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    postEmploymentSkillsIdReject: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postEmploymentSkillsIdValidate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getEmployments: {
         parameters: {
             query?: {
@@ -48379,6 +49082,66 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getEmploymentsEmploymentIdCompetencyGaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postEmploymentsEmploymentIdCompetencyLevels: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getEmploymentsEmploymentIdContracts: {
@@ -49631,38 +50394,6 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-        };
-    };
-    putEmploymentsEmploymentIdSkills: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                employment_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenericInput"];
-            };
-        };
-        responses: {
-            /** @description Correcto */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenericEnvelope"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            422: components["responses"]["Unprocessable"];
-            429: components["responses"]["TooManyRequests"];
         };
     };
     getEmploymentsEmploymentIdTimePolicy: {
@@ -52079,6 +52810,165 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getGoalCycles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postGoalCycles: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchGoalCyclesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postGoalCyclesIdActivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postGoalCyclesIdClose: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getGrievances: {
@@ -56293,6 +57183,89 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getJobProfilesIdCompetencyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putJobProfilesIdCompetencyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getJobProfilesIdCompetencyProfileVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     postJobProfilesIdRestore: {
         parameters: {
             query?: never;
@@ -58497,6 +59470,28 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getMeObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getMeOffboardingTasks: {
         parameters: {
             query?: never;
@@ -59187,6 +60182,94 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getMeSkills: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postMeSkills: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchMeSkillsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getMeTimeBank: {
         parameters: {
             query?: never;
@@ -59795,6 +60878,52 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getObjectivesDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getObjectivesTree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getObjectivesId: {
         parameters: {
             query?: {
@@ -59864,7 +60993,7 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    postObjectivesIdActivate: {
+    postObjectivesIdApprove: {
         parameters: {
             query?: never;
             header?: {
@@ -59878,7 +61007,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -59888,19 +61017,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["Objective"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    postObjectivesIdCheckIn: {
+    postObjectivesIdCancel: {
         parameters: {
             query?: never;
             header?: {
@@ -59914,7 +61043,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -59924,16 +61053,113 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["Objective"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postObjectivesIdChangeTarget: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getObjectivesIdCheckIns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postObjectivesIdCheckIns: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postObjectivesIdClose: {
@@ -59970,6 +61196,184 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postObjectivesIdKeyResults: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchObjectivesIdKeyResultsKeyResultId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                key_result_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postObjectivesIdMarkAtRisk: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postObjectivesIdReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postObjectivesIdSubmit: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getOffboardingProcesses: {
@@ -81269,6 +82673,51 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getSkillAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getSkillMatrix: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getSkills: {
         parameters: {
             query?: {
@@ -81449,6 +82898,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSkillsIdRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getSstCommitteeMeetings: {

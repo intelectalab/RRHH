@@ -4,6 +4,7 @@ import { DependentsSection } from '../DependentsSection'
 import { InsuranceSection } from '../InsuranceSection'
 import { PensionHealthSection } from '../PensionHealthSection'
 import { DocumentsTab } from '@/modules/documents/DocumentsTab'
+import { CompetenciesTab } from '@/modules/performance/CompetenciesTab'
 import { VacationsTab } from '@/modules/vacations/VacationsTab'
 import { AbsencesTab } from './AbsencesTab'
 import { CompensationTab } from './CompensationTab'
@@ -55,6 +56,8 @@ export const PROFILE_TABS: ProfileTabDef[] = [
   { id: 'vacations', label: 'ficha.tab_vacations', module: 'time_off', permission: 'time.vacation_balances.view', render: (c) => <VacationsTab {...c} /> },
   // AUS-2: ausencias y permisos de la relación laboral (módulo time_off).
   { id: 'absences', label: 'ficha.tab_absences', module: 'time_off', permission: 'time.absences.view', render: (c) => <AbsencesTab {...c} /> },
+  // CMP-3 · CMP-4: competencias frente al perfil del puesto y habilidades (módulo performance).
+  { id: 'competencies', label: 'ficha.tab_competencies', module: 'performance', permission: 'performance.skills.view', render: (c) => <CompetenciesTab {...c} /> },
 ]
 
 /** Pestañas visibles para la sesión: módulo contratado y permiso. */

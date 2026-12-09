@@ -89,6 +89,10 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/mi/rentas-otros-empleadores', key: 'portal.external_income' },
   { route: '/mi/adelanto', key: 'portal.advances' },
   { route: '/talento/reclutamiento', key: 'recruiting.requisitions' },
+  { route: '/talento/objetivos', key: 'talent.objectives' },
+  { route: '/talento/competencias', key: 'talent.competencies' },
+  { route: '/mi/objetivos', key: 'portal.objectives' },
+  { route: '/mi/habilidades', key: 'portal.skills' },
   { route: '/mi/perfil', key: 'portal.profile' },
   { route: '/mi/solicitudes', key: 'portal.requests' },
 ]
