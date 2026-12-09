@@ -15,6 +15,7 @@ import { EmptyState } from '@/ui/components/States'
 import { Tabs } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
 import { ReasonModal } from './ReasonModal'
+import { ProbationTab } from './ProbationTab'
 import { TemplatesTab } from './TemplatesTab'
 import { PROCESS_STATUSES, PROCESS_TONE, SECTIONS, inviteBody, type DelayCause, type InviteForm, type OnboardingDashboard, type OnboardingProcess, type PreboardingReview, type Section } from './onboarding'
 
@@ -27,6 +28,7 @@ type Options = { legal_entities: Option[]; job_profiles: Option[]; org_units: Op
  * pre-ingreso envía el enlace personal al futuro colaborador. En el detalle, RRHH revisa lo recibido (aprueba u
  * observa con motivo), confirma el alta y sigue las tareas de cada responsable. Las plantillas, en su pestaña.
  * ONB-5 · Tablero con los procesos en curso y los atrasados con su causa; hitos de seguimiento en el detalle.
+ * ONB-6 · Pestaña de evaluaciones del periodo de prueba.
  */
 export function OnboardingScreen() {
   const { t, locale } = useT()
@@ -69,13 +71,13 @@ export function OnboardingScreen() {
     <>
       <PageHeader title={t('onb.title')} sub={t('onb.sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
-        {can('onboarding.templates.view') ? (
-          <Tabs label={t('onb.title')} value={tab} onChange={setTab} items={[
-            { id: 'processes', label: t('onb.tab_processes'), content: processes },
-            { id: 'dashboard', label: t('onb.tab_dashboard'), content: <DashboardTab onOpen={setDetail} reloadKey={reloadKey} /> },
-            { id: 'templates', label: t('onb.tab_templates'), content: <TemplatesTab toast={toast} /> },
-          ]} />
-        ) : processes}
+        <Tabs label={t('onb.title')} value={tab} onChange={setTab} items={[
+          { id: 'processes', label: t('onb.tab_processes'), content: processes },
+          ...(can('onboarding.templates.view') ? [{ id: 'dashboard', label: t('onb.tab_dashboard'), content: <DashboardTab onOpen={setDetail} reloadKey={reloadKey} /> }] : []),
+          // ONB-6 · Evaluaciones del periodo de prueba (el jefe, las de su equipo; RRHH, las de su alcance).
+          { id: 'probation', label: t('onb.tab_probation'), content: <ProbationTab toast={toast} /> },
+          ...(can('onboarding.templates.view') ? [{ id: 'templates', label: t('onb.tab_templates'), content: <TemplatesTab toast={toast} /> }] : []),
+        ]} />
       </main>
       {inviting && <InviteModal onClose={() => setInviting(false)} onSaved={() => { setInviting(false); setReloadKey((k) => k + 1); toast(t('onb.invited')) }} toast={toast} />}
       {detail && <ProcessPanel id={detail} onClose={() => setDetail(null)} onChanged={() => setReloadKey((k) => k + 1)} toast={toast} />}

@@ -2,6 +2,7 @@
 
 use App\Modules\Onboarding\Http\Controllers\OnboardingProcessController;
 use App\Modules\Onboarding\Http\Controllers\OnboardingTemplateController;
+use App\Modules\Onboarding\Http\Controllers\ProbationReviewController;
 use App\Modules\Onboarding\Http\Controllers\PublicPreboardingController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +38,13 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::get('/onboarding-dashboard', [OnboardingProcessController::class, 'dashboard'])->middleware('permission:onboarding.processes.view');
     Route::post('/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold', [OnboardingProcessController::class, 'holdCheckpoint'])->middleware('permission:onboarding.processes.complete_task');
     Route::get('/me/onboarding', [OnboardingProcessController::class, 'mine'])->middleware('permission:onboarding.processes.complete_task');
+
+    // ONB-6 · Evaluación del periodo de prueba: el jefe evalúa y recomienda; RRHH decide (con autor) o cancela.
+    Route::get('/probation-reviews', [ProbationReviewController::class, 'index'])->middleware('permission:onboarding.processes.complete_task');
+    Route::get('/probation-reviews/{id}', [ProbationReviewController::class, 'show'])->middleware('permission:onboarding.processes.complete_task');
+    Route::post('/probation-reviews/{id}/submit', [ProbationReviewController::class, 'submit'])->middleware('permission:onboarding.processes.complete_task');
+    Route::post('/probation-reviews/{id}/decide', [ProbationReviewController::class, 'decide'])->middleware('permission:onboarding.processes.complete');
+    Route::post('/probation-reviews/{id}/cancel', [ProbationReviewController::class, 'cancel'])->middleware('permission:onboarding.processes.complete');
 });
 
 // ONB-1 · Portal de pre-ingreso: sin sesión de usuario; enlace personal y organización por el host. La sesión

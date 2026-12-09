@@ -60,4 +60,16 @@ return [
         'only_manager' => 'Only the new hire\'s manager or HR can record the follow-up.',
         'reminded' => 'Tasks reminded: :reminded · escalated to the manager and HR: :escalated',
     ],
+    'probation' => [
+        'only_manager' => 'Only the employee\'s manager submits the probation review.',
+        'only_hr' => 'Only HR, within its scope, records the probation decision.',
+        'answers_invalid' => 'The answers are not valid.',
+        'answer_required' => 'This question is required.',
+        'answer_out_of_scale' => 'The rating is outside the form\'s scale.',
+        'recommendation_confirm' => 'confirm',
+        'recommendation_terminate' => 'does not pass probation',
+        'task_title' => 'Review the probation period',
+        'complete_via_review' => 'This task closes when the probation review is submitted.',
+        'created' => 'Probation reviews created: :count',
+    ],
 ];

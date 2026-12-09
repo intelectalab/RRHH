@@ -60,4 +60,16 @@ return [
         'only_manager' => 'Solo el jefe del nuevo colaborador o RRHH registran el seguimiento.',
         'reminded' => 'Tareas recordadas: :reminded · escaladas al jefe y a RRHH: :escalated',
     ],
+    'probation' => [
+        'only_manager' => 'Solo el jefe del colaborador envía la evaluación del periodo de prueba.',
+        'only_hr' => 'Solo RRHH, dentro de su alcance, registra la decisión del periodo de prueba.',
+        'answers_invalid' => 'Las respuestas no son válidas.',
+        'answer_required' => 'Esta pregunta es obligatoria.',
+        'answer_out_of_scale' => 'La calificación está fuera de la escala del formulario.',
+        'recommendation_confirm' => 'confirmar',
+        'recommendation_terminate' => 'no supera el periodo de prueba',
+        'task_title' => 'Evaluar el periodo de prueba',
+        'complete_via_review' => 'Esta tarea se cierra al enviar la evaluación del periodo de prueba.',
+        'created' => 'Evaluaciones del periodo de prueba creadas: :count',
+    ],
 ];

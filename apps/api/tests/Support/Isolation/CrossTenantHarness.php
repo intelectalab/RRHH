@@ -45,6 +45,7 @@ use App\Modules\Notifications\Infrastructure\Models\NotificationDelivery;
 use App\Modules\Notifications\Infrastructure\Models\PushDevice;
 use App\Modules\Offboarding\Infrastructure\Models\OffboardingProcess;
 use App\Modules\Onboarding\Infrastructure\Models\PreboardingSubmission;
+use App\Modules\Onboarding\Infrastructure\Models\ProbationReview;
 use App\Modules\Organization\Infrastructure\Models\DirectoryEmployment;
 use App\Modules\Organization\Infrastructure\Models\EmploymentCostDistribution;
 use App\Modules\Organization\Infrastructure\Models\HeadcountBudget;
@@ -113,6 +114,11 @@ final class CrossTenantHarness
 {
     /** @var array<string, class-string<Model>> Excepciones a la convención: esquema OpenAPI => modelo */
     public const MODEL_OVERRIDES = [
+        // ONB-6 · Evaluación del periodo de prueba de A: B no la ve ni la envía, decide o cancela.
+        '/probation-reviews/{id}' => ProbationReview::class,
+        '/probation-reviews/{id}/submit' => ProbationReview::class,
+        '/probation-reviews/{id}/decide' => ProbationReview::class,
+        '/probation-reviews/{id}/cancel' => ProbationReview::class,
         // La búsqueda global se prueba sembrando usuarios de A: B no debe encontrarlos.
         '/search' => User::class,
         // TSH-4 · El costeo se arma con las hojas de tiempo: se siembra una hoja de A y B no debe ver nada.

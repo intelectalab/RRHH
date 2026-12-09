@@ -116,6 +116,10 @@ final class ProcessService
     public function completeTask(OnboardingProcess $process, OnboardingTask $task, string $userId, ?string $note): OnboardingTask
     {
         $this->assertRunning($process);
+        if ($task->subject_type === 'probation_review') {
+            // ONB-6 · La tarea del periodo de prueba se cierra al enviar (o decidir) la evaluación, no a mano.
+            throw new AyniException('probation_review_pending', 409, (string) trans('onboarding.probation.complete_via_review'));
+        }
         $next = $this->tasks->getNextState((string) $task->status, OnboardingTaskStateMachine::COMPLETE);
 
         return DB::transaction(function () use ($process, $task, $userId, $note, $next): OnboardingTask {

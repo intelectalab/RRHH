@@ -722,11 +722,12 @@
   created_by_user_id ?-> users ; submitted_at ts ; approved_at ts ; approved_by_user_id ?-> users
 
 #E ONB | Pre-onboarding y onboarding
-@onboarding_templates soft lock | Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto.
+@onboarding_templates soft lock | Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto. probation_review_template_id: formulario breve (de los formularios de evaluación de DES-2) con que el jefe evalúa el periodo de prueba (ONB-6).
   name ; kind enum(preboarding,onboarding,offboarding)! ; legal_entity_id ?-> legal_entities ; site_id ?-> sites
   org_unit_id ?-> org_units ; job_profile_id ?-> job_profiles ; is_default ; status enum(draft,active,inactive)=draft
   description ; version integer=1 ; replaces_template_id ?-> onboarding_templates ; published_at ; retired_at
   termination_category enum(resignation,dismissal,contract_end,mutual_agreement,retirement,death,probation_failure,other)
+  probation_review_template_id ?-> review_templates
 @onboarding_template_tasks | Tareas de una plantilla con desfase en días respecto de la fecha de referencia y responsable.
   onboarding_template_id -> onboarding_templates ; title ; description ; phase_label ; offset_days integer=0
   assignee_kind enum(new_hire,manager,hr,it,buddy,role,user)! ; assignee_role_id ?-> roles
@@ -749,6 +750,13 @@
 @onboarding_checkpoints lock | Hitos de seguimiento del onboarding (ONB-5): a los días del parámetro onboarding.hitos_seguimiento_dias desde el ingreso (30, 60 y 90 por defecto) el jefe o RRHH registra la reunión de seguimiento con sus notas; el proceso cierra formalmente con la acción completar.
   onboarding_process_id -> onboarding_processes ; day_offset smallint! ; due_on date! ; status enum(pending,held,skipped)=pending
   held_at ; held_by_user_id ?-> users ; notes ; uniq onboarding_process_id, day_offset
+@probation_reviews lock | Evaluación del periodo de prueba (ONB-6, RN-ONB-10): se crea para el jefe vigente con la anticipación del parámetro onboarding.evaluacion_prueba_anticipacion_dias antes del fin del periodo de prueba; el jefe responde el formulario breve y recomienda, y una persona de RRHH registra la decisión con su autor. Ninguna regla automática confirma ni cesa.
+  employment_id -> employments ; onboarding_process_id ?-> onboarding_processes ; manager_employment_id ?-> employments
+  probation_ends_on date! ; review_template_id ?-> review_templates ; onboarding_task_id ?-> onboarding_tasks
+  status enum(pending,submitted,decided,cancelled)=pending ; answers jsonb ; score numeric(6,3)
+  recommendation enum(confirm,terminate) ; recommendation_comment ; submitted_by_user_id ?-> users ; submitted_at
+  decision enum(confirm,terminate) ; decision_reason ; decided_by_user_id ?-> users ; decided_at ; cancelled_at ; cancellation_reason
+  uniq employment_id, probation_ends_on
 @preboarding_submissions lock sens | Datos que el futuro colaborador entrega antes de ingresar (personales, cuenta, contacto), cifrados hasta su validación.
   onboarding_process_id -> onboarding_processes ; access_token_hash text! ; personal_data_enc ; bank_data_enc
   emergency_contact_enc ; status enum(invited,in_progress,submitted,validated,rejected)=invited ; submitted_at

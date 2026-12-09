@@ -482,3 +482,105 @@ test('ONB-5 · avance sobre las obligatorias, tablero con atrasados y su causa, 
     $this->assertMatchesOpenApi(onb($this->hr, 'post', $path, ['notes' => 'Otra vez']), 'post', '/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold', 409);
     $this->assertMatchesOpenApi(onb($this->outsider, 'post', $path, ['notes' => 'Ajeno']), 'post', '/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold', 404);
 });
+
+test('ONB-6 · evaluación del periodo de prueba: aviso al jefe con anticipación, formulario breve de DES-2, recomendación y decisión con autor (RN-ONB-10)', function (): void {
+    $templateId = onbTemplate($this->hr);
+    // Formulario breve (DES-2): escala 1 a 5, una calificación obligatoria y un comentario opcional.
+    [$formId, $rating, $text] = TenancyScope::runAs(ONB_TENANT, function () use ($templateId): array {
+        $scale = (string) DB::table('rating_scales')->insertGetId(['tenant_id' => ONB_TENANT, 'name' => 'Escala prueba', 'min_value' => 1, 'max_value' => 5]);
+        foreach ([1 => 'Bajo', 3 => 'Esperado', 5 => 'Destacado'] as $v => $label) {
+            DB::table('rating_scale_levels')->insert(['tenant_id' => ONB_TENANT, 'rating_scale_id' => $scale, 'value' => $v, 'label' => $label]);
+        }
+        $form = (string) DB::table('review_templates')->insertGetId(['tenant_id' => ONB_TENANT, 'name' => 'Periodo de prueba', 'rating_scale_id' => $scale, 'status' => 'published']);
+        $section = (string) DB::table('review_template_sections')->insertGetId(['tenant_id' => ONB_TENANT, 'review_template_id' => $form, 'title' => 'Adaptación', 'kind' => 'questions', 'sort_order' => 1]);
+        DB::table('review_template_sections')->insert(['tenant_id' => ONB_TENANT, 'review_template_id' => $form, 'title' => 'Objetivos', 'kind' => 'goals', 'sort_order' => 2]);
+        $rating = (string) DB::table('review_template_questions')->insertGetId(['tenant_id' => ONB_TENANT, 'review_template_section_id' => $section, 'text' => '¿Se adaptó al puesto?', 'kind' => 'rating', 'is_required' => true, 'sort_order' => 1]);
+        $text = (string) DB::table('review_template_questions')->insertGetId(['tenant_id' => ONB_TENANT, 'review_template_section_id' => $section, 'text' => 'Fortalezas', 'kind' => 'text', 'is_required' => false, 'sort_order' => 2]);
+        DB::table('onboarding_templates')->where('id', $templateId)->update(['probation_review_template_id' => $form]);
+
+        return [$form, $rating, $text];
+    });
+    $tpl = onb($this->hr, 'get', "/onboarding-templates/{$templateId}");
+    $this->assertMatchesOpenApi($tpl, 'get', '/onboarding-templates/{id}', 200);
+    expect($tpl->json('data.probation_review_template_name'))->toBe('Periodo de prueba');
+
+    $hire = onb($this->admin, 'post', '/employments', onbHireBody(['person' => ['first_names' => 'Rosa', 'paternal_surname' => 'Prueba',
+        'document_type' => 'dni', 'document_number' => '47520001'], 'manager_employment_id' => $this->bossEmployment]))->assertCreated();
+    $employment = (string) $hire->json('data.id');
+    $rosa = onbUser(ONB_TENANT, 'empleado', (string) $hire->json('data.person_id'));
+    onbDispatch(DomainEventTypes::EMPLOYEE_HIRED);
+    $pid = (string) TenancyScope::runAs(ONB_TENANT, fn () => OnboardingProcess::query()->where('employment_id', $employment)->value('id'));
+    TenancyScope::runAs(ONB_TENANT, function () use ($employment): void {
+        DB::table('employments')->where('id', $employment)->update(['probation_ends_on' => '2027-03-15', 'status' => 'active']);
+        DB::table('contracts')->where('employment_id', $employment)->update(['trial_period_ends_on' => '2027-03-15']);
+    });
+
+    // Anticipación por defecto: 15 días. El 20/02 aún no; el 01/03 sí, una sola vez.
+    Artisan::call('onboarding:probation-reviews', ['--date' => '2027-02-20']);
+    expect(TenancyScope::runAs(ONB_TENANT, fn () => DB::table('probation_reviews')->where('employment_id', $employment)->count()))->toBe(0);
+    $this->travelTo(CarbonImmutable::parse('2027-03-01 08:00:00'));
+    Artisan::call('onboarding:probation-reviews', ['--date' => '2027-03-01']);
+    Artisan::call('onboarding:probation-reviews', ['--date' => '2027-03-01']);
+    $rid = TenancyScope::runAs(ONB_TENANT, function () use ($employment): string {
+        $rows = DB::table('probation_reviews')->where('employment_id', $employment)->get();
+        expect($rows)->toHaveCount(1)
+            ->and(DB::table('notifications')->where('category', 'onboarding.probation_review')->where('recipient_user_id', $this->boss->id)->where('subject_id', $rows[0]->id)->count())->toBe(1)
+            ->and(DB::table('outbox_events')->where('event_type', DomainEventTypes::PROBATION_REVIEW_REQUESTED)->where('aggregate_id', $rows[0]->id)->count())->toBe(1);
+
+        return (string) $rows[0]->id;
+    });
+
+    // El jefe la ve con su formulario (sin la sección de objetivos); RRHH la ve en su alcance; la colaboradora, no.
+    $list = onb($this->boss, 'get', '/probation-reviews?filter[status]=pending');
+    $this->assertMatchesOpenApi($list, 'get', '/probation-reviews', 200);
+    expect(collect($list->json('data'))->firstWhere('id', $rid))->toMatchArray(['probation_ends_on' => '2027-03-15', 'days_left' => 14, 'allowed_actions' => ['submit'], 'is_manager' => true]);
+    $hrRow = collect(onb($this->hr, 'get', '/probation-reviews')->assertOk()->json('data'))->firstWhere('id', $rid);
+    expect($hrRow['allowed_actions'])->toBe(['decide', 'cancel']);
+    expect(onb($rosa, 'get', '/probation-reviews')->assertOk()->json('data'))->toBe([]);
+    $this->assertMatchesOpenApi(onb($rosa, 'get', "/probation-reviews/{$rid}"), 'get', '/probation-reviews/{id}', 404);
+    $show = onb($this->boss, 'get', "/probation-reviews/{$rid}");
+    $this->assertMatchesOpenApi($show, 'get', '/probation-reviews/{id}', 200);
+    expect($show->json('data.form.template_id'))->toBe($formId)->and(array_column($show->json('data.form.sections'), 'title'))->toBe(['Adaptación'])
+        ->and($show->json('data.form.scale.max_value'))->toBe('5.00');
+
+    // La tarea del onboarding se cierra con la evaluación, no a mano.
+    $task = collect(onb($this->hr, 'get', "/onboarding-processes/{$pid}")->json('data.tasks'))->firstWhere('task_kind', 'probation_review');
+    expect($task['assignee_user_id'])->toBe($this->boss->id);
+    $this->assertMatchesOpenApi(onb($this->boss, 'post', "/onboarding-processes/{$pid}/tasks/{$task['id']}/complete"), 'post', '/onboarding-processes/{id}/tasks/{task_id}/complete', 409);
+
+    $submit = "/probation-reviews/{$rid}/submit";
+    $this->assertMatchesOpenApi(onb($this->hr, 'post', $submit, ['recommendation' => 'confirm', 'comment' => 'RRHH no evalúa', 'answers' => [['question_id' => $rating, 'value' => 4]]]), 'post', '/probation-reviews/{id}/submit', 403);
+    $this->assertMatchesOpenApi(onb($this->boss, 'post', $submit, ['recommendation' => 'confirm', 'comment' => 'Sin calificación']), 'post', '/probation-reviews/{id}/submit', 422);
+    expect(onb($this->boss, 'post', $submit, ['recommendation' => 'confirm', 'comment' => 'Fuera de escala', 'answers' => [['question_id' => $rating, 'value' => 9]]])->json('error.details.0.field'))->toBe("answers.{$rating}");
+    $sent = onb($this->boss, 'post', $submit, ['recommendation' => 'confirm', 'comment' => 'Cumple y se integró bien al equipo.',
+        'answers' => [['question_id' => $rating, 'value' => 4], ['question_id' => $text, 'value' => 'Proactiva']]]);
+    $this->assertMatchesOpenApi($sent, 'post', '/probation-reviews/{id}/submit', 200);
+    expect($sent->json('data'))->toMatchArray(['status' => 'submitted', 'score' => '4.000', 'recommendation' => 'confirm', 'submitted_by_name' => $this->boss->display_name]);
+    $this->assertMatchesOpenApi(onb($this->boss, 'post', $submit, ['recommendation' => 'confirm', 'comment' => 'Otra vez', 'answers' => [['question_id' => $rating, 'value' => 4]]]), 'post', '/probation-reviews/{id}/submit', 409);
+    TenancyScope::runAs(ONB_TENANT, function () use ($rid, $task): void {
+        expect(DB::table('onboarding_tasks')->where('id', $task['id'])->value('status'))->toBe('done')
+            ->and(DB::table('notifications')->where('category', 'onboarding.probation_to_decide')->where('recipient_user_id', $this->hr->id)->where('subject_id', $rid)->count())->toBe(1);
+    });
+
+    // La decisión la registra RRHH con su motivo y queda su autor; nada se decide solo.
+    $decide = "/probation-reviews/{$rid}/decide";
+    $this->assertMatchesOpenApi(onb($rosa, 'post', $decide, ['decision' => 'confirm', 'reason' => 'Yo decido']), 'post', '/probation-reviews/{id}/decide', 403);
+    $this->assertMatchesOpenApi(onb($this->hr, 'post', $decide, ['decision' => 'confirm']), 'post', '/probation-reviews/{id}/decide', 422);
+    $decided = onb($this->hr, 'post', $decide, ['decision' => 'confirm', 'reason' => 'Se confirma según la recomendación del jefe.']);
+    $this->assertMatchesOpenApi($decided, 'post', '/probation-reviews/{id}/decide', 200);
+    expect($decided->json('data'))->toMatchArray(['status' => 'decided', 'decision' => 'confirm', 'decided_by_name' => $this->hr->display_name, 'allowed_actions' => []]);
+    $this->assertMatchesOpenApi(onb($this->hr, 'post', $decide, ['decision' => 'terminate', 'reason' => 'Cambio de opinión']), 'post', '/probation-reviews/{id}/decide', 409);
+    $this->assertMatchesOpenApi(onb($this->hr, 'post', "/probation-reviews/{$rid}/cancel", ['reason' => 'Tarde']), 'post', '/probation-reviews/{id}/cancel', 409);
+    TenancyScope::runAs(ONB_TENANT, function () use ($rid, $employment): void {
+        expect(DB::table('audit_events')->where('action', 'onboarding.probation.decided')->where('entity_id', $rid)->count())->toBe(1)
+            ->and(DB::table('outbox_events')->where('event_type', DomainEventTypes::PROBATION_DECIDED)->where('aggregate_id', $rid)->count())->toBe(1)
+            ->and(DB::table('employments')->where('id', $employment)->value('status'))->toBe('active');
+    });
+
+    // Aislamiento y módulo apagado.
+    $this->assertMatchesOpenApi(onb($this->outsider, 'get', "/probation-reviews/{$rid}"), 'get', '/probation-reviews/{id}', 404);
+    TenancyScope::runAs(ONB_TENANT, fn () => DB::table('tenant_modules')->where('module_code', 'onboarding')->update(['status' => 'inactive']));
+    $off = onb($this->boss, 'get', '/probation-reviews');
+    $this->assertMatchesOpenApi($off, 'get', '/probation-reviews', 403);
+    expect($off->json('error.code'))->toBe('module_not_enabled');
+});

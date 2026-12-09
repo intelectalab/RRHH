@@ -1899,6 +1899,22 @@
       }
     },
     {
+      "codigo": "onboarding.evaluacion_prueba_anticipacion_dias",
+      "modulo": "onboarding",
+      "nombre": "Aviso de la evaluación del periodo de prueba (días antes)",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "ONB-6 · RN-ONB-10: días antes del fin del periodo de prueba en que se crea la evaluación para el jefe y se le avisa. Valor de la organización.",
+      "opciones": {
+        "min": 1,
+        "max": 90
+      }
+    },
+    {
       "codigo": "offboarding.acceso_ex_colaborador_dias",
       "modulo": "onboarding",
       "nombre": "Acceso del ex colaborador (días)",
