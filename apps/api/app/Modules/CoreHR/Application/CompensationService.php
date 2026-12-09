@@ -276,6 +276,39 @@ final class CompensationService
         });
     }
 
+    /**
+     * COM-6 · RN-COM-01 · Registra un aumento ya aprobado en una campaña de revisión salarial: crea el movimiento
+     * (salary_change con motivo review_cycle) y lo aplica en el acto, porque la aprobación humana ocurrió en las etapas
+     * de la campaña. Cierra la compensación vigente el día anterior e inserta otra enlazada a la propuesta.
+     */
+    public function applyReviewIncrease(Employment $employment, string $amount, string $currency, string $date, string $proposalId, string $userId): string
+    {
+        $relation = ['tenant_id' => TenancyScope::requireTenant(), 'employment_id' => $employment->id];
+        $current = $this->validity->rowAt('employment_compensations', $relation, $date);
+        $payload = [
+            'base_salary' => self::money($amount, $currency),
+            'pay_frequency' => (string) ($current->pay_frequency ?? 'monthly'),
+            'salary_basis' => (string) ($current->salary_basis ?? 'monthly'),
+            'is_integral_salary' => (bool) ($current->is_integral_salary ?? false),
+            'components' => null,
+            'previous_salary' => $current === null ? null : self::money((string) $current->base_salary, (string) $current->currency),
+            'salary_band_id' => $current->salary_band_id ?? null,
+            'compensation_review_proposal_id' => $proposalId,
+        ];
+        $change = CompensationChange::query()->create([
+            'employment_id' => $employment->id,
+            'kind' => CompensationChange::KIND,
+            'effective_on' => $date,
+            'reason' => 'review_cycle',
+            'status' => 'pending_approval',
+            'requested_by_user_id' => $userId,
+            'payload' => $payload,
+        ]);
+        $this->apply($change);
+
+        return (string) ($change->refresh()->payload['compensation_id'] ?? '');
+    }
+
     // ------------------------------------------------------------------ Resultado del flujo (WFL-4)
 
     public function approvedByFlow(string $id): void
@@ -331,6 +364,7 @@ final class CompensationService
             'change_reason' => $change->reason,
             'salary_band_id' => $p['salary_band_id'] ?? null,
             'personnel_action_id' => $change->id,
+            'compensation_review_proposal_id' => $p['compensation_review_proposal_id'] ?? null,
         ], $date);
 
         if (is_array($p['components'] ?? null)) {
@@ -508,7 +542,9 @@ final class CompensationService
         if ($bandId === null) {
             return null;
         }
-        $band = DB::table('salary_bands')->where('id', $bandId)->whereNull('deleted_at');
+        // COM-2 · Una banda tiene versiones (misma band_key): rige la vigente a la fecha.
+        $key = DB::table('salary_bands')->where('id', $bandId)->value('band_key');
+        $band = DB::table('salary_bands')->where('band_key', $key ?? $bandId)->whereNull('deleted_at');
         EffectiveDated::applyAsOf($band, $date);
 
         /** @var \stdClass|null */

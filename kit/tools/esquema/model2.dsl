@@ -987,11 +987,15 @@
 @salary_bands soft lock sens | Banda salarial por nivel, categoría o puesto, con vigencia.
   name ; job_level_id ?-> job_levels ; job_category_id ?-> job_categories ; job_profile_id ?-> job_profiles
   legal_entity_id ?-> legal_entities ; site_id ?-> sites ; min_amount money! #S ; mid_amount money #S
-  max_amount money! #S ; currency cur ; vigcols ; check max_amount >= min_amount
+  max_amount money! #S ; currency cur ; check max_amount >= min_amount
+  band_key uuid! ; job_family_id ?-> job_families ; country_code ; change_reason ; created_by_user_id ?-> users
+  check mid_amount IS NULL OR (mid_amount >= min_amount AND mid_amount <= max_amount) ; vig band_key
 @compensation_review_cycles main soft lock | Campaña de revisión salarial con presupuesto y etapas de aprobación.
   name ; fiscal_year smallint! ; legal_entity_id ?-> legal_entities ; effective_on date! ; budget_amount money #S
   budget_pct numeric(6,3) ; currency cur
   status enum(draft,open,hr_review,finance_review,executive_review,approved,applied,cancelled)=draft ; guidelines j
+  population_filters j ; proposals_due_on date ; launched_at ; proposals_closed_at ; applied_at ; cancelled_at
+  cancellation_reason ; stage_history j ; created_by_user_id ?-> users
 @compensation_review_budgets | Presupuesto de la campaña por unidad.
   compensation_review_cycle_id -> compensation_review_cycles ; org_unit_id -> org_units ; manager_user_id ?-> users
   budget_amount money #S ; used_amount money=0 ; currency cur ; uniq compensation_review_cycle_id, org_unit_id
@@ -1002,19 +1006,32 @@
   status enum(draft,submitted,hr_approved,finance_approved,approved,rejected,applied)=draft
   workflow_instance_id ?-> workflow_instances ; applied_compensation_id ?-> employment_compensations
   uniq compensation_review_cycle_id, employment_id
+  org_unit_id ?-> org_units ; manager_user_id ?-> users ; salary_band_id ?-> salary_bands ; band_position text
+  compa_ratio numeric(7,3) #S ; performance_score numeric(6,3) #S ; guideline_pct numeric(7,3) ; exceeds_budget bool=f
+  out_of_band bool=f ; submitted_at ; decided_at ; decided_by_user_id ?-> users ; decision_reason ; applied_at
+@compensation_review_proposal_events imm | Comentarios y decisiones de cada etapa sobre una propuesta de incremento (solo inserción).
+  compensation_review_proposal_id -> compensation_review_proposals ; stage text! ; action text! ; comment
+  user_id ?-> users
 @salary_policies soft lock | Política salarial de la empresa (E-05).
   legal_entity_id -> legal_entities ; title ; document_id ?-> documents ; valid_from date! ; valid_to date ; criteria
+  status enum(draft,published,archived)=draft ; version integer=1 ; published_at ; published_by_user_id ?-> users
 @salary_policy_communications | Evidencia de comunicación de la política salarial al ingreso, cambio de puesto o de remuneración.
   salary_policy_id -> salary_policies ; employment_id -> employments
   trigger_kind enum(hire,position_change,salary_change,policy_update)! ; communicated_at ts!
   channel enum(portal,email,signature,printed)! ; evidence_document_id ?-> documents ; acknowledged_at
+  source_event_id uuid ; acknowledged_by_name ; acknowledgement_hash ; acknowledged_ip ; acknowledged_user_agent
+  uniq source_event_id
 @pay_equity_reports lock | Reporte de brecha salarial por categoría y sexo a una fecha.
   legal_entity_id -> legal_entities ; reference_date date! ; status enum(draft,final)=draft
   generated_by_user_id ?-> users ; document_id ?-> documents ; min_group_size smallint
+  threshold_pct numeric(6,3) ; currency cur? ; aggregated_line j #S ; excluded j ; finalized_at
+  finalized_by_user_id ?-> users ; notes
 @pay_equity_report_lines sens | Líneas del reporte de brecha con criterios objetivos de justificación.
   pay_equity_report_id -> pay_equity_reports ; job_category_id -> job_categories ; headcount_female integer
   headcount_male integer ; avg_salary_female money #S ; avg_salary_male money #S ; median_female money #S
   median_male money #S ; gap_pct numeric(7,3) ; currency cur ; justification ; objective_criteria j
+  is_suppressed bool=f ; requires_justification bool=f ; correction_plan ; correction_due_on date
+  justified_by_user_id ?-> users ; justified_at
 
 #E BNF | Beneficios
 @benefits main soft lock | Catálogo de beneficios de la empresa.

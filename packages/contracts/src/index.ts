@@ -2603,6 +2603,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/band-outliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-3 · Colaboradores por debajo del mínimo o por encima del máximo de su banda, filtrables por unidad (org_unit_id) y fecha */
+        get: operations["getBandOutliers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bank-file-templates": {
         parameters: {
             query?: never;
@@ -3494,10 +3511,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «apply» sobre CompensationCycle
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
+        /** COM-6 · RN-COM-01 · Aplicar los aumentos aprobados: cada uno crea un registro de compensación con vigencia (cierra el vigente e inserta otro), con la campaña como motivo */
         post: operations["postCompensationCyclesIdApply"];
         delete?: never;
         options?: never;
@@ -3514,10 +3528,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «approve» sobre CompensationCycle
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
+        /** COM-4 · ME-29 · Aprobar la etapa en curso (finanzas o dirección); dirección confirma las propuestas fuera de banda */
         post: operations["postCompensationCyclesIdApprove"];
         delete?: never;
         options?: never;
@@ -3525,27 +3536,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/compensation-cycles/{id}/close": {
+    "/compensation-cycles/{id}/budget-status": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** COM-5 · Consumo del presupuesto por unidad y total: asignado, propuesto, disponible y propuestas que lo exceden */
+        get: operations["getCompensationCyclesIdBudgetStatus"];
         put?: never;
-        /**
-         * Acción «close» sobre CompensationCycle
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postCompensationCyclesIdClose"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/compensation-cycles/{id}/open": {
+    "/compensation-cycles/{id}/budgets": {
         parameters: {
             query?: never;
             header?: never;
@@ -3553,19 +3561,16 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        /**
-         * Acción «open» sobre CompensationCycle
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postCompensationCyclesIdOpen"];
+        /** COM-5 · Presupuesto de la campaña por unidad (org_unit_id, budget, manager_user_id) antes de lanzar */
+        put: operations["putCompensationCyclesIdBudgets"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/compensation-cycles/{id}/submit": {
+    "/compensation-cycles/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -3574,11 +3579,93 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «submit» sobre CompensationCycle
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postCompensationCyclesIdSubmit"];
+        /** COM-4 · ME-29 · Cancelar la campaña con motivo; sin efectos en sueldos */
+        post: operations["postCompensationCyclesIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compensation-cycles/{id}/close-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** COM-4 · ME-29 · Cerrar propuestas y pasar a revisión de RRHH */
+        post: operations["postCompensationCyclesIdCloseProposals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compensation-cycles/{id}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** COM-4 · ME-29 · Lanzar: congela la población y abre las propuestas de los jefes */
+        post: operations["postCompensationCyclesIdLaunch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compensation-cycles/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** COM-4 · ME-29 · Devolver a propuestas con observaciones (reason) */
+        post: operations["postCompensationCyclesIdReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compensation-cycles/{id}/send-to-finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** COM-4 · ME-29 · RRHH envía a aprobación de finanzas (todas las propuestas decididas; excepciones justificadas) */
+        post: operations["postCompensationCyclesIdSendToFinance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compensation-cycles/{id}/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-4 · Equipo del jefe en la campaña: sueldo actual, banda, desempeño, lineamiento de referencia, propuesta y presupuesto restante */
+        get: operations["getCompensationCyclesIdTeam"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3595,8 +3682,7 @@ export interface paths {
         /** Listar CompensationProposal */
         get: operations["getCompensationProposals"];
         put?: never;
-        /** Crear CompensationProposal */
-        post: operations["postCompensationProposals"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3635,6 +3721,40 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postCompensationProposalsIdApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compensation-proposals/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** COM-4 · Comentar una propuesta en la etapa en curso (solo inserción) */
+        post: operations["postCompensationProposalsIdComments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compensation-proposals/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-4 · Comentarios y decisiones de cada etapa sobre la propuesta */
+        get: operations["getCompensationProposalsIdEvents"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6592,6 +6712,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employments/{employment_id}/band-position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-3 · RN-COM-12 · Banda vigente del puesto y posición del sueldo (por debajo, dentro, por encima), compa-ratio y penetración, convertidos a la moneda de la banda con el tipo de cambio de la fecha; los montos solo con permiso de sueldos */
+        get: operations["getEmploymentsEmploymentIdBandPosition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employments/{employment_id}/bank-accounts": {
         parameters: {
             query?: never;
@@ -7284,6 +7421,23 @@ export interface paths {
         };
         /** Línea de tiempo de la relación laboral */
         get: operations["getEmploymentsEmploymentIdTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employments/{employment_id}/total-compensation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-1 · Compensación total a una fecha (as_of): sueldo base y conceptos fijos vigentes, pagado en los últimos 12 meses según los conceptos de planilla cerrados, e historia con el cambio de cada registro; lee la fuente única (C-11), no guarda copia */
+        get: operations["getEmploymentsEmploymentIdTotalCompensation"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11526,6 +11680,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/salary-policy-communications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-7 · Mis comunicaciones de la política salarial pendientes y acusadas */
+        get: operations["getMeSalaryPolicyCommunications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/salary-policy-communications/{id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** COM-7 · RN-COM-08 · Acusar recibo de la política salarial con firma electrónica simple (full_name); queda la evidencia */
+        post: operations["postMeSalaryPolicyCommunicationsIdAcknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/schedule": {
         parameters: {
             query?: never;
@@ -11757,6 +11945,23 @@ export interface paths {
         };
         /** BHO-3 · BHO-4 · Mi bolsa de horas: saldo, disponible, lo que vence pronto, lotes con saldo y últimos movimientos (movements) */
         get: operations["getMeTimeBank"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/total-compensation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-1 · Mi compensación total con historia, solo si la organización lo permite (compensaciones.colaborador_ve_compensacion_total) */
+        get: operations["getMeTotalCompensation"];
         put?: never;
         post?: never;
         delete?: never;
@@ -13593,6 +13798,92 @@ export interface paths {
         patch: operations["patchPayEquityCategoriesId"];
         trace?: never;
     };
+    "/pay-equity-report-lines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** COM-8 · RN-COM-09 · Registrar la justificación con criterios objetivos o el plan de corrección de una línea */
+        patch: operations["patchPayEquityReportLinesId"];
+        trace?: never;
+    };
+    "/pay-equity-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-8 · Reportes de brecha salarial guardados por fecha de corte */
+        get: operations["getPayEquityReports"];
+        put?: never;
+        /** COM-8 · Generar y guardar el reporte de brecha de una razón social a una fecha de corte (legal_entity_id, reference_date) */
+        post: operations["postPayEquityReports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pay-equity-reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-8 · Reporte de brecha con sus líneas por categoría, grupos agregados y comparación con el corte anterior */
+        get: operations["getPayEquityReportsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pay-equity-reports/{id}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** COM-8 · Cerrar el reporte: exige justificación o plan en las líneas que superan el umbral */
+        post: operations["postPayEquityReportsIdFinalize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pay-equity/category-chart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-7 · RN-COM-07 · Cuadro de categorías y funciones: categorías con sus puestos, funciones, responsabilidad y requisitos, e incumplimientos (puestos sin categoría) */
+        get: operations["getPayEquityCategoryChart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pay-equity/report": {
         parameters: {
             query?: never;
@@ -13600,7 +13891,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Brecha salarial por categoría y sexo */
+        /** COM-8 · Brecha salarial por categoría y sexo calculada al día (legal_entity_id, as_of), sin guardar; grupos pequeños agregados (RN-COM-10) */
         get: operations["getPayEquityReport"];
         put?: never;
         post?: never;
@@ -21039,6 +21330,109 @@ export interface paths {
         patch: operations["patchSalaryBandsId"];
         trace?: never;
     };
+    "/salary-bands/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** COM-2 · Cerrar la vigencia de una banda desde una fecha (last_day, reason); la historia se conserva */
+        post: operations["postSalaryBandsIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/salary-bands/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-2 · Versiones de una banda (misma band_key) con su vigencia y motivo */
+        get: operations["getSalaryBandsIdHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/salary-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-7 · Políticas salariales por razón social con su versión y estado */
+        get: operations["getSalaryPolicies"];
+        put?: never;
+        /** COM-7 · Registrar una política salarial en borrador (legal_entity_id, title, criteria, valid_from, document_id) */
+        post: operations["postSalaryPolicies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/salary-policies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** COM-7 · Editar una política salarial en borrador */
+        patch: operations["patchSalaryPoliciesId"];
+        trace?: never;
+    };
+    "/salary-policies/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** COM-7 · RN-COM-08 · Publicar la política: reemplaza la vigente y se comunica a todos los colaboradores activos para su acuse */
+        post: operations["postSalaryPoliciesIdPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/salary-policy-communications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** COM-7 · Evidencia de comunicación de la política salarial (ingreso, cambio de puesto o de remuneración, actualización) con su acuse */
+        get: operations["getSalaryPolicyCommunications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/saved-views": {
         parameters: {
             query?: never;
@@ -27186,14 +27580,23 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             name: string;
-            budget?: components["schemas"]["Money"];
+            fiscal_year: number;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
             /** Format: date */
             effective_on: string;
-            scope: {
+            /** Format: date */
+            proposals_due_on?: string | null;
+            budget?: components["schemas"]["Money"];
+            budget_pct?: string | null;
+            guidelines?: {
                 [key: string]: unknown;
-            };
+            } | null;
+            population_filters?: {
+                [key: string]: unknown;
+            } | null;
             /** @enum {string} */
-            status: "draft" | "open" | "in_review" | "approved" | "applied" | "closed";
+            status: "draft" | "open" | "hr_review" | "finance_review" | "executive_review" | "approved" | "applied" | "cancelled";
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -27201,14 +27604,23 @@ export interface components {
         };
         CompensationCycleInput: {
             name?: string;
-            budget?: components["schemas"]["Money"];
+            fiscal_year?: number;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
             /** Format: date */
             effective_on?: string;
-            scope?: {
+            /** Format: date */
+            proposals_due_on?: string | null;
+            budget?: components["schemas"]["Money"];
+            budget_pct?: string | null;
+            guidelines?: {
                 [key: string]: unknown;
-            };
+            } | null;
+            population_filters?: {
+                [key: string]: unknown;
+            } | null;
         };
-        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): current, proposed */
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): current, proposed, compa_ratio, performance_score */
         CompensationProposal: {
             /** @description Identificador opaco */
             id: string;
@@ -27218,9 +27630,18 @@ export interface components {
             employment_id: string;
             current?: components["schemas"]["Money"];
             proposed?: components["schemas"]["Money"];
-            reason: string;
+            increase_pct?: string | null;
             /** @enum {string} */
-            status: "draft" | "submitted" | "approved" | "rejected" | "applied";
+            reason: "merit" | "promotion" | "market" | "equity" | "other";
+            justification?: string | null;
+            /** @enum {string} */
+            status: "draft" | "submitted" | "hr_approved" | "finance_approved" | "approved" | "rejected" | "applied";
+            band_position?: string | null;
+            compa_ratio?: string | null;
+            performance_score?: string | null;
+            guideline_pct?: string | null;
+            exceeds_budget: boolean;
+            out_of_band: boolean;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -27233,7 +27654,15 @@ export interface components {
             employment_id?: string;
             current?: components["schemas"]["Money"];
             proposed?: components["schemas"]["Money"];
-            reason?: string;
+            increase_pct?: string | null;
+            /** @enum {string} */
+            reason?: "merit" | "promotion" | "market" | "equity" | "other";
+            justification?: string | null;
+            compa_ratio?: string | null;
+            performance_score?: string | null;
+            guideline_pct?: string | null;
+            exceeds_budget?: boolean;
+            out_of_band?: boolean;
         };
         Competency: {
             /** @description Identificador opaco */
@@ -31943,32 +32372,58 @@ export interface components {
         SalaryBand: {
             /** @description Identificador opaco */
             id: string;
+            name: string;
+            /** @description Identificador opaco */
+            band_key?: string | null;
+            /** @description Identificador opaco */
+            job_level_id?: string | null;
+            /** @description Identificador opaco */
+            job_family_id?: string | null;
+            /** @description Identificador opaco */
+            job_category_id?: string | null;
             /** @description Identificador opaco */
             job_profile_id?: string | null;
-            category?: string | null;
-            currency: string;
-            min?: number;
-            mid?: number;
-            max?: number;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            country_code?: string | null;
+            min?: components["schemas"]["Money"];
+            mid?: components["schemas"]["Money"];
+            max?: components["schemas"]["Money"];
             /** Format: date */
             valid_from: string;
             /** Format: date */
             valid_to?: string | null;
+            change_reason?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         SalaryBandInput: {
+            name?: string;
+            /** @description Identificador opaco */
+            band_key?: string | null;
+            /** @description Identificador opaco */
+            job_level_id?: string | null;
+            /** @description Identificador opaco */
+            job_family_id?: string | null;
+            /** @description Identificador opaco */
+            job_category_id?: string | null;
             /** @description Identificador opaco */
             job_profile_id?: string | null;
-            category?: string | null;
-            currency?: string;
-            min?: number;
-            mid?: number;
-            max?: number;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            country_code?: string | null;
+            min?: components["schemas"]["Money"];
+            mid?: components["schemas"]["Money"];
+            max?: components["schemas"]["Money"];
             /** Format: date */
             valid_from?: string;
+            change_reason?: string | null;
         };
         SavedView: {
             /** @description Identificador opaco */
@@ -40242,6 +40697,29 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getBandOutliers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getBankFileTemplates: {
         parameters: {
             query?: never;
@@ -42483,7 +42961,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -42493,16 +42971,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CompensationCycle"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postCompensationCyclesIdApprove: {
@@ -42519,7 +42997,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -42529,19 +43007,77 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CompensationCycle"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    postCompensationCyclesIdClose: {
+    getCompensationCyclesIdBudgetStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putCompensationCyclesIdBudgets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postCompensationCyclesIdCancel: {
         parameters: {
             query?: never;
             header?: {
@@ -42555,7 +43091,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -42565,19 +43101,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CompensationCycle"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    postCompensationCyclesIdOpen: {
+    postCompensationCyclesIdCloseProposals: {
         parameters: {
             query?: never;
             header?: {
@@ -42591,7 +43127,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -42601,19 +43137,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CompensationCycle"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    postCompensationCyclesIdSubmit: {
+    postCompensationCyclesIdLaunch: {
         parameters: {
             query?: never;
             header?: {
@@ -42627,7 +43163,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -42637,16 +43173,113 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CompensationCycle"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postCompensationCyclesIdReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postCompensationCyclesIdSendToFinance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getCompensationCyclesIdTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getCompensationProposals: {
@@ -42688,41 +43321,6 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            429: components["responses"]["TooManyRequests"];
-        };
-    };
-    postCompensationProposals: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CompensationProposalInput"];
-            };
-        };
-        responses: {
-            /** @description Creado */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CompensationProposal"];
-                    };
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -42829,6 +43427,66 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postCompensationProposalsIdComments: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getCompensationProposalsIdEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     postCompensationProposalsIdReject: {
@@ -50231,6 +50889,32 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getEmploymentsEmploymentIdBandPosition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getEmploymentsEmploymentIdBankAccounts: {
         parameters: {
             query?: never;
@@ -52001,6 +52685,31 @@ export interface operations {
         };
     };
     getEmploymentsEmploymentIdTimeline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getEmploymentsEmploymentIdTotalCompensation: {
         parameters: {
             query?: never;
             header?: never;
@@ -61766,6 +62475,64 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getMeSalaryPolicyCommunications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postMeSalaryPolicyCommunicationsIdAcknowledge: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getMeSchedule: {
         parameters: {
             query?: {
@@ -62203,6 +62970,29 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getMeTotalCompensation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     getMessageChannelsEmail: {
@@ -66505,6 +67295,176 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    patchPayEquityReportLinesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPayEquityReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postPayEquityReports: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPayEquityReportsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postPayEquityReportsIdFinalize: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPayEquityCategoryChart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getPayEquityReport: {
         parameters: {
             query?: never;
@@ -66525,6 +67485,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     getPayrollAccountingCheck: {
@@ -83605,6 +84566,212 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSalaryBandsIdArchive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSalaryBandsIdHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getSalaryPolicies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postSalaryPolicies: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchSalaryPoliciesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSalaryPoliciesIdPublish: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSalaryPolicyCommunications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getSavedViews: {

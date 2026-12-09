@@ -5,6 +5,7 @@ use App\Modules\Ai\AiServiceProvider;
 use App\Modules\Attendance\AttendanceServiceProvider;
 use App\Modules\Audit\AuditServiceProvider;
 use App\Modules\Certificates\CertificatesServiceProvider;
+use App\Modules\Compensation\CompensationServiceProvider;
 use App\Modules\Contracts\ContractsServiceProvider;
 use App\Modules\CoreHR\CoreHRServiceProvider;
 use App\Modules\Documents\DocumentsServiceProvider;
@@ -59,4 +60,5 @@ return [
     RecruitingServiceProvider::class,
     PerformanceServiceProvider::class,
     AttendanceServiceProvider::class,
+    CompensationServiceProvider::class,
 ];

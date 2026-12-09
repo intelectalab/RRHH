@@ -20,25 +20,25 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 559 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 487 |
+| Tablas | 560 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 488 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 490 |
-| Claves foráneas | 1883 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1270 |
-| — simples `tenant_id` → `tenants(id)` | 500 |
+| Políticas RLS | 491 |
+| Claves foráneas | 1896 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1282 |
+| — simples `tenant_id` → `tenants(id)` | 501 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2637 |
-| — creados con `CREATE INDEX` | 1369 |
-| Triggers | 585 |
-| Restricciones de exclusión (vigencias sin solapamiento) | 33 |
-| Restricciones `CHECK` | 706 |
-| Restricciones `UNIQUE` | 676 |
-| Columnas | 7960 |
-| Columnas marcadas `-- SENSIBLE` | 183 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2653 |
+| — creados con `CREATE INDEX` | 1381 |
+| Triggers | 587 |
+| Restricciones de exclusión (vigencias sin solapamiento) | 34 |
+| Restricciones `CHECK` | 708 |
+| Restricciones `UNIQUE` | 678 |
+| Columnas | 8018 |
+| Columnas marcadas `-- SENSIBLE` | 186 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 65 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
-| Tablas inalterables (solo inserción, por trigger) | 30 |
+| Tablas inalterables (solo inserción, por trigger) | 31 |
 | Tablas con borrado lógico (`deleted_at`) | 179 |
 | Tablas con concurrencia optimista (`lock_version`) | 273 |
 | Funciones | 32 |
@@ -101,7 +101,7 @@ Tablas por épica:
 | 4 | FBK | Reuniones 1:1 y feedback | 5 |
 | 5 | LMS | Aprendizaje y plan anual | 15 |
 | 5 | CAR | Desarrollo, carrera, sucesión y 9-box | 7 |
-| 5 | COM | Compensaciones, bandas, revisión salarial e igualdad salarial | 8 |
+| 5 | COM | Compensaciones, bandas, revisión salarial e igualdad salarial | 9 |
 | 5 | BNF | Beneficios | 3 |
 | 6 | ENC | Encuestas, clima y eNPS | 9 |
 | 6 | REC | Reconocimientos | 5 |
@@ -205,7 +205,7 @@ EXCLUDE USING gist (tenant_id WITH =, employment_id WITH =,
 | `concept_statutory_mappings` | `payroll_concept_id`, `filing_kind` | Sí |
 | `concept_account_mappings` | — | No: conviven filas de distinto alcance |
 | `contractor_withholding_suspensions` | `contractor_id` | Sí (filas con status = 'active') |
-| `salary_bands` | — | No: conviven filas de distinto alcance |
+| `salary_bands` | `band_key` | Sí |
 | `salary_policies` | — | No: conviven filas de distinto alcance |
 | `expense_policies` | — | No: conviven filas de distinto alcance |
 | `union_memberships` | `union_id`, `employment_id` | Sí |
@@ -218,7 +218,7 @@ EXCLUDE USING gist (tenant_id WITH =, employment_id WITH =,
 
 ### 2.4 Registros inalterables y auditoría (C-07)
 
-- Tablas de solo inserción, protegidas por trigger (`reject_mutation`, SQLSTATE `AY001`) contra `UPDATE`, `DELETE` y `TRUNCATE`, y además sin esos privilegios para `gestia_app` y `gestia_platform`: `absence_period_closings`, `ai_interactions`, `application_stage_events`, `asset_events`, `attendance_punches`, `audit_events`, `calibration_adjustments`, `complaint_events`, `compliance_ledger_anchors`, `compliance_ledger_entries`, `data_access_logs`, `employment_status_events`, `evidence_exports`, `fifth_category_ledger`, `goal_revisions`, `help_article_versions`, `job_profile_competency_versions`, `job_profile_versions`, `kb_article_versions`, `legal_parameter_confirmations`, `payroll_obligation_alerts`, `payroll_period_time_cutoffs`, `platform_audit_events`, `position_status_events`, `signature_events`, `tenant_status_events`, `time_bank_entries`, `vacation_ledger_entries`, `wage_table_verifications`, `workflow_decisions`.
+- Tablas de solo inserción, protegidas por trigger (`reject_mutation`, SQLSTATE `AY001`) contra `UPDATE`, `DELETE` y `TRUNCATE`, y además sin esos privilegios para `gestia_app` y `gestia_platform`: `absence_period_closings`, `ai_interactions`, `application_stage_events`, `asset_events`, `attendance_punches`, `audit_events`, `calibration_adjustments`, `compensation_review_proposal_events`, `complaint_events`, `compliance_ledger_anchors`, `compliance_ledger_entries`, `data_access_logs`, `employment_status_events`, `evidence_exports`, `fifth_category_ledger`, `goal_revisions`, `help_article_versions`, `job_profile_competency_versions`, `job_profile_versions`, `kb_article_versions`, `legal_parameter_confirmations`, `payroll_obligation_alerts`, `payroll_period_time_cutoffs`, `platform_audit_events`, `position_status_events`, `signature_events`, `tenant_status_events`, `time_bank_entries`, `vacation_ledger_entries`, `wage_table_verifications`, `workflow_decisions`.
 - Los saldos (vacaciones, bolsa de horas) son libros de movimientos: el saldo es la suma y un error se corrige con un contraasiento.
 - Una marcación (`attendance_punches`) no se edita: la corrección es otra fila con `entry_type = 'correction'`, `corrects_punch_id` y `correction_reason`.
 - Boletas y corridas de planilla se pueden modificar mientras son borrador; cerradas (`closed_at`), cualquier cambio falla con `AY002`.
@@ -3202,13 +3202,14 @@ erDiagram
 
 ## 11. Fase 5 · Desarrollo y compensación
 
-Diagrama del dominio (solo tablas principales; `employments`, `legal_entities`, `payroll_concepts` de otro dominio, como referencia):
+Diagrama del dominio (solo tablas principales; `employments`, `legal_entities`, `payroll_concepts`, `users` de otro dominio, como referencia):
 
 ```mermaid
 erDiagram
   courses ||--o{ enrollments : "course_id"
   employments ||--o{ enrollments : "employment_id"
   legal_entities |o--o{ compensation_review_cycles : "legal_entity_id"
+  users |o--o{ compensation_review_cycles : "created_by_user_id"
   payroll_concepts |o--o{ benefits : "payroll_concept_id"
 ```
 
@@ -3377,15 +3378,15 @@ erDiagram
 #### `salary_bands`
 
 - **Propósito:** Banda salarial por nivel, categoría o puesto, con vigencia.
-- **Columnas clave:** `name`, `min_amount` (S), `mid_amount` (S), `max_amount` (S), `currency`, `valid_from`, `valid_to`.
-- **Relaciones:** `job_level_id` → `job_levels` (opcional); `job_category_id` → `job_categories` (opcional); `job_profile_id` → `job_profiles` (opcional); `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **vigencia** (`valid_from`/`valid_to`); se admiten filas simultáneas con distinto alcance; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; `CHECK (max_amount >= min_amount)`.
+- **Columnas clave:** `name`, `min_amount` (S), `mid_amount` (S), `max_amount` (S), `currency`, `band_key`, `country_code`, `change_reason`, `valid_from`, `valid_to`.
+- **Relaciones:** `job_level_id` → `job_levels` (opcional); `job_category_id` → `job_categories` (opcional); `job_profile_id` → `job_profiles` (opcional); `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `job_family_id` → `job_families` (opcional); `created_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **vigencia** sin solapamiento por `band_key`; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; `CHECK (max_amount >= min_amount)`; `CHECK (mid_amount IS NULL OR (mid_amount >= min_amount AND mid_amount <= max_amount))`.
 
 #### `compensation_review_cycles`
 
 - **Propósito:** Campaña de revisión salarial con presupuesto y etapas de aprobación.
-- **Columnas clave:** `name`, `fiscal_year`, `effective_on`, `budget_amount` (S), `budget_pct`, `currency`, `status`, `guidelines`.
-- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional).
+- **Columnas clave:** `name`, `fiscal_year`, `effective_on`, `budget_amount` (S), `budget_pct`, `currency`, `status`, `guidelines`, `population_filters`, `proposals_due_on`, `launched_at`, `proposals_closed_at`, `applied_at`, `cancelled_at`, `cancellation_reason`, `stage_history`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `created_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); contiene columnas sensibles (S).
 
 #### `compensation_review_budgets`
@@ -3398,36 +3399,43 @@ erDiagram
 #### `compensation_review_proposals`
 
 - **Propósito:** Propuesta de incremento por colaborador; al aplicarse crea un registro de compensación con vigencia.
-- **Columnas clave:** `current_salary` (S), `proposed_salary` (S), `increase_pct`, `currency`, `reason`, `justification`, `band_position_pct`, `status`.
-- **Relaciones:** `compensation_review_cycle_id` → `compensation_review_cycles`; `employment_id` → `employments`; `proposed_by_user_id` → `users`; `workflow_instance_id` → `workflow_instances` (opcional); `applied_compensation_id` → `employment_compensations` (opcional).
+- **Columnas clave:** `current_salary` (S), `proposed_salary` (S), `increase_pct`, `currency`, `reason`, `justification`, `band_position_pct`, `status`, `band_position`, `compa_ratio` (S), `performance_score` (S), `guideline_pct`, `exceeds_budget`, `out_of_band`, `submitted_at`, `decided_at`, `decision_reason`, `applied_at`.
+- **Relaciones:** `compensation_review_cycle_id` → `compensation_review_cycles`; `employment_id` → `employments`; `proposed_by_user_id` → `users`; `workflow_instance_id` → `workflow_instances` (opcional); `applied_compensation_id` → `employment_compensations` (opcional); `org_unit_id` → `org_units` (opcional); `manager_user_id` → `users` (opcional); `salary_band_id` → `salary_bands` (opcional); `decided_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; único: `compensation_review_cycle_id`, `employment_id`.
+
+#### `compensation_review_proposal_events`
+
+- **Propósito:** Comentarios y decisiones de cada etapa sobre una propuesta de incremento (solo inserción).
+- **Columnas clave:** `stage`, `action`, `comment`.
+- **Relaciones:** `compensation_review_proposal_id` → `compensation_review_proposals`; `user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **inalterable**: solo inserción; UPDATE, DELETE y TRUNCATE fallan (AY001).
 
 #### `salary_policies`
 
 - **Propósito:** Política salarial de la empresa (E-05).
-- **Columnas clave:** `title`, `valid_from`, `valid_to`, `criteria`.
-- **Relaciones:** `legal_entity_id` → `legal_entities`; `document_id` → `documents` (opcional).
+- **Columnas clave:** `title`, `valid_from`, `valid_to`, `criteria`, `status`, `version`, `published_at`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `document_id` → `documents` (opcional); `published_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `salary_policy_communications`
 
 - **Propósito:** Evidencia de comunicación de la política salarial al ingreso, cambio de puesto o de remuneración.
-- **Columnas clave:** `trigger_kind`, `communicated_at`, `channel`, `acknowledged_at`.
+- **Columnas clave:** `trigger_kind`, `communicated_at`, `channel`, `acknowledged_at`, `source_event_id`, `acknowledged_by_name`, `acknowledgement_hash`, `acknowledged_ip`, `acknowledged_user_agent`.
 - **Relaciones:** `salary_policy_id` → `salary_policies`; `employment_id` → `employments`; `evidence_document_id` → `documents` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `source_event_id`.
 
 #### `pay_equity_reports`
 
 - **Propósito:** Reporte de brecha salarial por categoría y sexo a una fecha.
-- **Columnas clave:** `reference_date`, `status`, `min_group_size`.
-- **Relaciones:** `legal_entity_id` → `legal_entities`; `generated_by_user_id` → `users` (opcional); `document_id` → `documents` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
+- **Columnas clave:** `reference_date`, `status`, `min_group_size`, `threshold_pct`, `currency`, `aggregated_line` (S), `excluded`, `finalized_at`, `notes`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `generated_by_user_id` → `users` (opcional); `document_id` → `documents` (opcional); `finalized_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); contiene columnas sensibles (S).
 
 #### `pay_equity_report_lines`
 
 - **Propósito:** Líneas del reporte de brecha con criterios objetivos de justificación.
-- **Columnas clave:** `headcount_female`, `headcount_male`, `avg_salary_female` (S), `avg_salary_male` (S), `median_female` (S), `median_male` (S), `gap_pct`, `currency`, `justification`, `objective_criteria`.
-- **Relaciones:** `pay_equity_report_id` → `pay_equity_reports`; `job_category_id` → `job_categories`.
+- **Columnas clave:** `headcount_female`, `headcount_male`, `avg_salary_female` (S), `avg_salary_male` (S), `median_female` (S), `median_male` (S), `gap_pct`, `currency`, `justification`, `objective_criteria`, `is_suppressed`, `requires_justification`, `correction_plan`, `correction_due_on`, `justified_at`.
+- **Relaciones:** `pay_equity_report_id` → `pay_equity_reports`; `job_category_id` → `job_categories`; `justified_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **sensible**: permiso por campo y acceso registrado.
 
 

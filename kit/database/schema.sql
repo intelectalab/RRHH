@@ -11668,6 +11668,11 @@ CREATE TABLE salary_bands (
   mid_amount numeric(14,2),  -- SENSIBLE
   max_amount numeric(14,2) NOT NULL,  -- SENSIBLE
   currency char(3) NOT NULL,
+  band_key uuid NOT NULL,
+  job_family_id uuid,
+  country_code text,
+  change_reason text,
+  created_by_user_id uuid,
   valid_from date NOT NULL,
   valid_to date,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -11677,11 +11682,15 @@ CREATE TABLE salary_bands (
   CONSTRAINT uq_salary_bands_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT ck_salary_bands_vigencia CHECK (valid_to IS NULL OR valid_to >= valid_from),
   CONSTRAINT ck_salary_bands_1 CHECK (max_amount >= min_amount),
+  CONSTRAINT ck_salary_bands_2 CHECK (mid_amount IS NULL OR (mid_amount >= min_amount AND mid_amount <= max_amount)),
+  CONSTRAINT ex_salary_bands_vigencia EXCLUDE USING gist (tenant_id WITH =, band_key WITH =, daterange(valid_from, valid_to, '[]') WITH &&) WHERE (deleted_at IS NULL) DEFERRABLE INITIALLY IMMEDIATE,
   CONSTRAINT fk_salary_bands_job_level_id FOREIGN KEY (tenant_id, job_level_id) REFERENCES job_levels (tenant_id, id),
   CONSTRAINT fk_salary_bands_job_category_id FOREIGN KEY (tenant_id, job_category_id) REFERENCES job_categories (tenant_id, id),
   CONSTRAINT fk_salary_bands_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
   CONSTRAINT fk_salary_bands_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
-  CONSTRAINT fk_salary_bands_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id)
+  CONSTRAINT fk_salary_bands_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
+  CONSTRAINT fk_salary_bands_job_family_id FOREIGN KEY (tenant_id, job_family_id) REFERENCES job_families (tenant_id, id),
+  CONSTRAINT fk_salary_bands_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE salary_bands IS 'Banda salarial por nivel, categoría o puesto, con vigencia. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE INDEX ix_salary_bands_job_level_id ON salary_bands (tenant_id, job_level_id);
@@ -11689,6 +11698,8 @@ CREATE INDEX ix_salary_bands_job_category_id ON salary_bands (tenant_id, job_cat
 CREATE INDEX ix_salary_bands_job_profile_id ON salary_bands (tenant_id, job_profile_id);
 CREATE INDEX ix_salary_bands_legal_entity_id ON salary_bands (tenant_id, legal_entity_id);
 CREATE INDEX ix_salary_bands_site_id ON salary_bands (tenant_id, site_id);
+CREATE INDEX ix_salary_bands_job_family_id ON salary_bands (tenant_id, job_family_id);
+CREATE INDEX ix_salary_bands_created_by_user_id ON salary_bands (tenant_id, created_by_user_id);
 ALTER TABLE salary_bands ENABLE ROW LEVEL SECURITY;
 ALTER TABLE salary_bands FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON salary_bands USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11706,15 +11717,26 @@ CREATE TABLE compensation_review_cycles (
   currency char(3) NOT NULL,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','open','hr_review','finance_review','executive_review','approved','applied','cancelled')),
   guidelines jsonb,
+  population_filters jsonb,
+  proposals_due_on date,
+  launched_at timestamptz,
+  proposals_closed_at timestamptz,
+  applied_at timestamptz,
+  cancelled_at timestamptz,
+  cancellation_reason text,
+  stage_history jsonb,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_compensation_review_cycles_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT fk_compensation_review_cycles_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id)
+  CONSTRAINT fk_compensation_review_cycles_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_compensation_review_cycles_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE compensation_review_cycles IS 'Campaña de revisión salarial con presupuesto y etapas de aprobación.';
 CREATE INDEX ix_compensation_review_cycles_legal_entity_id ON compensation_review_cycles (tenant_id, legal_entity_id);
+CREATE INDEX ix_compensation_review_cycles_created_by_user_id ON compensation_review_cycles (tenant_id, created_by_user_id);
 ALTER TABLE compensation_review_cycles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE compensation_review_cycles FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON compensation_review_cycles USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11761,6 +11783,20 @@ CREATE TABLE compensation_review_proposals (
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','hr_approved','finance_approved','approved','rejected','applied')),
   workflow_instance_id uuid,
   applied_compensation_id uuid,
+  org_unit_id uuid,
+  manager_user_id uuid,
+  salary_band_id uuid,
+  band_position text,
+  compa_ratio numeric(7,3),  -- SENSIBLE
+  performance_score numeric(6,3),  -- SENSIBLE
+  guideline_pct numeric(7,3),
+  exceeds_budget boolean NOT NULL DEFAULT false,
+  out_of_band boolean NOT NULL DEFAULT false,
+  submitted_at timestamptz,
+  decided_at timestamptz,
+  decided_by_user_id uuid,
+  decision_reason text,
+  applied_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -11770,17 +11806,47 @@ CREATE TABLE compensation_review_proposals (
   CONSTRAINT fk_compensation_review_proposals_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_compensation_review_proposals_proposed_by_user_id FOREIGN KEY (tenant_id, proposed_by_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_compensation_review_proposals_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
-  CONSTRAINT fk_compensation_review_proposals_applied_compensation_id FOREIGN KEY (tenant_id, applied_compensation_id) REFERENCES employment_compensations (tenant_id, id)
+  CONSTRAINT fk_compensation_review_proposals_applied_compensation_id FOREIGN KEY (tenant_id, applied_compensation_id) REFERENCES employment_compensations (tenant_id, id),
+  CONSTRAINT fk_compensation_review_proposals_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
+  CONSTRAINT fk_compensation_review_proposals_manager_user_id FOREIGN KEY (tenant_id, manager_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_compensation_review_proposals_salary_band_id FOREIGN KEY (tenant_id, salary_band_id) REFERENCES salary_bands (tenant_id, id),
+  CONSTRAINT fk_compensation_review_proposals_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE compensation_review_proposals IS 'Propuesta de incremento por colaborador; al aplicarse crea un registro de compensación con vigencia. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE INDEX ix_compensation_review_proposals_employment_id ON compensation_review_proposals (tenant_id, employment_id);
 CREATE INDEX ix_compensation_review_proposals_proposed_by_user_id ON compensation_review_proposals (tenant_id, proposed_by_user_id);
 CREATE INDEX ix_compensation_review_proposals_workflow_instance_id ON compensation_review_proposals (tenant_id, workflow_instance_id);
 CREATE INDEX ix_compensation_review_proposals_applied_compensation_id ON compensation_review_proposals (tenant_id, applied_compensation_id);
+CREATE INDEX ix_compensation_review_proposals_org_unit_id ON compensation_review_proposals (tenant_id, org_unit_id);
+CREATE INDEX ix_compensation_review_proposals_manager_user_id ON compensation_review_proposals (tenant_id, manager_user_id);
+CREATE INDEX ix_compensation_review_proposals_salary_band_id ON compensation_review_proposals (tenant_id, salary_band_id);
+CREATE INDEX ix_compensation_review_proposals_decided_by_user_id ON compensation_review_proposals (tenant_id, decided_by_user_id);
 ALTER TABLE compensation_review_proposals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE compensation_review_proposals FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON compensation_review_proposals USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_compensation_review_proposals_touch BEFORE UPDATE ON compensation_review_proposals FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE compensation_review_proposal_events (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  compensation_review_proposal_id uuid NOT NULL,
+  stage text NOT NULL,
+  action text NOT NULL,
+  comment text,
+  user_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_compensation_review_proposal_events_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_compensation_review_proposal_events_compensation_re_e8c1bff1 FOREIGN KEY (tenant_id, compensation_review_proposal_id) REFERENCES compensation_review_proposals (tenant_id, id),
+  CONSTRAINT fk_compensation_review_proposal_events_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE compensation_review_proposal_events IS 'Comentarios y decisiones de cada etapa sobre una propuesta de incremento (solo inserción).';
+CREATE INDEX ix_compensation_review_proposal_events_compensation_re_9aaf0ae6 ON compensation_review_proposal_events (tenant_id, compensation_review_proposal_id);
+CREATE INDEX ix_compensation_review_proposal_events_user_id ON compensation_review_proposal_events (tenant_id, user_id);
+ALTER TABLE compensation_review_proposal_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compensation_review_proposal_events FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON compensation_review_proposal_events USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_compensation_review_proposal_events_inmutable BEFORE UPDATE OR DELETE ON compensation_review_proposal_events FOR EACH ROW EXECUTE FUNCTION reject_mutation();
+CREATE TRIGGER trg_compensation_review_proposal_events_no_truncate BEFORE TRUNCATE ON compensation_review_proposal_events FOR EACH STATEMENT EXECUTE FUNCTION reject_mutation();
 
 CREATE TABLE salary_policies (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -11791,17 +11857,23 @@ CREATE TABLE salary_policies (
   valid_from date NOT NULL,
   valid_to date,
   criteria text,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','archived')),
+  version integer NOT NULL DEFAULT 1,
+  published_at timestamptz,
+  published_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_salary_policies_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_salary_policies_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
-  CONSTRAINT fk_salary_policies_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_salary_policies_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_salary_policies_published_by_user_id FOREIGN KEY (tenant_id, published_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE salary_policies IS 'Política salarial de la empresa (E-05).';
 CREATE INDEX ix_salary_policies_legal_entity_id ON salary_policies (tenant_id, legal_entity_id);
 CREATE INDEX ix_salary_policies_document_id ON salary_policies (tenant_id, document_id);
+CREATE INDEX ix_salary_policies_published_by_user_id ON salary_policies (tenant_id, published_by_user_id);
 ALTER TABLE salary_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE salary_policies FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON salary_policies USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11817,9 +11889,15 @@ CREATE TABLE salary_policy_communications (
   channel text NOT NULL CHECK (channel IN ('portal','email','signature','printed')),
   evidence_document_id uuid,
   acknowledged_at timestamptz,
+  source_event_id uuid,
+  acknowledged_by_name text,
+  acknowledgement_hash text,
+  acknowledged_ip text,
+  acknowledged_user_agent text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_salary_policy_communications_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_salary_policy_communications_source_event_id UNIQUE (tenant_id, source_event_id),
   CONSTRAINT fk_salary_policy_communications_salary_policy_id FOREIGN KEY (tenant_id, salary_policy_id) REFERENCES salary_policies (tenant_id, id),
   CONSTRAINT fk_salary_policy_communications_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_salary_policy_communications_evidence_document_id FOREIGN KEY (tenant_id, evidence_document_id) REFERENCES documents (tenant_id, id)
@@ -11842,18 +11920,27 @@ CREATE TABLE pay_equity_reports (
   generated_by_user_id uuid,
   document_id uuid,
   min_group_size smallint,
+  threshold_pct numeric(6,3),
+  currency char(3),
+  aggregated_line jsonb,  -- SENSIBLE
+  excluded jsonb,
+  finalized_at timestamptz,
+  finalized_by_user_id uuid,
+  notes text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_pay_equity_reports_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_pay_equity_reports_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_pay_equity_reports_generated_by_user_id FOREIGN KEY (tenant_id, generated_by_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_pay_equity_reports_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_pay_equity_reports_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_pay_equity_reports_finalized_by_user_id FOREIGN KEY (tenant_id, finalized_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE pay_equity_reports IS 'Reporte de brecha salarial por categoría y sexo a una fecha.';
 CREATE INDEX ix_pay_equity_reports_legal_entity_id ON pay_equity_reports (tenant_id, legal_entity_id);
 CREATE INDEX ix_pay_equity_reports_generated_by_user_id ON pay_equity_reports (tenant_id, generated_by_user_id);
 CREATE INDEX ix_pay_equity_reports_document_id ON pay_equity_reports (tenant_id, document_id);
+CREATE INDEX ix_pay_equity_reports_finalized_by_user_id ON pay_equity_reports (tenant_id, finalized_by_user_id);
 ALTER TABLE pay_equity_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pay_equity_reports FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON pay_equity_reports USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11874,15 +11961,23 @@ CREATE TABLE pay_equity_report_lines (
   currency char(3) NOT NULL,
   justification text,
   objective_criteria jsonb,
+  is_suppressed boolean NOT NULL DEFAULT false,
+  requires_justification boolean NOT NULL DEFAULT false,
+  correction_plan text,
+  correction_due_on date,
+  justified_by_user_id uuid,
+  justified_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_pay_equity_report_lines_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_pay_equity_report_lines_pay_equity_report_id FOREIGN KEY (tenant_id, pay_equity_report_id) REFERENCES pay_equity_reports (tenant_id, id),
-  CONSTRAINT fk_pay_equity_report_lines_job_category_id FOREIGN KEY (tenant_id, job_category_id) REFERENCES job_categories (tenant_id, id)
+  CONSTRAINT fk_pay_equity_report_lines_job_category_id FOREIGN KEY (tenant_id, job_category_id) REFERENCES job_categories (tenant_id, id),
+  CONSTRAINT fk_pay_equity_report_lines_justified_by_user_id FOREIGN KEY (tenant_id, justified_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE pay_equity_report_lines IS 'Líneas del reporte de brecha con criterios objetivos de justificación. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE INDEX ix_pay_equity_report_lines_pay_equity_report_id ON pay_equity_report_lines (tenant_id, pay_equity_report_id);
 CREATE INDEX ix_pay_equity_report_lines_job_category_id ON pay_equity_report_lines (tenant_id, job_category_id);
+CREATE INDEX ix_pay_equity_report_lines_justified_by_user_id ON pay_equity_report_lines (tenant_id, justified_by_user_id);
 ALTER TABLE pay_equity_report_lines ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pay_equity_report_lines FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON pay_equity_report_lines USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -20599,6 +20694,11 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('desempeno.meses_minimos_jefe', 'performance', 'Meses mínimos como jefe para evaluar solo', 'RN-DES-10 · Si el jefe del evaluado lo es desde hace menos meses que este mínimo, se propone al jefe anterior como evaluador adicional.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'Días de anticipación del recordatorio.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
   ('compensaciones.tamano_minimo_grupo', 'compensation', 'Tamaño mínimo de grupo', 'Grupo mínimo para mostrar promedios salariales en el reporte de brecha.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
+  ('compensaciones.umbral_brecha_pct', 'compensation', 'Umbral de revisión de brecha salarial (%)', 'COM-8 · RN-COM-09: si la brecha entre sexos de una categoría supera este porcentaje, se exige justificación con criterios objetivos o un plan de corrección. Es una política de la organización, no un valor legal; por validar.', 'decimal', '5'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0, "max": 100}'::jsonb),
+  ('compensaciones.exceso_presupuesto', 'compensation', 'Propuestas que exceden el presupuesto', 'COM-5 · RN-COM-02: justify permite enviar con justificación (la propuesta queda marcada); block impide enviar hasta ajustar.', 'select', '"justify"'::jsonb, ARRAY['organization'], '["justify", "block"]'::jsonb),
+  ('compensaciones.fuera_de_banda_nivel_adicional', 'compensation', 'Fuera de banda exige confirmación de dirección', 'COM-4 · RN-COM-03: una propuesta que deja el sueldo fuera de banda exige justificación y, con verdadero, la confirmación expresa de dirección al aprobar.', 'boolean', 'true'::jsonb, ARRAY['organization'], NULL),
+  ('compensaciones.colaborador_ve_compensacion_total', 'compensation', 'El colaborador ve su compensación total', 'COM-1: con verdadero, el colaborador ve en su portal su compensación total con historia.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('compensaciones.dias_mes_equivalente', 'compensation', 'Días para llevar un jornal a mensual', 'COM-3 · COM-8: días por los que se multiplica un sueldo diario para compararlo con bandas o en el reporte de brecha. Convención de la organización; por validar.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 31}'::jsonb),
   ('encuestas.umbral_anonimato', 'engagement', 'Umbral de anonimato', 'Mínimo de respuestas por segmento para mostrar resultados (C-06).', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
   ('ayuda.revision_anticipacion_dias', 'core', 'Aviso de revisión de artículos (días)', 'AYU-4 · RN-AYU-04: días antes de la fecha de revisión de un artículo de la organización en que se avisa a su responsable y el artículo pasa a «por revisar» (sigue visible).', 'integer', '7'::jsonb, ARRAY['organization'], '{"min": 0, "max": 90}'::jsonb),
   ('ia.retencion_bitacora_dias', 'core', 'Retención del contenido de la bitácora de IA (días)', 'IAR-2 · RN-IAR: días que se conserva el texto cifrado de la pregunta y la respuesta de cada uso de IA. Pasado el plazo se vacía el contenido; la fila (quién, cuándo, propósito, consumo) se conserva.', 'integer', '365'::jsonb, ARRAY['organization'], '{"min": 30, "max": 3650}'::jsonb),
@@ -21168,7 +21268,7 @@ GRANT SELECT ON current_tenant TO gestia_app;
 REVOKE INSERT, UPDATE, DELETE ON current_tenant FROM gestia_app, gestia_platform;
 
 -- Tablas inalterables: además del trigger, ningún rol de aplicación tiene UPDATE ni DELETE.
-REVOKE UPDATE, DELETE ON absence_period_closings, ai_interactions, application_stage_events, asset_events, attendance_punches, audit_events, calibration_adjustments, complaint_events, compliance_ledger_anchors, compliance_ledger_entries, data_access_logs, employment_status_events, evidence_exports, fifth_category_ledger, goal_revisions, help_article_versions, job_profile_competency_versions, job_profile_versions, kb_article_versions, legal_parameter_confirmations, payroll_obligation_alerts, payroll_period_time_cutoffs, platform_audit_events, position_status_events, signature_events, tenant_status_events, time_bank_entries, vacation_ledger_entries, wage_table_verifications, workflow_decisions FROM gestia_app, gestia_platform;
+REVOKE UPDATE, DELETE ON absence_period_closings, ai_interactions, application_stage_events, asset_events, attendance_punches, audit_events, calibration_adjustments, compensation_review_proposal_events, complaint_events, compliance_ledger_anchors, compliance_ledger_entries, data_access_logs, employment_status_events, evidence_exports, fifth_category_ledger, goal_revisions, help_article_versions, job_profile_competency_versions, job_profile_versions, kb_article_versions, legal_parameter_confirmations, payroll_obligation_alerts, payroll_period_time_cutoffs, platform_audit_events, position_status_events, signature_events, tenant_status_events, time_bank_entries, vacation_ledger_entries, wage_table_verifications, workflow_decisions FROM gestia_app, gestia_platform;
 -- AUD-5: la cabeza de la cadena solo la mueve el trigger; manifiestos de archivo y verificaciones no se
 -- reescriben desde la aplicación (el borrado vencido del archivo lo hace la tarea programada sin rol de aplicación).
 REVOKE INSERT, UPDATE, DELETE ON audit_chain_heads FROM gestia_app;

@@ -305,6 +305,23 @@ final class DomainEventTypes
 
     public const REVIEW_PUBLISHED = 'review.published.v1';
 
+    // COM-2 · COM-4 · COM-6 · COM-7 · Compensaciones (M-COM §11).
+    public const SALARY_BAND_CHANGED = 'salary_band.changed.v1';
+
+    public const COMPENSATION_CYCLE_LAUNCHED = 'compensation_cycle.launched.v1';
+
+    public const COMPENSATION_CYCLE_PROPOSALS_SUBMITTED = 'compensation_cycle.proposals_submitted.v1';
+
+    public const COMPENSATION_CYCLE_APPROVED = 'compensation_cycle.approved.v1';
+
+    public const COMPENSATION_CYCLE_APPLIED = 'compensation_cycle.applied.v1';
+
+    public const COMPENSATION_CYCLE_CANCELLED = 'compensation_cycle.cancelled.v1';
+
+    public const PAY_EQUITY_POLICY_PUBLISHED = 'pay_equity.policy_published.v1';
+
+    public const PAY_EQUITY_COMMUNICATION_ACKNOWLEDGED = 'pay_equity.communication_acknowledged.v1';
+
     public const REVIEW_ACKNOWLEDGED = 'review.acknowledged.v1';
 
     public const REVIEW_CANCELLED = 'review.cancelled.v1';
@@ -869,6 +886,14 @@ final class DomainEventTypes
         self::REVIEW_SUBMITTED => ['version' => 1, 'required_fields' => ['review_id', 'cycle_id'], 'description' => 'Evaluación enviada; ya no se edita salvo reapertura (RN-DES-03)'],
         self::REVIEW_REOPENED => ['version' => 1, 'required_fields' => ['review_id', 'cycle_id', 'reason'], 'description' => 'Evaluación reabierta por RRHH con motivo'],
         self::REVIEW_CALIBRATED => ['version' => 1, 'required_fields' => ['participant_id', 'cycle_id'], 'description' => 'Resultado ajustado en calibración con valor original, nuevo y motivo (RN-DES-05)'],
+        self::SALARY_BAND_CHANGED => ['version' => 1, 'required_fields' => ['band_key', 'salary_band_id', 'valid_from'], 'description' => 'Banda salarial creada, cambiada con fecha efectiva o cerrada'],
+        self::COMPENSATION_CYCLE_LAUNCHED => ['version' => 1, 'required_fields' => ['cycle_id', 'participants'], 'description' => 'Campaña de revisión salarial lanzada: los jefes pueden proponer'],
+        self::COMPENSATION_CYCLE_PROPOSALS_SUBMITTED => ['version' => 1, 'required_fields' => ['cycle_id'], 'description' => 'Propuestas cerradas: pasa a revisión de RRHH'],
+        self::COMPENSATION_CYCLE_APPROVED => ['version' => 1, 'required_fields' => ['cycle_id'], 'description' => 'Campaña aprobada por dirección'],
+        self::COMPENSATION_CYCLE_APPLIED => ['version' => 1, 'required_fields' => ['cycle_id', 'applied'], 'description' => 'Aumentos aprobados registrados como compensación con vigencia'],
+        self::COMPENSATION_CYCLE_CANCELLED => ['version' => 1, 'required_fields' => ['cycle_id', 'reason'], 'description' => 'Campaña cancelada sin efectos en sueldos'],
+        self::PAY_EQUITY_POLICY_PUBLISHED => ['version' => 1, 'required_fields' => ['salary_policy_id', 'legal_entity_id', 'version'], 'description' => 'Política salarial publicada y comunicada'],
+        self::PAY_EQUITY_COMMUNICATION_ACKNOWLEDGED => ['version' => 1, 'required_fields' => ['communication_id', 'employment_id'], 'description' => 'Acuse de la política salarial registrado'],
         self::REVIEW_PUBLISHED => ['version' => 1, 'required_fields' => ['cycle_id', 'participants'], 'description' => 'Resultados publicados al jefe y al evaluado'],
         self::REVIEW_ACKNOWLEDGED => ['version' => 1, 'required_fields' => ['participant_id', 'cycle_id'], 'description' => 'El evaluado dio acuse de sus resultados'],
         self::REVIEW_CANCELLED => ['version' => 1, 'required_fields' => ['review_id', 'cycle_id'], 'description' => 'Evaluación cancelada (por RRHH o por el cese del evaluado o del evaluador, RN-DES-07)'],

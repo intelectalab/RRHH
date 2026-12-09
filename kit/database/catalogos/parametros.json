@@ -1997,6 +1997,77 @@
       "opciones": null
     },
     {
+      "codigo": "compensaciones.umbral_brecha_pct",
+      "modulo": "compensation",
+      "nombre": "Umbral de revisión de brecha salarial (%)",
+      "tipo": "decimal",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "COM-8 · RN-COM-09: si la brecha entre sexos de una categoría supera este porcentaje, se exige justificación con criterios objetivos o un plan de corrección. Es una política de la organización, no un valor legal; por validar.",
+      "opciones": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "codigo": "compensaciones.exceso_presupuesto",
+      "modulo": "compensation",
+      "nombre": "Propuestas que exceden el presupuesto",
+      "tipo": "select",
+      "valor_por_defecto": "justify",
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "COM-5 · RN-COM-02: justify permite enviar con justificación (la propuesta queda marcada); block impide enviar hasta ajustar.",
+      "opciones": [
+        "justify",
+        "block"
+      ]
+    },
+    {
+      "codigo": "compensaciones.fuera_de_banda_nivel_adicional",
+      "modulo": "compensation",
+      "nombre": "Fuera de banda exige confirmación de dirección",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "COM-4 · RN-COM-03: una propuesta que deja el sueldo fuera de banda exige justificación y, con verdadero, la confirmación expresa de dirección al aprobar.",
+      "opciones": null
+    },
+    {
+      "codigo": "compensaciones.colaborador_ve_compensacion_total",
+      "modulo": "compensation",
+      "nombre": "El colaborador ve su compensación total",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "COM-1: con verdadero, el colaborador ve en su portal su compensación total con historia.",
+      "opciones": null
+    },
+    {
+      "codigo": "compensaciones.dias_mes_equivalente",
+      "modulo": "compensation",
+      "nombre": "Días para llevar un jornal a mensual",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "COM-3 · COM-8: días por los que se multiplica un sueldo diario para compararlo con bandas o en el reporte de brecha. Convención de la organización; por validar.",
+      "opciones": {
+        "min": 1,
+        "max": 31
+      }
+    },
+    {
       "codigo": "encuestas.umbral_anonimato",
       "modulo": "engagement",
       "nombre": "Umbral de anonimato",
