@@ -902,14 +902,16 @@
   is_private ; owner_employment_id ?-> employments ; due_on ; status enum(open,done,dropped)=open
   carried_from_item_id ?-> one_on_one_items
   completed_at ; overdue_notified_at
-@feedback_requests lock | Solicitud de feedback sobre un colaborador.
+@feedback_requests lock | Solicitud de feedback sobre un colaborador (FBK-3): aparece en Pendientes de quien debe responder; responder crea el feedback y declinar lleva motivo.
   requester_user_id -> users ; about_employment_id -> employments ; asked_user_id -> users ; question ; due_on
   status enum(pending,answered,declined,expired)=pending
-@feedback_entries soft | Feedback continuo, con visibilidad y vínculo opcional a competencia, objetivo o campaña.
+  competency_id ?-> competencies ; goal_id ?-> goals ; answered_at ; declined_at ; decline_reason
+@feedback_entries soft | Feedback continuo (FBK-3), con visibilidad y vínculo opcional a competencia, objetivo o campaña. RN-FBK-02: recipient = autor y receptor; recipient_and_manager = además el jefe vigente del receptor; manager_only = autor y jefe; private = solo su autor. is_anonymous oculta el autor a los demás solo si el parámetro desempeno.feedback_anonimo lo permite.
   about_employment_id -> employments ; author_user_id -> users ; feedback_request_id ?-> feedback_requests
   kind enum(praise,constructive,note)! ; content text!
   visibility enum(recipient,recipient_and_manager,manager_only,private)=recipient ; competency_id ?-> competencies
   goal_id ?-> goals ; performance_cycle_id ?-> performance_cycles
+  is_anonymous bool=f
 
 #F 5 | Desarrollo y compensación
 

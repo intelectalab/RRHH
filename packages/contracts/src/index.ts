@@ -5187,6 +5187,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/conversation-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** FBK-3 · RN-FBK-05 · Indicadores de uso de 1:1 y feedback desde ?since (por defecto 90 días): series activas, reuniones realizadas y canceladas, compromisos abiertos, cumplidos y vencidos, feedback por tipo y solicitudes; nunca contenido. Alcance del permiso */
+        get: operations["getConversationUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cost-centers": {
         parameters: {
             query?: never;
@@ -7952,6 +7969,41 @@ export interface paths {
         put?: never;
         /** Crear Feedback */
         post: operations["postFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/feedback-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar FeedbackRequest */
+        get: operations["getFeedbackRequests"];
+        put?: never;
+        /** Crear FeedbackRequest */
+        post: operations["postFeedbackRequests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/feedback-requests/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FBK-3 · Quien recibió la solicitud la declina con motivo (reason). 403 si no es a quien se pidió; 409 si ya se respondió o declinó */
+        post: operations["postFeedbackRequestsIdDecline"];
         delete?: never;
         options?: never;
         head?: never;
@@ -29039,14 +29091,24 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
-            from_employment_id: string;
+            about_employment_id: string;
+            about_name: string;
+            author_name?: string | null;
+            is_mine: boolean;
+            /** @enum {string} */
+            kind: "praise" | "constructive" | "note";
+            content: string;
+            /** @enum {string} */
+            visibility: "recipient" | "recipient_and_manager" | "manager_only" | "private";
+            is_anonymous: boolean;
             /** @description Identificador opaco */
-            to_employment_id: string;
-            /** @enum {string} */
-            kind: "requested" | "given" | "praise";
-            body: string;
-            /** @enum {string} */
-            visibility: "private" | "manager" | "public";
+            competency_id?: string | null;
+            competency_name?: string | null;
+            /** @description Identificador opaco */
+            goal_id?: string | null;
+            goal_title?: string | null;
+            /** @description Identificador opaco */
+            feedback_request_id?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -29054,14 +29116,61 @@ export interface components {
         };
         FeedbackInput: {
             /** @description Identificador opaco */
-            from_employment_id?: string;
+            about_employment_id?: string;
+            /** @enum {string} */
+            kind?: "praise" | "constructive" | "note";
+            content?: string;
+            /** @enum {string} */
+            visibility?: "recipient" | "recipient_and_manager" | "manager_only" | "private";
+            is_anonymous?: boolean;
             /** @description Identificador opaco */
-            to_employment_id?: string;
+            competency_id?: string | null;
+            /** @description Identificador opaco */
+            goal_id?: string | null;
+            /** @description Identificador opaco */
+            feedback_request_id?: string | null;
+        };
+        FeedbackRequest: {
+            /** @description Identificador opaco */
+            id: string;
+            requester_name: string;
+            /** @description Identificador opaco */
+            asked_user_id: string;
+            asked_name: string;
+            /** @description Identificador opaco */
+            about_employment_id: string;
+            about_name: string;
+            question: string;
+            /** Format: date */
+            due_on?: string | null;
             /** @enum {string} */
-            kind?: "requested" | "given" | "praise";
-            body?: string;
-            /** @enum {string} */
-            visibility?: "private" | "manager" | "public";
+            status: "pending" | "answered" | "declined" | "expired";
+            /** @description Identificador opaco */
+            competency_id?: string | null;
+            /** @description Identificador opaco */
+            goal_id?: string | null;
+            decline_reason?: string | null;
+            /** Format: date-time */
+            answered_at?: string | null;
+            is_for_me: boolean;
+            allowed_actions: string[];
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        FeedbackRequestInput: {
+            /** @description Identificador opaco */
+            asked_user_id?: string;
+            /** @description Identificador opaco */
+            about_employment_id?: string;
+            question?: string;
+            /** @description Identificador opaco */
+            competency_id?: string | null;
+            /** @description Identificador opaco */
+            goal_id?: string | null;
+            /** @description FBK-3 · En lugar de asked_user_id: la persona elegida del directorio; su usuario se resuelve en el servidor */
+            asked_employment_id?: string | null;
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): gross_annual_income, net_annual_income, annual_tax, ordinary_withholding, additional_withholding, withholding_amount */
         FifthCategoryLedgerEntry: {
@@ -46935,6 +47044,29 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getConversationUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getCostCenters: {
         parameters: {
             query?: {
@@ -53983,6 +54115,119 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getFeedbackRequests: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FeedbackRequest"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postFeedbackRequests: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FeedbackRequest"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postFeedbackRequestsIdDecline: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];

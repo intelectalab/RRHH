@@ -62,3 +62,37 @@ export type OneOnOneMeeting = {
   carried_commitments: OneOnOneItem[]
   allowed_actions: Array<'complete' | 'cancel'>
 }
+
+/** FBK-3 · Feedback continuo. */
+export type FeedbackKind = 'praise' | 'constructive' | 'note'
+export const FEEDBACK_KINDS: FeedbackKind[] = ['praise', 'constructive', 'note']
+export type FeedbackVisibility = 'recipient' | 'recipient_and_manager' | 'manager_only' | 'private'
+export const FEEDBACK_VISIBILITIES: FeedbackVisibility[] = ['recipient', 'recipient_and_manager', 'manager_only', 'private']
+export type Feedback = {
+  id: string
+  about_employment_id: string
+  about_name: string
+  author_name: string | null
+  is_mine: boolean
+  kind: FeedbackKind
+  content: string
+  visibility: FeedbackVisibility
+  is_anonymous: boolean
+  competency_name: string | null
+  goal_title: string | null
+  feedback_request_id: string | null
+  created_at: string
+}
+export type FeedbackRequest = {
+  id: string
+  requester_name: string
+  asked_name: string
+  about_employment_id: string
+  about_name: string
+  question: string
+  due_on: string | null
+  status: 'pending' | 'answered' | 'declined' | 'expired'
+  decline_reason: string | null
+  is_for_me: boolean
+  allowed_actions: Array<'answer' | 'decline'>
+}

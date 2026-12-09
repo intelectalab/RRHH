@@ -1637,11 +1637,14 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/one-on-ones/{id}/{complete,cancel}` | `performance.one_on_ones.{complete,cancel}` | 4 |
 | GET, POST | `/feedback` | `performance.feedback.{view,create}` | 4 |
 | GET | `/feedback/{id}` | `performance.feedback.view` | 4 |
+| GET, POST | `/feedback-requests` | `performance.feedback.{view,create}` | 4 |
 | POST | `/one-on-one-series/{id}/close` | `performance.one_on_ones.update` | 4 |
 | POST | `/one-on-ones/{id}/items` | `performance.one_on_ones.update` | 4 |
 | POST | `/one-on-one-items/{id}/complete` | `performance.one_on_ones.update` | 4 |
 | POST | `/one-on-one-items/{id}/drop` | `performance.one_on_ones.update` | 4 |
 | GET | `/me/one-on-one-commitments` | `performance.one_on_ones.view` | 4 |
+| POST | `/feedback-requests/{id}/decline` | `performance.feedback.create` | 4 |
+| GET | `/conversation-usage` | `performance.feedback.view_usage` | 4 |
 
 ### Fase 5 · Desarrollo y compensación
 

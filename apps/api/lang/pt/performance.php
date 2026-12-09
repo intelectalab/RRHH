@@ -157,4 +157,17 @@ return [
         'manager_changed' => 'O gestor do colaborador mudou.',
         'daily' => 'Séries encerradas por troca de gestor: :closed · lembretes de 1:1: :reminded · compromissos vencidos avisados: :overdue',
     ],
+    'feedback' => [
+        'request_invalid' => 'A solicitação não existe ou não é dirigida a você.',
+        'request_closed' => 'A solicitação já foi respondida ou recusada.',
+        'not_self' => 'Não é possível dar ou pedir feedback a si mesmo.',
+        'about_inactive' => 'A pessoa não tem mais um vínculo ativo.',
+        'anonymous_not_allowed' => 'A política da organização não permite feedback anônimo.',
+        'anonymous' => 'Alguém da sua organização',
+        'request_scope' => 'Você só pode pedir feedback sobre você ou alguém da sua equipe direta.',
+        'only_asked' => 'Somente quem recebeu a solicitação pode recusá-la.',
+        'invalid_box' => 'Caixa inválida.',
+        'inbox_title' => ':name pediu seu feedback',
+        'no_account' => 'Essa pessoa não tem conta para responder.',
+    ],
 ];

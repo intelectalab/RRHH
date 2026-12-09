@@ -79,6 +79,7 @@ use App\Modules\Payroll\Infrastructure\Models\StatutoryFiling;
 use App\Modules\Payroll\Infrastructure\Models\WithholdingCertificate;
 use App\Modules\Performance\Infrastructure\Models\CalibrationSession;
 use App\Modules\Performance\Infrastructure\Models\EmploymentSkill;
+use App\Modules\Performance\Infrastructure\Models\FeedbackRequest;
 use App\Modules\Performance\Infrastructure\Models\GoalCycle;
 use App\Modules\Performance\Infrastructure\Models\OneOnOneItem;
 use App\Modules\Performance\Infrastructure\Models\OneOnOneMeeting;
@@ -120,6 +121,8 @@ final class CrossTenantHarness
         'OneOnOne' => OneOnOneMeeting::class,
         '/one-on-one-items/{id}/complete' => OneOnOneItem::class,
         '/one-on-one-items/{id}/drop' => OneOnOneItem::class,
+        // FBK-3 · Declinar una solicitud de feedback de A.
+        '/feedback-requests/{id}/decline' => FeedbackRequest::class,
         // ONB-6 · Evaluación del periodo de prueba de A: B no la ve ni la envía, decide o cancela.
         '/probation-reviews/{id}' => ProbationReview::class,
         '/probation-reviews/{id}/submit' => ProbationReview::class,

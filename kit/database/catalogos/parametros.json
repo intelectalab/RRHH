@@ -2013,6 +2013,18 @@
       }
     },
     {
+      "codigo": "desempeno.feedback_anonimo",
+      "modulo": "performance",
+      "nombre": "Feedback anónimo permitido",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "FBK-3 · Si es verdadero, quien da feedback puede ocultar su nombre a quien lo recibe y a su jefe (el registro guarda el autor para su propia consulta). Por defecto, quien recibe feedback sabe quién lo dio.",
+      "opciones": null
+    },
+    {
       "codigo": "desempeno.dias_gracia",
       "modulo": "performance",
       "nombre": "Días de gracia de una evaluación vencida",

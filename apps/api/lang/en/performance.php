@@ -157,4 +157,17 @@ return [
         'manager_changed' => 'The employee\'s manager changed.',
         'daily' => 'Series closed due to manager change: :closed · 1:1 reminders: :reminded · overdue commitments notified: :overdue',
     ],
+    'feedback' => [
+        'request_invalid' => 'The request does not exist or is not addressed to you.',
+        'request_closed' => 'The request was already answered or declined.',
+        'not_self' => 'You cannot give or request feedback to yourself.',
+        'about_inactive' => 'The person no longer has an active employment.',
+        'anonymous_not_allowed' => 'The organization\'s policy does not allow anonymous feedback.',
+        'anonymous' => 'Someone in your organization',
+        'request_scope' => 'You can only request feedback about yourself or someone on your direct team.',
+        'only_asked' => 'Only the person who received the request can decline it.',
+        'invalid_box' => 'Invalid box.',
+        'inbox_title' => ':name asked you for feedback',
+        'no_account' => 'That person has no account to answer.',
+    ],
 ];

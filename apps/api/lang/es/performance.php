@@ -157,4 +157,17 @@ return [
         'manager_changed' => 'Cambió el jefe del colaborador.',
         'daily' => 'Series cerradas por cambio de jefe: :closed · recordatorios de 1:1: :reminded · compromisos vencidos avisados: :overdue',
     ],
+    'feedback' => [
+        'request_invalid' => 'La solicitud no existe o no está dirigida a usted.',
+        'request_closed' => 'La solicitud ya fue respondida o declinada.',
+        'not_self' => 'No puede darse ni pedirse feedback a sí mismo.',
+        'about_inactive' => 'La persona ya no tiene una relación laboral vigente.',
+        'anonymous_not_allowed' => 'La política de la organización no permite feedback anónimo.',
+        'anonymous' => 'Alguien de tu organización',
+        'request_scope' => 'Solo puede pedir feedback sobre usted o sobre alguien de su equipo directo.',
+        'only_asked' => 'Solo quien recibió la solicitud puede declinarla.',
+        'invalid_box' => 'Bandeja no válida.',
+        'inbox_title' => ':name te pidió feedback',
+        'no_account' => 'Esa persona no tiene cuenta para responder.',
+    ],
 ];

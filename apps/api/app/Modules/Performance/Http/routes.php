@@ -2,6 +2,7 @@
 
 use App\Modules\Performance\Http\Controllers\CompetencyController;
 use App\Modules\Performance\Http\Controllers\CompetencyLevelController;
+use App\Modules\Performance\Http\Controllers\FeedbackController;
 use App\Modules\Performance\Http\Controllers\GoalCycleController;
 use App\Modules\Performance\Http\Controllers\ObjectiveController;
 use App\Modules\Performance\Http\Controllers\OneOnOneController;
@@ -152,4 +153,13 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::post('/one-on-one-items/{id}/complete', [OneOnOneController::class, 'completeItem'])->middleware('permission:performance.one_on_ones.update');
     Route::post('/one-on-one-items/{id}/drop', [OneOnOneController::class, 'dropItem'])->middleware('permission:performance.one_on_ones.update');
     Route::get('/me/one-on-one-commitments', [OneOnOneController::class, 'myCommitments'])->middleware('permission:performance.one_on_ones.view');
+
+    // FBK-3 · Feedback continuo y solicitudes (en Pendientes); indicadores de uso sin contenido (RN-FBK-05).
+    Route::get('/feedback', [FeedbackController::class, 'index'])->middleware('permission:performance.feedback.view');
+    Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('permission:performance.feedback.create');
+    Route::get('/feedback/{id}', [FeedbackController::class, 'show'])->middleware('permission:performance.feedback.view');
+    Route::get('/feedback-requests', [FeedbackController::class, 'requests'])->middleware('permission:performance.feedback.view');
+    Route::post('/feedback-requests', [FeedbackController::class, 'storeRequest'])->middleware('permission:performance.feedback.create');
+    Route::post('/feedback-requests/{id}/decline', [FeedbackController::class, 'decline'])->middleware('permission:performance.feedback.create');
+    Route::get('/conversation-usage', [FeedbackController::class, 'usage'])->middleware('permission:performance.feedback.view_usage');
 });

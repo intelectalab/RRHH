@@ -7,6 +7,7 @@ use App\Modules\Performance\Console\FollowUpOneOnOnes;
 use App\Modules\Performance\Console\RemindPendingReviews;
 use App\Modules\Performance\Console\RemindStaleObjectives;
 use App\Modules\Performance\Console\SweepSkillValidity;
+use App\Modules\Performance\Infrastructure\Inbox\FeedbackRequestInboxSource;
 use App\Modules\Performance\Infrastructure\Inbox\PendingReviewsInboxSource;
 use App\Modules\Performance\Infrastructure\SelfService\ObjectivesHomeCard;
 use App\Modules\Performance\Infrastructure\Subscribers\ReviewsOnTermination;
@@ -35,6 +36,8 @@ final class PerformanceServiceProvider extends ServiceProvider
         $this->app->make(HomeCardRegistry::class)->register($this->app->make(ObjectivesHomeCard::class));
         // DES-4 · Evaluaciones pendientes en la bandeja; al cesar, las abiertas se cancelan.
         $this->app->make(InboxRegistry::class)->register($this->app->make(PendingReviewsInboxSource::class));
+        // FBK-3 · Solicitudes de feedback por responder.
+        $this->app->make(InboxRegistry::class)->register($this->app->make(FeedbackRequestInboxSource::class));
         $this->app->make(OutboxService::class)->subscribe($this->app->make(ReviewsOnTermination::class));
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
 

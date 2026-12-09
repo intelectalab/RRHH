@@ -11079,18 +11079,27 @@ CREATE TABLE feedback_requests (
   question text,
   due_on date,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','answered','declined','expired')),
+  competency_id uuid,
+  goal_id uuid,
+  answered_at timestamptz,
+  declined_at timestamptz,
+  decline_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_feedback_requests_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_feedback_requests_requester_user_id FOREIGN KEY (tenant_id, requester_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_feedback_requests_about_employment_id FOREIGN KEY (tenant_id, about_employment_id) REFERENCES employments (tenant_id, id),
-  CONSTRAINT fk_feedback_requests_asked_user_id FOREIGN KEY (tenant_id, asked_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_feedback_requests_asked_user_id FOREIGN KEY (tenant_id, asked_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_feedback_requests_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id),
+  CONSTRAINT fk_feedback_requests_goal_id FOREIGN KEY (tenant_id, goal_id) REFERENCES goals (tenant_id, id)
 );
-COMMENT ON TABLE feedback_requests IS 'Solicitud de feedback sobre un colaborador.';
+COMMENT ON TABLE feedback_requests IS 'Solicitud de feedback sobre un colaborador (FBK-3): aparece en Pendientes de quien debe responder; responder crea el feedback y declinar lleva motivo.';
 CREATE INDEX ix_feedback_requests_requester_user_id ON feedback_requests (tenant_id, requester_user_id);
 CREATE INDEX ix_feedback_requests_about_employment_id ON feedback_requests (tenant_id, about_employment_id);
 CREATE INDEX ix_feedback_requests_asked_user_id ON feedback_requests (tenant_id, asked_user_id);
+CREATE INDEX ix_feedback_requests_competency_id ON feedback_requests (tenant_id, competency_id);
+CREATE INDEX ix_feedback_requests_goal_id ON feedback_requests (tenant_id, goal_id);
 ALTER TABLE feedback_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE feedback_requests FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON feedback_requests USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11108,6 +11117,7 @@ CREATE TABLE feedback_entries (
   competency_id uuid,
   goal_id uuid,
   performance_cycle_id uuid,
+  is_anonymous boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -11119,7 +11129,7 @@ CREATE TABLE feedback_entries (
   CONSTRAINT fk_feedback_entries_goal_id FOREIGN KEY (tenant_id, goal_id) REFERENCES goals (tenant_id, id),
   CONSTRAINT fk_feedback_entries_performance_cycle_id FOREIGN KEY (tenant_id, performance_cycle_id) REFERENCES performance_cycles (tenant_id, id)
 );
-COMMENT ON TABLE feedback_entries IS 'Feedback continuo, con visibilidad y vínculo opcional a competencia, objetivo o campaña.';
+COMMENT ON TABLE feedback_entries IS 'Feedback continuo (FBK-3), con visibilidad y vínculo opcional a competencia, objetivo o campaña. RN-FBK-02: recipient = autor y receptor; recipient_and_manager = además el jefe vigente del receptor; manager_only = autor y jefe; private = solo su autor. is_anonymous oculta el autor a los demás solo si el parámetro desempeno.feedback_anonimo lo permite.';
 CREATE INDEX ix_feedback_entries_about_employment_id ON feedback_entries (tenant_id, about_employment_id);
 CREATE INDEX ix_feedback_entries_author_user_id ON feedback_entries (tenant_id, author_user_id);
 CREATE INDEX ix_feedback_entries_feedback_request_id ON feedback_entries (tenant_id, feedback_request_id);
@@ -20688,6 +20698,7 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('habilidades.aviso_vencimiento_dias', 'performance', 'Aviso de certificación por vencer (días)', 'CMP-3 · Días de anticipación con que se avisa al colaborador y a su jefe que una certificación registrada vence.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 365}'::jsonb),
   ('desempeno.minimo_respuestas_anonimas', 'performance', 'Mínimo de respuestas de pares', 'Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.uno_a_uno_tolerancia_dias', 'performance', 'Tolerancia para recordar un 1:1 (días)', 'FBK-1 · RN-FBK-06: días, además de la frecuencia de la serie, sin una reunión 1:1 realizada tras los cuales se recuerda al jefe y al colaborador. Valor de la organización.', 'integer', '3'::jsonb, ARRAY['organization'], '{"min": 0, "max": 60}'::jsonb),
+  ('desempeno.feedback_anonimo', 'performance', 'Feedback anónimo permitido', 'FBK-3 · Si es verdadero, quien da feedback puede ocultar su nombre a quien lo recibe y a su jefe (el registro guarda el autor para su propia consulta). Por defecto, quien recibe feedback sabe quién lo dio.', 'boolean', 'false'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.dias_gracia', 'performance', 'Días de gracia de una evaluación vencida', 'RN-DES-08 · Días después de la fecha límite en que se sigue recordando al evaluador; pasado el plazo, RRHH puede pasar a calibración sin esa respuesta.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.meses_minimos_jefe', 'performance', 'Meses mínimos como jefe para evaluar solo', 'RN-DES-10 · Si el jefe del evaluado lo es desde hace menos meses que este mínimo, se propone al jefe anterior como evaluador adicional.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'Días de anticipación del recordatorio.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
