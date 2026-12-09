@@ -154,6 +154,26 @@ return [
             'in_app' => ['subject' => 'Sua {certificate} não foi emitida', 'body' => 'Recursos Humanos não emitiu sua {certificate}: {reason}'],
             'email' => ['subject' => 'Sua {certificate} não foi emitida', 'body' => "Olá {name}:\n\nEm {organization}, Recursos Humanos não emitiu sua {certificate}: {reason}\n\nVeja suas solicitações aqui: {link}"],
         ],
+        'objectives.approval_requested' => [
+            'in_app' => ['subject' => 'Objetivo para aprovar: {employee}', 'body' => '{employee} enviou o objetivo “{objective}” para sua aprovação.'],
+            'email' => ['subject' => 'Objetivo para aprovar: {employee}', 'body' => "Olá {name},\n\nEm {organization}, {employee} enviou o objetivo “{objective}” para sua aprovação.\n\nRevise aqui: {link}"],
+        ],
+        'objectives.at_risk' => [
+            'in_app' => ['subject' => 'Objetivo em risco: {objective}', 'body' => 'O objetivo “{objective}” de {employee} ficou em risco: {reason}'],
+            'email' => ['subject' => 'Objetivo em risco: {objective}', 'body' => "Olá {name},\n\nEm {organization}, o objetivo “{objective}” de {employee} ficou em risco: {reason}\n\nRevise aqui: {link}"],
+        ],
+        'objectives.stale' => [
+            'in_app' => ['subject' => 'Atualize seu objetivo: {objective}', 'body' => 'Seu objetivo “{objective}” está há {days} dias sem atualização de progresso.'],
+            'email' => ['subject' => 'Atualize seu objetivo: {objective}', 'body' => "Olá {name},\n\nEm {organization}, seu objetivo “{objective}” está há {days} dias sem atualização de progresso. Registre seu avanço aqui: {link}"],
+        ],
+        'skills.validation_requested' => [
+            'in_app' => ['subject' => 'Habilidade para validar: {employee}', 'body' => '{employee} declarou a habilidade “{skill}” e aguarda sua validação.'],
+            'email' => ['subject' => 'Habilidade para validar: {employee}', 'body' => "Olá {name},\n\nEm {organization}, {employee} declarou a habilidade “{skill}” e aguarda sua validação.\n\nRevise aqui: {link}"],
+        ],
+        'skills.expiring' => [
+            'in_app' => ['subject' => 'A vencer: {skill}', 'body' => 'A habilidade ou certificação “{skill}” de {employee} vence ou deve ser revalidada em {date}.'],
+            'email' => ['subject' => 'A vencer: {skill}', 'body' => "Olá {name},\n\nEm {organization}, a habilidade ou certificação “{skill}” de {employee} vence ou deve ser revalidada em {date}.\n\nRevise aqui: {link}"],
+        ],
         'attendance.outside_geofence' => [
             'in_app' => ['subject' => 'Registro fora da área: {employee}', 'body' => '{employee} registrou o ponto às {time} fora da área permitida ({distance}).'],
             'email' => ['subject' => 'Registro fora da área: {employee}', 'body' => "Olá {name}:\n\nEm {organization}, {employee} registrou o ponto às {time} fora da área permitida ({distance}). O registro ficou com observação.\n\nVeja aqui: {link}"],

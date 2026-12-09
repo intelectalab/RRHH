@@ -45,7 +45,7 @@
     "permisos": 938,
     "permisos_por_campo": 28,
     "sensibles": 108,
-    "fuera_del_contrato_api": 141,
+    "fuera_del_contrato_api": 137,
     "roles": 11
   },
   "permisos": [
@@ -7233,7 +7233,7 @@
       "accion": "manage_company",
       "tipo": "accion",
       "sensible": false,
-      "en_contrato_api": false,
+      "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Administrar objetivos de empresa y de unidad y abrir o cerrar ciclos"
     },
@@ -7293,7 +7293,7 @@
       "accion": "view_levels",
       "tipo": "accion",
       "sensible": false,
-      "en_contrato_api": false,
+      "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Ver niveles de competencias de personas dentro de su alcance"
     },
@@ -7353,7 +7353,7 @@
       "accion": "declare",
       "tipo": "accion",
       "sensible": false,
-      "en_contrato_api": false,
+      "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Declarar habilidades propias"
     },
@@ -7365,9 +7365,9 @@
       "accion": "validate",
       "tipo": "accion",
       "sensible": false,
-      "en_contrato_api": false,
+      "en_contrato_api": true,
       "ambito": "organizacion",
-      "descripcion": "Validar habilidades de su equipo"
+      "descripcion": "Validar habilidades y registrar niveles de competencia observados de su equipo"
     },
     {
       "codigo": "performance.one_on_ones.view",

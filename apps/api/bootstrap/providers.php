@@ -17,6 +17,7 @@ use App\Modules\Offboarding\OffboardingServiceProvider;
 use App\Modules\Onboarding\OnboardingServiceProvider;
 use App\Modules\Organization\OrganizationServiceProvider;
 use App\Modules\Payroll\PayrollServiceProvider;
+use App\Modules\Performance\PerformanceServiceProvider;
 use App\Modules\Platform\PlatformServiceProvider;
 use App\Modules\Recruiting\RecruitingServiceProvider;
 use App\Modules\Reports\ReportsServiceProvider;
@@ -52,6 +53,7 @@ return [
     PayrollServiceProvider::class,
     SchedulingServiceProvider::class,
     TimesheetsServiceProvider::class,
+    PerformanceServiceProvider::class,
     OnboardingServiceProvider::class,
     OffboardingServiceProvider::class,
     RecruitingServiceProvider::class,

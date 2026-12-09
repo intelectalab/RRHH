@@ -154,6 +154,26 @@ return [
             'in_app' => ['subject' => 'Your {certificate} was not issued', 'body' => 'Human Resources did not issue your {certificate}: {reason}'],
             'email' => ['subject' => 'Your {certificate} was not issued', 'body' => "Hi {name}:\n\nAt {organization}, Human Resources did not issue your {certificate}: {reason}\n\nCheck your requests here: {link}"],
         ],
+        'objectives.approval_requested' => [
+            'in_app' => ['subject' => 'Objective to approve: {employee}', 'body' => '{employee} submitted the objective “{objective}” for your approval.'],
+            'email' => ['subject' => 'Objective to approve: {employee}', 'body' => "Hi {name},\n\nAt {organization}, {employee} submitted the objective “{objective}” for your approval.\n\nReview it here: {link}"],
+        ],
+        'objectives.at_risk' => [
+            'in_app' => ['subject' => 'Objective at risk: {objective}', 'body' => '{employee}’s objective “{objective}” is at risk: {reason}'],
+            'email' => ['subject' => 'Objective at risk: {objective}', 'body' => "Hi {name},\n\nAt {organization}, {employee}’s objective “{objective}” is at risk: {reason}\n\nReview it here: {link}"],
+        ],
+        'objectives.stale' => [
+            'in_app' => ['subject' => 'Update your objective: {objective}', 'body' => 'Your objective “{objective}” has had no progress update for {days} days.'],
+            'email' => ['subject' => 'Update your objective: {objective}', 'body' => "Hi {name},\n\nAt {organization}, your objective “{objective}” has had no progress update for {days} days. Record your progress here: {link}"],
+        ],
+        'skills.validation_requested' => [
+            'in_app' => ['subject' => 'Skill to validate: {employee}', 'body' => '{employee} declared the skill “{skill}” and is waiting for your validation.'],
+            'email' => ['subject' => 'Skill to validate: {employee}', 'body' => "Hi {name},\n\nAt {organization}, {employee} declared the skill “{skill}” and is waiting for your validation.\n\nReview it here: {link}"],
+        ],
+        'skills.expiring' => [
+            'in_app' => ['subject' => 'Expiring: {skill}', 'body' => '{employee}’s skill or certification “{skill}” expires or must be revalidated on {date}.'],
+            'email' => ['subject' => 'Expiring: {skill}', 'body' => "Hi {name},\n\nAt {organization}, {employee}’s skill or certification “{skill}” expires or must be revalidated on {date}.\n\nReview it here: {link}"],
+        ],
         'attendance.outside_geofence' => [
             'in_app' => ['subject' => 'Punch outside the area: {employee}', 'body' => '{employee} clocked in at {time} outside the allowed area ({distance}).'],
             'email' => ['subject' => 'Punch outside the area: {employee}', 'body' => "Hello {name}:\n\nAt {organization}, {employee} clocked in at {time} outside the allowed area ({distance}). The punch was flagged.\n\nReview it here: {link}"],

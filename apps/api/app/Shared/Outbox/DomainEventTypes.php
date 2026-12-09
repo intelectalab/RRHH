@@ -60,6 +60,32 @@ final class DomainEventTypes
     // COL-10 · COL-11 · ME-01: reingreso y cese (registro, reversión) de la relación laboral.
     public const EMPLOYEE_REHIRED = 'employee.rehired.v1';
 
+    // OKR-1 a OKR-4 · Objetivos (ME-27).
+    public const OBJECTIVE_CREATED = 'objective.created.v1';
+
+    public const OBJECTIVE_APPROVED = 'objective.approved.v1';
+
+    public const OBJECTIVE_UPDATED = 'objective.updated.v1';
+
+    public const OBJECTIVE_AT_RISK = 'objective.at_risk.v1';
+
+    public const OBJECTIVE_CLOSED = 'objective.closed.v1';
+
+    public const OBJECTIVE_CANCELLED = 'objective.cancelled.v1';
+
+    public const OBJECTIVE_STALE = 'objective.stale.v1';
+
+    // CMP-1 a CMP-4 · Competencias y habilidades.
+    public const COMPETENCY_LEVEL_RECORDED = 'competency.level_recorded.v1';
+
+    public const JOB_PROFILE_REQUIREMENTS_CHANGED = 'job_profile.requirements_changed.v1';
+
+    public const SKILL_DECLARED = 'skill.declared.v1';
+
+    public const SKILL_VALIDATED = 'skill.validated.v1';
+
+    public const SKILL_CERTIFICATION_EXPIRING = 'skill.certification_expiring.v1';
+
     public const OFFBOARDING_STARTED = 'offboarding.started.v1';
 
     public const OFFBOARDING_CANCELLED = 'offboarding.cancelled.v1';
@@ -571,6 +597,18 @@ final class DomainEventTypes
         self::CONTRACT_EXPIRING => ['version' => 1, 'required_fields' => ['contract_id', 'employment_id', 'ends_on', 'days_left'], 'description' => 'Un contrato vence dentro de la anticipación configurada: aviso al jefe y a RRHH con el acumulado (RN-CON-04)'],
         self::CONTRACT_CAP_APPROACHING => ['version' => 1, 'required_fields' => ['contract_id', 'employment_id', 'explanation'], 'description' => 'El tiempo acumulado a modalidad se acerca al tope: renovar podría desnaturalizar el contrato (RN-CON-02/03)'],
         self::TEAM_KEY_DATE_UPCOMING => ['version' => 1, 'required_fields' => ['employment_id', 'kind', 'date'], 'description' => 'Se acerca el cumpleaños o el aniversario de ingreso de un integrante del equipo (MSS-4)'],
+        self::OBJECTIVE_CREATED => ['version' => 1, 'required_fields' => ['goal_id', 'level', 'status'], 'description' => 'Un objetivo se envió (a aprobación o activo directo) o volvió a aprobación por un cambio de meta (OKR-1 · ME-27)'],
+        self::OBJECTIVE_APPROVED => ['version' => 1, 'required_fields' => ['goal_id', 'approved_by_user_id'], 'description' => 'El jefe o RRHH aprobó un objetivo (ME-27)'],
+        self::OBJECTIVE_UPDATED => ['version' => 1, 'required_fields' => ['goal_id', 'progress_pct'], 'description' => 'Se registró avance en un objetivo; el avance se recalculó desde sus resultados clave (OKR-2 · RN-OKR-01)'],
+        self::OBJECTIVE_AT_RISK => ['version' => 1, 'required_fields' => ['goal_id', 'reason'], 'description' => 'Un objetivo quedó en riesgo (por su dueño o por confianza baja): se avisa al jefe (ME-27)'],
+        self::OBJECTIVE_CLOSED => ['version' => 1, 'required_fields' => ['goal_id', 'final_score'], 'description' => 'Un objetivo se cerró con su calificación final; es insumo para el desempeño (ME-27)'],
+        self::OBJECTIVE_CANCELLED => ['version' => 1, 'required_fields' => ['goal_id', 'reason'], 'description' => 'Un objetivo se canceló con motivo (ME-27)'],
+        self::OBJECTIVE_STALE => ['version' => 1, 'required_fields' => ['goal_id', 'owner_employment_id', 'days'], 'description' => 'Un objetivo activo pasó su frecuencia de actualización sin avance: se recuerda al dueño (RN-OKR-06)'],
+        self::COMPETENCY_LEVEL_RECORDED => ['version' => 1, 'required_fields' => ['employment_id', 'competency_id', 'level', 'source'], 'description' => 'Se registró el nivel observado de una competencia de una persona con su fuente; actualiza sus brechas (CMP-4 · RN-CMP-02)'],
+        self::JOB_PROFILE_REQUIREMENTS_CHANGED => ['version' => 1, 'required_fields' => ['job_profile_id', 'version'], 'description' => 'Cambió el perfil de competencias de un puesto: nueva versión (CMP-2)'],
+        self::SKILL_DECLARED => ['version' => 1, 'required_fields' => ['employment_skill_id', 'employment_id', 'skill_id'], 'description' => 'Un colaborador declaró una habilidad: queda declarada hasta que su jefe la valide (CMP-3 · RN-CMP-04)'],
+        self::SKILL_VALIDATED => ['version' => 1, 'required_fields' => ['employment_skill_id', 'employment_id', 'skill_id', 'level'], 'description' => 'El jefe validó una habilidad con su nivel (CMP-3)'],
+        self::SKILL_CERTIFICATION_EXPIRING => ['version' => 1, 'required_fields' => ['employment_skill_id', 'employment_id', 'expires_on'], 'description' => 'Una certificación registrada vence dentro del aviso o la validación de una habilidad pasó su vigencia (CMP-3 · RN-CMP-06)'],
         self::OFFBOARDING_STARTED => [
             'version' => 1,
             'required_fields' => ['employment_id', 'termination_id', 'termination_date', 'reason'],

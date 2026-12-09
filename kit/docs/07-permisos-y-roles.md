@@ -968,7 +968,7 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `performance.objectives.close` | Cerrar objetivos y resultados clave |  | ✓ | ✓ |  |  | ✓ | ○ |  |  |  |  |
 | `performance.objectives.create` | Crear objetivos y resultados clave |  | ✓ | ✓ |  |  | ✓ | ○ |  |  |  |  |
 | `performance.objectives.update` | Editar objetivos y resultados clave |  | ✓ | ✓ |  |  | ✓ | ○ |  |  |  |  |
-| `performance.objectives.manage_company` **(+)** | Administrar objetivos de empresa y de unidad y abrir o cerrar ciclos |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `performance.objectives.manage_company` | Administrar objetivos de empresa y de unidad y abrir o cerrar ciclos |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 
 #### CMP · Competencias y habilidades
 
@@ -978,13 +978,13 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `performance.competencies.archive` | Archivar competencias, niveles y perfiles de puesto |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `performance.competencies.create` | Crear competencias, niveles y perfiles de puesto |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `performance.competencies.update` | Editar competencias, niveles y perfiles de puesto |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `performance.competencies.view_levels` **(+)** | Ver niveles de competencias de personas dentro de su alcance |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
+| `performance.competencies.view_levels` | Ver niveles de competencias de personas dentro de su alcance |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
 | `performance.skills.view` | Ver habilidades |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  |  |
 | `performance.skills.archive` | Archivar habilidades |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `performance.skills.create` | Crear habilidades |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `performance.skills.update` | Editar habilidades |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `performance.skills.declare` **(+)** | Declarar habilidades propias |  |  |  |  |  | ○ | ○ |  |  |  |  |
-| `performance.skills.validate` **(+)** | Validar habilidades de su equipo |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
+| `performance.skills.declare` | Declarar habilidades propias |  |  |  |  |  | ○ | ○ |  |  |  |  |
+| `performance.skills.validate` | Validar habilidades y registrar niveles de competencia observados de su equipo |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
 
 #### FBK · Reuniones 1:1 y feedback continuo
 
