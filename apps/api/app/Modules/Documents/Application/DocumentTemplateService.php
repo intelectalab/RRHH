@@ -12,6 +12,7 @@ use App\Shared\Documents\TemplateRenderer;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\VersionConflictException;
 use App\Shared\Permissions\EffectivePermissions;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -235,6 +236,36 @@ final class DocumentTemplateService implements TemplateRenderer
         }
 
         return ['title' => $template->name, 'body' => TemplateEngine::render($version->body, $values), 'template_version_id' => $version->id];
+    }
+
+    public function renderOffer(string $templateId, array $offerValues, ?string $legalEntityId): ?array
+    {
+        $template = DocumentTemplate::query()->where('status', DocumentTemplateStateMachine::ACTIVE)->where('kind', 'offer')->find($templateId);
+        $version = $template instanceof DocumentTemplate ? $this->current($template) : null;
+        if (! $template instanceof DocumentTemplate || $version === null) {
+            return null;
+        }
+        $names = TemplateEngine::variables($version->body);
+        $values = [];
+        $entity = $legalEntityId === null ? null : DB::table('legal_entities')->where('id', $legalEntityId)
+            ->first(['legal_name', 'trade_name', 'tax_id', 'address', 'legal_representative_name']);
+        if ($entity !== null) {
+            $values += ['empresa.razon_social' => (string) $entity->legal_name, 'empresa.nombre_comercial' => $entity->trade_name,
+                'empresa.ruc' => (string) $entity->tax_id, 'empresa.direccion' => $entity->address, 'empresa.representante_legal' => $entity->legal_representative_name];
+        }
+        $today = CarbonImmutable::now();
+        $values['fecha.hoy'] = $today->format('d/m/Y');
+        /** @var CarbonImmutable $local */
+        $local = $today->locale((string) ($template->locale ?? app()->getLocale()));
+        $values['fecha.hoy_texto'] = $local->translatedFormat((string) trans('documents.templates.long_date'));
+        foreach ($offerValues as $k => $v) {
+            if (array_key_exists($k, TemplateVariables::CATALOG) && TemplateVariables::CATALOG[$k][0] === 'oferta') {
+                $values[$k] = $v;
+            }
+        }
+        $unknown = array_values(array_filter($names, fn (string $n): bool => ! array_key_exists($n, $values) || $values[$n] === null || $values[$n] === ''));
+
+        return ['title' => $template->name, 'body' => TemplateEngine::render($version->body, $values), 'template_version_id' => $version->id, 'unknown' => $unknown];
     }
 
     public function draft(DocumentTemplate $template): ?DocumentTemplateVersion

@@ -116,6 +116,11 @@ return [
         'compensacion_periodicidad' => 'Pay frequency',
         'fecha_hoy' => 'Issue date (dd/mm/yyyy)',
         'fecha_hoy_texto' => 'Issue date in words',
+        'oferta_nombre' => 'Candidate name (offer letter)',
+        'oferta_cargo' => 'Offered position (offer letter)',
+        'oferta_salario' => 'Offered salary (offer letter)',
+        'oferta_fecha_ingreso' => 'Proposed start date (offer letter)',
+        'oferta_vencimiento' => 'Offer expiry date',
     ],
     'signatures' => [
         'in_progress' => 'This document already has a signature in progress: cancel it before sending another.',

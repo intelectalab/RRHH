@@ -3,9 +3,11 @@
 namespace App\Modules\Onboarding;
 
 use App\Modules\Onboarding\Infrastructure\Inbox\OnboardingTaskInboxSource;
+use App\Modules\Onboarding\Infrastructure\Labor\FutureHiresAdapter;
 use App\Modules\Onboarding\Infrastructure\Subscribers\SendPreboardingMessages;
 use App\Modules\Onboarding\Infrastructure\Subscribers\SyncOnboardingWithEmployment;
 use App\Shared\Inbox\InboxRegistry;
+use App\Shared\Labor\FutureHires;
 use App\Shared\Outbox\OutboxService;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,6 +18,12 @@ use Illuminate\Support\ServiceProvider;
  */
 final class OnboardingServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // ENT-6 · Reclutamiento abre el pre-ingreso del candidato contratado por este puerto.
+        $this->app->bind(FutureHires::class, FutureHiresAdapter::class);
+    }
+
     public function boot(): void
     {
         $outbox = $this->app->make(OutboxService::class);

@@ -116,6 +116,11 @@ return [
         'compensacion_periodicidad' => 'Periodicidad de pago',
         'fecha_hoy' => 'Fecha de emisión (dd/mm/aaaa)',
         'fecha_hoy_texto' => 'Fecha de emisión en letras',
+        'oferta_nombre' => 'Nombre del candidato (carta oferta)',
+        'oferta_cargo' => 'Puesto ofrecido (carta oferta)',
+        'oferta_salario' => 'Sueldo ofrecido (carta oferta)',
+        'oferta_fecha_ingreso' => 'Fecha de ingreso propuesta (carta oferta)',
+        'oferta_vencimiento' => 'Vencimiento de la oferta',
     ],
     'signatures' => [
         'in_progress' => 'Este documento ya tiene una firma en curso: cancélala antes de enviar otra.',

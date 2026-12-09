@@ -116,6 +116,11 @@ return [
         'compensacion_periodicidad' => 'Periodicidade de pagamento',
         'fecha_hoy' => 'Data de emissão (dd/mm/aaaa)',
         'fecha_hoy_texto' => 'Data de emissão por extenso',
+        'oferta_nombre' => 'Nome do candidato (carta-oferta)',
+        'oferta_cargo' => 'Cargo oferecido (carta-oferta)',
+        'oferta_salario' => 'Salário oferecido (carta-oferta)',
+        'oferta_fecha_ingreso' => 'Data de admissão proposta (carta-oferta)',
+        'oferta_vencimiento' => 'Vencimento da oferta',
     ],
     'signatures' => [
         'in_progress' => 'Este documento já tem uma assinatura em andamento: cancele-a antes de enviar outra.',

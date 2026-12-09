@@ -684,14 +684,21 @@
 #E ENT | Entrevistas y ofertas
 @scorecard_templates soft lock | Guía y formulario estructurado de evaluación de entrevistas.
   name ; job_profile_id ?-> job_profiles ; guide
+  status enum(draft,active,retired)=draft ; version integer=1 ; replaces_template_id ?-> scorecard_templates
+  scale_min smallint=1 ; scale_max smallint=5 ; published_at ts ; retired_at ts ; created_by_user_id ?-> users
 @scorecard_template_criteria | Criterios de un formulario de entrevista.
   scorecard_template_id -> scorecard_templates ; name ; description ; competency_id ?-> competencies ; weight numeric(5,2)
-  sort_order
+  sort_order ; questions j
+@requisition_scorecards | ENT-2 · Formulario de entrevista que usa una vacante en cada etapa (tipo de entrevista).
+  job_requisition_id -> job_requisitions ; interview_kind enum(hr,technical,panel,cultural,final,other)!
+  scorecard_template_id -> scorecard_templates ; uniq job_requisition_id, interview_kind
 @interviews main soft lock | Entrevista agendada para una postulación.
   application_id -> applications ; pipeline_stage_id ?-> pipeline_stages ; kind enum(hr,technical,panel,cultural,final,other)!
   mode enum(onsite,video,phone)=video ; scheduled_start ts! ; scheduled_end ts! ; location_text ; meeting_url
   scorecard_template_id ?-> scorecard_templates ; status enum(scheduled,completed,cancelled,no_show,rescheduled)=scheduled
-  calendar_event_ref ; created_by_user_id ?-> users
+  calendar_event_ref ; created_by_user_id ?-> users ; cancel_reason ; completed_at ts ; candidate_token_hash
+  candidate_response enum(pending,confirmed,reschedule_requested)=pending ; candidate_response_note ; candidate_responded_at ts
+  reschedule_count smallint=0 ; idx scheduled_start
 @interview_participants | Entrevistadores y observadores.
   interview_id -> interviews ; user_id -> users ; role enum(lead,interviewer,observer)=interviewer
   response enum(pending,accepted,declined)=pending ; uniq interview_id, user_id
@@ -709,6 +716,10 @@
   status enum(draft,in_review,approved,sent,accepted,declined,expired,withdrawn,pending_approval)=draft
   workflow_instance_id ?-> workflow_instances ; sent_at ; responded_at ; expires_at ; decline_reason
   signature_request_id ?-> signature_requests
+  job_requisition_id ?-> job_requisitions ; legal_entity_id ?-> legal_entities ; document_template_id ?-> document_templates
+  rendered_body ; over_band bool=f ; salary_justification ; return_reason ; withdraw_reason ; candidate_token_hash
+  acceptance_evidence j ; replaces_offer_id ?-> job_offers ; hired_at ts ; onboarding_process_id ?-> onboarding_processes
+  created_by_user_id ?-> users ; submitted_at ts ; approved_at ts ; approved_by_user_id ?-> users
 
 #E ONB | Pre-onboarding y onboarding
 @onboarding_templates soft lock | Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto.

@@ -897,6 +897,9 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `recruiting.interviews.update` | Editar entrevistas |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 | `recruiting.scorecards.view` | Ver evaluaciones de entrevista |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 | `recruiting.scorecards.create` | Crear evaluaciones de entrevista |  | ○ | ○ |  | ○ | ○ |  |  |  |  |  |
+| `recruiting.scorecard_templates.view` | Ver guías y formularios de entrevista |  | ✓ | ✓ |  | ✓ | ✓ |  |  |  |  |  |
+| `recruiting.scorecard_templates.create` | Crear guías y formularios de entrevista |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
+| `recruiting.scorecard_templates.update` | Editar, publicar y retirar guías y formularios de entrevista |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 | `recruiting.offers.view` | Ver ofertas laborales |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 | `recruiting.offers.accept` | Aceptar ofertas laborales (lo ejerce el candidato por enlace seguro, sin rol) |  |  |  |  |  |  |  |  |  |  |  |
 | `recruiting.offers.approve` | Aprobar ofertas laborales |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
@@ -906,8 +909,8 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `recruiting.offers.submit` | Enviar ofertas laborales |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 | `recruiting.offers.update` | Editar ofertas laborales |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 | `recruiting.offers.withdraw` | Retirar ofertas laborales |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
-| `recruiting.offers.amount.view` **(S)** **(+)** | Ver el monto de la oferta |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
-| `recruiting.offers.amount.edit` **(S)** **(+)** | Editar el monto de la oferta |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
+| `recruiting.offers.amount.view` **(S)** | Ver el monto de la oferta |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
+| `recruiting.offers.amount.edit` **(S)** | Editar el monto de la oferta |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 
 #### ONB · Pre-onboarding y onboarding
 

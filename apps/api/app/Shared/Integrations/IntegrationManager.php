@@ -10,6 +10,7 @@ use App\Shared\Integrations\Fake\FakeAiAdapter;
 use App\Shared\Integrations\Fake\FakeBackupStorageAdapter;
 use App\Shared\Integrations\Fake\FakeBankingAdapter;
 use App\Shared\Integrations\Fake\FakeBiometricAdapter;
+use App\Shared\Integrations\Fake\FakeCalendarAdapter;
 use App\Shared\Integrations\Fake\FakeCaptchaAdapter;
 use App\Shared\Integrations\Fake\FakeEInvoicingAdapter;
 use App\Shared\Integrations\Fake\FakeEmailAdapter;
@@ -27,6 +28,7 @@ use App\Shared\Integrations\Ports\AiPort;
 use App\Shared\Integrations\Ports\BackupStoragePort;
 use App\Shared\Integrations\Ports\BankingPort;
 use App\Shared\Integrations\Ports\BiometricPort;
+use App\Shared\Integrations\Ports\CalendarPort;
 use App\Shared\Integrations\Ports\CaptchaPort;
 use App\Shared\Integrations\Ports\EInvoicingPort;
 use App\Shared\Integrations\Ports\EmailPort;
@@ -76,6 +78,8 @@ final class IntegrationManager
     private ?WalletPayoutPort $walletAdapter = null;
 
     private ?JobBoardPort $jobBoardAdapter = null;
+
+    private ?CalendarPort $calendarAdapter = null;
 
     public function __construct(
         private readonly IntegrationCallRecorder $recorder,
@@ -252,6 +256,20 @@ final class IntegrationManager
     public function setJobBoardAdapter(JobBoardPort $adapter): void
     {
         $this->jobBoardAdapter = $adapter;
+    }
+
+    /**
+     * ENT-1 · Calendario externo de los entrevistadores. Sin proveedor conectado (también en producción) se usa el
+     * calendario en memoria: la invitación igual llega por correo con su archivo .ics.
+     */
+    public function calendar(): CalendarPort
+    {
+        return $this->calendarAdapter ??= new FakeCalendarAdapter($this->recorder);
+    }
+
+    public function setCalendarAdapter(CalendarPort $adapter): void
+    {
+        $this->calendarAdapter = $adapter;
     }
 
     public function ai(): AiPort

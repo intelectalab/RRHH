@@ -230,6 +230,34 @@ final class DomainEventTypes
     /** ATS-2 · Publicación o retiro de una oferta en una bolsa externa: sale por el adaptador. */
     public const JOB_POSTING_SYNC_REQUESTED = 'job_posting.sync_requested.v1';
 
+    // ENT-1 a ENT-6 · Entrevistas, evaluaciones y ofertas (ME-07).
+    public const INTERVIEW_SCHEDULED = 'interview.scheduled.v1';
+
+    public const INTERVIEW_RESCHEDULED = 'interview.rescheduled.v1';
+
+    public const INTERVIEW_CANCELLED = 'interview.cancelled.v1';
+
+    public const INTERVIEW_COMPLETED = 'interview.completed.v1';
+
+    public const INTERVIEW_CANDIDATE_RESPONDED = 'interview.candidate_responded.v1';
+
+    public const SCORECARD_SUBMITTED = 'scorecard.submitted.v1';
+
+    public const OFFER_CREATED = 'offer.created.v1';
+
+    public const OFFER_APPROVED = 'offer.approved.v1';
+
+    public const OFFER_SENT = 'offer.sent.v1';
+
+    public const OFFER_DECLINED = 'offer.declined.v1';
+
+    public const OFFER_EXPIRED = 'offer.expired.v1';
+
+    public const OFFER_WITHDRAWN = 'offer.withdrawn.v1';
+
+    /** ENT-6 · Aviso de cierre a un candidato que no fue elegido (correo por el puerto). */
+    public const APPLICATION_CLOSING_NOTICE = 'application.closing_notice.v1';
+
     /** PRE-5 · Desembolso de un adelanto por billetera ordenado: el suscriptor llama al proveedor con idempotencia. */
     public const ADVANCE_PAYOUT_REQUESTED = 'advance.payout_requested.v1';
 
@@ -755,6 +783,19 @@ final class DomainEventTypes
         self::REQUISITION_PUBLISHED => ['version' => 1, 'required_fields' => ['requisition_id', 'position_id'], 'description' => 'Vacante publicada; su posición pasa a reclutamiento'],
         self::REQUISITION_ON_HOLD => ['version' => 1, 'required_fields' => ['requisition_id'], 'description' => 'Vacante pausada: sale del portal y conserva sus postulaciones'],
         self::REQUISITION_CLOSED => ['version' => 1, 'required_fields' => ['requisition_id', 'position_id', 'status'], 'description' => 'Vacante cubierta o cancelada; si se cancela, la posición sale de reclutamiento'],
+        self::INTERVIEW_SCHEDULED => ['version' => 1, 'required_fields' => ['interview_id', 'application_id'], 'description' => 'Entrevista agendada: invitación con archivo de calendario a entrevistadores y candidato (ENT-1)'],
+        self::INTERVIEW_RESCHEDULED => ['version' => 1, 'required_fields' => ['interview_id', 'application_id'], 'description' => 'Entrevista reprogramada: nueva invitación y enlace del candidato'],
+        self::INTERVIEW_CANCELLED => ['version' => 1, 'required_fields' => ['interview_id', 'application_id'], 'description' => 'Entrevista cancelada con motivo; se retira del calendario'],
+        self::INTERVIEW_COMPLETED => ['version' => 1, 'required_fields' => ['interview_id', 'application_id', 'status'], 'description' => 'Entrevista realizada o con inasistencia del candidato'],
+        self::INTERVIEW_CANDIDATE_RESPONDED => ['version' => 1, 'required_fields' => ['interview_id', 'response'], 'description' => 'El candidato confirmó o pidió reprogramar desde su enlace'],
+        self::SCORECARD_SUBMITTED => ['version' => 1, 'required_fields' => ['scorecard_id', 'interview_id'], 'description' => 'Un entrevistador envió su evaluación (ENT-3)'],
+        self::OFFER_CREATED => ['version' => 1, 'required_fields' => ['offer_id', 'application_id'], 'description' => 'Oferta enviada a revisión (ME-07)'],
+        self::OFFER_APPROVED => ['version' => 1, 'required_fields' => ['offer_id', 'application_id'], 'description' => 'Oferta aprobada'],
+        self::OFFER_SENT => ['version' => 1, 'required_fields' => ['offer_id', 'application_id', 'expires_at'], 'description' => 'Oferta enviada al candidato con enlace seguro y vencimiento; el enlace viaja cifrado'],
+        self::OFFER_DECLINED => ['version' => 1, 'required_fields' => ['offer_id', 'application_id'], 'description' => 'El candidato rechazó la oferta'],
+        self::OFFER_EXPIRED => ['version' => 1, 'required_fields' => ['offer_id', 'application_id'], 'description' => 'Oferta vencida sin respuesta (RN-ENT-05)'],
+        self::OFFER_WITHDRAWN => ['version' => 1, 'required_fields' => ['offer_id', 'application_id'], 'description' => 'Oferta retirada; una versión nueva puede reemplazarla (RN-ENT-07)'],
+        self::APPLICATION_CLOSING_NOTICE => ['version' => 1, 'required_fields' => ['application_id', 'email_enc'], 'description' => 'Aviso de cierre del proceso a un candidato no elegido; el correo viaja cifrado (ENT-6)'],
         self::JOB_POSTING_SYNC_REQUESTED => ['version' => 1, 'required_fields' => ['job_posting_id', 'operation'], 'description' => 'Publicar o retirar una oferta en una bolsa de empleo externa por el adaptador'],
         self::ADVANCE_PAYOUT_REQUESTED => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id'], 'description' => 'Pago de un adelanto por billetera digital ordenado; sale por el adaptador con idempotencia (RN-PRE-09)'],
         self::ADVANCE_PAYOUT_REJECTED => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id', 'reason'], 'description' => 'La billetera rechazó el pago de un adelanto; el adelanto se revierte'],

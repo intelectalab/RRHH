@@ -1800,6 +1800,35 @@
       "opciones": null
     },
     {
+      "codigo": "reclutamiento.oferta_vencimiento_dias",
+      "modulo": "recruiting",
+      "nombre": "Vencimiento de la oferta (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 7,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "ENT-5 · RN-ENT-05 · Días que tiene el candidato para responder la oferta desde su envío; sin respuesta, la oferta pasa a «Vencida» y la posición queda libre. Valor del producto, ajustable por la organización.",
+      "opciones": null
+    },
+    {
+      "codigo": "reclutamiento.comunicacion_cierre",
+      "modulo": "recruiting",
+      "nombre": "Aviso de cierre a los demás candidatos",
+      "tipo": "select",
+      "valor_por_defecto": "email",
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "ENT-6 · Al contratar, qué reciben los demás candidatos activos de la vacante: un correo de cierre o ningún aviso.",
+      "opciones": [
+        "email",
+        "none"
+      ]
+    },
+    {
       "codigo": "onboarding.dias_preingreso",
       "modulo": "onboarding",
       "nombre": "Inicio del pre-ingreso (días)",
