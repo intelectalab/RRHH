@@ -145,4 +145,16 @@ return [
         'review' => 'Evaluar a :name',
         'nomination' => 'Validar par propuesto por :name',
     ],
+    'one_on_ones' => [
+        'only_manager' => 'Solo el jefe vigente del colaborador crea su serie de reuniones 1:1.',
+        'cadence_days_required' => 'Indique cada cuántos días se reúnen.',
+        'series_exists' => 'Ya existe una serie 1:1 activa con este colaborador.',
+        'series_closed' => 'La serie ya está cerrada.',
+        'meeting_closed' => 'Solo se agregan temas, notas y compromisos a una reunión programada de una serie activa.',
+        'owner_invalid' => 'El responsable del compromiso debe ser el jefe o el colaborador de la serie.',
+        'due_required' => 'El compromiso necesita una fecha.',
+        'not_commitment' => 'Solo los compromisos se cumplen o descartan.',
+        'manager_changed' => 'Cambió el jefe del colaborador.',
+        'daily' => 'Series cerradas por cambio de jefe: :closed · recordatorios de 1:1: :reminded · compromisos vencidos avisados: :overdue',
+    ],
 ];

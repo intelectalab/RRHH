@@ -1631,11 +1631,17 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
-| GET, POST | `/one-on-ones` | `performance.one_on_ones.{view,create}` | 4 |
-| GET, PATCH | `/one-on-ones/{id}` | `performance.one_on_ones.{view,update}` | 4 |
+| GET, POST | `/one-on-one-series` | `performance.one_on_ones.{view,create}` | 4 |
+| GET | `/one-on-one-series/{id}` | `performance.one_on_ones.view` | 4 |
+| GET | `/one-on-ones/{id}` | `performance.one_on_ones.view` | 4 |
 | POST | `/one-on-ones/{id}/{complete,cancel}` | `performance.one_on_ones.{complete,cancel}` | 4 |
 | GET, POST | `/feedback` | `performance.feedback.{view,create}` | 4 |
 | GET | `/feedback/{id}` | `performance.feedback.view` | 4 |
+| POST | `/one-on-one-series/{id}/close` | `performance.one_on_ones.update` | 4 |
+| POST | `/one-on-ones/{id}/items` | `performance.one_on_ones.update` | 4 |
+| POST | `/one-on-one-items/{id}/complete` | `performance.one_on_ones.update` | 4 |
+| POST | `/one-on-one-items/{id}/drop` | `performance.one_on_ones.update` | 4 |
+| GET | `/me/one-on-one-commitments` | `performance.one_on_ones.view` | 4 |
 
 ### Fase 5 · Desarrollo y compensación
 

@@ -506,6 +506,15 @@ final class DomainEventTypes
 
     public const PROBATION_DECIDED = 'onboarding.probation_decided.v1';
 
+    // FBK-1 · FBK-2 · FBK-3 · Reuniones 1:1 y feedback continuo.
+    public const ONE_ON_ONE_HELD = 'one_on_one.held.v1';
+
+    public const ONE_ON_ONE_COMMITMENT_CREATED = 'one_on_one.commitment_created.v1';
+
+    public const FEEDBACK_REQUESTED = 'feedback.requested.v1';
+
+    public const FEEDBACK_GIVEN = 'feedback.given.v1';
+
     // Organización
     public const COMPANY_CREATED = 'company.created.v1';
 
@@ -1101,6 +1110,10 @@ final class DomainEventTypes
         self::PROBATION_REVIEW_REQUESTED => ['version' => 1, 'required_fields' => ['probation_review_id', 'employment_id', 'probation_ends_on'], 'description' => 'Evaluación del periodo de prueba creada para el jefe antes de su vencimiento (ONB-6, RN-ONB-10)'],
         self::PROBATION_REVIEW_SUBMITTED => ['version' => 1, 'required_fields' => ['probation_review_id', 'employment_id', 'recommendation'], 'description' => 'El jefe envió la evaluación del periodo de prueba con su recomendación (ONB-6)'],
         self::PROBATION_DECIDED => ['version' => 1, 'required_fields' => ['probation_review_id', 'employment_id', 'decision', 'decided_by_user_id'], 'description' => 'Decisión del periodo de prueba registrada por una persona, con su autor (ONB-6)'],
+        self::ONE_ON_ONE_HELD => ['version' => 1, 'required_fields' => ['meeting_id', 'series_id'], 'description' => 'Se registró una reunión 1:1 como realizada (FBK-1); el contenido no viaja en el evento'],
+        self::ONE_ON_ONE_COMMITMENT_CREATED => ['version' => 1, 'required_fields' => ['item_id', 'meeting_id'], 'description' => 'Se registró un compromiso en una reunión 1:1 (FBK-1 · FBK-2); el contenido no viaja en el evento'],
+        self::FEEDBACK_REQUESTED => ['version' => 1, 'required_fields' => ['feedback_request_id', 'asked_user_id'], 'description' => 'Alguien pidió feedback a otra persona (FBK-3)'],
+        self::FEEDBACK_GIVEN => ['version' => 1, 'required_fields' => ['feedback_id', 'about_employment_id', 'visibility'], 'description' => 'Se dio feedback (FBK-3); el contenido no viaja en el evento'],
         self::TENANT_STATUS_CHANGED => [
             'version' => 1,
             'required_fields' => ['tenant_id', 'from_status', 'to_status', 'reason'],

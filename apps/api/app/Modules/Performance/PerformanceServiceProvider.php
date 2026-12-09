@@ -3,6 +3,7 @@
 namespace App\Modules\Performance;
 
 use App\Modules\Performance\Application\CompetencyGaps;
+use App\Modules\Performance\Console\FollowUpOneOnOnes;
 use App\Modules\Performance\Console\RemindPendingReviews;
 use App\Modules\Performance\Console\RemindStaleObjectives;
 use App\Modules\Performance\Console\SweepSkillValidity;
@@ -38,7 +39,7 @@ final class PerformanceServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([RemindStaleObjectives::class, SweepSkillValidity::class, RemindPendingReviews::class]);
+            $this->commands([RemindStaleObjectives::class, SweepSkillValidity::class, RemindPendingReviews::class, FollowUpOneOnOnes::class]);
             $this->app->booted(function (): void {
                 $schedule = $this->app->make(Schedule::class);
                 // RN-OKR-06 · Recordatorio a dueños de objetivos sin actualizar.
@@ -47,6 +48,8 @@ final class PerformanceServiceProvider extends ServiceProvider
                 $schedule->command('skills:sweep-validity')->dailyAt('06:50')->withoutOverlapping();
                 // RN-DES-08 · Recordatorio diario de evaluaciones pendientes.
                 $schedule->command('performance:remind-reviews')->dailyAt('08:10')->withoutOverlapping();
+                // FBK-1 · FBK-2 · Series con jefe nuevo, 1:1 sin realizar y compromisos vencidos.
+                $schedule->command('performance:one-on-ones')->dailyAt('08:20')->withoutOverlapping();
             });
         }
     }

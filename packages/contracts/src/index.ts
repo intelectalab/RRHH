@@ -11320,6 +11320,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/one-on-one-commitments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** FBK-2 · Mis compromisos abiertos de reuniones 1:1 (como responsable o como autor), con su vencimiento; los privados ajenos no aparecen */
+        get: operations["getMeOneOnOneCommitments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/password": {
         parameters: {
             query?: never;
@@ -13081,18 +13098,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/one-on-ones": {
+    "/one-on-one-items/{id}/complete": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Listar OneOnOne */
-        get: operations["getOneOnOnes"];
+        get?: never;
         put?: never;
-        /** Crear OneOnOne */
-        post: operations["postOneOnOnes"];
+        /** FBK-2 · Marcar un compromiso como cumplido. 409 si no es compromiso o ya está cerrado */
+        post: operations["postOneOnOneItemsIdComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/one-on-one-items/{id}/drop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FBK-2 · Descartar un compromiso. 409 si no es compromiso o ya está cerrado */
+        post: operations["postOneOnOneItemsIdDrop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/one-on-one-series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar OneOnOneSeries */
+        get: operations["getOneOnOneSeries"];
+        put?: never;
+        /** Crear OneOnOneSeries */
+        post: operations["postOneOnOneSeries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/one-on-one-series/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver OneOnOneSeries */
+        get: operations["getOneOnOneSeriesId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/one-on-one-series/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FBK-1 · Cerrar la serie 1:1 con motivo (reason); las reuniones programadas se cancelan. También se cierra sola si cambia el jefe (RN-FBK-04). 409 si ya está cerrada */
+        post: operations["postOneOnOneSeriesIdClose"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13113,8 +13198,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Actualizar OneOnOne */
-        patch: operations["patchOneOnOnesId"];
+        patch?: never;
         trace?: never;
     };
     "/one-on-ones/{id}/cancel": {
@@ -13151,6 +13235,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postOneOnOnesIdComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/one-on-ones/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FBK-1 · FBK-2 · Agregar un tema, nota o compromiso (kind: topic | note | commitment, content, is_private; el compromiso lleva owner_employment_id del jefe o del colaborador y due_on). Lo privado solo lo ve su autor (RN-FBK-01). 409 si la reunión no está programada o la serie está cerrada */
+        post: operations["postOneOnOnesIdItems"];
         delete?: never;
         options?: never;
         head?: never;
@@ -30456,41 +30557,79 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
-            manager_employment_id: string;
-            /** @description Identificador opaco */
-            employment_id: string;
+            series_id: string;
             /** Format: date-time */
             scheduled_at: string;
-            agenda: {
-                [key: string]: unknown;
-            };
-            notes?: string | null;
-            private_notes?: string | null;
-            commitments: {
-                [key: string]: unknown;
-            };
             /** @enum {string} */
-            status: "scheduled" | "completed" | "cancelled";
+            status: "scheduled" | "held" | "cancelled";
+            /** Format: date-time */
+            held_at?: string | null;
+            held_by_name?: string | null;
+            shared_notes?: string | null;
+            cancellation_reason?: string | null;
+            /** @description Identificador opaco */
+            manager_employment_id: string;
+            manager_name: string;
+            /** @description Identificador opaco */
+            report_employment_id: string;
+            report_name: string;
+            items: {
+                [key: string]: unknown;
+            }[];
+            carried_commitments: {
+                [key: string]: unknown;
+            }[];
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
-        OneOnOneInput: {
+        OneOnOneSeries: {
             /** @description Identificador opaco */
-            manager_employment_id?: string;
+            id: string;
             /** @description Identificador opaco */
-            employment_id?: string;
+            manager_employment_id: string;
+            manager_name: string;
+            /** @description Identificador opaco */
+            report_employment_id: string;
+            report_name: string;
+            /** @enum {string} */
+            my_role: "manager" | "report";
+            /** @enum {string} */
+            cadence: "weekly" | "biweekly" | "monthly" | "custom";
+            cadence_days?: number | null;
+            is_active: boolean;
             /** Format: date-time */
-            scheduled_at?: string;
-            agenda?: {
+            closed_at?: string | null;
+            closed_reason?: string | null;
+            /** @description Identificador opaco */
+            next_meeting_id?: string | null;
+            /** Format: date-time */
+            next_meeting_at?: string | null;
+            /** Format: date-time */
+            last_held_at?: string | null;
+            open_commitments: number;
+            meetings?: {
                 [key: string]: unknown;
-            };
-            notes?: string | null;
-            private_notes?: string | null;
-            commitments?: {
-                [key: string]: unknown;
-            };
+            }[] | null;
+            allowed_actions: string[];
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        OneOnOneSeriesInput: {
+            /** @description Identificador opaco */
+            report_employment_id?: string;
+            /** @enum {string} */
+            cadence?: "weekly" | "biweekly" | "monthly" | "custom";
+            cadence_days?: number | null;
+            /**
+             * Format: date-time
+             * @description FBK-1 · Fecha y hora de la primera reunión; las siguientes se programan según la frecuencia
+             */
+            first_meeting_at?: string;
         };
         OrgUnit: {
             /** @description Identificador opaco */
@@ -61527,6 +61666,28 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    getMeOneOnOneCommitments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     postMePassword: {
         parameters: {
             query?: never;
@@ -65390,7 +65551,79 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    getOneOnOnes: {
+    postOneOnOneItemsIdComplete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postOneOnOneItemsIdDrop: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getOneOnOneSeries: {
         parameters: {
             query?: {
                 page?: components["parameters"]["Page"];
@@ -65421,7 +65654,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OneOnOne"][];
+                        data: components["schemas"]["OneOnOneSeries"][];
                         meta: components["schemas"]["PageMeta"];
                     };
                 };
@@ -65432,7 +65665,7 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
-    postOneOnOnes: {
+    postOneOnOneSeries: {
         parameters: {
             query?: never;
             header?: {
@@ -65444,7 +65677,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OneOnOneInput"];
+                "application/json": components["schemas"]["OneOnOneSeriesInput"];
             };
         };
         responses: {
@@ -65455,13 +65688,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OneOnOne"];
+                        data: components["schemas"]["OneOnOneSeries"];
                     };
                 };
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getOneOnOneSeriesId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OneOnOneSeries"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postOneOnOneSeriesIdClose: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
@@ -65497,43 +65798,6 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-        };
-    };
-    patchOneOnOnesId: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Versión del registro (ETag) para control de concurrencia. */
-                "If-Match"?: components["parameters"]["IfMatch"];
-            };
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OneOnOneInput"];
-            };
-        };
-        responses: {
-            /** @description Correcto */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["OneOnOne"];
-                    };
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["Unprocessable"];
         };
     };
     postOneOnOnesIdCancel: {
@@ -65606,6 +65870,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postOneOnOnesIdItems: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getOrgChart: {

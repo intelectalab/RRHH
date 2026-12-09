@@ -94,6 +94,7 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/mi/vacantes-internas', key: 'portal.internal_jobs' },
   { route: '/talento/entrevistas', key: 'recruiting.interviews' },
   { route: '/talento/objetivos', key: 'talent.objectives' },
+  { route: '/talento/conversaciones', key: 'talent.conversations' },
   { route: '/talento/competencias', key: 'talent.competencies' },
   { route: '/mi/objetivos', key: 'portal.objectives' },
   { route: '/mi/habilidades', key: 'portal.skills' },

@@ -10993,6 +10993,10 @@ CREATE TABLE one_on_one_series (
   report_employment_id uuid NOT NULL,
   cadence text NOT NULL DEFAULT 'biweekly' CHECK (cadence IN ('weekly','biweekly','monthly','custom')),
   is_active boolean NOT NULL DEFAULT true,
+  cadence_days smallint,
+  closed_at timestamptz,
+  closed_reason text,
+  reminded_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -11000,7 +11004,7 @@ CREATE TABLE one_on_one_series (
   CONSTRAINT fk_one_on_one_series_manager_employment_id FOREIGN KEY (tenant_id, manager_employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_one_on_one_series_report_employment_id FOREIGN KEY (tenant_id, report_employment_id) REFERENCES employments (tenant_id, id)
 );
-COMMENT ON TABLE one_on_one_series IS 'Serie de reuniones individuales entre un jefe y un colaborador.';
+COMMENT ON TABLE one_on_one_series IS 'Serie de reuniones individuales entre un jefe y un colaborador (FBK-1). La frecuencia es de la pareja (cadence; custom usa cadence_days). Si cambia el jefe, la serie se cierra (RN-FBK-04); sin 1:1 dentro de la frecuencia más la tolerancia del parámetro desempeno.uno_a_uno_tolerancia_dias se recuerda a ambos (RN-FBK-06, reminded_at).';
 CREATE UNIQUE INDEX uq_one_on_one_series_manager_employment_id_report_employment_id ON one_on_one_series (tenant_id, manager_employment_id, report_employment_id) WHERE deleted_at IS NULL;
 CREATE INDEX ix_one_on_one_series_report_employment_id ON one_on_one_series (tenant_id, report_employment_id);
 ALTER TABLE one_on_one_series ENABLE ROW LEVEL SECURITY;
@@ -11016,14 +11020,18 @@ CREATE TABLE one_on_one_meetings (
   held_at timestamptz,
   status text NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','held','cancelled')),
   shared_notes text,
+  held_by_user_id uuid,
+  cancellation_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_one_on_one_meetings_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT fk_one_on_one_meetings_one_on_one_series_id FOREIGN KEY (tenant_id, one_on_one_series_id) REFERENCES one_on_one_series (tenant_id, id)
+  CONSTRAINT fk_one_on_one_meetings_one_on_one_series_id FOREIGN KEY (tenant_id, one_on_one_series_id) REFERENCES one_on_one_series (tenant_id, id),
+  CONSTRAINT fk_one_on_one_meetings_held_by_user_id FOREIGN KEY (tenant_id, held_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE one_on_one_meetings IS 'Reunión individual.';
 CREATE INDEX ix_one_on_one_meetings_one_on_one_series_id ON one_on_one_meetings (tenant_id, one_on_one_series_id);
+CREATE INDEX ix_one_on_one_meetings_held_by_user_id ON one_on_one_meetings (tenant_id, held_by_user_id);
 ALTER TABLE one_on_one_meetings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE one_on_one_meetings FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON one_on_one_meetings USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11041,6 +11049,8 @@ CREATE TABLE one_on_one_items (
   due_on date,
   status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','done','dropped')),
   carried_from_item_id uuid,
+  completed_at timestamptz,
+  overdue_notified_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -11050,7 +11060,7 @@ CREATE TABLE one_on_one_items (
   CONSTRAINT fk_one_on_one_items_owner_employment_id FOREIGN KEY (tenant_id, owner_employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_one_on_one_items_carried_from_item_id FOREIGN KEY (tenant_id, carried_from_item_id) REFERENCES one_on_one_items (tenant_id, id)
 );
-COMMENT ON TABLE one_on_one_items IS 'Temas, notas y compromisos de una reunión; pueden ser privados de su autor.';
+COMMENT ON TABLE one_on_one_items IS 'Temas, notas y compromisos de una reunión; pueden ser privados de su autor (RN-FBK-01: solo los ve quien los escribió). Los compromisos abiertos se arrastran a la agenda de la siguiente reunión de la serie (RN-FBK-03) y, vencidos, se avisan una vez (FBK-2, overdue_notified_at).';
 CREATE INDEX ix_one_on_one_items_one_on_one_meeting_id ON one_on_one_items (tenant_id, one_on_one_meeting_id);
 CREATE INDEX ix_one_on_one_items_author_user_id ON one_on_one_items (tenant_id, author_user_id);
 CREATE INDEX ix_one_on_one_items_owner_employment_id ON one_on_one_items (tenant_id, owner_employment_id);
@@ -20677,6 +20687,7 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('habilidades.vigencia_validacion_meses', 'performance', 'Vigencia de la validación de una habilidad (meses)', 'CMP-3 · RN-CMP-06: meses tras los cuales una habilidad validada pasa a «por revalidar», cuando la habilidad no fija su propia vigencia. Valor de la organización.', 'integer', '24'::jsonb, ARRAY['organization'], '{"min": 1, "max": 120}'::jsonb),
   ('habilidades.aviso_vencimiento_dias', 'performance', 'Aviso de certificación por vencer (días)', 'CMP-3 · Días de anticipación con que se avisa al colaborador y a su jefe que una certificación registrada vence.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 365}'::jsonb),
   ('desempeno.minimo_respuestas_anonimas', 'performance', 'Mínimo de respuestas de pares', 'Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
+  ('desempeno.uno_a_uno_tolerancia_dias', 'performance', 'Tolerancia para recordar un 1:1 (días)', 'FBK-1 · RN-FBK-06: días, además de la frecuencia de la serie, sin una reunión 1:1 realizada tras los cuales se recuerda al jefe y al colaborador. Valor de la organización.', 'integer', '3'::jsonb, ARRAY['organization'], '{"min": 0, "max": 60}'::jsonb),
   ('desempeno.dias_gracia', 'performance', 'Días de gracia de una evaluación vencida', 'RN-DES-08 · Días después de la fecha límite en que se sigue recordando al evaluador; pasado el plazo, RRHH puede pasar a calibración sin esa respuesta.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.meses_minimos_jefe', 'performance', 'Meses mínimos como jefe para evaluar solo', 'RN-DES-10 · Si el jefe del evaluado lo es desde hace menos meses que este mínimo, se propone al jefe anterior como evaluador adicional.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'Días de anticipación del recordatorio.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),

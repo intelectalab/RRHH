@@ -80,6 +80,8 @@ use App\Modules\Payroll\Infrastructure\Models\WithholdingCertificate;
 use App\Modules\Performance\Infrastructure\Models\CalibrationSession;
 use App\Modules\Performance\Infrastructure\Models\EmploymentSkill;
 use App\Modules\Performance\Infrastructure\Models\GoalCycle;
+use App\Modules\Performance\Infrastructure\Models\OneOnOneItem;
+use App\Modules\Performance\Infrastructure\Models\OneOnOneMeeting;
 use App\Modules\Recruiting\Infrastructure\Models\JobRequisition;
 use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
@@ -114,6 +116,10 @@ final class CrossTenantHarness
 {
     /** @var array<string, class-string<Model>> Excepciones a la convención: esquema OpenAPI => modelo */
     public const MODEL_OVERRIDES = [
+        // FBK-1 · FBK-2 · Reunión 1:1 y compromiso de A: B no los ve ni los toca.
+        'OneOnOne' => OneOnOneMeeting::class,
+        '/one-on-one-items/{id}/complete' => OneOnOneItem::class,
+        '/one-on-one-items/{id}/drop' => OneOnOneItem::class,
         // ONB-6 · Evaluación del periodo de prueba de A: B no la ve ni la envía, decide o cancela.
         '/probation-reviews/{id}' => ProbationReview::class,
         '/probation-reviews/{id}/submit' => ProbationReview::class,

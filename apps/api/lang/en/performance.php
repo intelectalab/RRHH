@@ -145,4 +145,16 @@ return [
         'review' => 'Review :name',
         'nomination' => 'Validate peer proposed by :name',
     ],
+    'one_on_ones' => [
+        'only_manager' => 'Only the employee\'s current manager creates their 1:1 series.',
+        'cadence_days_required' => 'Indicate how many days between meetings.',
+        'series_exists' => 'There is already an active 1:1 series with this employee.',
+        'series_closed' => 'The series is already closed.',
+        'meeting_closed' => 'Topics, notes and commitments can only be added to a scheduled meeting of an active series.',
+        'owner_invalid' => 'The commitment\'s owner must be the series\' manager or employee.',
+        'due_required' => 'The commitment needs a date.',
+        'not_commitment' => 'Only commitments can be completed or dropped.',
+        'manager_changed' => 'The employee\'s manager changed.',
+        'daily' => 'Series closed due to manager change: :closed · 1:1 reminders: :reminded · overdue commitments notified: :overdue',
+    ],
 ];

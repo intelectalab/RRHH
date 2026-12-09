@@ -82,6 +82,7 @@ return [
     'pantalla-vacantes-internas' => ['kind' => 'screen', 'module' => 'recruiting', 'roles' => [], 'screens' => ['portal.internal_jobs']],
     'pantalla-entrevistas' => ['kind' => 'screen', 'module' => 'recruiting', 'roles' => [], 'screens' => ['recruiting.interviews']],
     'pantalla-objetivos' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['talent.objectives']],
+    'pantalla-conversaciones' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['talent.conversations']],
     'pantalla-competencias' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['talent.competencies']],
     'pantalla-mis-objetivos' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['portal.objectives']],
     'pantalla-mis-habilidades' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['portal.skills']],

@@ -1998,6 +1998,21 @@
       "opciones": null
     },
     {
+      "codigo": "desempeno.uno_a_uno_tolerancia_dias",
+      "modulo": "performance",
+      "nombre": "Tolerancia para recordar un 1:1 (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "FBK-1 · RN-FBK-06: días, además de la frecuencia de la serie, sin una reunión 1:1 realizada tras los cuales se recuerda al jefe y al colaborador. Valor de la organización.",
+      "opciones": {
+        "min": 0,
+        "max": 60
+      }
+    },
+    {
       "codigo": "desempeno.dias_gracia",
       "modulo": "performance",
       "nombre": "Días de gracia de una evaluación vencida",

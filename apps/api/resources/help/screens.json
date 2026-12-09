@@ -541,6 +541,13 @@
         "performance.objectives.view"
       ]
     },
+    "talent.conversations": {
+      "module": "performance",
+      "permissions": [
+        "performance.one_on_ones.view",
+        "performance.feedback.view"
+      ]
+    },
     "talent.competencies": {
       "module": "performance",
       "permissions": [

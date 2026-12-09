@@ -888,17 +888,20 @@
   scale_version smallint ; scale_max smallint ; recorded_by_user_id ?-> users ; comment
 
 #E FBK | Reuniones 1:1 y feedback
-@one_on_one_series soft | Serie de reuniones individuales entre un jefe y un colaborador.
+@one_on_one_series soft | Serie de reuniones individuales entre un jefe y un colaborador (FBK-1). La frecuencia es de la pareja (cadence; custom usa cadence_days). Si cambia el jefe, la serie se cierra (RN-FBK-04); sin 1:1 dentro de la frecuencia más la tolerancia del parámetro desempeno.uno_a_uno_tolerancia_dias se recuerda a ambos (RN-FBK-06, reminded_at).
   manager_employment_id -> employments ; report_employment_id -> employments
   cadence enum(weekly,biweekly,monthly,custom)=biweekly ; is_active bool=t
+  cadence_days smallint ; closed_at ; closed_reason ; reminded_at
   uniq manager_employment_id, report_employment_id
 @one_on_one_meetings lock | Reunión individual.
   one_on_one_series_id -> one_on_one_series ; scheduled_at ts! ; held_at ; status enum(scheduled,held,cancelled)=scheduled
   shared_notes
-@one_on_one_items lock | Temas, notas y compromisos de una reunión; pueden ser privados de su autor.
+  held_by_user_id ?-> users ; cancellation_reason
+@one_on_one_items lock | Temas, notas y compromisos de una reunión; pueden ser privados de su autor (RN-FBK-01: solo los ve quien los escribió). Los compromisos abiertos se arrastran a la agenda de la siguiente reunión de la serie (RN-FBK-03) y, vencidos, se avisan una vez (FBK-2, overdue_notified_at).
   one_on_one_meeting_id -> one_on_one_meetings ; kind enum(topic,note,commitment)! ; author_user_id -> users ; content text!
   is_private ; owner_employment_id ?-> employments ; due_on ; status enum(open,done,dropped)=open
   carried_from_item_id ?-> one_on_one_items
+  completed_at ; overdue_notified_at
 @feedback_requests lock | Solicitud de feedback sobre un colaborador.
   requester_user_id -> users ; about_employment_id -> employments ; asked_user_id -> users ; question ; due_on
   status enum(pending,answered,declined,expired)=pending
