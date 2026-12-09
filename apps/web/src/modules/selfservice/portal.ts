@@ -26,6 +26,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/objetivos', key: 'portal.nav_objectives', icon: 'checkSquare', exact: true, permission: 'performance.objectives.view', module: 'performance' },
   { href: '/mi/habilidades', key: 'portal.nav_skills', icon: 'user', exact: true, permission: 'performance.skills.view', module: 'performance' },
   { href: '/mi/evaluaciones', key: 'portal.nav_reviews', icon: 'checkSquare', exact: true, permission: 'performance.reviews.view', module: 'performance' },
+  // CAR-1 a CAR-4: mi plan de desarrollo, mis rutas y mis nominaciones comunicadas.
+  { href: '/mi/desarrollo', key: 'portal.nav_development', icon: 'user', exact: true, permission: 'careers.development_plans.view', module: 'careers' },
   { href: '/mi/solicitudes', key: 'portal.nav_requests', icon: 'checkSquare', exact: false, permission: ['people.certificates.request', 'helpdesk.tickets.create'], module: 'core' },
   { href: '/mi/perfil', key: 'portal.nav_profile', icon: 'user', exact: true, permission: 'people.employments.view', module: 'core' },
   { href: '/pendientes', key: 'portal.nav_pending', icon: 'inbox', exact: false, permission: null, module: 'base' },

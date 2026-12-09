@@ -87,6 +87,8 @@ return [
     'pantalla-mis-habilidades' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['portal.skills']],
     'pantalla-evaluaciones' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['performance.cycles']],
     'pantalla-mis-evaluaciones' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['portal.reviews']],
+    'pantalla-desarrollo-sucesion' => ['kind' => 'screen', 'module' => 'careers', 'roles' => [], 'screens' => ['talent.careers']],
+    'pantalla-mi-desarrollo' => ['kind' => 'screen', 'module' => 'careers', 'roles' => [], 'screens' => ['portal.development']],
     'pantalla-micro-pequena-empresa' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.small_business']],
     'pantalla-construccion-civil' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.construction']],
     'pantalla-regimen-agrario' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.agrarian']],
