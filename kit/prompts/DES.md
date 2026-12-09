@@ -3,7 +3,7 @@
 Campañas de 90° a 360° con formularios, escalas, calibración y resultados.
 
 - **Fase:** Fase 4 · Talento. **Módulo comercial:** Desempeño y objetivos.
-- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 13.
+- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 52.
 - **Especificación:** `kit/docs/modulos/M-DES.md`.
 
 ## Prompt para una sesión nueva de Claude Code

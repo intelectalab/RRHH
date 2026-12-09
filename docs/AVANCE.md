@@ -1,13 +1,13 @@
 # AVANCE — GestiaHR
 
-Actualizado el **2026-12-07** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
+Actualizado el **2026-12-09** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
 
 > **Leyenda de estado:** `pendiente` · `en_curso` · `hecha` · `bloqueada`. La columna MVP marca el primer corte comercial (`kit/backlog/ruta-mvp.md`).
 
 | Medida | Actividades | Hechas | En curso | Avance |
 |---|---|---|---|---|
 | Primer corte comercial (MVP) | 241 | 240 | 1 | 99,6 % |
-| Backlog completo | 512 | 307 | 1 | 60,0 % |
+| Backlog completo | 512 | 333 | 1 | 65,0 % |
 
 <!-- TABLE_START -->
 | Código | Título | Épica | Fase | Tipo | MVP | Estado | Fecha | Nota |
@@ -302,18 +302,18 @@ Actualizado el **2026-12-07** con `python3 scripts/gen_avance.py` desde `kit/bac
 | ATS-1 | Vacantes ligadas a posiciones | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Requerimientos ligados a posiciones aprobadas con vacante; rango salarial con permiso por campo. |
 | ATS-2 | Aprobación y publicación de la vacante | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Aprobación por flujo o directa y publicación en portal, interno y bolsas externas por puerto; pausar y cancelar. |
 | ATS-3 | Portal público de empleos | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Portal público de empleos por organización con URL, SEO y JobPosting; configuración de marca. |
-| ATS-4 | Formulario de postulación configurable | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ATS-5 | Pipeline configurable con arrastrar y soltar | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ATS-6 | Ficha del candidato | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ATS-7 | Base de talento | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ATS-8 | Referidos y movilidad interna | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ATS-9 | Indicadores de reclutamiento | ATS | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ENT-1 | Agenda de entrevistas | ENT | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ENT-2 | Guías y scorecards | ENT | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ENT-3 | Evaluación del candidato por los entrevistadores | ENT | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ENT-4 | Plantillas y generación de la oferta | ENT | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ENT-5 | Flujo de la oferta | ENT | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ENT-6 | Contratación del candidato | ENT | Fase 4 · Talento | Story | — | pendiente | — |  |
+| ATS-4 | Formulario de postulación configurable | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Postulación pública sin cuenta con formulario por vacante, consentimiento Ley 29733 versionado, preguntas filtro que solo marcan y protección contra envíos automáticos. |
+| ATS-5 | Pipeline configurable con arrastrar y soltar | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Tablero por etapas configurables con actividad inalterable, descarte con motivo de catálogo; oferta y contratado solo por la oferta. |
+| ATS-6 | Ficha del candidato | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Ficha única por documento o correo, notas internas y privadas, pretensión salarial con permiso por campo, anonimización. |
+| ATS-7 | Base de talento | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Base de talento con consentimiento y plazo, búsqueda de texto completo y anonimización diaria al vencer. |
+| ATS-8 | Referidos y movilidad interna | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Vacantes internas y referidos desde el portal; el referente ve el estado general y el jefe recibe un aviso en la etapa configurada. |
+| ATS-9 | Indicadores de reclutamiento | ATS | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Indicadores desde los movimientos reales: tiempo de cobertura, embudo, fuentes y costo por contratación, con su definición. |
+| ENT-1 | Agenda de entrevistas | ENT | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Agenda con choques de calendario, invitación .ics, confirmación del candidato y calendario externo por puerto y outbox. |
+| ENT-2 | Guías y scorecards | ENT | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Formularios de entrevista versionados con criterios, guía y preguntas, asignados por vacante y tipo de entrevista. |
+| ENT-3 | Evaluación del candidato por los entrevistadores | ENT | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Evaluación por entrevistador asignado, sin ver las demás antes de enviar; consolidado sin decisión automática. |
+| ENT-4 | Plantillas y generación de la oferta | ENT | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Oferta desde plantilla con justificación fuera de banda; sueldo y carta solo con permiso. |
+| ENT-5 | Flujo de la oferta | ENT | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Aprobación por flujo, envío, aceptación con firma electrónica simple o rechazo, vencimiento automático. |
+| ENT-6 | Contratación del candidato | ENT | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Contratar abre el pre-ingreso por su puerto sin duplicar a la persona y cierra la vacante y las demás postulaciones. |
 | ONB-1 | Portal de pre-onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Pre-ingreso con enlace personal y código de un solo uso; datos y documentos cifrados hasta validar. |
 | ONB-2 | Validación y alta desde el pre-onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Validación por sección y documento con observaciones; el alta usa COL-2 y emite employee.hired. |
 | ONB-3 | Diseñador de plantillas de onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Plantillas versionadas por empresa, sede, unidad y puesto con tareas por hito y responsables; tareas de cumplimiento peruanas. |
@@ -325,21 +325,21 @@ Actualizado el **2026-12-07** con `python3 scripts/gen_avance.py` desde `kit/bac
 | OFF-3 | Entrevista y encuesta de salida | OFF | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Entrevista de salida cifrada con permiso sensible y encuesta de salida si hay módulo de encuestas. |
 | OFF-4 | Desactivación de accesos al cese | OFF | Fase 4 · Talento | Task | — | hecha | 2026-12-07 | Desactivación de accesos al cese; portal de ex colaborador por tiempo limitado; aprobaciones al sucesor. |
 | OFF-5 | Liquidación y documentos de salida en el proceso | OFF | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Liquidación y documentos de cese de solo lectura; cierre con liquidación pagada y documentos entregados. |
-| DES-1 | Configuración de campañas | DES | Fase 4 · Talento | Story | — | pendiente | — |  |
-| DES-2 | Formularios, preguntas y escalas | DES | Fase 4 · Talento | Story | — | pendiente | — |  |
-| DES-3 | Red de evaluadores | DES | Fase 4 · Talento | Story | — | pendiente | — |  |
-| DES-4 | Ejecución de la evaluación | DES | Fase 4 · Talento | Story | — | pendiente | — |  |
-| DES-5 | Calibración | DES | Fase 4 · Talento | Story | — | pendiente | — |  |
-| DES-6 | Resultados y devolución | DES | Fase 4 · Talento | Story | — | pendiente | — |  |
-| OKR-1 | Ciclos y objetivos | OKR | Fase 4 · Talento | Story | — | pendiente | — |  |
-| OKR-2 | Resultados clave y avance | OKR | Fase 4 · Talento | Story | — | pendiente | — |  |
-| OKR-3 | Alineación jerárquica | OKR | Fase 4 · Talento | Story | — | pendiente | — |  |
-| OKR-4 | Seguimiento periódico y tablero | OKR | Fase 4 · Talento | Story | — | pendiente | — |  |
+| DES-1 | Configuración de campañas | DES | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Campañas con población por filtros, estados por acciones, avance y recordatorios. |
+| DES-2 | Formularios, preguntas y escalas | DES | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Escalas y formularios versionados por secciones con competencias del puesto y pesos que suman 100. |
+| DES-3 | Red de evaluadores | DES | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Red de evaluadores al lanzar, pares propuestos y aprobados por el jefe, aviso de anonimato insuficiente. |
+| DES-4 | Ejecución de la evaluación | DES | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Ejecución con guardado, envío, reapertura con motivo y cancelación al cesar; pendientes en la bandeja. |
+| DES-5 | Calibración | DES | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Calibración por unidad con justificación y puntaje original conservado, auditoría y outbox. |
+| DES-6 | Resultados y devolución | DES | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Resultados calculados en el servidor con explicación, anonimato por mínimo, permiso por campo, informe al legajo y acuse. |
+| OKR-1 | Ciclos y objetivos | OKR | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Ciclos y objetivos con estados ME-27; el jefe aprueba o devuelve y nadie aprueba el propio. |
+| OKR-2 | Resultados clave y avance | OKR | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Resultados clave con avance decimal exacto, pesos que suman 100 y cambio de meta con motivo e historial. |
+| OKR-3 | Alineación jerárquica | OKR | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Árbol de alineación jerárquica de objetivos. |
+| OKR-4 | Seguimiento periódico y tablero | OKR | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Tablero por unidad, marca de sin actualizar con recordatorio diario y tarjeta en el portal. |
 | OKR-5 | Objetivos en la evaluación de desempeño | OKR | Fase 4 · Talento | Task | — | pendiente | — |  |
-| CMP-1 | Catálogo de competencias y niveles | CMP | Fase 4 · Talento | Story | — | pendiente | — |  |
-| CMP-2 | Perfil de competencias por puesto | CMP | Fase 4 · Talento | Story | — | pendiente | — |  |
-| CMP-3 | Matriz de habilidades | CMP | Fase 4 · Talento | Story | — | pendiente | — |  |
-| CMP-4 | Brechas de competencias | CMP | Fase 4 · Talento | Story | — | pendiente | — |  |
+| CMP-1 | Catálogo de competencias y niveles | CMP | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Catálogo de competencias con niveles y conductas observables; archivar y restaurar. |
+| CMP-2 | Perfil de competencias por puesto | CMP | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Perfil de competencias por puesto versionado y reporte de puestos sin perfil. |
+| CMP-3 | Matriz de habilidades | CMP | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Habilidades declaradas y validadas por el jefe con vencimiento; matriz y búsqueda por nivel. |
+| CMP-4 | Brechas de competencias | CMP | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Brechas por persona y equipo con estado sin evaluar; puerto CompetencyLevels para la evaluación. |
 | FBK-1 | Reuniones 1:1 | FBK | Fase 4 · Talento | Story | — | pendiente | — |  |
 | FBK-2 | Notas privadas y seguimiento de compromisos | FBK | Fase 4 · Talento | Story | — | pendiente | — |  |
 | FBK-3 | Feedback continuo | FBK | Fase 4 · Talento | Story | — | pendiente | — |  |

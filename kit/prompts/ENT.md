@@ -3,7 +3,7 @@
 Agenda de entrevistas, evaluación estructurada y ofertas con plantilla y aprobación.
 
 - **Fase:** Fase 4 · Talento. **Módulo comercial:** Reclutamiento.
-- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 19.
+- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 39.
 - **Especificación:** `kit/docs/modulos/M-ENT.md`.
 
 ## Prompt para una sesión nueva de Claude Code

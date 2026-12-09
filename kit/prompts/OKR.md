@@ -3,7 +3,7 @@
 Objetivos corporativos, de área e individuales con resultados clave y avance.
 
 - **Fase:** Fase 4 · Talento. **Módulo comercial:** Desempeño y objetivos.
-- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 7.
+- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 23.
 - **Especificación:** `kit/docs/modulos/M-OKR.md`.
 
 ## Prompt para una sesión nueva de Claude Code

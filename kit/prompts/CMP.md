@@ -3,7 +3,7 @@
 Catálogo de competencias con niveles, perfiles por puesto, matriz de habilidades y brechas.
 
 - **Fase:** Fase 4 · Talento. **Módulo comercial:** Desempeño y objetivos.
-- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 12.
+- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 27.
 - **Especificación:** `kit/docs/modulos/M-CMP.md`.
 
 ## Prompt para una sesión nueva de Claude Code
