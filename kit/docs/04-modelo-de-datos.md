@@ -20,27 +20,27 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 559 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 487 |
+| Tablas | 563 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 491 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 490 |
-| Claves foráneas | 1883 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1270 |
-| — simples `tenant_id` → `tenants(id)` | 500 |
+| Políticas RLS | 494 |
+| Claves foráneas | 1915 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1298 |
+| — simples `tenant_id` → `tenants(id)` | 504 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2637 |
-| — creados con `CREATE INDEX` | 1369 |
-| Triggers | 585 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2673 |
+| — creados con `CREATE INDEX` | 1397 |
+| Triggers | 589 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 33 |
-| Restricciones `CHECK` | 706 |
-| Restricciones `UNIQUE` | 676 |
-| Columnas | 7960 |
-| Columnas marcadas `-- SENSIBLE` | 183 |
+| Restricciones `CHECK` | 712 |
+| Restricciones `UNIQUE` | 680 |
+| Columnas | 8053 |
+| Columnas marcadas `-- SENSIBLE` | 184 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 65 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 30 |
-| Tablas con borrado lógico (`deleted_at`) | 179 |
-| Tablas con concurrencia optimista (`lock_version`) | 273 |
+| Tablas con borrado lógico (`deleted_at`) | 181 |
+| Tablas con concurrencia optimista (`lock_version`) | 275 |
 | Funciones | 32 |
 | Vistas | 1 |
 | Permisos en el catálogo | 941 |
@@ -100,7 +100,7 @@ Tablas por épica:
 | 4 | CMP | Competencias y habilidades | 8 |
 | 4 | FBK | Reuniones 1:1 y feedback | 5 |
 | 5 | LMS | Aprendizaje y plan anual | 15 |
-| 5 | CAR | Desarrollo, carrera, sucesión y 9-box | 7 |
+| 5 | CAR | Desarrollo, carrera, sucesión y 9-box | 11 |
 | 5 | COM | Compensaciones, bandas, revisión salarial e igualdad salarial | 8 |
 | 5 | BNF | Beneficios | 3 |
 | 6 | ENC | Encuestas, clima y eNPS | 9 |
@@ -237,7 +237,7 @@ Códigos de error propios del esquema:
 - `-- SENSIBLE` en `schema.sql` y **(S)** en este documento marcan columnas que exigen permiso por campo y cuyo acceso se registra en `data_access_logs`.
 - Las columnas `_enc` guardan texto cifrado por la aplicación (la base nunca ve el dato en claro). Cuando hay que buscar por valor exacto existe una columna `_hash` con una huella con clave (documento de identidad, teléfono, RUC del locador).
 - Los montos de sueldo y de planilla se marcan sensibles pero **no** van cifrados por campo, porque la planilla, las provisiones y la analítica necesitan operar con ellos en SQL; los protege el permiso por campo, RLS y el cifrado del almacenamiento. Es una decisión a confirmar (sección final).
-- Tablas completas tratadas como sensibles: `absence_medical_certificates`, `ai_interactions`, `attrition_risk_scores`, `background_checks`, `biometric_enrollments`, `compensation_review_proposals`, `complaint_attachments`, `complaint_events`, `complaint_identities`, `complaint_messages`, `complaint_protection_measures`, `complaints`, `compliance_ledger_entries`, `cts_deposits`, `disciplinary_case_events`, `disciplinary_cases`, `disciplinary_sanctions`, `employment_compensation_items`, `employment_compensations`, `exit_interviews`, `external_income_declarations`, `fifth_category_ledger`, `fifth_category_refunds`, `insurance_beneficiaries`, `job_offers`, `judicial_withholdings`, `loans`, `occupational_exams`, `pay_equity_report_lines`, `payroll_legacy_results`, `payroll_opening_balances`, `payroll_parallel_differences`, `payroll_payment_items`, `payroll_run_employments`, `payroll_run_lines`, `payslips`, `person_bank_accounts`, `person_sensitive_data`, `peruvian_dependent_profiles`, `peruvian_employee_profiles`, `peruvian_person_addresses`, `preboarding_submissions`, `privacy_incidents`, `profit_sharing_items`, `provision_lines`, `salary_advances`, `salary_bands`, `settlement_lines`, `settlements`, `sst_incident_people`, `sst_incidents`, `talent_assessments`, `union_memberships`, `withholding_certificates`.
+- Tablas completas tratadas como sensibles: `absence_medical_certificates`, `ai_interactions`, `attrition_risk_scores`, `background_checks`, `biometric_enrollments`, `compensation_review_proposals`, `complaint_attachments`, `complaint_events`, `complaint_identities`, `complaint_messages`, `complaint_protection_measures`, `complaints`, `compliance_ledger_entries`, `cts_deposits`, `disciplinary_case_events`, `disciplinary_cases`, `disciplinary_sanctions`, `employment_compensation_items`, `employment_compensations`, `exit_interviews`, `external_income_declarations`, `fifth_category_ledger`, `fifth_category_refunds`, `insurance_beneficiaries`, `job_offers`, `judicial_withholdings`, `loans`, `occupational_exams`, `pay_equity_report_lines`, `payroll_legacy_results`, `payroll_opening_balances`, `payroll_parallel_differences`, `payroll_payment_items`, `payroll_run_employments`, `payroll_run_lines`, `payslips`, `person_bank_accounts`, `person_sensitive_data`, `peruvian_dependent_profiles`, `peruvian_employee_profiles`, `peruvian_person_addresses`, `preboarding_submissions`, `privacy_incidents`, `profit_sharing_items`, `provision_lines`, `salary_advances`, `salary_bands`, `settlement_lines`, `settlements`, `sst_incident_people`, `sst_incidents`, `talent_assessments`, `talent_reviews`, `union_memberships`, `withholding_certificates`.
 - **Denuncias (C-06).** `complaints` no tiene columnas de usuario, persona, IP, agente de navegador ni marcas de hora: solo fecha, huellas del código de seguimiento y contenido cifrado. La identidad, cuando la denuncia es identificada, vive cifrada en `complaint_identities`, sin clave foránea a persona, y un trigger impide crearla en una denuncia anónima.
 - **Encuestas (C-06).** `survey_responses` y `survey_answers` no tienen clave foránea a persona ni marcas de hora. Quién respondió se sabe por `survey_participations`, que no enlaza con la respuesta. El umbral mínimo por segmento está en `surveys.min_responses_per_segment` y se aplica al mostrar resultados.
 
@@ -3202,12 +3202,13 @@ erDiagram
 
 ## 11. Fase 5 · Desarrollo y compensación
 
-Diagrama del dominio (solo tablas principales; `employments`, `legal_entities`, `payroll_concepts` de otro dominio, como referencia):
+Diagrama del dominio (solo tablas principales; `employments`, `legal_entities`, `payroll_concepts`, `users` de otro dominio, como referencia):
 
 ```mermaid
 erDiagram
   courses ||--o{ enrollments : "course_id"
   employments ||--o{ enrollments : "employment_id"
+  users |o--o{ talent_reviews : "closed_by_user_id"
   legal_entities |o--o{ compensation_review_cycles : "legal_entity_id"
   payroll_concepts |o--o{ benefits : "payroll_concept_id"
 ```
@@ -3324,51 +3325,79 @@ erDiagram
 
 #### `development_plans`
 
-- **Propósito:** Plan de desarrollo individual, normalmente tras una evaluación.
-- **Columnas clave:** `title`, `origin`, `starts_on`, `due_on`, `status`, `progress_pct`.
-- **Relaciones:** `employment_id` → `employments`; `performance_cycle_id` → `performance_cycles` (opcional).
+- **Propósito:** Plan de desarrollo individual, normalmente tras una evaluación (CAR-1). Se acuerda entre colaborador y jefe: el colaborador da su conformidad y el jefe lo activa; rige de starts_on a due_on.
+- **Columnas clave:** `title`, `origin`, `starts_on`, `due_on`, `status`, `progress_pct`, `employee_agreed_at`, `employee_agreement_comment`, `activated_at`, `completed_at`, `closing_notes`, `cancelled_at`, `cancel_reason`.
+- **Relaciones:** `employment_id` → `employments`; `performance_cycle_id` → `performance_cycles` (opcional); `created_by_user_id` → `users` (opcional); `employee_agreed_by_user_id` → `users` (opcional); `activated_by_user_id` → `users` (opcional); `completed_by_user_id` → `users` (opcional); `target_job_profile_id` → `job_profiles` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `development_plan_actions`
 
-- **Propósito:** Acciones del plan: brecha (nivel actual y objetivo) y acción (curso, mentoría, proyecto).
-- **Columnas clave:** `current_level`, `target_level`, `action_kind`, `description`, `due_on`, `status`, `follow_up_notes`.
-- **Relaciones:** `development_plan_id` → `development_plans`; `competency_id` → `competencies` (opcional); `skill_id` → `skills` (opcional); `course_id` → `courses` (opcional); `mentor_employment_id` → `employments` (opcional).
+- **Propósito:** Acciones del plan: brecha (nivel actual y objetivo) y acción (curso, mentoría, proyecto, seguimiento) con responsable, fechas y avance. Una acción de curso crea su inscripción (RN-CAR-04).
+- **Columnas clave:** `current_level`, `target_level`, `action_kind`, `description`, `due_on`, `status`, `follow_up_notes`, `source`, `starts_on`, `progress_pct`, `completed_at`, `dropped_reason`, `sort_order`.
+- **Relaciones:** `development_plan_id` → `development_plans`; `competency_id` → `competencies` (opcional); `skill_id` → `skills` (opcional); `course_id` → `courses` (opcional); `mentor_employment_id` → `employments` (opcional); `owner_employment_id` → `employments` (opcional); `enrollment_id` → `enrollments` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `career_paths`
 
-- **Propósito:** Rutas de carrera.
-- **Columnas clave:** `name`, `description`.
-- **Relaciones:** `job_family_id` → `job_families` (opcional).
+- **Propósito:** Rutas de carrera entre puestos de catálogo (CAR-2), con pasos que admiten bifurcaciones y rutas laterales.
+- **Columnas clave:** `name`, `description`, `status`, `archived_at`.
+- **Relaciones:** `job_family_id` → `job_families` (opcional); `created_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
 
 #### `career_path_steps`
 
-- **Propósito:** Pasos de una ruta (puesto y orden).
-- **Columnas clave:** `step_order`, `typical_months`.
-- **Relaciones:** `career_path_id` → `career_paths`; `job_profile_id` → `job_profiles`.
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `career_path_id`, `step_order`.
+- **Propósito:** Pasos de una ruta: de un puesto origen a un puesto destino (sin origen = puesto de entrada), con meses típicos y requisitos. Varios pasos desde un mismo origen son una bifurcación.
+- **Columnas clave:** `step_order`, `typical_months`, `is_lateral`, `requirements`.
+- **Relaciones:** `career_path_id` → `career_paths`; `job_profile_id` → `job_profiles`; `from_job_profile_id` → `job_profiles` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 #### `succession_plans`
 
-- **Propósito:** Plan de sucesión de una posición crítica.
-- **Columnas clave:** `criticality`, `vacancy_risk`, `notes`, `status`.
-- **Relaciones:** `position_id` → `positions`.
+- **Propósito:** Plan de sucesión de una posición crítica (CAR-4): se define sobre posiciones, no sobre puestos de catálogo. Si el titular o un sucesor cesa o cambia de posición pasa a «por revisar» (RN-CAR-09).
+- **Columnas clave:** `criticality`, `vacancy_risk`, `notes`, `status`, `review_reason`, `review_flagged_at`, `archived_at`.
+- **Relaciones:** `position_id` → `positions`; `created_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `position_id`.
 
 #### `succession_candidates`
 
-- **Propósito:** Posibles sucesores y su grado de preparación.
-- **Columnas clave:** `readiness`, `rank`, `notes`.
-- **Relaciones:** `succession_plan_id` → `succession_plans`; `employment_id` → `employments`; `development_plan_id` → `development_plans` (opcional).
+- **Propósito:** Posibles sucesores y su grado de preparación, cada uno con su comentario. El sucesor no ve su condición salvo que RRHH la comunique (RN-CAR-02).
+- **Columnas clave:** `readiness`, `rank`, `notes`, `disclosed_at`, `removed_at`, `removed_reason`.
+- **Relaciones:** `succession_plan_id` → `succession_plans`; `employment_id` → `employments`; `development_plan_id` → `development_plans` (opcional); `proposed_by_user_id` → `users` (opcional); `disclosed_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `succession_plan_id`, `employment_id`.
+
+#### `potential_questionnaires`
+
+- **Propósito:** Cuestionario configurable para valorar el potencial en la matriz 9-box (CAR-6): criterios con su peso y escala, y cortes que llevan el puntaje a bajo, medio o alto.
+- **Columnas clave:** `name`, `description`, `criteria`, `low_cutoff`, `high_cutoff`, `scale_max`, `status`, `archived_at`.
+- **Relaciones:** `created_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); `CHECK (high_cutoff >= low_cutoff)`.
+
+#### `talent_reviews`
+
+- **Propósito:** Sesión de revisión de talento por unidad (CAR-7) con 9-box, sucesión y planes de desarrollo. Al cerrarse guarda una foto de los datos tal como estaban; solo la ven sus participantes.
+- **Columnas clave:** `name`, `scheduled_on`, `status`, `started_at`, `closed_at`, `summary`, `snapshot` (S).
+- **Relaciones:** `org_unit_id` → `org_units` (opcional); `performance_cycle_id` → `performance_cycles` (opcional); `potential_questionnaire_id` → `potential_questionnaires` (opcional); `closed_by_user_id` → `users` (opcional); `created_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado.
+
+#### `talent_review_participants`
+
+- **Propósito:** Participantes autorizados de una sesión de revisión de talento.
+- **Columnas clave:** `role`.
+- **Relaciones:** `talent_review_id` → `talent_reviews`; `user_id` → `users`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `talent_review_id`, `user_id`.
+
+#### `talent_review_agreements`
+
+- **Propósito:** Acuerdos de una sesión de revisión de talento: cada uno genera una tarea con responsable y seguimiento.
+- **Columnas clave:** `description`, `due_on`.
+- **Relaciones:** `talent_review_id` → `talent_reviews`; `employment_id` → `employments` (opcional); `owner_user_id` → `users`; `hr_task_id` → `hr_tasks` (opcional); `created_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 #### `talent_assessments`
 
-- **Propósito:** Ubicación en la matriz 9-box (desempeño × potencial). Insumo de análisis: no desencadena decisiones automáticas (C-08).
-- **Columnas clave:** `assessed_on`, `performance_score`, `potential_score`, `notes`, `is_calibrated`.
-- **Relaciones:** `employment_id` → `employments`; `performance_cycle_id` → `performance_cycles` (opcional); `assessed_by_user_id` → `users`.
+- **Propósito:** Ubicación en la matriz 9-box (desempeño × potencial). Insumo de análisis: no desencadena decisiones automáticas (C-08). Cada cambio es una fila nueva con autor, criterios y sustento (RN-CAR-08); sin evaluación publicada el desempeño queda «sin datos».
+- **Columnas clave:** `assessed_on`, `performance_score`, `potential_score`, `notes`, `is_calibrated`, `potential_answers`, `performance_explanation`, `potential_explanation`, `performance_override_reason`.
+- **Relaciones:** `employment_id` → `employments`; `performance_cycle_id` → `performance_cycles` (opcional); `assessed_by_user_id` → `users`; `talent_review_id` → `talent_reviews` (opcional); `potential_questionnaire_id` → `potential_questionnaires` (opcional); `org_unit_id` → `org_units` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado.
 
 

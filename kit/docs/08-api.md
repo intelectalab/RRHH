@@ -1662,7 +1662,34 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/talent-reviews` | `careers.talent_reviews.{view,create}` | 5 |
 | GET, PATCH | `/talent-reviews/{id}` | `careers.talent_reviews.{view,update}` | 5 |
 | POST | `/talent-reviews/{id}/close` | `careers.talent_reviews.close` | 5 |
+| POST | `/development-plans/{id}/cancel` | `careers.development_plans.update` | 5 |
+| POST | `/development-plans/{id}/actions` | `careers.development_plans.update` | 5 |
+| PATCH | `/development-plans/{id}/actions/{action_id}` | `careers.development_plans.update` | 5 |
+| POST | `/development-plans/{id}/actions/{action_id}/progress` | `careers.development_plans.update` | 5 |
+| POST | `/development-plans/{id}/actions/{action_id}/drop` | `careers.development_plans.update` | 5 |
+| GET | `/employments/{employment_id}/development-gaps` | `careers.development_plans.view` | 5 |
+| GET | `/me/development-plans` | `careers.development_plans.view` | 5 |
+| POST | `/me/development-plans/{id}/agree` | `careers.development_plans.view` | 5 |
+| POST | `/me/development-plan-actions/{id}/progress` | `careers.development_plans.view` | 5 |
+| POST | `/career-paths/{id}/restore` | `careers.paths.archive` | 5 |
+| GET | `/me/career-paths` | `careers.paths.view` | 5 |
+| GET | `/employments/{employment_id}/career-gaps` | `careers.paths.view` | 5 |
+| POST | `/succession-plans/{id}/candidates` | `careers.succession_plans.update` | 5 |
+| PATCH | `/succession-plans/{id}/candidates/{candidate_id}` | `careers.succession_plans.update` | 5 |
+| POST | `/succession-plans/{id}/candidates/{candidate_id}/remove` | `careers.succession_plans.update` | 5 |
+| POST | `/succession-plans/{id}/candidates/{candidate_id}/disclose` | `careers.succession_plans.update` | 5 |
+| POST | `/succession-plans/{id}/mark-reviewed` | `careers.succession_plans.update` | 5 |
+| GET | `/succession-matrix` | `careers.succession_plans.view` | 5 |
+| GET | `/me/succession-nominations` | `careers.development_plans.view` | 5 |
+| GET | `/potential-questionnaires` | `careers.talent_reviews.view` | 5 |
+| POST | `/potential-questionnaires` | `careers.talent_reviews.create` | 5 |
+| PATCH | `/potential-questionnaires/{id}` | `careers.talent_reviews.update` | 5 |
+| POST | `/potential-questionnaires/{id}/archive` | `careers.talent_reviews.update` | 5 |
+| POST | `/talent-reviews/{id}/start` | `careers.talent_reviews.update` | 5 |
 | GET | `/talent-reviews/{id}/nine-box` | `careers.talent_reviews.view` | 5 |
+| POST | `/talent-reviews/{id}/placements` | `careers.talent_reviews.update` | 5 |
+| GET | `/talent-reviews/{id}/placements/{employment_id}/history` | `careers.talent_reviews.view` | 5 |
+| POST | `/talent-reviews/{id}/agreements` | `careers.talent_reviews.update` | 5 |
 
 **COM · Compensaciones**
 

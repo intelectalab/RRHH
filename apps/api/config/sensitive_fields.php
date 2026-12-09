@@ -270,7 +270,8 @@ return [
     ],
     'SstIncident' => ['medical_details' => ['people.people.health_data.view', 'health']],
     'SuccessionPlan' => ['successors' => ['careers.succession_plans.view', 'other']],
-    'TalentReview' => ['placements' => ['careers.talent_reviews.view', 'other']],
+    // CAR-7 · Foto de la sesión cerrada: 9-box, sucesión y planes tal como estaban.
+    'TalentReview' => ['snapshot' => ['careers.talent_reviews.view', 'other']],
     'UnionMembership' => [
         'union_id' => ['unions.memberships.view', 'union'],
         'employment_id' => ['unions.memberships.view', 'union'],

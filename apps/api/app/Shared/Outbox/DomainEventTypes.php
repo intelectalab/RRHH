@@ -60,6 +60,17 @@ final class DomainEventTypes
     // COL-10 · COL-11 · ME-01: reingreso y cese (registro, reversión) de la relación laboral.
     public const EMPLOYEE_REHIRED = 'employee.rehired.v1';
 
+    // CAR-1 a CAR-7 · Desarrollo, carrera, sucesión y revisión de talento (M-CAR §11).
+    public const DEVELOPMENT_PLAN_CREATED = 'development_plan.created.v1';
+
+    public const DEVELOPMENT_PLAN_ACTION_ADDED = 'development_plan.action_added.v1';
+
+    public const DEVELOPMENT_PLAN_COMPLETED = 'development_plan.completed.v1';
+
+    public const SUCCESSION_UPDATED = 'succession.updated.v1';
+
+    public const TALENT_REVIEW_CLOSED = 'talent_review.closed.v1';
+
     // OKR-1 a OKR-4 · Objetivos (ME-27).
     public const OBJECTIVE_CREATED = 'objective.created.v1';
 
@@ -663,6 +674,11 @@ final class DomainEventTypes
         self::CONTRACT_EXPIRING => ['version' => 1, 'required_fields' => ['contract_id', 'employment_id', 'ends_on', 'days_left'], 'description' => 'Un contrato vence dentro de la anticipación configurada: aviso al jefe y a RRHH con el acumulado (RN-CON-04)'],
         self::CONTRACT_CAP_APPROACHING => ['version' => 1, 'required_fields' => ['contract_id', 'employment_id', 'explanation'], 'description' => 'El tiempo acumulado a modalidad se acerca al tope: renovar podría desnaturalizar el contrato (RN-CON-02/03)'],
         self::TEAM_KEY_DATE_UPCOMING => ['version' => 1, 'required_fields' => ['employment_id', 'kind', 'date'], 'description' => 'Se acerca el cumpleaños o el aniversario de ingreso de un integrante del equipo (MSS-4)'],
+        self::DEVELOPMENT_PLAN_CREATED => ['version' => 1, 'required_fields' => ['development_plan_id', 'employment_id', 'origin'], 'description' => 'Plan de desarrollo creado, desde brechas o a mano (CAR-1)'],
+        self::DEVELOPMENT_PLAN_ACTION_ADDED => ['version' => 1, 'required_fields' => ['development_plan_id', 'action_id', 'action_kind'], 'description' => 'Acción agregada a un plan de desarrollo; si es un curso, con su inscripción (CAR-1 · RN-CAR-04)'],
+        self::DEVELOPMENT_PLAN_COMPLETED => ['version' => 1, 'required_fields' => ['development_plan_id', 'employment_id', 'progress_pct'], 'description' => 'Plan de desarrollo cerrado con lo alcanzado (CAR-1)'],
+        self::SUCCESSION_UPDATED => ['version' => 1, 'required_fields' => ['succession_plan_id', 'position_id', 'change'], 'description' => 'Cambió un plan de sucesión: posición crítica, sucesor, preparación, comunicación o «por revisar» (CAR-4 · RN-CAR-09); sin datos de las personas'],
+        self::TALENT_REVIEW_CLOSED => ['version' => 1, 'required_fields' => ['talent_review_id', 'agreements'], 'description' => 'Sesión de revisión de talento cerrada con su foto y sus acuerdos (CAR-7); no dispara cambios sobre las personas (RN-CAR-01)'],
         self::OBJECTIVE_CREATED => ['version' => 1, 'required_fields' => ['goal_id', 'level', 'status'], 'description' => 'Un objetivo se envió (a aprobación o activo directo) o volvió a aprobación por un cambio de meta (OKR-1 · ME-27)'],
         self::OBJECTIVE_APPROVED => ['version' => 1, 'required_fields' => ['goal_id', 'approved_by_user_id'], 'description' => 'El jefe o RRHH aprobó un objetivo (ME-27)'],
         self::OBJECTIVE_UPDATED => ['version' => 1, 'required_fields' => ['goal_id', 'progress_pct'], 'description' => 'Se registró avance en un objetivo; el avance se recalculó desde sus resultados clave (OKR-2 · RN-OKR-01)'],

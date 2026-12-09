@@ -1937,6 +1937,36 @@
       }
     },
     {
+      "codigo": "carrera.nine_box_corte_bajo_pct",
+      "modulo": "careers",
+      "nombre": "Matriz 9-box: corte de desempeño bajo (%)",
+      "tipo": "integer",
+      "valor_por_defecto": 40,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "CAR-6 · Posición del resultado publicado dentro de su escala (0 % = mínimo, 100 % = máximo) por debajo de la cual el eje de desempeño es «bajo». Criterio de la organización, no legal; por validar con RRHH.",
+      "opciones": {
+        "min": 1,
+        "max": 99
+      }
+    },
+    {
+      "codigo": "carrera.nine_box_corte_alto_pct",
+      "modulo": "careers",
+      "nombre": "Matriz 9-box: corte de desempeño alto (%)",
+      "tipo": "integer",
+      "valor_por_defecto": 75,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "CAR-6 · Posición del resultado publicado dentro de su escala desde la cual el eje de desempeño es «alto»; entre ambos cortes es «medio». Criterio de la organización, no legal; por validar con RRHH.",
+      "opciones": {
+        "min": 1,
+        "max": 100
+      }
+    },
+    {
       "codigo": "desempeno.minimo_respuestas_anonimas",
       "modulo": "performance",
       "nombre": "Mínimo de respuestas de pares",
