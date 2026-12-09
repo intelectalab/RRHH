@@ -478,6 +478,12 @@
         "recruiting.requisitions.view"
       ]
     },
+    "recruiting.interviews": {
+      "module": "recruiting",
+      "permissions": [
+        "recruiting.interviews.view"
+      ]
+    },
     "time.attendance": {
       "module": "attendance",
       "permissions": [
