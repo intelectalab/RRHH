@@ -560,6 +560,24 @@
         "performance.skills.view"
       ]
     },
+    "portal.courses": {
+      "module": "learning",
+      "permissions": [
+        "learning.enrollments.view"
+      ]
+    },
+    "learning.courses": {
+      "module": "learning",
+      "permissions": [
+        "learning.courses.view"
+      ]
+    },
+    "learning.plan": {
+      "module": "learning",
+      "permissions": [
+        "learning.training_plans.view"
+      ]
+    },
     "performance.cycles": {
       "module": "performance",
       "permissions": [

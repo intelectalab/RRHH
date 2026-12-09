@@ -96,6 +96,9 @@ const MENU: NavLink[] = [
   // OKR-1 a OKR-4 · CMP-1 a CMP-4 · Objetivos y competencias.
   { href: '/talento/objetivos', key: 'shell.modules_objectives', group: 'talent', icon: 'checkSquare', module: 'performance', visible: (can) => can('performance.objectives.view') },
   { href: '/talento/competencias', key: 'shell.modules_competencies', group: 'talent', icon: 'users', module: 'performance', visible: (can) => can('performance.competencies.view') || can('performance.skills.view') },
+  // LMS-1 a LMS-8 · Cursos, seguimiento, certificados y plan anual de capacitación.
+  { href: '/aprendizaje/cursos', key: 'shell.modules_courses', group: 'talent', icon: 'checkSquare', module: 'learning', visible: (can) => can('learning.courses.view') && (can('learning.courses.create') || can('learning.enrollments.create') || can('learning.certificates.issue')) },
+  { href: '/aprendizaje/plan-anual', key: 'shell.modules_training_plan', group: 'talent', icon: 'calendar', module: 'learning', visible: (can) => can('learning.training_plans.view') },
   { href: '/talento/evaluaciones', key: 'shell.modules_performance', group: 'talent', icon: 'users', module: 'performance', visible: (can) => can('performance.cycles.view') },
   { href: '/nomina/locadores', key: 'shell.modules_contractors', group: 'payroll', icon: 'file', module: 'contractors', visible: (can) => can('payroll.contractors.view') || can('payroll.contractor_invoices.view') },
   { href: '/nomina/declaraciones', key: 'shell.modules_declarations', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },

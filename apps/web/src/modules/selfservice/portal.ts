@@ -25,6 +25,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   // OKR-4 · CMP-3: mis objetivos y mis habilidades.
   { href: '/mi/objetivos', key: 'portal.nav_objectives', icon: 'checkSquare', exact: true, permission: 'performance.objectives.view', module: 'performance' },
   { href: '/mi/habilidades', key: 'portal.nav_skills', icon: 'user', exact: true, permission: 'performance.skills.view', module: 'performance' },
+  // LMS-2 · LMS-6: mis cursos y certificados.
+  { href: '/mi/cursos', key: 'portal.nav_courses', icon: 'checkSquare', exact: true, permission: 'learning.enrollments.view', module: 'learning' },
   { href: '/mi/evaluaciones', key: 'portal.nav_reviews', icon: 'checkSquare', exact: true, permission: 'performance.reviews.view', module: 'performance' },
   { href: '/mi/solicitudes', key: 'portal.nav_requests', icon: 'checkSquare', exact: false, permission: ['people.certificates.request', 'helpdesk.tickets.create'], module: 'core' },
   { href: '/mi/perfil', key: 'portal.nav_profile', icon: 'user', exact: true, permission: 'people.employments.view', module: 'core' },
