@@ -7,10 +7,10 @@
 
 use App\Modules\Learning\Application\Enrollments;
 use App\Shared\Files\FileService;
-use App\Shared\Tenancy\TenancyScope;
-use Carbon\CarbonImmutable;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
+use App\Shared\Tenancy\TenancyScope;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
