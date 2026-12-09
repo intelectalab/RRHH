@@ -97,6 +97,10 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/mi/objetivos', key: 'portal.objectives' },
   { route: '/mi/habilidades', key: 'portal.skills' },
   { route: '/talento/evaluaciones', key: 'performance.cycles' },
+  { route: '/compensacion/bandas', key: 'compensation.bands' },
+  { route: '/compensacion/revision', key: 'compensation.review' },
+  { route: '/compensacion/igualdad', key: 'compensation.equity' },
+  { route: '/mi/compensacion', key: 'portal.compensation' },
   { route: '/mi/perfil', key: 'portal.profile' },
   { route: '/mi/solicitudes', key: 'portal.requests' },
 ]

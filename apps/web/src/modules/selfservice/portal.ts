@@ -26,6 +26,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/objetivos', key: 'portal.nav_objectives', icon: 'checkSquare', exact: true, permission: 'performance.objectives.view', module: 'performance' },
   { href: '/mi/habilidades', key: 'portal.nav_skills', icon: 'user', exact: true, permission: 'performance.skills.view', module: 'performance' },
   { href: '/mi/evaluaciones', key: 'portal.nav_reviews', icon: 'checkSquare', exact: true, permission: 'performance.reviews.view', module: 'performance' },
+  // COM-1 · COM-7: política remunerativa (acuse) y mi compensación total si la organización la publica.
+  { href: '/mi/compensacion', key: 'portal.nav_compensation', icon: 'file', exact: true, permission: null, module: 'compensation' },
   { href: '/mi/solicitudes', key: 'portal.nav_requests', icon: 'checkSquare', exact: false, permission: ['people.certificates.request', 'helpdesk.tickets.create'], module: 'core' },
   { href: '/mi/perfil', key: 'portal.nav_profile', icon: 'user', exact: true, permission: 'people.employments.view', module: 'core' },
   { href: '/pendientes', key: 'portal.nav_pending', icon: 'inbox', exact: false, permission: null, module: 'base' },

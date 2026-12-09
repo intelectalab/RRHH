@@ -12,6 +12,7 @@ use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\AttendanceFixtures as F;
 use Tests\Support\CompensationFixtures as C;
@@ -97,7 +98,7 @@ it('rechaza datos inválidos de la banda y no permite editar band_key ni cerrar 
         'min' => ['amount' => '1', 'currency' => 'PEN'], 'max' => ['amount' => '2', 'currency' => 'USD'], 'valid_from' => '2027-01-01']);
     $mixed->assertStatus(422);
 
-    $key = sbd($this->hr, 'PATCH', "/salary-bands/{$this->band}", ['band_key' => (string) Illuminate\Support\Str::uuid(), 'change_reason' => 'Intento']);
+    $key = sbd($this->hr, 'PATCH', "/salary-bands/{$this->band}", ['band_key' => (string) Str::uuid(), 'change_reason' => 'Intento']);
     $this->assertMatchesOpenApi($key, 'patch', '/salary-bands/{id}', 422);
     sbd($this->hr, 'PATCH', "/salary-bands/{$this->band}", ['name' => 'Sin motivo'])->assertStatus(422);
 });

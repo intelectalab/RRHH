@@ -571,6 +571,29 @@
       "permissions": [
         "performance.reviews.view"
       ]
+    },
+    "compensation.bands": {
+      "module": "compensation",
+      "permissions": [
+        "compensation.bands.view"
+      ]
+    },
+    "compensation.review": {
+      "module": "compensation",
+      "permissions": [
+        "compensation.cycles.view",
+        "compensation.proposals.view"
+      ]
+    },
+    "compensation.equity": {
+      "module": "compensation",
+      "permissions": [
+        "compensation.pay_equity.view"
+      ]
+    },
+    "portal.compensation": {
+      "module": "compensation",
+      "permissions": []
     }
   }
 }
