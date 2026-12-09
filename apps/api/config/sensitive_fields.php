@@ -127,6 +127,12 @@ return [
         'protection_measures' => ['grievances.cases.view', 'complaint'],
     ],
     'JobRequisition' => ['salary_range' => ['people.employments.salary.view', 'salary']],
+    // ENT-4 · El monto de la oferta, la banda y la carta (que lo contiene) solo con permiso del monto.
+    'Offer' => [
+        'salary' => ['recruiting.offers.amount.view', 'salary'],
+        'salary_band' => ['recruiting.offers.amount.view', 'salary'],
+        'document_body' => ['recruiting.offers.amount.view', 'salary'],
+    ],
     'Loan' => [
         'principal' => ['payroll.loans.view', 'salary'],
         'schedule' => ['payroll.loans.view', 'salary'],
@@ -137,7 +143,6 @@ return [
         'restrictions' => ['sst.medical_exams.view', 'health'],
         'file_id' => ['sst.medical_exams.view', 'health'],
     ],
-    'Offer' => ['salary' => ['recruiting.offers.amount.view', 'salary']],
     'PayrollPeriod' => ['totals' => ['payroll.results.view', 'salary']],
     // NOM-5 · Banco de pruebas: montos, sueldo del contexto y traza solo con el permiso de resultados.
     'PayrollTestBench' => [

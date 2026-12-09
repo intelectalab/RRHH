@@ -1424,9 +1424,29 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/interviews/{id}/{complete,cancel}` | `recruiting.interviews.{complete,cancel}` | 4 |
 | GET, POST | `/scorecards` | `recruiting.scorecards.{view,create}` | 4 |
 | GET | `/scorecards/{id}` | `recruiting.scorecards.view` | 4 |
+| GET, POST | `/scorecard-templates` | `recruiting.scorecard_templates.{view,create}` | 4 |
+| GET, PATCH | `/scorecard-templates/{id}` | `recruiting.scorecard_templates.{view,update}` | 4 |
 | GET, POST | `/offers` | `recruiting.offers.{view,create}` | 4 |
 | GET, PATCH | `/offers/{id}` | `recruiting.offers.{view,update}` | 4 |
-| POST | `/offers/{id}/{submit,approve,send,accept,decline,withdraw}` | `recruiting.offers.{submit,approve,send,accept,decline,withdraw}` | 4 |
+| POST | `/offers/{id}/{submit,approve,send,withdraw}` | `recruiting.offers.{submit,approve,send,withdraw}` | 4 |
+| POST | `/interviews/{id}/no-show` | `recruiting.interviews.complete` | 4 |
+| GET | `/interviews/{id}/consolidation` | `recruiting.interviews.view` | 4 |
+| POST | `/scorecard-templates/{id}/publish` | `recruiting.scorecard_templates.update` | 4 |
+| POST | `/scorecard-templates/{id}/retire` | `recruiting.scorecard_templates.update` | 4 |
+| POST | `/scorecard-templates/{id}/new-version` | `recruiting.scorecard_templates.create` | 4 |
+| GET | `/job-requisitions/{id}/scorecards` | `recruiting.requisitions.view` | 4 |
+| PUT | `/job-requisitions/{id}/scorecards` | `recruiting.requisitions.update` | 4 |
+| GET | `/offers/{id}/preview` | `recruiting.offers.view` | 4 |
+| POST | `/offers/{id}/review` | `recruiting.offers.create` | 4 |
+| POST | `/offers/{id}/return` | `recruiting.offers.approve` | 4 |
+| POST | `/offers/{id}/revise` | `recruiting.offers.create` | 4 |
+| POST | `/offers/{id}/hire` | `recruiting.applications.hire` | 4 |
+| GET | `/public/interview-invitations/{token}` | público | 4 |
+| POST | `/public/interview-invitations/{token}/confirm` | público | 4 |
+| POST | `/public/interview-invitations/{token}/reschedule-request` | público | 4 |
+| GET | `/public/offer-responses/{token}` | público | 4 |
+| POST | `/public/offer-responses/{token}/accept` | público | 4 |
+| POST | `/public/offer-responses/{token}/decline` | público | 4 |
 
 **ONB · Onboarding**
 

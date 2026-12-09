@@ -20,21 +20,21 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 554 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 482 |
+| Tablas | 555 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 483 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 485 |
-| Claves foráneas | 1840 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1232 |
-| — simples `tenant_id` → `tenants(id)` | 495 |
+| Políticas RLS | 486 |
+| Claves foráneas | 1852 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1243 |
+| — simples `tenant_id` → `tenants(id)` | 496 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2587 |
-| — creados con `CREATE INDEX` | 1333 |
-| Triggers | 578 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2601 |
+| — creados con `CREATE INDEX` | 1344 |
+| Triggers | 579 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 33 |
-| Restricciones `CHECK` | 693 |
-| Restricciones `UNIQUE` | 667 |
-| Columnas | 7768 |
+| Restricciones `CHECK` | 696 |
+| Restricciones `UNIQUE` | 669 |
+| Columnas | 7808 |
 | Columnas marcadas `-- SENSIBLE` | 180 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 64 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
@@ -43,7 +43,7 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 | Tablas con concurrencia optimista (`lock_version`) | 273 |
 | Funciones | 32 |
 | Vistas | 1 |
-| Permisos en el catálogo | 938 |
+| Permisos en el catálogo | 941 |
 | — de campo / marcados sensibles | 28 / 108 |
 | Roles de sistema | 11 |
 | Módulos comerciales | 28 |
@@ -92,7 +92,7 @@ Tablas por épica:
 | 3 | LIQ | Liquidación de beneficios | 3 |
 | 3 | LOC | Locadores | 4 |
 | 4 | ATS | Reclutamiento, portal de empleos y base de talento | 14 |
-| 4 | ENT | Entrevistas y ofertas | 7 |
+| 4 | ENT | Entrevistas y ofertas | 8 |
 | 4 | ONB | Pre-onboarding y onboarding | 6 |
 | 4 | OFF | Offboarding | 3 |
 | 4 | DES | Evaluación de desempeño | 11 |
@@ -2723,6 +2723,10 @@ erDiagram
   job_profiles |o--o{ job_offers : "job_profile_id"
   positions |o--o{ job_offers : "position_id"
   documents |o--o{ job_offers : "document_id"
+  job_requisitions |o--o{ job_offers : "job_requisition_id"
+  legal_entities |o--o{ job_offers : "legal_entity_id"
+  onboarding_processes |o--o{ job_offers : "onboarding_process_id"
+  users |o--o{ job_offers : "created_by_user_id"
   employments |o--o{ onboarding_processes : "employment_id"
   applications |o--o{ onboarding_processes : "application_id"
   people |o--o{ onboarding_processes : "person_id"
@@ -2841,21 +2845,28 @@ erDiagram
 #### `scorecard_templates`
 
 - **Propósito:** Guía y formulario estructurado de evaluación de entrevistas.
-- **Columnas clave:** `name`, `guide`.
-- **Relaciones:** `job_profile_id` → `job_profiles` (opcional).
+- **Columnas clave:** `name`, `guide`, `status`, `version`, `scale_min`, `scale_max`, `published_at`, `retired_at`.
+- **Relaciones:** `job_profile_id` → `job_profiles` (opcional); `replaces_template_id` → `scorecard_templates` (opcional); `created_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `scorecard_template_criteria`
 
 - **Propósito:** Criterios de un formulario de entrevista.
-- **Columnas clave:** `name`, `description`, `weight`, `sort_order`.
+- **Columnas clave:** `name`, `description`, `weight`, `sort_order`, `questions`.
 - **Relaciones:** `scorecard_template_id` → `scorecard_templates`; `competency_id` → `competencies` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
+
+#### `requisition_scorecards`
+
+- **Propósito:** ENT-2 · Formulario de entrevista que usa una vacante en cada etapa (tipo de entrevista).
+- **Columnas clave:** `interview_kind`.
+- **Relaciones:** `job_requisition_id` → `job_requisitions`; `scorecard_template_id` → `scorecard_templates`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `job_requisition_id`, `interview_kind`.
 
 #### `interviews`
 
 - **Propósito:** Entrevista agendada para una postulación.
-- **Columnas clave:** `kind`, `mode`, `scheduled_start`, `scheduled_end`, `location_text`, `meeting_url`, `status`, `calendar_event_ref`.
+- **Columnas clave:** `kind`, `mode`, `scheduled_start`, `scheduled_end`, `location_text`, `meeting_url`, `status`, `calendar_event_ref`, `cancel_reason`, `completed_at`, `candidate_token_hash`, `candidate_response`, `candidate_response_note`, `candidate_responded_at`, `reschedule_count`.
 - **Relaciones:** `application_id` → `applications`; `pipeline_stage_id` → `pipeline_stages` (opcional); `scorecard_template_id` → `scorecard_templates` (opcional); `created_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
@@ -2883,8 +2894,8 @@ erDiagram
 #### `job_offers`
 
 - **Propósito:** Oferta laboral generada desde plantilla, con aprobación, envío y respuesta.
-- **Columnas clave:** `version`, `proposed_start_date`, `base_salary` (S), `currency`, `benefits_text`, `status`, `sent_at`, `responded_at`, `expires_at`, `decline_reason`.
-- **Relaciones:** `application_id` → `applications`; `job_profile_id` → `job_profiles` (opcional); `position_id` → `positions` (opcional); `contract_type_id` → `contract_types` (opcional); `document_template_version_id` → `document_template_versions` (opcional); `document_id` → `documents` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `signature_request_id` → `signature_requests` (opcional).
+- **Columnas clave:** `version`, `proposed_start_date`, `base_salary` (S), `currency`, `benefits_text`, `status`, `sent_at`, `responded_at`, `expires_at`, `decline_reason`, `rendered_body`, `over_band`, `salary_justification`, `return_reason`, `withdraw_reason`, `candidate_token_hash`, `acceptance_evidence`, `hired_at`, `submitted_at`, `approved_at`.
+- **Relaciones:** `application_id` → `applications`; `job_profile_id` → `job_profiles` (opcional); `position_id` → `positions` (opcional); `contract_type_id` → `contract_types` (opcional); `document_template_version_id` → `document_template_versions` (opcional); `document_id` → `documents` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `signature_request_id` → `signature_requests` (opcional); `job_requisition_id` → `job_requisitions` (opcional); `legal_entity_id` → `legal_entities` (opcional); `document_template_id` → `document_templates` (opcional); `replaces_offer_id` → `job_offers` (opcional); `onboarding_process_id` → `onboarding_processes` (opcional); `created_by_user_id` → `users` (opcional); `approved_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado.
 
 

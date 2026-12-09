@@ -55,6 +55,13 @@ final class TemplateVariables
         'compensacion.periodicidad' => ['compensacion', null, '', 'Mensual'],
         'fecha.hoy' => ['fecha', null, '', '15/11/2026'],
         'fecha.hoy_texto' => ['fecha', null, '', '15 de noviembre de 2026'],
+        // ENT-4 · Variables de la carta oferta ({{oferta.nombre}}, {{oferta.cargo}}, {{oferta.salario}}, {{oferta.fecha_ingreso}}):
+        // las resuelve la oferta, porque el candidato aún no tiene relación laboral.
+        'oferta.nombre' => ['oferta', null, '', 'Ana María Quispe Rojas'],
+        'oferta.cargo' => ['oferta', null, '', 'Analista de planillas'],
+        'oferta.salario' => ['oferta', 'recruiting.offers.amount.view', 'salary', 'PEN 3,500.00'],
+        'oferta.fecha_ingreso' => ['oferta', null, '', '01/02/2027'],
+        'oferta.vencimiento' => ['oferta', null, '', '20/01/2027'],
     ];
 
     /**

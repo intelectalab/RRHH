@@ -9544,15 +9544,27 @@ CREATE TABLE scorecard_templates (
   name text NOT NULL,
   job_profile_id uuid,
   guide text,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','retired')),
+  version integer NOT NULL DEFAULT 1,
+  replaces_template_id uuid,
+  scale_min smallint NOT NULL DEFAULT 1,
+  scale_max smallint NOT NULL DEFAULT 5,
+  published_at timestamptz,
+  retired_at timestamptz,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_scorecard_templates_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT fk_scorecard_templates_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id)
+  CONSTRAINT fk_scorecard_templates_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
+  CONSTRAINT fk_scorecard_templates_replaces_template_id FOREIGN KEY (tenant_id, replaces_template_id) REFERENCES scorecard_templates (tenant_id, id),
+  CONSTRAINT fk_scorecard_templates_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE scorecard_templates IS 'Guía y formulario estructurado de evaluación de entrevistas.';
 CREATE INDEX ix_scorecard_templates_job_profile_id ON scorecard_templates (tenant_id, job_profile_id);
+CREATE INDEX ix_scorecard_templates_replaces_template_id ON scorecard_templates (tenant_id, replaces_template_id);
+CREATE INDEX ix_scorecard_templates_created_by_user_id ON scorecard_templates (tenant_id, created_by_user_id);
 ALTER TABLE scorecard_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE scorecard_templates FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON scorecard_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -9567,6 +9579,7 @@ CREATE TABLE scorecard_template_criteria (
   competency_id uuid,
   weight numeric(5,2),
   sort_order integer NOT NULL DEFAULT 0,
+  questions jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_scorecard_template_criteria_tenant_id UNIQUE (tenant_id, id),
@@ -9579,6 +9592,26 @@ ALTER TABLE scorecard_template_criteria ENABLE ROW LEVEL SECURITY;
 ALTER TABLE scorecard_template_criteria FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON scorecard_template_criteria USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_scorecard_template_criteria_touch BEFORE UPDATE ON scorecard_template_criteria FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE requisition_scorecards (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  job_requisition_id uuid NOT NULL,
+  interview_kind text NOT NULL CHECK (interview_kind IN ('hr','technical','panel','cultural','final','other')),
+  scorecard_template_id uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_requisition_scorecards_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_requisition_scorecards_job_requisition_id_interview_kind UNIQUE (tenant_id, job_requisition_id, interview_kind),
+  CONSTRAINT fk_requisition_scorecards_job_requisition_id FOREIGN KEY (tenant_id, job_requisition_id) REFERENCES job_requisitions (tenant_id, id),
+  CONSTRAINT fk_requisition_scorecards_scorecard_template_id FOREIGN KEY (tenant_id, scorecard_template_id) REFERENCES scorecard_templates (tenant_id, id)
+);
+COMMENT ON TABLE requisition_scorecards IS 'ENT-2 · Formulario de entrevista que usa una vacante en cada etapa (tipo de entrevista).';
+CREATE INDEX ix_requisition_scorecards_scorecard_template_id ON requisition_scorecards (tenant_id, scorecard_template_id);
+ALTER TABLE requisition_scorecards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE requisition_scorecards FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON requisition_scorecards USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_requisition_scorecards_touch BEFORE UPDATE ON requisition_scorecards FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE interviews (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -9595,6 +9628,13 @@ CREATE TABLE interviews (
   status text NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','completed','cancelled','no_show','rescheduled')),
   calendar_event_ref text,
   created_by_user_id uuid,
+  cancel_reason text,
+  completed_at timestamptz,
+  candidate_token_hash text,
+  candidate_response text NOT NULL DEFAULT 'pending' CHECK (candidate_response IN ('pending','confirmed','reschedule_requested')),
+  candidate_response_note text,
+  candidate_responded_at timestamptz,
+  reschedule_count smallint NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9610,6 +9650,7 @@ CREATE INDEX ix_interviews_application_id ON interviews (tenant_id, application_
 CREATE INDEX ix_interviews_pipeline_stage_id ON interviews (tenant_id, pipeline_stage_id);
 CREATE INDEX ix_interviews_scorecard_template_id ON interviews (tenant_id, scorecard_template_id);
 CREATE INDEX ix_interviews_created_by_user_id ON interviews (tenant_id, created_by_user_id);
+CREATE INDEX ix_interviews_scheduled_start ON interviews (tenant_id, scheduled_start);
 ALTER TABLE interviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE interviews FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON interviews USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -9702,6 +9743,23 @@ CREATE TABLE job_offers (
   expires_at timestamptz,
   decline_reason text,
   signature_request_id uuid,
+  job_requisition_id uuid,
+  legal_entity_id uuid,
+  document_template_id uuid,
+  rendered_body text,
+  over_band boolean NOT NULL DEFAULT false,
+  salary_justification text,
+  return_reason text,
+  withdraw_reason text,
+  candidate_token_hash text,
+  acceptance_evidence jsonb,
+  replaces_offer_id uuid,
+  hired_at timestamptz,
+  onboarding_process_id uuid,
+  created_by_user_id uuid,
+  submitted_at timestamptz,
+  approved_at timestamptz,
+  approved_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9714,7 +9772,13 @@ CREATE TABLE job_offers (
   CONSTRAINT fk_job_offers_document_template_version_id FOREIGN KEY (tenant_id, document_template_version_id) REFERENCES document_template_versions (tenant_id, id),
   CONSTRAINT fk_job_offers_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
   CONSTRAINT fk_job_offers_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
-  CONSTRAINT fk_job_offers_signature_request_id FOREIGN KEY (tenant_id, signature_request_id) REFERENCES signature_requests (tenant_id, id)
+  CONSTRAINT fk_job_offers_signature_request_id FOREIGN KEY (tenant_id, signature_request_id) REFERENCES signature_requests (tenant_id, id),
+  CONSTRAINT fk_job_offers_job_requisition_id FOREIGN KEY (tenant_id, job_requisition_id) REFERENCES job_requisitions (tenant_id, id),
+  CONSTRAINT fk_job_offers_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_job_offers_document_template_id FOREIGN KEY (tenant_id, document_template_id) REFERENCES document_templates (tenant_id, id),
+  CONSTRAINT fk_job_offers_replaces_offer_id FOREIGN KEY (tenant_id, replaces_offer_id) REFERENCES job_offers (tenant_id, id),
+  CONSTRAINT fk_job_offers_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_job_offers_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE job_offers IS 'Oferta laboral generada desde plantilla, con aprobación, envío y respuesta. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE INDEX ix_job_offers_application_id ON job_offers (tenant_id, application_id);
@@ -9725,6 +9789,13 @@ CREATE INDEX ix_job_offers_document_template_version_id ON job_offers (tenant_id
 CREATE INDEX ix_job_offers_document_id ON job_offers (tenant_id, document_id);
 CREATE INDEX ix_job_offers_workflow_instance_id ON job_offers (tenant_id, workflow_instance_id);
 CREATE INDEX ix_job_offers_signature_request_id ON job_offers (tenant_id, signature_request_id);
+CREATE INDEX ix_job_offers_job_requisition_id ON job_offers (tenant_id, job_requisition_id);
+CREATE INDEX ix_job_offers_legal_entity_id ON job_offers (tenant_id, legal_entity_id);
+CREATE INDEX ix_job_offers_document_template_id ON job_offers (tenant_id, document_template_id);
+CREATE INDEX ix_job_offers_replaces_offer_id ON job_offers (tenant_id, replaces_offer_id);
+CREATE INDEX ix_job_offers_onboarding_process_id ON job_offers (tenant_id, onboarding_process_id);
+CREATE INDEX ix_job_offers_created_by_user_id ON job_offers (tenant_id, created_by_user_id);
+CREATE INDEX ix_job_offers_approved_by_user_id ON job_offers (tenant_id, approved_by_user_id);
 ALTER TABLE job_offers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_offers FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON job_offers USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -16009,6 +16080,7 @@ ALTER TABLE applications ADD CONSTRAINT fk_applications_referral_id FOREIGN KEY 
 ALTER TABLE background_checks ADD CONSTRAINT fk_background_checks_integration_id FOREIGN KEY (tenant_id, integration_id) REFERENCES integrations (tenant_id, id);
 ALTER TABLE background_checks ADD CONSTRAINT fk_background_checks_consent_id FOREIGN KEY (tenant_id, consent_id) REFERENCES consents (tenant_id, id);
 ALTER TABLE scorecard_template_criteria ADD CONSTRAINT fk_scorecard_template_criteria_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
+ALTER TABLE job_offers ADD CONSTRAINT fk_job_offers_onboarding_process_id FOREIGN KEY (tenant_id, onboarding_process_id) REFERENCES onboarding_processes (tenant_id, id);
 ALTER TABLE onboarding_processes ADD CONSTRAINT fk_onboarding_processes_termination_id FOREIGN KEY (tenant_id, termination_id) REFERENCES terminations (tenant_id, id);
 ALTER TABLE review_template_questions ADD CONSTRAINT fk_review_template_questions_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
 ALTER TABLE performance_cycles ADD CONSTRAINT fk_performance_cycles_goal_cycle_id FOREIGN KEY (tenant_id, goal_cycle_id) REFERENCES goal_cycles (tenant_id, id);
@@ -17023,6 +17095,9 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('recruiting.interviews.update', 'recruiting', 'interviews', 'update', 'action', false, 'Editar entrevistas'),
   ('recruiting.scorecards.view', 'recruiting', 'scorecards', 'view', 'action', false, 'Ver evaluaciones de entrevista'),
   ('recruiting.scorecards.create', 'recruiting', 'scorecards', 'create', 'action', false, 'Crear evaluaciones de entrevista'),
+  ('recruiting.scorecard_templates.view', 'recruiting', 'scorecard_templates', 'view', 'action', false, 'Ver guías y formularios de entrevista'),
+  ('recruiting.scorecard_templates.create', 'recruiting', 'scorecard_templates', 'create', 'action', false, 'Crear guías y formularios de entrevista'),
+  ('recruiting.scorecard_templates.update', 'recruiting', 'scorecard_templates', 'update', 'action', false, 'Editar, publicar y retirar guías y formularios de entrevista'),
   ('recruiting.offers.view', 'recruiting', 'offers', 'view', 'action', false, 'Ver ofertas laborales'),
   ('recruiting.offers.accept', 'recruiting', 'offers', 'accept', 'action', false, 'Aceptar ofertas laborales (lo ejerce el candidato por enlace seguro, sin rol)'),
   ('recruiting.offers.approve', 'recruiting', 'offers', 'approve', 'action', false, 'Aprobar ofertas laborales'),
@@ -17957,6 +18032,9 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'recruiting.interviews.update', 'organization'),
   ('admin_empresa', 'recruiting.scorecards.view', 'organization'),
   ('admin_empresa', 'recruiting.scorecards.create', 'assigned'),
+  ('admin_empresa', 'recruiting.scorecard_templates.view', 'organization'),
+  ('admin_empresa', 'recruiting.scorecard_templates.create', 'organization'),
+  ('admin_empresa', 'recruiting.scorecard_templates.update', 'organization'),
   ('admin_empresa', 'recruiting.offers.view', 'organization'),
   ('admin_empresa', 'recruiting.offers.approve', 'organization'),
   ('admin_empresa', 'recruiting.offers.create', 'organization'),
@@ -18652,6 +18730,9 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('rrhh', 'recruiting.interviews.update', 'organization'),
   ('rrhh', 'recruiting.scorecards.view', 'organization'),
   ('rrhh', 'recruiting.scorecards.create', 'assigned'),
+  ('rrhh', 'recruiting.scorecard_templates.view', 'organization'),
+  ('rrhh', 'recruiting.scorecard_templates.create', 'organization'),
+  ('rrhh', 'recruiting.scorecard_templates.update', 'organization'),
   ('rrhh', 'recruiting.offers.view', 'organization'),
   ('rrhh', 'recruiting.offers.approve', 'organization'),
   ('rrhh', 'recruiting.offers.create', 'organization'),
@@ -19261,6 +19342,9 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('recruiter', 'recruiting.interviews.update', 'organization'),
   ('recruiter', 'recruiting.scorecards.view', 'organization'),
   ('recruiter', 'recruiting.scorecards.create', 'assigned'),
+  ('recruiter', 'recruiting.scorecard_templates.view', 'organization'),
+  ('recruiter', 'recruiting.scorecard_templates.create', 'organization'),
+  ('recruiter', 'recruiting.scorecard_templates.update', 'organization'),
   ('recruiter', 'recruiting.offers.view', 'organization'),
   ('recruiter', 'recruiting.offers.create', 'organization'),
   ('recruiter', 'recruiting.offers.send', 'organization'),
@@ -19424,6 +19508,7 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('manager', 'recruiting.interviews.view', 'own'),
   ('manager', 'recruiting.interviews.complete', 'own'),
   ('manager', 'recruiting.scorecards.create', 'own'),
+  ('manager', 'recruiting.scorecard_templates.view', 'team'),
   ('manager', 'onboarding.processes.view', 'team'),
   ('manager', 'onboarding.processes.complete_task', 'own'),
   ('manager', 'onboarding.offboardings.view', 'team'),
@@ -20252,6 +20337,8 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('prestamos.adelanto_aprobacion_automatica', 'advances', 'Aprobar solos los adelantos dentro del tope', 'PRE-4 · El adelanto de sueldo que el colaborador pide desde su portal dentro del tope y de la frecuencia de la política se aprueba sin revisión manual. Apagado: queda solicitado hasta que Payroll lo apruebe.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('reclutamiento.retencion_candidatos_meses', 'recruiting', 'Retención de candidatos (meses)', 'Meses que se conservan los datos de candidatos no contratados, según el consentimiento.', 'integer', '24'::jsonb, ARRAY['organization'], NULL),
   ('reclutamiento.mostrar_rango_salarial', 'recruiting', 'Mostrar rango salarial', 'Publica el rango salarial en el portal de empleos.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('reclutamiento.oferta_vencimiento_dias', 'recruiting', 'Vencimiento de la oferta (días)', 'ENT-5 · RN-ENT-05 · Días que tiene el candidato para responder la oferta desde su envío; sin respuesta, la oferta pasa a «Vencida» y la posición queda libre. Valor del producto, ajustable por la organización.', 'integer', '7'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('reclutamiento.comunicacion_cierre', 'recruiting', 'Aviso de cierre a los demás candidatos', 'ENT-6 · Al contratar, qué reciben los demás candidatos activos de la vacante: un correo de cierre o ningún aviso.', 'select', '"email"'::jsonb, ARRAY['organization','legal_entity'], '["email", "none"]'::jsonb),
   ('onboarding.dias_preingreso', 'onboarding', 'Inicio del pre-ingreso (días)', 'Días antes del ingreso en que empieza el pre-onboarding.', 'integer', '7'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('onboarding.preingreso_vigencia_dias', 'onboarding', 'Vigencia del enlace de pre-ingreso (días)', 'ONB-1 · Días que dura el enlace personal de pre-ingreso; vencido, RRHH lo reenvía.', 'integer', '30'::jsonb, ARRAY['organization'], NULL),
   ('onboarding.codigo_verificacion_minutos', 'onboarding', 'Vigencia del código de verificación (minutos)', 'ONB-1 · Minutos que dura el código que recibe el futuro colaborador para entrar a su pre-ingreso.', 'integer', '15'::jsonb, ARRAY['organization'], NULL),
