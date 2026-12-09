@@ -61,6 +61,15 @@ export type HrRequestsCardData = {
   latest: Array<{ id: string; number: string; subject: string; status: TicketStatus }>
 }
 
+/** OKR-4 · Mis objetivos abiertos, avance promedio y los que están sin actualizar. */
+export type ObjectivesCardData = {
+  count: number
+  active: number
+  stale: number
+  avg_progress_pct: string
+  items: Array<{ id: string; title: string; progress_pct: string; status: string; stale: boolean }>
+}
+
 type CardBase<K extends string, D> = { key: K; module: string; href: string; pending: number; data: D }
 
 /** RN-ESS-02 · Solo llegan las tarjetas de los módulos contratados y con permiso. */
@@ -71,6 +80,7 @@ export type HomeCard =
   | CardBase<'documents', DocumentsCardData>
   | CardBase<'certificates', CertificatesCardData>
   | CardBase<'hr_requests', HrRequestsCardData>
+  | CardBase<'objectives', ObjectivesCardData>
 
 export type MeHome = {
   employments: OwnEmployment[]

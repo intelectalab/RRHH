@@ -22,6 +22,9 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/rentas-otros-empleadores', key: 'portal.nav_external_income', icon: 'file', exact: true, permission: null, module: 'payroll' },
   // DOC-6: firmar desde el teléfono.
   { href: '/mi/firmas', key: 'portal.nav_signatures', icon: 'checkSquare', exact: true, permission: 'documents.signature_requests.sign', module: 'core' },
+  // OKR-4 · CMP-3: mis objetivos y mis habilidades.
+  { href: '/mi/objetivos', key: 'portal.nav_objectives', icon: 'checkSquare', exact: true, permission: 'performance.objectives.view', module: 'performance' },
+  { href: '/mi/habilidades', key: 'portal.nav_skills', icon: 'user', exact: true, permission: 'performance.skills.view', module: 'performance' },
   { href: '/mi/solicitudes', key: 'portal.nav_requests', icon: 'checkSquare', exact: false, permission: ['people.certificates.request', 'helpdesk.tickets.create'], module: 'core' },
   { href: '/mi/perfil', key: 'portal.nav_profile', icon: 'user', exact: true, permission: 'people.employments.view', module: 'core' },
   { href: '/pendientes', key: 'portal.nav_pending', icon: 'inbox', exact: false, permission: null, module: 'base' },

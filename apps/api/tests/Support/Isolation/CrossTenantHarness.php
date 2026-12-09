@@ -77,6 +77,8 @@ use App\Modules\Payroll\Infrastructure\Models\Settlement;
 use App\Modules\Payroll\Infrastructure\Models\StatutoryFiling;
 use App\Modules\Payroll\Infrastructure\Models\WithholdingCertificate;
 use App\Modules\Recruiting\Infrastructure\Models\JobRequisition;
+use App\Modules\Performance\Infrastructure\Models\EmploymentSkill;
+use App\Modules\Performance\Infrastructure\Models\GoalCycle;
 use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
 use App\Modules\Settings\Infrastructure\Models\CustomFieldDefinition;
@@ -141,6 +143,17 @@ final class CrossTenantHarness
         // IMP-3 · IMP-4: el avance de A (un paso propio) y el paquete que A instaló; B no los toca.
         '/setup-checklist/{code}/skip' => SetupChecklistItem::class,
         '/setup-checklist/{code}/reopen' => SetupChecklistItem::class,
+        // OKR-1 · Ciclos de objetivos de A (se editan, abren y cierran por id).
+        '/goal-cycles/{id}' => GoalCycle::class,
+        '/goal-cycles/{id}/activate' => GoalCycle::class,
+        '/goal-cycles/{id}/close' => GoalCycle::class,
+        // CMP-3 · CMP-4 · Habilidades y niveles: B no ve ni toca las de una relación laboral de A.
+        '/me/skills/{id}' => EmploymentSkill::class,
+        '/employment-skills/{id}/validate' => EmploymentSkill::class,
+        '/employment-skills/{id}/reject' => EmploymentSkill::class,
+        '/employments/{employment_id}/skills' => EmploymentSkill::class,
+        '/employments/{employment_id}/competency-levels' => EmploymentSkill::class,
+        '/employments/{employment_id}/competency-gaps' => EmploymentSkill::class,
         '/setup/country-packs/{code}/apply' => TenantCountryPack::class,
         '/catalog-items/{id}/archive' => CatalogItem::class,
         '/catalog-items/{id}/reactivate' => CatalogItem::class,

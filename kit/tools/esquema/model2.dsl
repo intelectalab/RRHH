@@ -808,41 +808,60 @@
   previous_score numeric(6,3) ; new_score numeric(6,3)! ; justification text! ; adjusted_by_user_id -> users
 
 #E OKR | Objetivos
-@goal_cycles soft | Periodos de objetivos.
+@goal_cycles soft | Periodos de objetivos (OKR-1): fechas de definición, seguimiento y cierre. checkin_frequency_days fija cada cuántos días se espera una actualización de avance (OKR-4, RN-OKR-06; sin valor rige el parámetro objetivos.frecuencia_actualizacion_dias). requires_approval: los objetivos individuales pasan por su jefe. uses_weights: la suma de pesos debe ser 100 para enviarlos (RN-OKR-03). Cerrado no admite avances (RN-OKR-05).
   name ; starts_on date! ; ends_on date! ; status enum(draft,active,closed)=draft
-@goals main soft lock | Objetivo corporativo, de unidad o individual, enlazado jerárquicamente.
+  definition_ends_on date ; checkin_frequency_days smallint ; requires_approval bool=t ; uses_weights bool=t
+  closed_at ; closed_by_user_id ?-> users
+@goals main soft lock | Objetivo corporativo, de unidad o individual, enlazado jerárquicamente (OKR-1, OKR-3). Estados ME-27; el avance es el promedio ponderado de sus resultados clave (RN-OKR-01). Privado: solo lo ven su dueño, su línea de jefes y RRHH (RN-OKR-07). last_checkin_on alimenta «sin actualizar» (RN-OKR-06).
   goal_cycle_id ?-> goal_cycles ; parent_goal_id ?-> goals ; level enum(company,org_unit,individual)!
   org_unit_id ?-> org_units ; owner_employment_id ?-> employments ; title ; description ; weight numeric(5,2)
   progress_pct numeric(5,2)=0 ; status enum(draft,active,at_risk,achieved,missed,cancelled,pending_approval,closed)=draft ; starts_on ; due_on
   visibility enum(public,team,private)=public
-@key_results lock | Resultados clave de un objetivo.
+  approved_by_user_id ?-> users ; approved_at ; return_reason ; last_checkin_on date ; confidence enum(low,medium,high)
+  final_score numeric(5,2) ; closing_comment ; closed_at ; cancel_reason ; stale_reminded_on date ; revision integer=1
+@key_results lock | Resultados clave de un objetivo (OKR-2): métrica con valor inicial, meta y unidad; avance numérico, porcentual o por hitos (milestones: lista de {title, done}). progress_pct = (actual − inicial) / (meta − inicial), acotado entre 0 y 100 (RN-OKR-02; vale también para metas decrecientes).
   goal_id -> goals ; title ; metric_kind enum(number,percent,currency,boolean,milestone)=number
   start_value numeric(16,4) ; target_value numeric(16,4) ; current_value numeric(16,4) ; unit ; weight numeric(5,2)
-  status enum(on_track,at_risk,off_track,done)=on_track ; sort_order
-@goal_checkins | Actualizaciones de avance.
+  status enum(on_track,at_risk,off_track,done)=on_track ; sort_order ; progress_pct numeric(5,2)=0 ; milestones jsonb
+@goal_checkins | Actualizaciones de avance (OKR-2, OKR-4): historial con valor, avance resultante, nivel de confianza, comentario y evidencia.
   goal_id -> goals ; key_result_id ?-> key_results ; author_user_id -> users ; value numeric(16,4) ; progress_pct numeric(5,2)
   confidence enum(low,medium,high) ; comment ; checked_on date!
+  evidence_document_id ?-> documents ; evidence_url
+@goal_revisions imm | Historial de cambios de meta o peso de un objetivo ya aprobado (RN-OKR-04): fotografía de lo anterior y lo propuesto, con motivo; inalterable.
+  goal_id -> goals ; revision integer! ; previous jsonb! ; proposed jsonb! ; reason text! ; changed_by_user_id ?-> users
+  uniq goal_id, revision
 
 #E CMP | Competencias y habilidades
-@competencies soft lock | Catálogo de competencias.
+@competencies soft lock | Catálogo de competencias (CMP-1) agrupado por familia; scope distingue transversales (todos los puestos) y específicas. Con vigencia (active_from / active_until) y archivo en lugar de borrado si está en uso (RN-CMP-01). scale_version sube cuando cambia la escala de niveles (RN-CMP-05).
   code ; name ; kind enum(core,leadership,functional,technical)=core ; description ; uniq code
-@competency_levels | Niveles de una competencia con sus conductas.
-  competency_id -> competencies ; level smallint! ; name ; behaviors ; uniq competency_id, level
-@job_profile_competencies | Competencias requeridas por puesto y nivel esperado.
+  family ; scope enum(transversal,specific)=transversal ; active_from date ; active_until date
+  status enum(active,archived)=active ; archived_at ; scale_version smallint=1
+@competency_levels | Niveles de una competencia con sus conductas observables, por versión de escala (RN-CMP-05: los niveles históricos conservan su escala).
+  competency_id -> competencies ; level smallint! ; name ; behaviors ; scale_version smallint=1
+  uniq competency_id, scale_version, level
+@job_profile_competencies | Perfil de competencias vigente de un puesto de catálogo (CMP-2): competencia y nivel esperado. Cada cambio guarda una versión en job_profile_competency_versions.
   job_profile_id -> job_profiles ; competency_id -> competencies ; required_level smallint! ; weight numeric(5,2)
   uniq job_profile_id, competency_id
-@skills soft | Catálogo de habilidades (E-14).
+@job_profile_competency_versions imm | Versiones inalterables del perfil de competencias de un puesto (CMP-2): requisitos completos, desde cuándo rigen, motivo y autor.
+  job_profile_id -> job_profiles ; version integer! ; effective_on date! ; requirements jsonb! ; change_reason ; changed_by_user_id ?-> users
+  uniq job_profile_id, version
+@skills soft | Catálogo de habilidades técnicas y certificaciones (CMP-3, E-14), separado del de competencias. validity_months: vigencia de una validación (RN-CMP-06; sin valor rige habilidades.vigencia_validacion_meses). max_level: escala de la habilidad.
   code ; name ; category ; description ; uniq code
+  kind enum(skill,certification)=skill ; max_level smallint=5 ; validity_months smallint
+  status enum(active,archived)=active ; archived_at
 @job_profile_skills | Habilidades requeridas por puesto.
   job_profile_id -> job_profiles ; skill_id -> skills ; required_level smallint ; is_required bool=t
   uniq job_profile_id, skill_id
-@employment_skills lock | Matriz de habilidades del colaborador, con origen y validación.
+@employment_skills lock | Matriz de habilidades del colaborador (CMP-3): nivel declarado y validado por el jefe (RN-CMP-04), certificación con vencimiento y fecha de revalidación (RN-CMP-06).
   employment_id -> employments ; skill_id -> skills ; level smallint
   source enum(self,manager,assessment,course,import)=self ; validated_by_user_id ?-> users ; validated_at
   evidence_document_id ?-> documents ; uniq employment_id, skill_id
-@employment_competency_levels | Nivel observado de una competencia por colaborador y fecha.
+  declared_level smallint ; status enum(declared,validated,rejected,expired)=declared ; expires_on date ; revalidate_on date
+  certificate_number ; issuer ; evidence_note ; decision_comment ; expiry_alerted_on date
+@employment_competency_levels | Nivel observado de una competencia por colaborador y fecha (CMP-4, RN-CMP-02): fuente, autor y la escala con la que se registró (RN-CMP-05).
   employment_id -> employments ; competency_id -> competencies ; level numeric(4,2)! ; assessed_on date!
-  source enum(review,assessment,manager)! ; review_id ?-> reviews
+  source enum(review,assessment,manager,certification,course)! ; review_id ?-> reviews
+  scale_version smallint ; scale_max smallint ; recorded_by_user_id ?-> users ; comment
 
 #E FBK | Reuniones 1:1 y feedback
 @one_on_one_series soft | Serie de reuniones individuales entre un jefe y un colaborador.

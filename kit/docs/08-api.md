@@ -1530,7 +1530,25 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 |---|---|---|---|
 | GET, POST | `/objectives` | `performance.objectives.{view,create}` | 4 |
 | GET, PATCH | `/objectives/{id}` | `performance.objectives.{view,update}` | 4 |
-| POST | `/objectives/{id}/{activate,check-in,close}` | `performance.objectives.{activate,check_in,close}` | 4 |
+| POST | `/objectives/{id}/close` | `performance.objectives.close` | 4 |
+| GET | `/goal-cycles` | `performance.objectives.view` | 4 |
+| POST | `/goal-cycles` | `performance.objectives.manage_company` | 4 |
+| PATCH | `/goal-cycles/{id}` | `performance.objectives.manage_company` | 4 |
+| POST | `/goal-cycles/{id}/activate` | `performance.objectives.manage_company` | 4 |
+| POST | `/goal-cycles/{id}/close` | `performance.objectives.manage_company` | 4 |
+| POST | `/objectives/{id}/submit` | `performance.objectives.update` | 4 |
+| POST | `/objectives/{id}/approve` | `performance.objectives.activate` | 4 |
+| POST | `/objectives/{id}/return` | `performance.objectives.activate` | 4 |
+| POST | `/objectives/{id}/mark-at-risk` | `performance.objectives.check_in` | 4 |
+| POST | `/objectives/{id}/change-target` | `performance.objectives.update` | 4 |
+| POST | `/objectives/{id}/cancel` | `performance.objectives.close` | 4 |
+| POST | `/objectives/{id}/key-results` | `performance.objectives.update` | 4 |
+| PATCH | `/objectives/{id}/key-results/{key_result_id}` | `performance.objectives.update` | 4 |
+| GET | `/objectives/{id}/check-ins` | `performance.objectives.view` | 4 |
+| POST | `/objectives/{id}/check-ins` | `performance.objectives.check_in` | 4 |
+| GET | `/objectives-tree` | `performance.objectives.view` | 4 |
+| GET | `/objectives-dashboard` | `performance.objectives.view` | 4 |
+| GET | `/me/objectives` | `performance.objectives.view` | 4 |
 
 **CMP · Competencias y habilidades**
 
@@ -1542,8 +1560,23 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/skills` | `performance.skills.{view,create}` | 4 |
 | GET, PATCH | `/skills/{id}` | `performance.skills.{view,update}` | 4 |
 | POST | `/skills/{id}/archive` | `performance.skills.archive` | 4 |
+| POST | `/competencies/{id}/restore` | `performance.competencies.archive` | 4 |
+| GET | `/job-profiles/{id}/competency-profile` | `performance.competencies.view` | 4 |
+| PUT | `/job-profiles/{id}/competency-profile` | `performance.competencies.update` | 4 |
+| GET | `/job-profiles/{id}/competency-profile/versions` | `performance.competencies.view` | 4 |
+| GET | `/competency-profile-coverage` | `performance.competencies.view` | 4 |
+| POST | `/skills/{id}/restore` | `performance.skills.archive` | 4 |
+| GET | `/me/skills` | `performance.skills.view` | 4 |
+| POST | `/me/skills` | `performance.skills.declare` | 4 |
+| PATCH | `/me/skills/{id}` | `performance.skills.declare` | 4 |
 | GET | `/employments/{employment_id}/skills` | `performance.skills.view` | 4 |
-| PUT | `/employments/{employment_id}/skills` | `performance.skills.update` | 4 |
+| POST | `/employment-skills/{id}/validate` | `performance.skills.validate` | 4 |
+| POST | `/employment-skills/{id}/reject` | `performance.skills.validate` | 4 |
+| GET | `/skill-matrix` | `performance.skills.view` | 4 |
+| GET | `/skill-alerts` | `performance.skills.view` | 4 |
+| POST | `/employments/{employment_id}/competency-levels` | `performance.skills.validate` | 4 |
+| GET | `/employments/{employment_id}/competency-gaps` | `performance.competencies.view_levels` | 4 |
+| GET | `/competency-gaps` | `performance.competencies.view_levels` | 4 |
 
 **FBK · 1:1 y feedback**
 

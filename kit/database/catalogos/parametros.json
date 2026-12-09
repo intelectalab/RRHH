@@ -1891,6 +1891,52 @@
       "opciones": null
     },
     {
+      "codigo": "objetivos.frecuencia_actualizacion_dias",
+      "modulo": "performance",
+      "nombre": "Frecuencia de actualización de objetivos (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 14,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "OKR-4 · RN-OKR-06: días sin registrar avance tras los cuales un objetivo activo se marca «sin actualizar» y se recuerda a su dueño, cuando el ciclo no fija su propia frecuencia. Valor de la organización.",
+      "opciones": {
+        "min": 1,
+        "max": 180
+      }
+    },
+    {
+      "codigo": "habilidades.vigencia_validacion_meses",
+      "modulo": "performance",
+      "nombre": "Vigencia de la validación de una habilidad (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 24,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "CMP-3 · RN-CMP-06: meses tras los cuales una habilidad validada pasa a «por revalidar», cuando la habilidad no fija su propia vigencia. Valor de la organización.",
+      "opciones": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "codigo": "habilidades.aviso_vencimiento_dias",
+      "modulo": "performance",
+      "nombre": "Aviso de certificación por vencer (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "CMP-3 · Días de anticipación con que se avisa al colaborador y a su jefe que una certificación registrada vence.",
+      "opciones": {
+        "min": 1,
+        "max": 365
+      }
+    },
+    {
       "codigo": "desempeno.minimo_respuestas_anonimas",
       "modulo": "performance",
       "nombre": "Mínimo de respuestas de pares",

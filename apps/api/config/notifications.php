@@ -70,6 +70,13 @@ return [
         'vacations.accumulation' => ['variables' => ['employee', 'explanation'], 'link' => '/tiempo/vacaciones/programacion', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // ASI-3 · RN-ASI-07 · Marca de la app fuera de la geocerca: aviso al supervisor (de la cuadrilla o el jefe).
         'attendance.outside_geofence' => ['variables' => ['employee', 'time', 'distance'], 'link' => '/tiempo/marcaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // OKR-1 · OKR-4 · Objetivo por aprobar, en riesgo (al jefe) y sin actualizar (al dueño, RN-OKR-06).
+        'objectives.approval_requested' => ['variables' => ['employee', 'objective'], 'link' => '/talento/objetivos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'objectives.at_risk' => ['variables' => ['employee', 'objective', 'reason'], 'link' => '/talento/objetivos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'objectives.stale' => ['variables' => ['objective', 'days'], 'link' => '/mi/objetivos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // CMP-3 · Habilidad declarada por validar (al jefe) y certificación por vencer o validación por renovar (RN-CMP-06).
+        'skills.validation_requested' => ['variables' => ['employee', 'skill'], 'link' => '/talento/competencias', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
+        'skills.expiring' => ['variables' => ['employee', 'skill', 'date'], 'link' => '/mi/habilidades', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // TUR-6 · Turnos publicados, turno publicado cambiado o retirado (RN-TUR-05) e intercambios entre compañeros.
         'shifts.published' => ['variables' => ['from', 'to', 'days'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'shifts.changed' => ['variables' => ['date', 'shift', 'reason'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],

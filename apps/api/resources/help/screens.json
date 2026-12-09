@@ -534,6 +534,31 @@
       "permissions": [
         "recruiting.referrals.create"
       ]
+    },
+    "talent.objectives": {
+      "module": "performance",
+      "permissions": [
+        "performance.objectives.view"
+      ]
+    },
+    "talent.competencies": {
+      "module": "performance",
+      "permissions": [
+        "performance.competencies.view",
+        "performance.skills.view"
+      ]
+    },
+    "portal.objectives": {
+      "module": "performance",
+      "permissions": [
+        "performance.objectives.view"
+      ]
+    },
+    "portal.skills": {
+      "module": "performance",
+      "permissions": [
+        "performance.skills.view"
+      ]
     }
   }
 }

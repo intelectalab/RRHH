@@ -10459,12 +10459,20 @@ CREATE TABLE goal_cycles (
   starts_on date NOT NULL,
   ends_on date NOT NULL,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','closed')),
+  definition_ends_on date,
+  checkin_frequency_days smallint,
+  requires_approval boolean NOT NULL DEFAULT true,
+  uses_weights boolean NOT NULL DEFAULT true,
+  closed_at timestamptz,
+  closed_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
-  CONSTRAINT uq_goal_cycles_tenant_id UNIQUE (tenant_id, id)
+  CONSTRAINT uq_goal_cycles_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_goal_cycles_closed_by_user_id FOREIGN KEY (tenant_id, closed_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE goal_cycles IS 'Periodos de objetivos.';
+COMMENT ON TABLE goal_cycles IS 'Periodos de objetivos (OKR-1): fechas de definición, seguimiento y cierre. checkin_frequency_days fija cada cuántos días se espera una actualización de avance (OKR-4, RN-OKR-06; sin valor rige el parámetro objetivos.frecuencia_actualizacion_dias). requires_approval: los objetivos individuales pasan por su jefe. uses_weights: la suma de pesos debe ser 100 para enviarlos (RN-OKR-03). Cerrado no admite avances (RN-OKR-05).';
+CREATE INDEX ix_goal_cycles_closed_by_user_id ON goal_cycles (tenant_id, closed_by_user_id);
 ALTER TABLE goal_cycles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE goal_cycles FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON goal_cycles USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10486,6 +10494,17 @@ CREATE TABLE goals (
   starts_on date,
   due_on date,
   visibility text NOT NULL DEFAULT 'public' CHECK (visibility IN ('public','team','private')),
+  approved_by_user_id uuid,
+  approved_at timestamptz,
+  return_reason text,
+  last_checkin_on date,
+  confidence text CHECK (confidence IN ('low','medium','high')),
+  final_score numeric(5,2),
+  closing_comment text,
+  closed_at timestamptz,
+  cancel_reason text,
+  stale_reminded_on date,
+  revision integer NOT NULL DEFAULT 1,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -10494,13 +10513,15 @@ CREATE TABLE goals (
   CONSTRAINT fk_goals_goal_cycle_id FOREIGN KEY (tenant_id, goal_cycle_id) REFERENCES goal_cycles (tenant_id, id),
   CONSTRAINT fk_goals_parent_goal_id FOREIGN KEY (tenant_id, parent_goal_id) REFERENCES goals (tenant_id, id),
   CONSTRAINT fk_goals_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
-  CONSTRAINT fk_goals_owner_employment_id FOREIGN KEY (tenant_id, owner_employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_goals_owner_employment_id FOREIGN KEY (tenant_id, owner_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_goals_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE goals IS 'Objetivo corporativo, de unidad o individual, enlazado jerárquicamente.';
+COMMENT ON TABLE goals IS 'Objetivo corporativo, de unidad o individual, enlazado jerárquicamente (OKR-1, OKR-3). Estados ME-27; el avance es el promedio ponderado de sus resultados clave (RN-OKR-01). Privado: solo lo ven su dueño, su línea de jefes y RRHH (RN-OKR-07). last_checkin_on alimenta «sin actualizar» (RN-OKR-06).';
 CREATE INDEX ix_goals_goal_cycle_id ON goals (tenant_id, goal_cycle_id);
 CREATE INDEX ix_goals_parent_goal_id ON goals (tenant_id, parent_goal_id);
 CREATE INDEX ix_goals_org_unit_id ON goals (tenant_id, org_unit_id);
 CREATE INDEX ix_goals_owner_employment_id ON goals (tenant_id, owner_employment_id);
+CREATE INDEX ix_goals_approved_by_user_id ON goals (tenant_id, approved_by_user_id);
 ALTER TABLE goals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE goals FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON goals USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10519,13 +10540,15 @@ CREATE TABLE key_results (
   weight numeric(5,2),
   status text NOT NULL DEFAULT 'on_track' CHECK (status IN ('on_track','at_risk','off_track','done')),
   sort_order integer NOT NULL DEFAULT 0,
+  progress_pct numeric(5,2) NOT NULL DEFAULT 0,
+  milestones jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_key_results_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_key_results_goal_id FOREIGN KEY (tenant_id, goal_id) REFERENCES goals (tenant_id, id)
 );
-COMMENT ON TABLE key_results IS 'Resultados clave de un objetivo.';
+COMMENT ON TABLE key_results IS 'Resultados clave de un objetivo (OKR-2): métrica con valor inicial, meta y unidad; avance numérico, porcentual o por hitos (milestones: lista de {title, done}). progress_pct = (actual − inicial) / (meta − inicial), acotado entre 0 y 100 (RN-OKR-02; vale también para metas decrecientes).';
 CREATE INDEX ix_key_results_goal_id ON key_results (tenant_id, goal_id);
 ALTER TABLE key_results ENABLE ROW LEVEL SECURITY;
 ALTER TABLE key_results FORCE ROW LEVEL SECURITY;
@@ -10543,21 +10566,48 @@ CREATE TABLE goal_checkins (
   confidence text CHECK (confidence IN ('low','medium','high')),
   comment text,
   checked_on date NOT NULL,
+  evidence_document_id uuid,
+  evidence_url text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_goal_checkins_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_goal_checkins_goal_id FOREIGN KEY (tenant_id, goal_id) REFERENCES goals (tenant_id, id),
   CONSTRAINT fk_goal_checkins_key_result_id FOREIGN KEY (tenant_id, key_result_id) REFERENCES key_results (tenant_id, id),
-  CONSTRAINT fk_goal_checkins_author_user_id FOREIGN KEY (tenant_id, author_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_goal_checkins_author_user_id FOREIGN KEY (tenant_id, author_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_goal_checkins_evidence_document_id FOREIGN KEY (tenant_id, evidence_document_id) REFERENCES documents (tenant_id, id)
 );
-COMMENT ON TABLE goal_checkins IS 'Actualizaciones de avance.';
+COMMENT ON TABLE goal_checkins IS 'Actualizaciones de avance (OKR-2, OKR-4): historial con valor, avance resultante, nivel de confianza, comentario y evidencia.';
 CREATE INDEX ix_goal_checkins_goal_id ON goal_checkins (tenant_id, goal_id);
 CREATE INDEX ix_goal_checkins_key_result_id ON goal_checkins (tenant_id, key_result_id);
 CREATE INDEX ix_goal_checkins_author_user_id ON goal_checkins (tenant_id, author_user_id);
+CREATE INDEX ix_goal_checkins_evidence_document_id ON goal_checkins (tenant_id, evidence_document_id);
 ALTER TABLE goal_checkins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE goal_checkins FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON goal_checkins USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_goal_checkins_touch BEFORE UPDATE ON goal_checkins FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE goal_revisions (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  goal_id uuid NOT NULL,
+  revision integer NOT NULL,
+  previous jsonb NOT NULL,
+  proposed jsonb NOT NULL,
+  reason text NOT NULL,
+  changed_by_user_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_goal_revisions_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_goal_revisions_goal_id_revision UNIQUE (tenant_id, goal_id, revision),
+  CONSTRAINT fk_goal_revisions_goal_id FOREIGN KEY (tenant_id, goal_id) REFERENCES goals (tenant_id, id),
+  CONSTRAINT fk_goal_revisions_changed_by_user_id FOREIGN KEY (tenant_id, changed_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE goal_revisions IS 'Historial de cambios de meta o peso de un objetivo ya aprobado (RN-OKR-04): fotografía de lo anterior y lo propuesto, con motivo; inalterable.';
+CREATE INDEX ix_goal_revisions_changed_by_user_id ON goal_revisions (tenant_id, changed_by_user_id);
+ALTER TABLE goal_revisions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE goal_revisions FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON goal_revisions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_goal_revisions_inmutable BEFORE UPDATE OR DELETE ON goal_revisions FOR EACH ROW EXECUTE FUNCTION reject_mutation();
+CREATE TRIGGER trg_goal_revisions_no_truncate BEFORE TRUNCATE ON goal_revisions FOR EACH STATEMENT EXECUTE FUNCTION reject_mutation();
 
 -- --------------------------------------------------------------------------------------------------
 -- CMP · Competencias y habilidades
@@ -10570,13 +10620,20 @@ CREATE TABLE competencies (
   name text NOT NULL,
   kind text NOT NULL DEFAULT 'core' CHECK (kind IN ('core','leadership','functional','technical')),
   description text,
+  family text,
+  scope text NOT NULL DEFAULT 'transversal' CHECK (scope IN ('transversal','specific')),
+  active_from date,
+  active_until date,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  archived_at timestamptz,
+  scale_version smallint NOT NULL DEFAULT 1,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_competencies_tenant_id UNIQUE (tenant_id, id)
 );
-COMMENT ON TABLE competencies IS 'Catálogo de competencias.';
+COMMENT ON TABLE competencies IS 'Catálogo de competencias (CMP-1) agrupado por familia; scope distingue transversales (todos los puestos) y específicas. Con vigencia (active_from / active_until) y archivo en lugar de borrado si está en uso (RN-CMP-01). scale_version sube cuando cambia la escala de niveles (RN-CMP-05).';
 CREATE UNIQUE INDEX uq_competencies_code ON competencies (tenant_id, code) WHERE deleted_at IS NULL;
 ALTER TABLE competencies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE competencies FORCE ROW LEVEL SECURITY;
@@ -10590,13 +10647,14 @@ CREATE TABLE competency_levels (
   level smallint NOT NULL,
   name text NOT NULL,
   behaviors text,
+  scale_version smallint NOT NULL DEFAULT 1,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_competency_levels_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT uq_competency_levels_competency_id_level UNIQUE (tenant_id, competency_id, level),
+  CONSTRAINT uq_competency_levels_competency_id_scale_version_level UNIQUE (tenant_id, competency_id, scale_version, level),
   CONSTRAINT fk_competency_levels_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id)
 );
-COMMENT ON TABLE competency_levels IS 'Niveles de una competencia con sus conductas.';
+COMMENT ON TABLE competency_levels IS 'Niveles de una competencia con sus conductas observables, por versión de escala (RN-CMP-05: los niveles históricos conservan su escala).';
 ALTER TABLE competency_levels ENABLE ROW LEVEL SECURITY;
 ALTER TABLE competency_levels FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON competency_levels USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10616,12 +10674,35 @@ CREATE TABLE job_profile_competencies (
   CONSTRAINT fk_job_profile_competencies_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
   CONSTRAINT fk_job_profile_competencies_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id)
 );
-COMMENT ON TABLE job_profile_competencies IS 'Competencias requeridas por puesto y nivel esperado.';
+COMMENT ON TABLE job_profile_competencies IS 'Perfil de competencias vigente de un puesto de catálogo (CMP-2): competencia y nivel esperado. Cada cambio guarda una versión en job_profile_competency_versions.';
 CREATE INDEX ix_job_profile_competencies_competency_id ON job_profile_competencies (tenant_id, competency_id);
 ALTER TABLE job_profile_competencies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_profile_competencies FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON job_profile_competencies USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_job_profile_competencies_touch BEFORE UPDATE ON job_profile_competencies FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE job_profile_competency_versions (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  job_profile_id uuid NOT NULL,
+  version integer NOT NULL,
+  effective_on date NOT NULL,
+  requirements jsonb NOT NULL,
+  change_reason text,
+  changed_by_user_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_job_profile_competency_versions_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_job_profile_competency_versions_job_profile_id_version UNIQUE (tenant_id, job_profile_id, version),
+  CONSTRAINT fk_job_profile_competency_versions_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
+  CONSTRAINT fk_job_profile_competency_versions_changed_by_user_id FOREIGN KEY (tenant_id, changed_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE job_profile_competency_versions IS 'Versiones inalterables del perfil de competencias de un puesto (CMP-2): requisitos completos, desde cuándo rigen, motivo y autor.';
+CREATE INDEX ix_job_profile_competency_versions_changed_by_user_id ON job_profile_competency_versions (tenant_id, changed_by_user_id);
+ALTER TABLE job_profile_competency_versions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE job_profile_competency_versions FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON job_profile_competency_versions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_job_profile_competency_versions_inmutable BEFORE UPDATE OR DELETE ON job_profile_competency_versions FOR EACH ROW EXECUTE FUNCTION reject_mutation();
+CREATE TRIGGER trg_job_profile_competency_versions_no_truncate BEFORE TRUNCATE ON job_profile_competency_versions FOR EACH STATEMENT EXECUTE FUNCTION reject_mutation();
 
 CREATE TABLE skills (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -10630,12 +10711,17 @@ CREATE TABLE skills (
   name text NOT NULL,
   category text,
   description text,
+  kind text NOT NULL DEFAULT 'skill' CHECK (kind IN ('skill','certification')),
+  max_level smallint NOT NULL DEFAULT 5,
+  validity_months smallint,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  archived_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   CONSTRAINT uq_skills_tenant_id UNIQUE (tenant_id, id)
 );
-COMMENT ON TABLE skills IS 'Catálogo de habilidades (E-14).';
+COMMENT ON TABLE skills IS 'Catálogo de habilidades técnicas y certificaciones (CMP-3, E-14), separado del de competencias. validity_months: vigencia de una validación (RN-CMP-06; sin valor rige habilidades.vigencia_validacion_meses). max_level: escala de la habilidad.';
 CREATE UNIQUE INDEX uq_skills_code ON skills (tenant_id, code) WHERE deleted_at IS NULL;
 ALTER TABLE skills ENABLE ROW LEVEL SECURITY;
 ALTER TABLE skills FORCE ROW LEVEL SECURITY;
@@ -10673,6 +10759,15 @@ CREATE TABLE employment_skills (
   validated_by_user_id uuid,
   validated_at timestamptz,
   evidence_document_id uuid,
+  declared_level smallint,
+  status text NOT NULL DEFAULT 'declared' CHECK (status IN ('declared','validated','rejected','expired')),
+  expires_on date,
+  revalidate_on date,
+  certificate_number text,
+  issuer text,
+  evidence_note text,
+  decision_comment text,
+  expiry_alerted_on date,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -10683,7 +10778,7 @@ CREATE TABLE employment_skills (
   CONSTRAINT fk_employment_skills_validated_by_user_id FOREIGN KEY (tenant_id, validated_by_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_employment_skills_evidence_document_id FOREIGN KEY (tenant_id, evidence_document_id) REFERENCES documents (tenant_id, id)
 );
-COMMENT ON TABLE employment_skills IS 'Matriz de habilidades del colaborador, con origen y validación.';
+COMMENT ON TABLE employment_skills IS 'Matriz de habilidades del colaborador (CMP-3): nivel declarado y validado por el jefe (RN-CMP-04), certificación con vencimiento y fecha de revalidación (RN-CMP-06).';
 CREATE INDEX ix_employment_skills_skill_id ON employment_skills (tenant_id, skill_id);
 CREATE INDEX ix_employment_skills_validated_by_user_id ON employment_skills (tenant_id, validated_by_user_id);
 CREATE INDEX ix_employment_skills_evidence_document_id ON employment_skills (tenant_id, evidence_document_id);
@@ -10699,19 +10794,25 @@ CREATE TABLE employment_competency_levels (
   competency_id uuid NOT NULL,
   level numeric(4,2) NOT NULL,
   assessed_on date NOT NULL,
-  source text NOT NULL CHECK (source IN ('review','assessment','manager')),
+  source text NOT NULL CHECK (source IN ('review','assessment','manager','certification','course')),
   review_id uuid,
+  scale_version smallint,
+  scale_max smallint,
+  recorded_by_user_id uuid,
+  comment text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_employment_competency_levels_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_employment_competency_levels_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_employment_competency_levels_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id),
-  CONSTRAINT fk_employment_competency_levels_review_id FOREIGN KEY (tenant_id, review_id) REFERENCES reviews (tenant_id, id)
+  CONSTRAINT fk_employment_competency_levels_review_id FOREIGN KEY (tenant_id, review_id) REFERENCES reviews (tenant_id, id),
+  CONSTRAINT fk_employment_competency_levels_recorded_by_user_id FOREIGN KEY (tenant_id, recorded_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE employment_competency_levels IS 'Nivel observado de una competencia por colaborador y fecha.';
+COMMENT ON TABLE employment_competency_levels IS 'Nivel observado de una competencia por colaborador y fecha (CMP-4, RN-CMP-02): fuente, autor y la escala con la que se registró (RN-CMP-05).';
 CREATE INDEX ix_employment_competency_levels_employment_id ON employment_competency_levels (tenant_id, employment_id);
 CREATE INDEX ix_employment_competency_levels_competency_id ON employment_competency_levels (tenant_id, competency_id);
 CREATE INDEX ix_employment_competency_levels_review_id ON employment_competency_levels (tenant_id, review_id);
+CREATE INDEX ix_employment_competency_levels_recorded_by_user_id ON employment_competency_levels (tenant_id, recorded_by_user_id);
 ALTER TABLE employment_competency_levels ENABLE ROW LEVEL SECURITY;
 ALTER TABLE employment_competency_levels FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON employment_competency_levels USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -17216,7 +17317,7 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('performance.skills.create', 'performance', 'skills', 'create', 'action', false, 'Crear habilidades'),
   ('performance.skills.update', 'performance', 'skills', 'update', 'action', false, 'Editar habilidades'),
   ('performance.skills.declare', 'performance', 'skills', 'declare', 'action', false, 'Declarar habilidades propias'),
-  ('performance.skills.validate', 'performance', 'skills', 'validate', 'action', false, 'Validar habilidades de su equipo'),
+  ('performance.skills.validate', 'performance', 'skills', 'validate', 'action', false, 'Validar habilidades y registrar niveles de competencia observados de su equipo'),
   ('performance.one_on_ones.view', 'performance', 'one_on_ones', 'view', 'action', false, 'Ver reuniones 1:1 donde participa'),
   ('performance.one_on_ones.cancel', 'performance', 'one_on_ones', 'cancel', 'action', false, 'Cancelar reuniones 1:1 donde participa'),
   ('performance.one_on_ones.complete', 'performance', 'one_on_ones', 'complete', 'action', false, 'Completar reuniones 1:1 donde participa'),
@@ -20402,6 +20503,9 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('onboarding.codigo_verificacion_minutos', 'onboarding', 'Vigencia del código de verificación (minutos)', 'ONB-1 · Minutos que dura el código que recibe el futuro colaborador para entrar a su pre-ingreso.', 'integer', '15'::jsonb, ARRAY['organization'], NULL),
   ('offboarding.acceso_ex_colaborador_dias', 'onboarding', 'Acceso del ex colaborador (días)', 'OFF-4 · RN-OFF-02: días desde el cese en que el ex colaborador puede ingresar solo para descargar sus boletas y documentos de cese.', 'integer', '365'::jsonb, ARRAY['organization'], NULL),
   ('offboarding.encuesta_salida_dias_antes', 'onboarding', 'Envío de la encuesta de salida (días antes)', 'OFF-3 · RN-OFF-09: días antes del último día de labores en que se envía la encuesta de salida cuando la plantilla no fija otra anticipación.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('objetivos.frecuencia_actualizacion_dias', 'performance', 'Frecuencia de actualización de objetivos (días)', 'OKR-4 · RN-OKR-06: días sin registrar avance tras los cuales un objetivo activo se marca «sin actualizar» y se recuerda a su dueño, cuando el ciclo no fija su propia frecuencia. Valor de la organización.', 'integer', '14'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 180}'::jsonb),
+  ('habilidades.vigencia_validacion_meses', 'performance', 'Vigencia de la validación de una habilidad (meses)', 'CMP-3 · RN-CMP-06: meses tras los cuales una habilidad validada pasa a «por revalidar», cuando la habilidad no fija su propia vigencia. Valor de la organización.', 'integer', '24'::jsonb, ARRAY['organization'], '{"min": 1, "max": 120}'::jsonb),
+  ('habilidades.aviso_vencimiento_dias', 'performance', 'Aviso de certificación por vencer (días)', 'CMP-3 · Días de anticipación con que se avisa al colaborador y a su jefe que una certificación registrada vence.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 365}'::jsonb),
   ('desempeno.minimo_respuestas_anonimas', 'performance', 'Mínimo de respuestas de pares', 'Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'Días de anticipación del recordatorio.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
   ('compensaciones.tamano_minimo_grupo', 'compensation', 'Tamaño mínimo de grupo', 'Grupo mínimo para mostrar promedios salariales en el reporte de brecha.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
@@ -20974,7 +21078,7 @@ GRANT SELECT ON current_tenant TO gestia_app;
 REVOKE INSERT, UPDATE, DELETE ON current_tenant FROM gestia_app, gestia_platform;
 
 -- Tablas inalterables: además del trigger, ningún rol de aplicación tiene UPDATE ni DELETE.
-REVOKE UPDATE, DELETE ON absence_period_closings, ai_interactions, application_stage_events, asset_events, attendance_punches, audit_events, calibration_adjustments, complaint_events, compliance_ledger_anchors, compliance_ledger_entries, data_access_logs, employment_status_events, evidence_exports, fifth_category_ledger, help_article_versions, job_profile_versions, kb_article_versions, legal_parameter_confirmations, payroll_obligation_alerts, payroll_period_time_cutoffs, platform_audit_events, position_status_events, signature_events, tenant_status_events, time_bank_entries, vacation_ledger_entries, wage_table_verifications, workflow_decisions FROM gestia_app, gestia_platform;
+REVOKE UPDATE, DELETE ON absence_period_closings, ai_interactions, application_stage_events, asset_events, attendance_punches, audit_events, calibration_adjustments, complaint_events, compliance_ledger_anchors, compliance_ledger_entries, data_access_logs, employment_status_events, evidence_exports, fifth_category_ledger, goal_revisions, help_article_versions, job_profile_competency_versions, job_profile_versions, kb_article_versions, legal_parameter_confirmations, payroll_obligation_alerts, payroll_period_time_cutoffs, platform_audit_events, position_status_events, signature_events, tenant_status_events, time_bank_entries, vacation_ledger_entries, wage_table_verifications, workflow_decisions FROM gestia_app, gestia_platform;
 -- AUD-5: la cabeza de la cadena solo la mueve el trigger; manifiestos de archivo y verificaciones no se
 -- reescriben desde la aplicación (el borrado vencido del archivo lo hace la tarea programada sin rol de aplicación).
 REVOKE INSERT, UPDATE, DELETE ON audit_chain_heads FROM gestia_app;
