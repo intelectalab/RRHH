@@ -182,6 +182,22 @@ return [
             'in_app' => ['subject' => 'Por vencer: {skill}', 'body' => 'La habilidad o certificación «{skill}» de {employee} vence o debe revalidarse el {date}.'],
             'email' => ['subject' => 'Por vencer: {skill}', 'body' => "Hola {name}:\n\nEn {organization}, la habilidad o certificación «{skill}» de {employee} vence o debe revalidarse el {date}.\n\nRevísala aquí: {link}"],
         ],
+        'learning.course_assigned' => [
+            'in_app' => ['subject' => 'Nuevo curso: {course}', 'body' => 'Te asignaron el curso «{course}». Fecha límite: {due_on}.'],
+            'email' => ['subject' => 'Nuevo curso: {course}', 'body' => "Hola {name}:\n\nEn {organization} te asignaron el curso «{course}». Fecha límite: {due_on}.\n\nEmpiézalo aquí: {link}"],
+        ],
+        'learning.course_due_soon' => [
+            'in_app' => ['subject' => 'Curso por vencer: {course}', 'body' => 'El curso «{course}» vence el {due_on}.'],
+            'email' => ['subject' => 'Curso por vencer: {course}', 'body' => "Hola {name}:\n\nEn {organization}, el curso «{course}» vence el {due_on}.\n\nContinúalo aquí: {link}"],
+        ],
+        'learning.course_overdue' => [
+            'in_app' => ['subject' => 'Curso vencido: {course}', 'body' => 'El curso «{course}» de {employee} venció el {due_on} sin completarse.'],
+            'email' => ['subject' => 'Curso vencido: {course}', 'body' => "Hola {name}:\n\nEn {organization}, el curso «{course}» de {employee} venció el {due_on} sin completarse.\n\nRevísalo aquí: {link}"],
+        ],
+        'learning.certificate_expiring' => [
+            'in_app' => ['subject' => 'Certificado por vencer: {certificate}', 'body' => 'El certificado «{certificate}» de {employee} vence el {date}.'],
+            'email' => ['subject' => 'Certificado por vencer: {certificate}', 'body' => "Hola {name}:\n\nEn {organization}, el certificado «{certificate}» de {employee} vence el {date}. Se creó la inscripción para recertificar.\n\nRevísalo aquí: {link}"],
+        ],
         'attendance.outside_geofence' => [
             'in_app' => ['subject' => 'Marca fuera de la zona: {employee}', 'body' => '{employee} marcó a las {time} fuera de la zona permitida ({distance}).'],
             'email' => ['subject' => 'Marca fuera de la zona: {employee}', 'body' => "Hola {name}:\n\nEn {organization}, {employee} marcó a las {time} fuera de la zona permitida ({distance}). La marca quedó observada.\n\nRevísala aquí: {link}"],

@@ -24,17 +24,17 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 | Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 487 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
 | Políticas RLS | 490 |
-| Claves foráneas | 1883 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1270 |
+| Claves foráneas | 1892 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1279 |
 | — simples `tenant_id` → `tenants(id)` | 500 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2637 |
-| — creados con `CREATE INDEX` | 1369 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2646 |
+| — creados con `CREATE INDEX` | 1378 |
 | Triggers | 585 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 33 |
 | Restricciones `CHECK` | 706 |
 | Restricciones `UNIQUE` | 676 |
-| Columnas | 7960 |
+| Columnas | 7992 |
 | Columnas marcadas `-- SENSIBLE` | 183 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 65 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
@@ -3202,12 +3202,13 @@ erDiagram
 
 ## 11. Fase 5 · Desarrollo y compensación
 
-Diagrama del dominio (solo tablas principales; `employments`, `legal_entities`, `payroll_concepts` de otro dominio, como referencia):
+Diagrama del dominio (solo tablas principales; `employments`, `legal_entities`, `payroll_concepts`, `users` de otro dominio, como referencia):
 
 ```mermaid
 erDiagram
   courses ||--o{ enrollments : "course_id"
   employments ||--o{ enrollments : "employment_id"
+  users |o--o{ enrollments : "assigned_by_user_id"
   legal_entities |o--o{ compensation_review_cycles : "legal_entity_id"
   payroll_concepts |o--o{ benefits : "payroll_concept_id"
 ```
@@ -3231,8 +3232,8 @@ erDiagram
 #### `courses`
 
 - **Propósito:** Curso interno o externo; puede ser obligatorio y con vigencia de recertificación.
-- **Columnas clave:** `code`, `title`, `description`, `modality`, `duration_minutes`, `is_mandatory`, `validity_months`, `passing_score`, `compliance_tag`, `status`.
-- **Relaciones:** `course_category_id` → `course_categories` (opcional); `training_provider_id` → `training_providers` (opcional); `cover_file_id` → `stored_files` (opcional); `certificate_template_id` → `document_templates` (opcional).
+- **Columnas clave:** `code`, `title`, `description`, `modality`, `duration_minutes`, `is_mandatory`, `validity_months`, `passing_score`, `compliance_tag`, `status`, `competency_level`, `content_version`, `published_at`.
+- **Relaciones:** `course_category_id` → `course_categories` (opcional); `training_provider_id` → `training_providers` (opcional); `cover_file_id` → `stored_files` (opcional); `certificate_template_id` → `document_templates` (opcional); `competency_id` → `competencies` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
 
 #### `course_lessons`
@@ -3245,29 +3246,29 @@ erDiagram
 #### `course_assessments`
 
 - **Propósito:** Evaluaciones de un curso.
-- **Columnas clave:** `title`, `passing_score`, `max_attempts`, `time_limit_minutes`, `shuffle`.
+- **Columnas clave:** `title`, `passing_score`, `max_attempts`, `time_limit_minutes`, `shuffle`, `show_feedback`.
 - **Relaciones:** `course_id` → `courses`; `course_lesson_id` → `course_lessons` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `assessment_questions`
 
 - **Propósito:** Preguntas de una evaluación.
-- **Columnas clave:** `text`, `kind`, `options`, `correct_answer`, `points`, `sort_order`.
+- **Columnas clave:** `text`, `kind`, `options`, `correct_answer`, `points`, `sort_order`, `explanation`.
 - **Relaciones:** `course_assessment_id` → `course_assessments`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 #### `course_assignment_rules`
 
 - **Propósito:** Regla de asignación de un curso: individual, equipo, unidad, puesto, sede, empresa, todos o ingresantes.
-- **Columnas clave:** `target_kind`, `due_days`, `recurrence_months`, `is_active`.
-- **Relaciones:** `course_id` → `courses`; `employment_id` → `employments` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional); `site_id` → `sites` (opcional); `legal_entity_id` → `legal_entities` (opcional).
+- **Columnas clave:** `target_kind`, `due_days`, `recurrence_months`, `is_active`, `is_mandatory`.
+- **Relaciones:** `course_id` → `courses`; `employment_id` → `employments` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional); `site_id` → `sites` (opcional); `legal_entity_id` → `legal_entities` (opcional); `created_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `training_plans`
 
 - **Propósito:** Plan anual de capacitación con presupuesto.
-- **Columnas clave:** `name`, `fiscal_year`, `budget_amount`, `currency`, `status`.
-- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional).
+- **Columnas clave:** `name`, `fiscal_year`, `budget_amount`, `currency`, `status`, `notes`, `approved_at`, `closed_at`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `approved_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `training_plan_items`
@@ -3280,8 +3281,8 @@ erDiagram
 #### `training_sessions`
 
 - **Propósito:** Sesión presencial o en vivo de un curso.
-- **Columnas clave:** `starts_at`, `ends_at`, `location_text`, `meeting_url`, `instructor_name`, `capacity`, `status`.
-- **Relaciones:** `course_id` → `courses`; `training_plan_item_id` → `training_plan_items` (opcional); `site_id` → `sites` (opcional); `training_provider_id` → `training_providers` (opcional).
+- **Columnas clave:** `starts_at`, `ends_at`, `location_text`, `meeting_url`, `instructor_name`, `capacity`, `status`, `cost`, `currency`, `title`.
+- **Relaciones:** `course_id` → `courses`; `training_plan_item_id` → `training_plan_items` (opcional); `site_id` → `sites` (opcional); `training_provider_id` → `training_providers` (opcional); `evidence_file_id` → `stored_files` (opcional); `org_unit_id` → `org_units` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `training_session_attendees`
@@ -3294,14 +3295,14 @@ erDiagram
 #### `enrollments`
 
 - **Propósito:** Inscripción de un colaborador en un curso y su avance.
-- **Columnas clave:** `source`, `status`, `progress_pct`, `due_on`, `started_at`, `completed_at`, `score`, `expires_on`.
-- **Relaciones:** `course_id` → `courses`; `employment_id` → `employments`; `course_assignment_rule_id` → `course_assignment_rules` (opcional); `training_session_id` → `training_sessions` (opcional).
+- **Columnas clave:** `source`, `status`, `progress_pct`, `due_on`, `started_at`, `completed_at`, `score`, `expires_on`, `is_mandatory`, `course_version`, `completed_late`, `cancelled_reason`, `overdue_notified_at`.
+- **Relaciones:** `course_id` → `courses`; `employment_id` → `employments`; `course_assignment_rule_id` → `course_assignment_rules` (opcional); `training_session_id` → `training_sessions` (opcional); `last_course_lesson_id` → `course_lessons` (opcional); `assigned_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `lesson_progress`
 
 - **Propósito:** Avance por lección.
-- **Columnas clave:** `status`, `seconds_spent`, `completed_at`.
+- **Columnas clave:** `status`, `seconds_spent`, `completed_at`, `position_seconds`, `last_accessed_at`.
 - **Relaciones:** `enrollment_id` → `enrollments`; `course_lesson_id` → `course_lessons`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `enrollment_id`, `course_lesson_id`.
 
@@ -3315,8 +3316,8 @@ erDiagram
 #### `certificates`
 
 - **Propósito:** Certificados emitidos o externos, con código de verificación y vencimiento.
-- **Columnas clave:** `title`, `issued_on`, `expires_on`, `verification_code`, `is_external`.
-- **Relaciones:** `employment_id` → `employments`; `enrollment_id` → `enrollments` (opcional); `course_id` → `courses` (opcional); `document_id` → `documents` (opcional).
+- **Columnas clave:** `title`, `issued_on`, `expires_on`, `verification_code`, `is_external`, `issuer_name`, `revoked_at`, `revocation_reason`, `expiry_notified_at`.
+- **Relaciones:** `employment_id` → `employments`; `enrollment_id` → `enrollments` (opcional); `course_id` → `courses` (opcional); `document_id` → `documents` (opcional); `stored_file_id` → `stored_files` (opcional); `recertification_enrollment_id` → `enrollments` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `verification_code`.
 
 

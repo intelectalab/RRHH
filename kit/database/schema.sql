@@ -11106,6 +11106,10 @@ CREATE TABLE courses (
   certificate_template_id uuid,
   compliance_tag text NOT NULL DEFAULT 'none' CHECK (compliance_tag IN ('none','safety','harassment','privacy','induction','other')),
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','archived')),
+  competency_id uuid,
+  competency_level smallint,
+  content_version smallint NOT NULL DEFAULT 1,
+  published_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -11114,7 +11118,8 @@ CREATE TABLE courses (
   CONSTRAINT fk_courses_course_category_id FOREIGN KEY (tenant_id, course_category_id) REFERENCES course_categories (tenant_id, id),
   CONSTRAINT fk_courses_training_provider_id FOREIGN KEY (tenant_id, training_provider_id) REFERENCES training_providers (tenant_id, id),
   CONSTRAINT fk_courses_cover_file_id FOREIGN KEY (tenant_id, cover_file_id) REFERENCES stored_files (tenant_id, id),
-  CONSTRAINT fk_courses_certificate_template_id FOREIGN KEY (tenant_id, certificate_template_id) REFERENCES document_templates (tenant_id, id)
+  CONSTRAINT fk_courses_certificate_template_id FOREIGN KEY (tenant_id, certificate_template_id) REFERENCES document_templates (tenant_id, id),
+  CONSTRAINT fk_courses_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id)
 );
 COMMENT ON TABLE courses IS 'Curso interno o externo; puede ser obligatorio y con vigencia de recertificación.';
 CREATE UNIQUE INDEX uq_courses_code ON courses (tenant_id, code) WHERE deleted_at IS NULL;
@@ -11122,6 +11127,7 @@ CREATE INDEX ix_courses_course_category_id ON courses (tenant_id, course_categor
 CREATE INDEX ix_courses_training_provider_id ON courses (tenant_id, training_provider_id);
 CREATE INDEX ix_courses_cover_file_id ON courses (tenant_id, cover_file_id);
 CREATE INDEX ix_courses_certificate_template_id ON courses (tenant_id, certificate_template_id);
+CREATE INDEX ix_courses_competency_id ON courses (tenant_id, competency_id);
 ALTER TABLE courses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE courses FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON courses USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11164,6 +11170,7 @@ CREATE TABLE course_assessments (
   max_attempts smallint,
   time_limit_minutes integer,
   shuffle boolean NOT NULL DEFAULT false,
+  show_feedback boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -11189,6 +11196,7 @@ CREATE TABLE assessment_questions (
   correct_answer jsonb,
   points numeric(5,2) NOT NULL DEFAULT 1,
   sort_order integer NOT NULL DEFAULT 0,
+  explanation text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_assessment_questions_tenant_id UNIQUE (tenant_id, id),
@@ -11214,6 +11222,8 @@ CREATE TABLE course_assignment_rules (
   due_days integer,
   recurrence_months smallint,
   is_active boolean NOT NULL DEFAULT true,
+  is_mandatory boolean NOT NULL DEFAULT true,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -11224,15 +11234,17 @@ CREATE TABLE course_assignment_rules (
   CONSTRAINT fk_course_assignment_rules_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
   CONSTRAINT fk_course_assignment_rules_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
   CONSTRAINT fk_course_assignment_rules_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
-  CONSTRAINT fk_course_assignment_rules_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id)
+  CONSTRAINT fk_course_assignment_rules_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_course_assignment_rules_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE course_assignment_rules IS 'Regla de asignación de un curso: individual, equipo, unidad, puesto, sede, empresa, todos o ingresantes.';
-CREATE INDEX ix_course_assignment_rules_course_id ON course_assignment_rules (tenant_id, course_id);
 CREATE INDEX ix_course_assignment_rules_employment_id ON course_assignment_rules (tenant_id, employment_id);
 CREATE INDEX ix_course_assignment_rules_org_unit_id ON course_assignment_rules (tenant_id, org_unit_id);
 CREATE INDEX ix_course_assignment_rules_job_profile_id ON course_assignment_rules (tenant_id, job_profile_id);
 CREATE INDEX ix_course_assignment_rules_site_id ON course_assignment_rules (tenant_id, site_id);
 CREATE INDEX ix_course_assignment_rules_legal_entity_id ON course_assignment_rules (tenant_id, legal_entity_id);
+CREATE INDEX ix_course_assignment_rules_created_by_user_id ON course_assignment_rules (tenant_id, created_by_user_id);
+CREATE INDEX ix_course_assignment_rules_course_id ON course_assignment_rules (tenant_id, course_id);
 ALTER TABLE course_assignment_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE course_assignment_rules FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON course_assignment_rules USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11247,15 +11259,21 @@ CREATE TABLE training_plans (
   budget_amount numeric(14,2),
   currency char(3),
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','approved','in_progress','closed')),
+  notes text,
+  approved_by_user_id uuid,
+  approved_at timestamptz,
+  closed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_training_plans_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT fk_training_plans_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id)
+  CONSTRAINT fk_training_plans_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_training_plans_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE training_plans IS 'Plan anual de capacitación con presupuesto.';
 CREATE INDEX ix_training_plans_legal_entity_id ON training_plans (tenant_id, legal_entity_id);
+CREATE INDEX ix_training_plans_approved_by_user_id ON training_plans (tenant_id, approved_by_user_id);
 ALTER TABLE training_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE training_plans FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON training_plans USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11312,6 +11330,11 @@ CREATE TABLE training_sessions (
   training_provider_id uuid,
   capacity integer,
   status text NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','held','cancelled')),
+  evidence_file_id uuid,
+  cost numeric(14,2),
+  currency char(3),
+  title text,
+  org_unit_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -11320,13 +11343,17 @@ CREATE TABLE training_sessions (
   CONSTRAINT fk_training_sessions_course_id FOREIGN KEY (tenant_id, course_id) REFERENCES courses (tenant_id, id),
   CONSTRAINT fk_training_sessions_training_plan_item_id FOREIGN KEY (tenant_id, training_plan_item_id) REFERENCES training_plan_items (tenant_id, id),
   CONSTRAINT fk_training_sessions_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
-  CONSTRAINT fk_training_sessions_training_provider_id FOREIGN KEY (tenant_id, training_provider_id) REFERENCES training_providers (tenant_id, id)
+  CONSTRAINT fk_training_sessions_training_provider_id FOREIGN KEY (tenant_id, training_provider_id) REFERENCES training_providers (tenant_id, id),
+  CONSTRAINT fk_training_sessions_evidence_file_id FOREIGN KEY (tenant_id, evidence_file_id) REFERENCES stored_files (tenant_id, id),
+  CONSTRAINT fk_training_sessions_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id)
 );
 COMMENT ON TABLE training_sessions IS 'Sesión presencial o en vivo de un curso.';
 CREATE INDEX ix_training_sessions_course_id ON training_sessions (tenant_id, course_id);
 CREATE INDEX ix_training_sessions_training_plan_item_id ON training_sessions (tenant_id, training_plan_item_id);
 CREATE INDEX ix_training_sessions_site_id ON training_sessions (tenant_id, site_id);
 CREATE INDEX ix_training_sessions_training_provider_id ON training_sessions (tenant_id, training_provider_id);
+CREATE INDEX ix_training_sessions_evidence_file_id ON training_sessions (tenant_id, evidence_file_id);
+CREATE INDEX ix_training_sessions_org_unit_id ON training_sessions (tenant_id, org_unit_id);
 ALTER TABLE training_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE training_sessions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON training_sessions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11371,6 +11398,13 @@ CREATE TABLE enrollments (
   completed_at timestamptz,
   score numeric(5,2),
   expires_on date,
+  is_mandatory boolean NOT NULL DEFAULT false,
+  course_version smallint,
+  last_course_lesson_id uuid,
+  completed_late boolean NOT NULL DEFAULT false,
+  cancelled_reason text,
+  assigned_by_user_id uuid,
+  overdue_notified_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -11378,13 +11412,17 @@ CREATE TABLE enrollments (
   CONSTRAINT fk_enrollments_course_id FOREIGN KEY (tenant_id, course_id) REFERENCES courses (tenant_id, id),
   CONSTRAINT fk_enrollments_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_enrollments_course_assignment_rule_id FOREIGN KEY (tenant_id, course_assignment_rule_id) REFERENCES course_assignment_rules (tenant_id, id),
-  CONSTRAINT fk_enrollments_training_session_id FOREIGN KEY (tenant_id, training_session_id) REFERENCES training_sessions (tenant_id, id)
+  CONSTRAINT fk_enrollments_training_session_id FOREIGN KEY (tenant_id, training_session_id) REFERENCES training_sessions (tenant_id, id),
+  CONSTRAINT fk_enrollments_last_course_lesson_id FOREIGN KEY (tenant_id, last_course_lesson_id) REFERENCES course_lessons (tenant_id, id),
+  CONSTRAINT fk_enrollments_assigned_by_user_id FOREIGN KEY (tenant_id, assigned_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE enrollments IS 'Inscripción de un colaborador en un curso y su avance.';
-CREATE INDEX ix_enrollments_course_id ON enrollments (tenant_id, course_id);
 CREATE INDEX ix_enrollments_course_assignment_rule_id ON enrollments (tenant_id, course_assignment_rule_id);
 CREATE INDEX ix_enrollments_training_session_id ON enrollments (tenant_id, training_session_id);
+CREATE INDEX ix_enrollments_last_course_lesson_id ON enrollments (tenant_id, last_course_lesson_id);
+CREATE INDEX ix_enrollments_assigned_by_user_id ON enrollments (tenant_id, assigned_by_user_id);
 CREATE INDEX ix_enrollments_employment_id_status ON enrollments (tenant_id, employment_id, status);
+CREATE INDEX ix_enrollments_course_id_status ON enrollments (tenant_id, course_id, status);
 ALTER TABLE enrollments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE enrollments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON enrollments USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11398,6 +11436,8 @@ CREATE TABLE lesson_progress (
   status text NOT NULL DEFAULT 'not_started' CHECK (status IN ('not_started','in_progress','completed')),
   seconds_spent integer,
   completed_at timestamptz,
+  position_seconds integer,
+  last_accessed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_lesson_progress_tenant_id UNIQUE (tenant_id, id),
@@ -11449,6 +11489,12 @@ CREATE TABLE certificates (
   verification_code text NOT NULL,
   document_id uuid,
   is_external boolean NOT NULL DEFAULT false,
+  stored_file_id uuid,
+  issuer_name text,
+  revoked_at timestamptz,
+  revocation_reason text,
+  expiry_notified_at timestamptz,
+  recertification_enrollment_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_certificates_tenant_id UNIQUE (tenant_id, id),
@@ -11456,13 +11502,17 @@ CREATE TABLE certificates (
   CONSTRAINT fk_certificates_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_certificates_enrollment_id FOREIGN KEY (tenant_id, enrollment_id) REFERENCES enrollments (tenant_id, id),
   CONSTRAINT fk_certificates_course_id FOREIGN KEY (tenant_id, course_id) REFERENCES courses (tenant_id, id),
-  CONSTRAINT fk_certificates_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_certificates_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_certificates_stored_file_id FOREIGN KEY (tenant_id, stored_file_id) REFERENCES stored_files (tenant_id, id),
+  CONSTRAINT fk_certificates_recertification_enrollment_id FOREIGN KEY (tenant_id, recertification_enrollment_id) REFERENCES enrollments (tenant_id, id)
 );
 COMMENT ON TABLE certificates IS 'Certificados emitidos o externos, con código de verificación y vencimiento.';
 CREATE INDEX ix_certificates_employment_id ON certificates (tenant_id, employment_id);
 CREATE INDEX ix_certificates_enrollment_id ON certificates (tenant_id, enrollment_id);
 CREATE INDEX ix_certificates_course_id ON certificates (tenant_id, course_id);
 CREATE INDEX ix_certificates_document_id ON certificates (tenant_id, document_id);
+CREATE INDEX ix_certificates_stored_file_id ON certificates (tenant_id, stored_file_id);
+CREATE INDEX ix_certificates_recertification_enrollment_id ON certificates (tenant_id, recertification_enrollment_id);
 ALTER TABLE certificates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE certificates FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON certificates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -20598,6 +20648,7 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('desempeno.dias_gracia', 'performance', 'Días de gracia de una evaluación vencida', 'RN-DES-08 · Días después de la fecha límite en que se sigue recordando al evaluador; pasado el plazo, RRHH puede pasar a calibración sin esa respuesta.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.meses_minimos_jefe', 'performance', 'Meses mínimos como jefe para evaluar solo', 'RN-DES-10 · Si el jefe del evaluado lo es desde hace menos meses que este mínimo, se propone al jefe anterior como evaluador adicional.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'Días de anticipación del recordatorio.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
+  ('aprendizaje.recertificacion_anticipacion_dias', 'learning', 'Anticipación de la recertificación (días)', 'LMS-4 · RN-LMS-03: días antes del vencimiento de un certificado en que se avisa a la persona y a su jefe y se crea la nueva inscripción del curso. Valor de la organización.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 365}'::jsonb),
   ('compensaciones.tamano_minimo_grupo', 'compensation', 'Tamaño mínimo de grupo', 'Grupo mínimo para mostrar promedios salariales en el reporte de brecha.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('encuestas.umbral_anonimato', 'engagement', 'Umbral de anonimato', 'Mínimo de respuestas por segmento para mostrar resultados (C-06).', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
   ('ayuda.revision_anticipacion_dias', 'core', 'Aviso de revisión de artículos (días)', 'AYU-4 · RN-AYU-04: días antes de la fecha de revisión de un artículo de la organización en que se avisa a su responsable y el artículo pasa a «por revisar» (sigue visible).', 'integer', '7'::jsonb, ARRAY['organization'], '{"min": 0, "max": 90}'::jsonb),

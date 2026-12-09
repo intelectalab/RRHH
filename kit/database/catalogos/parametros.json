@@ -1985,6 +1985,21 @@
       "opciones": null
     },
     {
+      "codigo": "aprendizaje.recertificacion_anticipacion_dias",
+      "modulo": "learning",
+      "nombre": "Anticipación de la recertificación (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "LMS-4 · RN-LMS-03: días antes del vencimiento de un certificado en que se avisa a la persona y a su jefe y se crea la nueva inscripción del curso. Valor de la organización.",
+      "opciones": {
+        "min": 1,
+        "max": 365
+      }
+    },
+    {
       "codigo": "compensaciones.tamano_minimo_grupo",
       "modulo": "compensation",
       "nombre": "Tamaño mínimo de grupo",

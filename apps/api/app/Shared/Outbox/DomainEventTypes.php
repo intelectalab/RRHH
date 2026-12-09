@@ -86,6 +86,24 @@ final class DomainEventTypes
 
     public const SKILL_CERTIFICATION_EXPIRING = 'skill.certification_expiring.v1';
 
+    public const COURSE_PUBLISHED = 'course.published.v1';
+
+    public const COURSE_ASSIGNED = 'course.assigned.v1';
+
+    public const ENROLLMENT_STARTED = 'enrollment.started.v1';
+
+    public const COURSE_COMPLETED = 'course.completed.v1';
+
+    public const COURSE_EXPIRED = 'course.expired.v1';
+
+    public const ENROLLMENT_CANCELLED = 'enrollment.cancelled.v1';
+
+    public const CERTIFICATE_ISSUED = 'certificate.issued.v1';
+
+    public const CERTIFICATE_EXPIRING = 'certificate.expiring.v1';
+
+    public const TRAINING_PLAN_UPDATED = 'training_plan.updated.v1';
+
     public const OFFBOARDING_STARTED = 'offboarding.started.v1';
 
     public const OFFBOARDING_CANCELLED = 'offboarding.cancelled.v1';
@@ -675,6 +693,15 @@ final class DomainEventTypes
         self::SKILL_DECLARED => ['version' => 1, 'required_fields' => ['employment_skill_id', 'employment_id', 'skill_id'], 'description' => 'Un colaborador declaró una habilidad: queda declarada hasta que su jefe la valide (CMP-3 · RN-CMP-04)'],
         self::SKILL_VALIDATED => ['version' => 1, 'required_fields' => ['employment_skill_id', 'employment_id', 'skill_id', 'level'], 'description' => 'El jefe validó una habilidad con su nivel (CMP-3)'],
         self::SKILL_CERTIFICATION_EXPIRING => ['version' => 1, 'required_fields' => ['employment_skill_id', 'employment_id', 'expires_on'], 'description' => 'Una certificación registrada vence dentro del aviso o la validación de una habilidad pasó su vigencia (CMP-3 · RN-CMP-06)'],
+        self::COURSE_PUBLISHED => ['version' => 1, 'required_fields' => ['course_id', 'content_version'], 'description' => 'Se publicó un curso o una nueva versión de su contenido (LMS-1, RN-LMS-05)'],
+        self::COURSE_ASSIGNED => ['version' => 1, 'required_fields' => ['enrollment_id', 'course_id', 'employment_id'], 'description' => 'Se inscribió a una persona en un curso, a mano o por regla (LMS-5, RN-LMS-04)'],
+        self::ENROLLMENT_STARTED => ['version' => 1, 'required_fields' => ['enrollment_id', 'course_id', 'employment_id'], 'description' => 'La persona inició el curso; queda fijada la versión cursada (ME-28, RN-LMS-05)'],
+        self::COURSE_COMPLETED => ['version' => 1, 'required_fields' => ['enrollment_id', 'course_id', 'employment_id', 'compliance_tag'], 'description' => 'Curso completado (lecciones y evaluación, o asistencia); los cursos legales alimentan su registro obligatorio (ME-28, RN-LMS-06)'],
+        self::COURSE_EXPIRED => ['version' => 1, 'required_fields' => ['enrollment_id', 'course_id', 'employment_id', 'due_on'], 'description' => 'Inscripción vencida por fecha límite superada (ME-28, RN-LMS-02)'],
+        self::ENROLLMENT_CANCELLED => ['version' => 1, 'required_fields' => ['enrollment_id', 'course_id', 'employment_id'], 'description' => 'Inscripción cancelada a mano o por cese (ME-28, RN-LMS-07)'],
+        self::CERTIFICATE_ISSUED => ['version' => 1, 'required_fields' => ['certificate_id', 'employment_id', 'verification_code'], 'description' => 'Certificado emitido o externo registrado, con código de verificación (LMS-4, RN-LMS-09)'],
+        self::CERTIFICATE_EXPIRING => ['version' => 1, 'required_fields' => ['certificate_id', 'employment_id', 'expires_on'], 'description' => 'Certificado por vencer: aviso y recertificación (LMS-4, RN-LMS-03)'],
+        self::TRAINING_PLAN_UPDATED => ['version' => 1, 'required_fields' => ['training_plan_id', 'status'], 'description' => 'Cambió el estado del plan anual de capacitación (LMS-7)'],
         self::OFFBOARDING_STARTED => [
             'version' => 1,
             'required_fields' => ['employment_id', 'termination_id', 'termination_date', 'reason'],

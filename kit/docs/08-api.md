@@ -1629,6 +1629,13 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/feedback` | `performance.feedback.{view,create}` | 4 |
 | GET | `/feedback/{id}` | `performance.feedback.view` | 4 |
 
+**LMS · Aprendizaje**
+
+| Método | Ruta | Permiso | Fase |
+|---|---|---|---|
+| POST | `/courses/{id}/lessons/{lesson_id}/file` | `learning.courses.update` | 4 |
+| POST | `/training-sessions/{id}/evidence` | `learning.enrollments.update` | 4 |
+
 ### Fase 5 · Desarrollo y compensación
 
 
@@ -1636,15 +1643,56 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
+| GET, POST | `/course-categories` | `learning.courses.{view,create}` | 5 |
+| GET, POST | `/training-providers` | `learning.courses.{view,create}` | 5 |
 | GET, POST | `/courses` | `learning.courses.{view,create}` | 5 |
 | GET, PATCH | `/courses/{id}` | `learning.courses.{view,update}` | 5 |
 | POST | `/courses/{id}/{publish,archive}` | `learning.courses.{publish,archive}` | 5 |
-| GET, POST | `/enrollments` | `learning.enrollments.{view,create}` | 5 |
-| GET, PATCH | `/enrollments/{id}` | `learning.enrollments.{view,update}` | 5 |
-| POST | `/enrollments/{id}/{complete,reset}` | `learning.enrollments.{complete,reset}` | 5 |
+| GET | `/enrollments` | `learning.enrollments.view` | 5 |
+| GET | `/enrollments/{id}` | `learning.enrollments.view` | 5 |
+| POST | `/enrollments/{id}/reset` | `learning.enrollments.reset` | 5 |
+| GET, POST | `/course-assignment-rules` | `learning.enrollments.{view,create}` | 5 |
+| GET | `/course-assignment-rules/{id}` | `learning.enrollments.view` | 5 |
 | GET, POST | `/training-plans` | `learning.training_plans.{view,create}` | 5 |
 | GET, PATCH | `/training-plans/{id}` | `learning.training_plans.{view,update}` | 5 |
 | POST | `/training-plans/{id}/{approve,close}` | `learning.training_plans.{approve,close}` | 5 |
+| GET, POST | `/training-sessions` | `learning.enrollments.{view,create}` | 5 |
+| GET | `/training-sessions/{id}` | `learning.enrollments.view` | 5 |
+| POST | `/courses/{id}/lessons` | `learning.courses.update` | 5 |
+| PATCH | `/courses/{id}/lessons/{lesson_id}` | `learning.courses.update` | 5 |
+| DELETE | `/courses/{id}/lessons/{lesson_id}` | `learning.courses.update` | 5 |
+| POST | `/courses/{id}/lessons/reorder` | `learning.courses.update` | 5 |
+| PUT | `/courses/{id}/assessment` | `learning.courses.update` | 5 |
+| POST | `/courses/{id}/assign` | `learning.enrollments.create` | 5 |
+| POST | `/courses/{id}/remind` | `learning.enrollments.update` | 5 |
+| POST | `/enrollments/{id}/cancel` | `learning.enrollments.update` | 5 |
+| POST | `/course-assignment-rules/{id}/apply` | `learning.enrollments.create` | 5 |
+| POST | `/course-assignment-rules/{id}/deactivate` | `learning.enrollments.update` | 5 |
+| GET | `/certificates` | `learning.enrollments.view` | 5 |
+| POST | `/certificates` | `learning.certificates.issue` | 5 |
+| POST | `/certificates/{id}/revoke` | `learning.certificates.issue` | 5 |
+| GET | `/certificates/{id}/file` | `learning.enrollments.view` | 5 |
+| GET | `/public/certificates/{code}` | público | 5 |
+| POST | `/training-plans/{id}/items` | `learning.training_plans.update` | 5 |
+| PATCH | `/training-plans/{id}/items/{item_id}` | `learning.training_plans.update` | 5 |
+| POST | `/training-plans/{id}/items/{item_id}/cancel` | `learning.training_plans.update` | 5 |
+| GET | `/training-plans/{id}/suggestions` | `learning.training_plans.view` | 5 |
+| GET | `/training-plans/{id}/comparison` | `learning.training_plans.view` | 5 |
+| POST | `/training-sessions/{id}/attendance` | `learning.enrollments.update` | 5 |
+| POST | `/training-sessions/{id}/hold` | `learning.enrollments.update` | 5 |
+| POST | `/training-sessions/{id}/cancel` | `learning.enrollments.update` | 5 |
+| GET | `/learning-dashboard` | `learning.enrollments.view` | 5 |
+| GET | `/employments/{employment_id}/learning` | `learning.enrollments.view` | 5 |
+| GET | `/me/courses` | `learning.courses.view` | 5 |
+| POST | `/me/courses/{course_id}/enroll` | `learning.enrollments.complete` | 5 |
+| GET | `/me/enrollments/{id}` | `learning.enrollments.view` | 5 |
+| POST | `/me/enrollments/{id}/start` | `learning.enrollments.complete` | 5 |
+| POST | `/me/enrollments/{id}/lessons/{lesson_id}/progress` | `learning.enrollments.complete` | 5 |
+| GET | `/me/enrollments/{id}/lessons/{lesson_id}/content` | `learning.enrollments.view` | 5 |
+| POST | `/me/enrollments/{id}/attempts` | `learning.enrollments.complete` | 5 |
+| POST | `/me/enrollments/{id}/attempts/{attempt_id}/submit` | `learning.enrollments.complete` | 5 |
+| GET | `/me/certificates` | `learning.enrollments.view` | 5 |
+| GET | `/me/certificates/{id}/file` | `learning.enrollments.view` | 5 |
 
 **CAR · Carrera y sucesión**
 

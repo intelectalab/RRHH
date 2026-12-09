@@ -25,6 +25,9 @@ return [
         'text/csv',
         'text/plain',
         'application/zip',
+        // LMS-2 · Lecciones en video (se entregan por URL firmada de corta vida, sin enlace público).
+        'video/mp4',
+        'video/webm',
     ],
 
     // CFG-2 · Tamaño máximo del logo de una empresa (1 MB)

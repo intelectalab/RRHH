@@ -182,6 +182,22 @@ return [
             'in_app' => ['subject' => 'A vencer: {skill}', 'body' => 'A habilidade ou certificação “{skill}” de {employee} vence ou deve ser revalidada em {date}.'],
             'email' => ['subject' => 'A vencer: {skill}', 'body' => "Olá {name},\n\nEm {organization}, a habilidade ou certificação “{skill}” de {employee} vence ou deve ser revalidada em {date}.\n\nRevise aqui: {link}"],
         ],
+        'learning.course_assigned' => [
+            'in_app' => ['subject' => 'Novo curso: {course}', 'body' => 'Você recebeu o curso «{course}». Prazo: {due_on}.'],
+            'email' => ['subject' => 'Novo curso: {course}', 'body' => "Olá {name}:\n\nNa {organization} você recebeu o curso «{course}». Prazo: {due_on}.\n\nComece aqui: {link}"],
+        ],
+        'learning.course_due_soon' => [
+            'in_app' => ['subject' => 'Curso a vencer: {course}', 'body' => 'O curso «{course}» vence em {due_on}.'],
+            'email' => ['subject' => 'Curso a vencer: {course}', 'body' => "Olá {name}:\n\nNa {organization}, o curso «{course}» vence em {due_on}.\n\nContinue aqui: {link}"],
+        ],
+        'learning.course_overdue' => [
+            'in_app' => ['subject' => 'Curso vencido: {course}', 'body' => 'O curso «{course}» de {employee} venceu em {due_on} sem ser concluído.'],
+            'email' => ['subject' => 'Curso vencido: {course}', 'body' => "Olá {name}:\n\nNa {organization}, o curso «{course}» de {employee} venceu em {due_on} sem ser concluído.\n\nVeja aqui: {link}"],
+        ],
+        'learning.certificate_expiring' => [
+            'in_app' => ['subject' => 'Certificado a vencer: {certificate}', 'body' => 'O certificado «{certificate}» de {employee} vence em {date}.'],
+            'email' => ['subject' => 'Certificado a vencer: {certificate}', 'body' => "Olá {name}:\n\nNa {organization}, o certificado «{certificate}» de {employee} vence em {date}. A inscrição de recertificação foi criada.\n\nVeja aqui: {link}"],
+        ],
         'attendance.outside_geofence' => [
             'in_app' => ['subject' => 'Registro fora da área: {employee}', 'body' => '{employee} registrou o ponto às {time} fora da área permitida ({distance}).'],
             'email' => ['subject' => 'Registro fora da área: {employee}', 'body' => "Olá {name}:\n\nEm {organization}, {employee} registrou o ponto às {time} fora da área permitida ({distance}). O registro ficou com observação.\n\nVeja aqui: {link}"],

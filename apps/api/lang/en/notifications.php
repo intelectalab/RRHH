@@ -182,6 +182,22 @@ return [
             'in_app' => ['subject' => 'Expiring: {skill}', 'body' => '{employee}’s skill or certification “{skill}” expires or must be revalidated on {date}.'],
             'email' => ['subject' => 'Expiring: {skill}', 'body' => "Hi {name},\n\nAt {organization}, {employee}’s skill or certification “{skill}” expires or must be revalidated on {date}.\n\nReview it here: {link}"],
         ],
+        'learning.course_assigned' => [
+            'in_app' => ['subject' => 'New course: {course}', 'body' => 'You were assigned the course "{course}". Due date: {due_on}.'],
+            'email' => ['subject' => 'New course: {course}', 'body' => "Hello {name}:\n\nAt {organization} you were assigned the course \"{course}\". Due date: {due_on}.\n\nStart it here: {link}"],
+        ],
+        'learning.course_due_soon' => [
+            'in_app' => ['subject' => 'Course due soon: {course}', 'body' => 'The course "{course}" is due on {due_on}.'],
+            'email' => ['subject' => 'Course due soon: {course}', 'body' => "Hello {name}:\n\nAt {organization}, the course \"{course}\" is due on {due_on}.\n\nContinue it here: {link}"],
+        ],
+        'learning.course_overdue' => [
+            'in_app' => ['subject' => 'Overdue course: {course}', 'body' => 'The course "{course}" for {employee} passed its due date ({due_on}) without being completed.'],
+            'email' => ['subject' => 'Overdue course: {course}', 'body' => "Hello {name}:\n\nAt {organization}, the course \"{course}\" for {employee} passed its due date ({due_on}) without being completed.\n\nReview it here: {link}"],
+        ],
+        'learning.certificate_expiring' => [
+            'in_app' => ['subject' => 'Certificate expiring: {certificate}', 'body' => 'The certificate "{certificate}" for {employee} expires on {date}.'],
+            'email' => ['subject' => 'Certificate expiring: {certificate}', 'body' => "Hello {name}:\n\nAt {organization}, the certificate \"{certificate}\" for {employee} expires on {date}. A recertification enrollment was created.\n\nReview it here: {link}"],
+        ],
         'attendance.outside_geofence' => [
             'in_app' => ['subject' => 'Punch outside the area: {employee}', 'body' => '{employee} clocked in at {time} outside the allowed area ({distance}).'],
             'email' => ['subject' => 'Punch outside the area: {employee}', 'body' => "Hello {name}:\n\nAt {organization}, {employee} clocked in at {time} outside the allowed area ({distance}). The punch was flagged.\n\nReview it here: {link}"],

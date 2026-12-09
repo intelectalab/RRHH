@@ -40,6 +40,9 @@ use App\Modules\Identity\Infrastructure\Models\SupportAccessGrant;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Imports\Infrastructure\Models\SetupChecklistItem;
 use App\Modules\Imports\Infrastructure\Models\TenantCountryPack;
+use App\Modules\Learning\Infrastructure\Models\Certificate;
+use App\Modules\Learning\Infrastructure\Models\Course;
+use App\Modules\Learning\Infrastructure\Models\Enrollment;
 use App\Modules\Notifications\Infrastructure\Models\Notification;
 use App\Modules\Notifications\Infrastructure\Models\NotificationDelivery;
 use App\Modules\Notifications\Infrastructure\Models\PushDevice;
@@ -113,6 +116,18 @@ final class CrossTenantHarness
 {
     /** @var array<string, class-string<Model>> Excepciones a la convención: esquema OpenAPI => modelo */
     public const MODEL_OVERRIDES = [
+        // LMS-2 a LMS-6 · Portal de aprendizaje y certificados: solo las inscripciones y certificados propios o del alcance.
+        '/me/enrollments/{id}' => Enrollment::class,
+        '/me/enrollments/{id}/start' => Enrollment::class,
+        '/me/enrollments/{id}/lessons/{lesson_id}/progress' => Enrollment::class,
+        '/me/enrollments/{id}/lessons/{lesson_id}/content' => Enrollment::class,
+        '/me/enrollments/{id}/attempts' => Enrollment::class,
+        '/me/enrollments/{id}/attempts/{attempt_id}/submit' => Enrollment::class,
+        '/me/courses/{course_id}/enroll' => Course::class,
+        '/employments/{employment_id}/learning' => Enrollment::class,
+        '/certificates/{id}/revoke' => Certificate::class,
+        '/certificates/{id}/file' => Certificate::class,
+        '/me/certificates/{id}/file' => Certificate::class,
         // La búsqueda global se prueba sembrando usuarios de A: B no debe encontrarlos.
         '/search' => User::class,
         // TSH-4 · El costeo se arma con las hojas de tiempo: se siembra una hoja de A y B no debe ver nada.

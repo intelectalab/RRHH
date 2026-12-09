@@ -12,6 +12,7 @@ use App\Modules\HelpCenter\HelpCenterServiceProvider;
 use App\Modules\Helpdesk\HelpdeskServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Imports\ImportsServiceProvider;
+use App\Modules\Learning\LearningServiceProvider;
 use App\Modules\Notifications\NotificationsServiceProvider;
 use App\Modules\Offboarding\OffboardingServiceProvider;
 use App\Modules\Onboarding\OnboardingServiceProvider;
@@ -59,4 +60,5 @@ return [
     RecruitingServiceProvider::class,
     PerformanceServiceProvider::class,
     AttendanceServiceProvider::class,
+    LearningServiceProvider::class,
 ];

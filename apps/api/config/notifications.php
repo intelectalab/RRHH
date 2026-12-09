@@ -77,6 +77,11 @@ return [
         // CMP-3 · Habilidad declarada por validar (al jefe) y certificación por vencer o validación por renovar (RN-CMP-06).
         'skills.validation_requested' => ['variables' => ['employee', 'skill'], 'link' => '/talento/competencias', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
         'skills.expiring' => ['variables' => ['employee', 'skill', 'date'], 'link' => '/mi/habilidades', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // LMS-5 · LMS-6 · LMS-4 · Cursos asignados, por vencer y vencidos (RN-LMS-02) y certificados por vencer (RN-LMS-03).
+        'learning.course_assigned' => ['variables' => ['course', 'due_on'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'learning.course_due_soon' => ['variables' => ['course', 'due_on'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'learning.course_overdue' => ['variables' => ['course', 'employee', 'due_on'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
+        'learning.certificate_expiring' => ['variables' => ['certificate', 'employee', 'date'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // TUR-6 · Turnos publicados, turno publicado cambiado o retirado (RN-TUR-05) e intercambios entre compañeros.
         'shifts.published' => ['variables' => ['from', 'to', 'days'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'shifts.changed' => ['variables' => ['date', 'shift', 'reason'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],

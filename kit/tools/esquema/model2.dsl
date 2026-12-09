@@ -909,23 +909,26 @@
   validity_months smallint ; training_provider_id ?-> training_providers ; cover_file_id ?-> stored_files
   passing_score numeric(5,2) ; certificate_template_id ?-> document_templates
   compliance_tag enum(none,safety,harassment,privacy,induction,other)=none ; status enum(draft,published,archived)=draft
+  competency_id ?-> competencies ; competency_level smallint ; content_version smallint=1 ; published_at ts
   uniq code
 @course_lessons soft | Lecciones de un curso (video, PDF, texto, paquete, enlace, evaluación, sesión en vivo).
   course_id -> courses ; title ; kind enum(video,pdf,text,scorm,link,quiz,live)! ; content ; stored_file_id ?-> stored_files
   external_url ; duration_minutes integer ; sort_order ; is_required bool=t
 @course_assessments lock | Evaluaciones de un curso.
   course_id -> courses ; course_lesson_id ?-> course_lessons ; title ; passing_score numeric(5,2) ; max_attempts smallint
-  time_limit_minutes integer ; shuffle bool=f
+  time_limit_minutes integer ; shuffle bool=f ; show_feedback bool=t
 @assessment_questions | Preguntas de una evaluación.
   course_assessment_id -> course_assessments ; text text! ; kind enum(single,multiple,true_false,open)! ; options j
-  correct_answer j ; points numeric(5,2)=1 ; sort_order
+  correct_answer j ; points numeric(5,2)=1 ; sort_order ; explanation
 @course_assignment_rules soft lock | Regla de asignación de un curso: individual, equipo, unidad, puesto, sede, empresa, todos o ingresantes.
   course_id -> courses ; target_kind enum(individual,team,org_unit,job_profile,site,legal_entity,all,new_hires)!
   employment_id ?-> employments ; org_unit_id ?-> org_units ; job_profile_id ?-> job_profiles ; site_id ?-> sites
   legal_entity_id ?-> legal_entities ; due_days integer ; recurrence_months smallint ; is_active bool=t
+  is_mandatory bool=t ; created_by_user_id ?-> users ; idx course_id
 @training_plans soft lock | Plan anual de capacitación con presupuesto.
   name ; fiscal_year smallint! ; legal_entity_id ?-> legal_entities ; budget_amount money ; currency cur?
-  status enum(draft,approved,in_progress,closed)=draft
+  status enum(draft,approved,in_progress,closed)=draft ; notes ; approved_by_user_id ?-> users ; approved_at ts
+  closed_at ts
 @training_plan_items lock | Actividad del plan: planificado frente a ejecutado (participantes, horas, costo, resultados).
   training_plan_id -> training_plans ; course_id ?-> courses ; title ; org_unit_id ?-> org_units
   planned_participants integer ; planned_hours numeric(8,2) ; planned_cost money ; executed_participants integer
@@ -934,7 +937,8 @@
 @training_sessions soft lock | Sesión presencial o en vivo de un curso.
   course_id -> courses ; training_plan_item_id ?-> training_plan_items ; starts_at ts! ; ends_at ts!
   site_id ?-> sites ; location_text ; meeting_url ; instructor_name ; training_provider_id ?-> training_providers
-  capacity integer ; status enum(scheduled,held,cancelled)=scheduled
+  capacity integer ; status enum(scheduled,held,cancelled)=scheduled ; evidence_file_id ?-> stored_files ; cost money
+  currency cur? ; title text ; org_unit_id ?-> org_units
 @training_session_attendees | Asistencia a una sesión, con firma (sirve de registro de capacitación de SST).
   training_session_id -> training_sessions ; employment_id -> employments ; attended boolean
   signature_file_id ?-> stored_files ; hours numeric(5,2) ; uniq training_session_id, employment_id
@@ -944,9 +948,12 @@
   source enum(assigned,self_enrolled,onboarding,development_plan,compliance)=assigned
   status enum(not_started,in_progress,completed,overdue,failed,cancelled)=not_started ; progress_pct smallint=0 ; due_on
   started_at ; completed_at ; score numeric(5,2) ; expires_on ; idx employment_id, status
+  is_mandatory bool=f ; course_version smallint ; last_course_lesson_id ?-> course_lessons ; completed_late bool=f
+  cancelled_reason ; assigned_by_user_id ?-> users ; overdue_notified_at ts ; idx course_id, status
 @lesson_progress | Avance por lección.
   enrollment_id -> enrollments ; course_lesson_id -> course_lessons
   status enum(not_started,in_progress,completed)=not_started ; seconds_spent integer ; completed_at
+  position_seconds integer ; last_accessed_at ts
   uniq enrollment_id, course_lesson_id
 @assessment_attempts | Intentos de evaluación.
   enrollment_id -> enrollments ; course_assessment_id -> course_assessments ; attempt_number smallint! ; answers j
@@ -955,6 +962,8 @@
 @certificates | Certificados emitidos o externos, con código de verificación y vencimiento.
   employment_id -> employments ; enrollment_id ?-> enrollments ; course_id ?-> courses ; title ; issued_on date!
   expires_on ; verification_code text! ; document_id ?-> documents ; is_external ; uniq verification_code
+  stored_file_id ?-> stored_files ; issuer_name ; revoked_at ts ; revocation_reason ; expiry_notified_at ts
+  recertification_enrollment_id ?-> enrollments
 
 #E CAR | Desarrollo, carrera, sucesión y 9-box
 @development_plans soft lock | Plan de desarrollo individual, normalmente tras una evaluación.
