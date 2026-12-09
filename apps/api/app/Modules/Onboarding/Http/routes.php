@@ -32,6 +32,11 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::post('/onboarding-processes/{id}/preboarding/documents/{document_id}/review', [OnboardingProcessController::class, 'reviewDocument'])->middleware('permission:onboarding.processes.review_preboarding');
     Route::get('/onboarding-processes/{id}/preboarding/documents/{document_id}/file', [OnboardingProcessController::class, 'documentFile'])->middleware('permission:onboarding.processes.review_preboarding');
     Route::post('/onboarding-processes/{id}/confirm-hire', [OnboardingProcessController::class, 'confirmHire'])->middleware('permission:onboarding.processes.start');
+
+    // ONB-5 · Tablero, hitos de seguimiento (30, 60 y 90 días) y el avance propio del nuevo colaborador.
+    Route::get('/onboarding-dashboard', [OnboardingProcessController::class, 'dashboard'])->middleware('permission:onboarding.processes.view');
+    Route::post('/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold', [OnboardingProcessController::class, 'holdCheckpoint'])->middleware('permission:onboarding.processes.complete_task');
+    Route::get('/me/onboarding', [OnboardingProcessController::class, 'mine'])->middleware('permission:onboarding.processes.complete_task');
 });
 
 // ONB-1 · Portal de pre-ingreso: sin sesión de usuario; enlace personal y organización por el host. La sesión

@@ -23,6 +23,7 @@ use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -373,8 +374,8 @@ test('ONB-4 · el alta directa crea su proceso sin intervención y cada responsa
     $this->assertMatchesOpenApi(onb($this->boss, 'post', "/onboarding-processes/{$pid}/tasks/{$hrTask}/complete"), 'post', '/onboarding-processes/{id}/tasks/{task_id}/complete', 403);
     $done = onb($this->boss, 'post', "/onboarding-processes/{$pid}/tasks/{$bossTask}/complete", ['note' => 'Recorrido por la planta.']);
     $this->assertMatchesOpenApi($done, 'post', '/onboarding-processes/{id}/tasks/{task_id}/complete', 200);
-    // Avance ponderado: 2 de 5.
-    expect($done->json('data.progress'))->toBe(40);
+    // Avance ponderado sobre las obligatorias (ONB-5): 2 de 4 («Completar perfil» es opcional).
+    expect($done->json('data.progress'))->toBe(50);
     $this->assertMatchesOpenApi(onb($this->boss, 'post', "/onboarding-processes/{$pid}/tasks/{$bossTask}/complete"), 'post', '/onboarding-processes/{id}/tasks/{task_id}/complete', 409);
 
     // No se cierra con obligatorias pendientes.
@@ -422,4 +423,62 @@ test('RN-ONB-07 · el ingreso anulado cancela el proceso y anula sus tareas; con
     $this->assertMatchesOpenApi(onb($this->hr, 'get', '/onboarding-processes'), 'get', '/onboarding-processes', 403);
     expect(onb($this->hr, 'get', '/onboarding-processes')->json('error.code'))->toBe('module_not_enabled');
     $this->assertMatchesOpenApi(onb(null, 'get', '/preboarding/cualquiera'), 'get', '/preboarding/{token}', 403);
+});
+
+test('ONB-5 · avance sobre las obligatorias, tablero con atrasados y su causa, hitos 30/60/90 y avisos de tareas vencidas (RN-ONB-08)', function (): void {
+    onbTemplate($this->hr);
+    $hire = onb($this->admin, 'post', '/employments', onbHireBody(['person' => ['first_names' => 'Rosa', 'paternal_surname' => 'Nueva',
+        'document_type' => 'dni', 'document_number' => '47420001'], 'manager_employment_id' => $this->bossEmployment]))->assertCreated();
+    $employment = (string) $hire->json('data.id');
+    $rosa = onbUser(ONB_TENANT, 'empleado', (string) $hire->json('data.person_id'));
+    onbDispatch(DomainEventTypes::EMPLOYEE_HIRED);
+    $pid = (string) TenancyScope::runAs(ONB_TENANT, fn () => OnboardingProcess::query()->where('employment_id', $employment)->value('id'));
+
+    // Hitos desde el ingreso (15/12): 30, 60 y 90 días. El avance cuenta solo las obligatorias.
+    $show = onb($this->hr, 'get', "/onboarding-processes/{$pid}");
+    $this->assertMatchesOpenApi($show, 'get', '/onboarding-processes/{id}', 200);
+    expect(array_column($show->json('data.checkpoints'), 'due_on'))->toBe(['2027-01-14', '2027-02-13', '2027-03-15'])
+        ->and($show->json('data.required_total'))->toBe(3)->and($show->json('data.delayed'))->toBeFalse();
+
+    // El 20/12 vencieron las tres obligatorias: tablero con la causa y avisos (una vez cada uno).
+    $this->travelTo(CarbonImmutable::parse('2026-12-20 09:00:00'));
+    $dash = onb($this->hr, 'get', '/onboarding-dashboard');
+    $this->assertMatchesOpenApi($dash, 'get', '/onboarding-dashboard', 200);
+    $row = collect($dash->json('data.delayed'))->firstWhere('id', $pid);
+    expect($dash->json('data.counts.in_progress'))->toBeGreaterThanOrEqual(1)
+        ->and(collect($row['delay_causes'])->pluck('title')->sort()->values()->all())->toBe(['Bienvenida del jefe', 'Firmar contrato', 'Preparar puesto y accesos'])
+        ->and(collect($row['delay_causes'])->firstWhere('title', 'Bienvenida del jefe'))->toMatchArray(['kind' => 'task', 'days' => 5, 'assignee_name' => $this->boss->display_name]);
+    $this->assertMatchesOpenApi(onb($rosa, 'get', '/onboarding-dashboard'), 'get', '/onboarding-dashboard', 403);
+
+    Artisan::call('onboarding:remind-overdue', ['--date' => '2026-12-20']);
+    Artisan::call('onboarding:remind-overdue', ['--date' => '2026-12-20']);
+    TenancyScope::runAs(ONB_TENANT, function () use ($pid): void {
+        $sent = fn (string $category, string $user): int => DB::table('notifications')->where('category', $category)->where('recipient_user_id', $user)
+            ->where('subject_type', 'onboarding_process')->where('subject_id', $pid)->count();
+        expect($sent('onboarding.task_overdue', $this->boss->id))->toBe(1)
+            // Escalada al jefe del nuevo colaborador y a RRHH (5 y 12 días ≥ 3 de escalamiento): una vez por tarea.
+            ->and($sent('onboarding.task_escalated', $this->hr->id))->toBe(3)->and($sent('onboarding.task_escalated', $this->boss->id))->toBe(3)
+            ->and(DB::table('onboarding_tasks')->where('onboarding_process_id', $pid)->whereNotNull('escalated_at')->count())->toBe(3);
+    });
+
+    // El nuevo colaborador ve su propio avance, sus tareas y los hitos en el portal.
+    $mine = onb($rosa, 'get', '/me/onboarding');
+    $this->assertMatchesOpenApi($mine, 'get', '/me/onboarding', 200);
+    expect($mine->json('data.id'))->toBe($pid)->and(array_column($mine->json('data.my_tasks'), 'title'))->toBe(['Completar perfil'])
+        ->and(array_column($mine->json('data.checkpoints'), 'day_offset'))->toBe([30, 60, 90]);
+    // Sin proceso propio (usuario de RRHH sin ficha): data null.
+    expect(onb($this->hr, 'get', '/me/onboarding')->assertOk()->json('data'))->toBeNull();
+
+    // Seguimiento formal del hito de 30 días: lo registra su jefe (no el propio colaborador); una sola vez.
+    $this->travelTo(CarbonImmutable::parse('2027-01-20 09:00:00'));
+    $first = (string) $show->json('data.checkpoints.0.id');
+    $path = "/onboarding-processes/{$pid}/checkpoints/{$first}/hold";
+    expect(onb($this->hr, 'get', "/onboarding-processes/{$pid}")->json('data.delay_causes'))->toContain(['kind' => 'checkpoint', 'day_offset' => 30, 'due_on' => '2027-01-14', 'days' => 6]);
+    $this->assertMatchesOpenApi(onb($rosa, 'post', $path, ['notes' => 'Me siento bien']), 'post', '/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold', 403);
+    $this->assertMatchesOpenApi(onb($this->boss, 'post', $path, []), 'post', '/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold', 422);
+    $held = onb($this->boss, 'post', $path, ['notes' => 'Se adaptó bien; reforzar el uso del sistema de ventas.']);
+    $this->assertMatchesOpenApi($held, 'post', '/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold', 200);
+    expect($held->json('data'))->toMatchArray(['day_offset' => 30, 'status' => 'held', 'held_by_name' => $this->boss->display_name]);
+    $this->assertMatchesOpenApi(onb($this->hr, 'post', $path, ['notes' => 'Otra vez']), 'post', '/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold', 409);
+    $this->assertMatchesOpenApi(onb($this->outsider, 'post', $path, ['notes' => 'Ajeno']), 'post', '/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold', 404);
 });

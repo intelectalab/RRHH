@@ -1486,6 +1486,9 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/onboarding-processes/{id}/preboarding/documents/{document_id}/review` | `onboarding.processes.review_preboarding` | 4 |
 | GET | `/onboarding-processes/{id}/preboarding/documents/{document_id}/file` | `onboarding.processes.review_preboarding` | 4 |
 | POST | `/onboarding-processes/{id}/confirm-hire` | `onboarding.processes.start` | 4 |
+| GET | `/onboarding-dashboard` | `onboarding.processes.view` | 4 |
+| POST | `/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold` | `onboarding.processes.complete_task` | 4 |
+| GET | `/me/onboarding` | `onboarding.processes.complete_task` | 4 |
 | GET | `/preboarding/{token}` | público | 4 |
 | POST | `/preboarding/{token}/verification-code` | público | 4 |
 | POST | `/preboarding/{token}/session` | público | 4 |

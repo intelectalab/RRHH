@@ -11303,6 +11303,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ONB-5 · Mi onboarding: avance propio (sobre las obligatorias), mis tareas e hitos de seguimiento; data null si no tengo un proceso */
+        get: operations["getMeOnboarding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/password": {
         parameters: {
             query?: never;
@@ -12675,6 +12692,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/onboarding-dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ONB-5 · Tablero de onboarding: procesos por estado, avance de los que están en curso (sobre las tareas obligatorias) y los atrasados con su causa (tareas obligatorias vencidas o hitos sin registrar). Alcance por empresa */
+        get: operations["getOnboardingDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/onboarding-processes": {
         parameters: {
             query?: never;
@@ -12724,6 +12758,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postOnboardingProcessesIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ONB-5 · Registrar el seguimiento de un hito (30, 60 o 90 días) con sus notas (notes): el jefe vigente del nuevo colaborador o RRHH. 409 si ya está registrado o el proceso no está en curso */
+        post: operations["postOnboardingProcessesIdCheckpointsCheckpointIdHold"];
         delete?: never;
         options?: never;
         head?: never;
@@ -30198,6 +30249,12 @@ export interface components {
             tasks_total: number;
             tasks_done: number;
             overdue_tasks: number;
+            required_total: number;
+            required_done: number;
+            delayed: boolean;
+            delay_causes: {
+                [key: string]: unknown;
+            }[];
             preboarding?: {
                 [key: string]: unknown;
             } | null;
@@ -30205,6 +30262,9 @@ export interface components {
             started_at?: string | null;
             /** Format: date-time */
             completed_at?: string | null;
+            checkpoints?: {
+                [key: string]: unknown;
+            }[] | null;
             tasks?: {
                 [key: string]: unknown;
             }[] | null;
@@ -61355,6 +61415,28 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    getMeOnboarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     postMePassword: {
         parameters: {
             query?: never;
@@ -64345,6 +64427,28 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getOnboardingDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getOnboardingProcesses: {
         parameters: {
             query?: {
@@ -64488,6 +64592,43 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postOnboardingProcessesIdCheckpointsCheckpointIdHold: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postOnboardingProcessesIdComplete: {

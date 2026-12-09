@@ -494,6 +494,18 @@ final class DomainEventTypes
 
     public const ONBOARDING_CANCELLED = 'onboarding.cancelled.v1';
 
+    public const ONBOARDING_CHECKPOINT_HELD = 'onboarding.checkpoint_held.v1';
+
+    public const ONBOARDING_TASK_OVERDUE = 'onboarding.task_overdue.v1';
+
+    public const ONBOARDING_TASK_ESCALATED = 'onboarding.task_escalated.v1';
+
+    public const PROBATION_REVIEW_REQUESTED = 'onboarding.probation_review_requested.v1';
+
+    public const PROBATION_REVIEW_SUBMITTED = 'onboarding.probation_review_submitted.v1';
+
+    public const PROBATION_DECIDED = 'onboarding.probation_decided.v1';
+
     // Organización
     public const COMPANY_CREATED = 'company.created.v1';
 
@@ -1083,6 +1095,12 @@ final class DomainEventTypes
         self::ONBOARDING_RESUMED => ['version' => 1, 'required_fields' => ['process_id'], 'description' => 'Proceso de onboarding reanudado con fechas recalculadas (ME-08)'],
         self::ONBOARDING_COMPLETED => ['version' => 1, 'required_fields' => ['process_id', 'employment_id'], 'description' => 'Proceso de onboarding cerrado con todas las tareas obligatorias completas (RN-ONB-04)'],
         self::ONBOARDING_CANCELLED => ['version' => 1, 'required_fields' => ['process_id', 'reason'], 'description' => 'Proceso de onboarding cancelado: tareas pendientes anuladas (RN-ONB-07)'],
+        self::ONBOARDING_CHECKPOINT_HELD => ['version' => 1, 'required_fields' => ['process_id', 'employment_id', 'day_offset'], 'description' => 'Seguimiento de un hito del onboarding registrado por el jefe o RRHH (ONB-5)'],
+        self::ONBOARDING_TASK_OVERDUE => ['version' => 1, 'required_fields' => ['process_id', 'task_id', 'days'], 'description' => 'Tarea de onboarding vencida: se recordó a su responsable (RN-ONB-08)'],
+        self::ONBOARDING_TASK_ESCALATED => ['version' => 1, 'required_fields' => ['process_id', 'task_id', 'days'], 'description' => 'Tarea de onboarding vencida más allá del plazo de escalamiento: se avisó al jefe y a RRHH (RN-ONB-08)'],
+        self::PROBATION_REVIEW_REQUESTED => ['version' => 1, 'required_fields' => ['probation_review_id', 'employment_id', 'probation_ends_on'], 'description' => 'Evaluación del periodo de prueba creada para el jefe antes de su vencimiento (ONB-6, RN-ONB-10)'],
+        self::PROBATION_REVIEW_SUBMITTED => ['version' => 1, 'required_fields' => ['probation_review_id', 'employment_id', 'recommendation'], 'description' => 'El jefe envió la evaluación del periodo de prueba con su recomendación (ONB-6)'],
+        self::PROBATION_DECIDED => ['version' => 1, 'required_fields' => ['probation_review_id', 'employment_id', 'decision', 'decided_by_user_id'], 'description' => 'Decisión del periodo de prueba registrada por una persona, con su autor (ONB-6)'],
         self::TENANT_STATUS_CHANGED => [
             'version' => 1,
             'required_fields' => ['tenant_id', 'from_status', 'to_status', 'reason'],

@@ -101,6 +101,7 @@ return [
     'pantalla-dispositivos-marcacion' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.punch_devices']],
     'pantalla-cuadrillas' => ['kind' => 'screen', 'module' => 'attendance', 'roles' => [], 'screens' => ['time.crews']],
     'pantalla-onboarding' => ['kind' => 'screen', 'module' => 'onboarding', 'roles' => [], 'screens' => ['people.onboarding']],
+    'pantalla-mi-ingreso' => ['kind' => 'screen', 'module' => 'onboarding', 'roles' => [], 'screens' => ['portal.onboarding']],
     'pantalla-proyectos' => ['kind' => 'screen', 'module' => 'timesheets', 'roles' => [], 'screens' => ['time.projects']],
     'pantalla-hojas-tiempo' => ['kind' => 'screen', 'module' => 'timesheets', 'roles' => [], 'screens' => ['time.timesheets']],
     'pantalla-salidas' => ['kind' => 'screen', 'module' => 'onboarding', 'roles' => [], 'screens' => ['people.offboarding']],

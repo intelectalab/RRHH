@@ -74,6 +74,18 @@ return [
         'objectives.approval_requested' => ['variables' => ['employee', 'objective'], 'link' => '/talento/objetivos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'objectives.at_risk' => ['variables' => ['employee', 'objective', 'reason'], 'link' => '/talento/objetivos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'objectives.stale' => ['variables' => ['objective', 'days'], 'link' => '/mi/objetivos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // ONB-5 · RN-ONB-08 · Tarea de onboarding vencida: recordatorio al responsable y aviso al jefe y a RRHH.
+        'onboarding.task_overdue' => ['variables' => ['title', 'employee', 'days'], 'link' => '/pendientes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'onboarding.task_escalated' => ['variables' => ['title', 'employee', 'days'], 'link' => '/personas/onboarding', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // ONB-6 · RN-ONB-10 · Evaluación del periodo de prueba por hacer (al jefe) y por decidir (a RRHH).
+        'onboarding.probation_review' => ['variables' => ['employee', 'ends_on'], 'link' => '/personas/onboarding', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'onboarding.probation_to_decide' => ['variables' => ['employee', 'ends_on', 'recommendation'], 'link' => '/personas/onboarding', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // FBK-1 · FBK-2 · RN-FBK-06 · Compromiso de un 1:1 vencido y 1:1 sin realizar dentro de su frecuencia.
+        'one_on_ones.commitment_overdue' => ['variables' => ['commitment', 'due_on'], 'link' => '/talento/conversaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'one_on_ones.reminder' => ['variables' => ['person', 'days'], 'link' => '/talento/conversaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // FBK-3 · Solicitud de feedback (a quien se le pide) y feedback recibido (a quien lo recibe).
+        'feedback.requested' => ['variables' => ['requester', 'about'], 'link' => '/talento/conversaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'feedback.received' => ['variables' => ['author'], 'link' => '/talento/conversaciones', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
         // CMP-3 · Habilidad declarada por validar (al jefe) y certificación por vencer o validación por renovar (RN-CMP-06).
         'skills.validation_requested' => ['variables' => ['employee', 'skill'], 'link' => '/talento/competencias', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
         'skills.expiring' => ['variables' => ['employee', 'skill', 'date'], 'link' => '/mi/habilidades', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],

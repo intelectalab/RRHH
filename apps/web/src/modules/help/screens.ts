@@ -36,6 +36,7 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/documentos/firmas', key: 'documents.signatures' },
   { route: '/mi/firmas', key: 'portal.signatures' },
   { route: '/mi/evaluaciones', key: 'portal.reviews' },
+  { route: '/mi/ingreso', key: 'portal.onboarding' },
   { route: '/personas/solicitudes', key: 'people.requests' },
   { route: '/mi-equipo', key: 'my_team' },
   { route: '/documentos/vencimientos', key: 'documents.expiry' },

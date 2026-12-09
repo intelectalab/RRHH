@@ -37,6 +37,7 @@ final class ProcessService
         private readonly MasterData $masterData,
         private readonly OutboxWriter $outbox,
         private readonly AuditLogger $audit,
+        private readonly FollowUpService $followUp,
     ) {}
 
     /**
@@ -98,6 +99,8 @@ final class ProcessService
         $process->forceFill(['status' => $next, 'onboarding_template_id' => $template?->id, 'reference_date' => $hireDate,
             'legal_entity_id' => $process->legal_entity_id ?? ($assignment['legal_entity_id'] ?? null), 'started_at' => now()])->save();
         $this->refreshProgress($process);
+        // ONB-5 · Hitos de seguimiento (30, 60 y 90 días por defecto) desde el ingreso.
+        $this->followUp->createCheckpoints($process->refresh());
         $this->audit->record('onboarding.process.start', 'onboarding_process', (string) $process->id, ['status' => 'preboarding'],
             ['status' => $next, 'template_id' => $template?->id, 'tasks' => count($created)]);
         $this->outbox->record(DomainEventTypes::ONBOARDING_STARTED, 'onboarding_process', (string) $process->id, [
@@ -194,10 +197,16 @@ final class ProcessService
         });
     }
 
-    /** RN-ONB-05 · Avance ponderado por peso: completadas sobre las vigentes (las omitidas no cuentan). */
+    /**
+     * RN-ONB-05 · ONB-5 · Avance ponderado por peso sobre las tareas obligatorias vigentes (las omitidas no cuentan); si
+     * la plantilla no marca ninguna como obligatoria, sobre todas.
+     */
     public function refreshProgress(OnboardingProcess $process): int
     {
-        $rows = OnboardingTask::query()->where('onboarding_process_id', $process->id)->where('status', '!=', 'skipped')->get(['status', 'weight']);
+        $rows = OnboardingTask::query()->where('onboarding_process_id', $process->id)->where('status', '!=', 'skipped')->get(['status', 'weight', 'is_required']);
+        if ($rows->contains(fn (OnboardingTask $t): bool => (bool) $t->is_required)) {
+            $rows = $rows->filter(fn (OnboardingTask $t): bool => (bool) $t->is_required);
+        }
         $total = (int) $rows->sum('weight');
         $done = (int) $rows->where('status', 'done')->sum('weight');
         $pct = $total === 0 ? 0 : intdiv($done * 100, $total);

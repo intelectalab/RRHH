@@ -54,4 +54,10 @@ return [
         'observed_subject' => 'Revisa tu pre-ingreso en :company',
         'observed_body' => "Recursos Humanos revisó tu pre-ingreso y necesita una corrección:\n\n:reason\n\nEntra con tu enlace personal para corregirlo.",
     ],
+    'checkpoints' => [
+        'not_running' => 'El seguimiento se registra mientras el proceso está en curso o en pausa.',
+        'already_held' => 'Este hito ya tiene su seguimiento registrado.',
+        'only_manager' => 'Solo el jefe del nuevo colaborador o RRHH registran el seguimiento.',
+        'reminded' => 'Tareas recordadas: :reminded · escaladas al jefe y a RRHH: :escalated',
+    ],
 ];

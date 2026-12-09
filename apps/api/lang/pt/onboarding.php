@@ -54,4 +54,10 @@ return [
         'observed_subject' => 'Revise sua pré-admissão em :company',
         'observed_body' => "Recursos Humanos revisou sua pré-admissão e precisa de uma correção:\n\n:reason\n\nEntre com seu link pessoal para corrigir.",
     ],
+    'checkpoints' => [
+        'not_running' => 'O acompanhamento é registrado enquanto o processo está em andamento ou pausado.',
+        'already_held' => 'Este marco já tem o acompanhamento registrado.',
+        'only_manager' => 'Somente o gestor do novo colaborador ou o RH registram o acompanhamento.',
+        'reminded' => 'Tarefas lembradas: :reminded · escaladas ao gestor e ao RH: :escalated',
+    ],
 ];

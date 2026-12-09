@@ -10012,6 +10012,8 @@ CREATE TABLE onboarding_tasks (
   completion_note text,
   assignee_role_id uuid,
   notes text,
+  reminded_at timestamptz,
+  escalated_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -10022,7 +10024,7 @@ CREATE TABLE onboarding_tasks (
   CONSTRAINT fk_onboarding_tasks_completed_by_user_id FOREIGN KEY (tenant_id, completed_by_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_onboarding_tasks_assignee_role_id FOREIGN KEY (tenant_id, assignee_role_id) REFERENCES roles (tenant_id, id)
 );
-COMMENT ON TABLE onboarding_tasks IS 'Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan.';
+COMMENT ON TABLE onboarding_tasks IS 'Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan. reminded_at y escalated_at registran el recordatorio al responsable y el aviso al jefe y a RRHH de una tarea vencida (ONB-5, RN-ONB-08).';
 CREATE INDEX ix_onboarding_tasks_onboarding_process_id ON onboarding_tasks (tenant_id, onboarding_process_id);
 CREATE INDEX ix_onboarding_tasks_onboarding_template_task_id ON onboarding_tasks (tenant_id, onboarding_template_task_id);
 CREATE INDEX ix_onboarding_tasks_assignee_user_id ON onboarding_tasks (tenant_id, assignee_user_id);
@@ -10032,6 +10034,31 @@ ALTER TABLE onboarding_tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE onboarding_tasks FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON onboarding_tasks USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_onboarding_tasks_touch BEFORE UPDATE ON onboarding_tasks FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE onboarding_checkpoints (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  onboarding_process_id uuid NOT NULL,
+  day_offset smallint NOT NULL,
+  due_on date NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','held','skipped')),
+  held_at timestamptz,
+  held_by_user_id uuid,
+  notes text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_onboarding_checkpoints_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_onboarding_checkpoints_onboarding_process_id_day_offset UNIQUE (tenant_id, onboarding_process_id, day_offset),
+  CONSTRAINT fk_onboarding_checkpoints_onboarding_process_id FOREIGN KEY (tenant_id, onboarding_process_id) REFERENCES onboarding_processes (tenant_id, id),
+  CONSTRAINT fk_onboarding_checkpoints_held_by_user_id FOREIGN KEY (tenant_id, held_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE onboarding_checkpoints IS 'Hitos de seguimiento del onboarding (ONB-5): a los días del parámetro onboarding.hitos_seguimiento_dias desde el ingreso (30, 60 y 90 por defecto) el jefe o RRHH registra la reunión de seguimiento con sus notas; el proceso cierra formalmente con la acción completar.';
+CREATE INDEX ix_onboarding_checkpoints_held_by_user_id ON onboarding_checkpoints (tenant_id, held_by_user_id);
+ALTER TABLE onboarding_checkpoints ENABLE ROW LEVEL SECURITY;
+ALTER TABLE onboarding_checkpoints FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON onboarding_checkpoints USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_onboarding_checkpoints_touch BEFORE UPDATE ON onboarding_checkpoints FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 CREATE TABLE preboarding_submissions (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -20591,6 +20618,8 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('onboarding.dias_preingreso', 'onboarding', 'Inicio del pre-ingreso (días)', 'Días antes del ingreso en que empieza el pre-onboarding.', 'integer', '7'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('onboarding.preingreso_vigencia_dias', 'onboarding', 'Vigencia del enlace de pre-ingreso (días)', 'ONB-1 · Días que dura el enlace personal de pre-ingreso; vencido, RRHH lo reenvía.', 'integer', '30'::jsonb, ARRAY['organization'], NULL),
   ('onboarding.codigo_verificacion_minutos', 'onboarding', 'Vigencia del código de verificación (minutos)', 'ONB-1 · Minutos que dura el código que recibe el futuro colaborador para entrar a su pre-ingreso.', 'integer', '15'::jsonb, ARRAY['organization'], NULL),
+  ('onboarding.hitos_seguimiento_dias', 'onboarding', 'Hitos de seguimiento del onboarding (días)', 'ONB-5 · Días desde el ingreso en que el jefe o RRHH registra el seguimiento formal del nuevo colaborador (por defecto 30, 60 y 90). Valor de la organización.', 'list', '[30, 60, 90]'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('onboarding.escalamiento_dias', 'onboarding', 'Escalamiento de tareas vencidas (días)', 'ONB-5 · RN-ONB-08: días después del vencimiento de una tarea de onboarding sin completar en que se avisa al jefe del nuevo colaborador y a RRHH; al responsable se le recuerda desde el día siguiente al vencimiento. Valor de la organización.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 60}'::jsonb),
   ('offboarding.acceso_ex_colaborador_dias', 'onboarding', 'Acceso del ex colaborador (días)', 'OFF-4 · RN-OFF-02: días desde el cese en que el ex colaborador puede ingresar solo para descargar sus boletas y documentos de cese.', 'integer', '365'::jsonb, ARRAY['organization'], NULL),
   ('offboarding.encuesta_salida_dias_antes', 'onboarding', 'Envío de la encuesta de salida (días antes)', 'OFF-3 · RN-OFF-09: días antes del último día de labores en que se envía la encuesta de salida cuando la plantilla no fija otra anticipación.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('objetivos.frecuencia_actualizacion_dias', 'performance', 'Frecuencia de actualización de objetivos (días)', 'OKR-4 · RN-OKR-06: días sin registrar avance tras los cuales un objetivo activo se marca «sin actualizar» y se recuerda a su dueño, cuando el ciclo no fija su propia frecuencia. Valor de la organización.', 'integer', '14'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 180}'::jsonb),

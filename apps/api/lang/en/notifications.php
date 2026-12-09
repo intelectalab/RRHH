@@ -282,6 +282,37 @@ return [
             'in_app' => ['subject' => 'You reached a plan limit', 'body' => '{metric}: {current} of {limit}. New additions or uploads are blocked until you upgrade the plan or free up space.'],
             'email' => ['subject' => 'Your organization reached a plan limit', 'body' => "Hi {name},\n\nAt {organization}, {metric} reached {current} of {limit}. New additions or uploads of that kind are now blocked; everything already recorded is still available.\n\nUpgrade the plan or add an add-on here: {link}"],
         ],
+        'onboarding.task_overdue' => [
+            'in_app' => ['subject' => 'Overdue onboarding task: {title}', 'body' => 'The task “{title}” for {employee}\'s onboarding has been overdue for {days} days.'],
+            'email' => ['subject' => 'Overdue onboarding task: {title}', 'body' => "Hello {name}:\n\nAt {organization}, the task “{title}” for {employee}'s onboarding has been overdue for {days} days. Complete it here: {link}"],
+        ],
+        'onboarding.task_escalated' => [
+            'in_app' => ['subject' => 'Onboarding behind schedule: {employee}', 'body' => 'The task “{title}” for {employee}\'s onboarding is still incomplete {days} days after its due date.'],
+            'email' => ['subject' => 'Onboarding behind schedule: {employee}', 'body' => "Hello {name}:\n\nAt {organization}, the task “{title}” for {employee}'s onboarding is still incomplete {days} days after its due date.\n\nReview the process here: {link}"],
+        ],
+        'onboarding.probation_review' => [
+            'in_app' => ['subject' => 'Review {employee}\'s probation period', 'body' => '{employee}\'s probation period ends on {ends_on}. Complete the review and your recommendation.'],
+            'email' => ['subject' => 'Review {employee}\'s probation period', 'body' => "Hello {name}:\n\nAt {organization}, {employee}'s probation period ends on {ends_on}. Complete the review and your recommendation here: {link}"],
+        ],
+        'onboarding.probation_to_decide' => [
+            'in_app' => ['subject' => 'Probation decision pending: {employee}', 'body' => '{employee}\'s manager submitted the probation review (ends {ends_on}) recommending: {recommendation}.'],
+            'email' => ['subject' => 'Probation decision pending: {employee}', 'body' => "Hello {name}:\n\nAt {organization}, {employee}'s manager submitted the probation review (ends {ends_on}) recommending: {recommendation}.\n\nRecord the decision here: {link}"],
+        ],
+        'one_on_ones.commitment_overdue' => [
+            'in_app' => ['subject' => 'Overdue commitment: {commitment}', 'body' => 'The commitment “{commitment}” from your 1:1 was due on {due_on}.'],
+            'email' => ['subject' => 'Overdue commitment: {commitment}', 'body' => "Hello {name}:\n\nAt {organization}, the commitment “{commitment}” from your 1:1 was due on {due_on}.\n\nReview it here: {link}"],
+        ],
+        'one_on_ones.reminder' => [
+            'in_app' => ['subject' => 'Schedule your 1:1 with {person}', 'body' => 'It has been {days} days without a 1:1 with {person}.'],
+            'email' => ['subject' => 'Schedule your 1:1 with {person}', 'body' => "Hello {name}:\n\nAt {organization}, it has been {days} days without a 1:1 with {person}. Schedule it here: {link}"],
+        ],
+        'feedback.requested' => [
+            'in_app' => ['subject' => '{requester} asks for your feedback', 'body' => '{requester} asks for your feedback about {about}.'],
+            'email' => ['subject' => '{requester} asks for your feedback', 'body' => "Hello {name}:\n\nAt {organization}, {requester} asks for your feedback about {about}.\n\nReply here: {link}"],
+        ],
+        'feedback.received' => [
+            'in_app' => ['subject' => 'You received feedback', 'body' => '{author} left you feedback.'],
+        ],
     ],
     'subject_types' => [
         'vacation_request' => 'vacation',

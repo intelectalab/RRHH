@@ -53,9 +53,40 @@ export type OnboardingProcess = {
   tasks_total: number
   tasks_done: number
   overdue_tasks: number
+  required_total: number
+  required_done: number
+  // ONB-5 · Atraso con su causa e hitos de seguimiento (los calcula la API).
+  delayed: boolean
+  delay_causes: DelayCause[]
+  checkpoints?: Checkpoint[]
   preboarding?: PreboardingSummary | null
   tasks?: OnboardingTask[]
   allowed_actions: string[]
+}
+
+export type DelayCause =
+  | { kind: 'task'; task_id: string; title: string; due_on: string; days: number; assignee_name: string | null; assignee_kind: string | null }
+  | { kind: 'checkpoint'; day_offset: number; due_on: string; days: number }
+
+export type Checkpoint = { id: string; day_offset: number; due_on: string; status: 'pending' | 'held' | 'skipped'; overdue: boolean; held_at: string | null; held_by_name: string | null; notes: string | null }
+
+export type OnboardingDashboard = {
+  counts: Record<ProcessStatus, number>
+  in_progress: OnboardingProcess[]
+  delayed: OnboardingProcess[]
+  average_progress: number | null
+}
+
+export type MyOnboarding = {
+  id: string
+  status: ProcessStatus
+  reference_date: string
+  progress: number
+  tasks_total: number
+  tasks_done: number
+  my_tasks: Array<{ id: string; title: string; description: string | null; due_on: string | null; status: OnboardingTask['status']; is_required: boolean; overdue: boolean }>
+  checkpoints: Array<{ day_offset: number; due_on: string; status: Checkpoint['status']; held_at: string | null }>
+  completed_at: string | null
 }
 
 export type ReviewDocument = { id: string; code: string; title: string; status: 'requested' | 'uploaded' | 'approved' | 'observed'; observation?: string | null }

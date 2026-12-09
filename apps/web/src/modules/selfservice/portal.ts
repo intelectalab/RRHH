@@ -22,6 +22,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/rentas-otros-empleadores', key: 'portal.nav_external_income', icon: 'file', exact: true, permission: null, module: 'payroll' },
   // DOC-6: firmar desde el teléfono.
   { href: '/mi/firmas', key: 'portal.nav_signatures', icon: 'checkSquare', exact: true, permission: 'documents.signature_requests.sign', module: 'core' },
+  // ONB-5: mi ingreso (avance, mis tareas e hitos de seguimiento).
+  { href: '/mi/ingreso', key: 'portal.nav_onboarding', icon: 'checkSquare', exact: true, permission: 'onboarding.processes.complete_task', module: 'onboarding' },
   // OKR-4 · CMP-3: mis objetivos y mis habilidades.
   { href: '/mi/objetivos', key: 'portal.nav_objectives', icon: 'checkSquare', exact: true, permission: 'performance.objectives.view', module: 'performance' },
   { href: '/mi/habilidades', key: 'portal.nav_skills', icon: 'user', exact: true, permission: 'performance.skills.view', module: 'performance' },

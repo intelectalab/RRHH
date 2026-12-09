@@ -740,12 +740,15 @@
   legal_entity_id ?-> legal_entities ; hire_proposal j ; status_reason ; started_at ; paused_at ; cancelled_at
   successor_employment_id ?-> employments ; letter_document_id ?-> documents ; charge_letter_document_id ?-> documents
   disciplinary_case_id uuid ; dismissal_justification text #S ; access_revoked_at ; exit_survey_sent_at ; cancelled_reason
-@onboarding_tasks lock | Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan.
+@onboarding_tasks lock | Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan. reminded_at y escalated_at registran el recordatorio al responsable y el aviso al jefe y a RRHH de una tarea vencida (ONB-5, RN-ONB-08).
   onboarding_process_id -> onboarding_processes ; onboarding_template_task_id ?-> onboarding_template_tasks ; title
   task_kind text! ; assignee_user_id ?-> users ; due_on ; status enum(pending,in_progress,done,skipped,blocked)=pending
   completed_at ; completed_by_user_id ?-> users ; subject_type ; subject_id uuid ; is_required bool=t ; sort_order
   assignee_kind ; description ; weight smallint=1 ; is_compliance bool=f ; offset_days integer ; skip_reason ; completion_note
-  assignee_role_id ?-> roles ; notes
+  assignee_role_id ?-> roles ; notes ; reminded_at ; escalated_at
+@onboarding_checkpoints lock | Hitos de seguimiento del onboarding (ONB-5): a los días del parámetro onboarding.hitos_seguimiento_dias desde el ingreso (30, 60 y 90 por defecto) el jefe o RRHH registra la reunión de seguimiento con sus notas; el proceso cierra formalmente con la acción completar.
+  onboarding_process_id -> onboarding_processes ; day_offset smallint! ; due_on date! ; status enum(pending,held,skipped)=pending
+  held_at ; held_by_user_id ?-> users ; notes ; uniq onboarding_process_id, day_offset
 @preboarding_submissions lock sens | Datos que el futuro colaborador entrega antes de ingresar (personales, cuenta, contacto), cifrados hasta su validación.
   onboarding_process_id -> onboarding_processes ; access_token_hash text! ; personal_data_enc ; bank_data_enc
   emergency_contact_enc ; status enum(invited,in_progress,submitted,validated,rejected)=invited ; submitted_at

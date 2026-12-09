@@ -54,4 +54,10 @@ return [
         'observed_subject' => 'Review your pre-hire at :company',
         'observed_body' => "Human Resources reviewed your pre-hire and needs a correction:\n\n:reason\n\nUse your personal link to fix it.",
     ],
+    'checkpoints' => [
+        'not_running' => 'Follow-ups are recorded while the process is in progress or paused.',
+        'already_held' => 'This milestone already has its follow-up recorded.',
+        'only_manager' => 'Only the new hire\'s manager or HR can record the follow-up.',
+        'reminded' => 'Tasks reminded: :reminded · escalated to the manager and HR: :escalated',
+    ],
 ];
