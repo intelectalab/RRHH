@@ -96,7 +96,7 @@ final class Skills
         return DB::transaction(function () use ($userId, $row, $skill, $final, $comment, $months): EmploymentSkill {
             $before = $this->snapshot($row);
             $row->fill(['level' => $final, 'status' => 'validated', 'validated_by_user_id' => $userId, 'validated_at' => now(), 'source' => 'manager',
-                'revalidate_on' => CarbonImmutable::now()->addMonths($months)->toDateString(), 'decision_comment' => $comment])->save();
+                'revalidate_on' => CarbonImmutable::now()->addMonths($months)->toDateString(), 'decision_comment' => $comment, 'expiry_alerted_on' => null])->save();
             $this->audit->record('performance.skill.validated', 'employment_skill', (string) $row->id, $before, $this->snapshot($row));
             $this->outbox->record(DomainEventTypes::SKILL_VALIDATED, 'employment_skill', (string) $row->id,
                 ['employment_skill_id' => (string) $row->id, 'employment_id' => (string) $row->employment_id, 'skill_id' => (string) $skill->id, 'level' => $final]);
@@ -145,7 +145,7 @@ final class Skills
                     $row->save();
                     $this->audit->record('performance.skill.expired', 'employment_skill', (string) $row->id, $before, $this->snapshot($row));
                 }
-                if ($row->expiry_alerted_on !== null && substr((string) $row->expiry_alerted_on, 0, 10) >= substr((string) $date, 0, 10)) {
+                if ($row->expiry_alerted_on !== null) {
                     return;
                 }
                 $row->expiry_alerted_on = $today;
