@@ -8,7 +8,9 @@ import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
+import { Tabs } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
+import { BoardTab, CandidatePanel, MetricsTab, TalentTab } from './RecruitingTabs'
 
 type Money = { amount: string; currency: string }
 type Posting = { id: string; channel: 'career_site' | 'internal' | 'job_board'; job_board_code: string | null; url_path: string | null; status: string; expires_at: string | null }
@@ -29,7 +31,8 @@ type Requisition = {
 const NEEDS_REASON = new Set(['return', 'cancel'])
 
 /**
- * Talento → Reclutamiento (ATS-1, ATS-2). Vacantes ligadas a posiciones con su estado (ME-05), aprobación (por flujo
+ * Talento → Reclutamiento (ATS-1, ATS-2, ATS-5 a ATS-7, ATS-9). Pestañas: vacantes, tablero de la vacante elegida,
+ * candidatos y base de talento, e indicadores. Vacantes ligadas a posiciones con su estado (ME-05), aprobación (por flujo
  * si la organización lo publicó) y publicación por canales. La API valida la posición, la política de dotación y el
  * flujo; el rango salarial solo llega a quien tiene permiso de sueldos.
  */
@@ -42,6 +45,9 @@ export function RequisitionsScreen() {
   const [form, setForm] = useState({ position_id: '', title: '', description: '', requirements: '', work_modality: 'onsite', salary_min: '', salary_max: '' })
   const [channels, setChannels] = useState<Array<'career_site' | 'internal'>>(['career_site'])
   const [closesOn, setClosesOn] = useState('')
+  const [tab, setTab] = useState('requisitions')
+  const [selected, setSelected] = useState<string | null>(null)
+  const [candidate, setCandidate] = useState<string | null>(null)
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : t('ats.error'))
 
@@ -85,10 +91,8 @@ export function RequisitionsScreen() {
   const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
   const toggle = (c: 'career_site' | 'internal') => setChannels((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]))
 
-  return (
-    <>
-      <PageHeader title={t('ats.title')} sub={t('ats.sub')} />
-      <main className="main" id="contenido" tabIndex={-1}>
+  const requisitionsTab = (
+    <div style={{ display: 'grid', gap: 12 }}>
         {error && <Notice tone="error">{error}</Notice>}
         {can('recruiting.requisitions.create') && (
           <section className="card" style={{ padding: 16, display: 'grid', gap: 8 }}>
@@ -133,7 +137,10 @@ export function RequisitionsScreen() {
                       <td>{r.postings.filter((p) => p.status === 'published').map((p) => (
                         <div key={p.id} className="sub2">{p.url_path ? <a href={p.url_path} target="_blank" rel="noreferrer">{t(`ats.channel_${p.channel}`)}</a> : t(`ats.channel_${p.channel}`)}</div>
                       ))}</td>
-                      <td>{r.allowed_actions.map((a) => <button key={a} type="button" className="btn btn-ter btn-sm" onClick={() => void act(r, a)}>{t(`ats.action_${a}`)}</button>)}</td>
+                      <td>
+                        {can('recruiting.applications.view') && <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setSelected(r.id); setTab('board') }}>{t('ats.open_board')}</button>}
+                        {r.allowed_actions.map((a) => <button key={a} type="button" className="btn btn-ter btn-sm" onClick={() => void act(r, a)}>{t(`ats.action_${a}`)}</button>)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -141,6 +148,20 @@ export function RequisitionsScreen() {
             </div>
           )}
         </section>
+    </div>
+  )
+
+  return (
+    <>
+      <PageHeader title={t('ats.title')} sub={t('ats.sub')} />
+      <main className="main" id="contenido" tabIndex={-1}>
+        <Tabs label={t('ats.title')} value={tab} onChange={setTab} items={[
+          { id: 'requisitions', label: t('ats.tab_requisitions'), content: requisitionsTab },
+          { id: 'board', label: t('ats.tab_board'), content: <BoardTab requisitionId={selected} onOpenCandidate={setCandidate} /> },
+          ...(can('recruiting.candidates.view') ? [{ id: 'talent', label: t('ats.tab_talent'), content: <TalentTab requisitionId={selected} onOpenCandidate={setCandidate} /> }] : []),
+          { id: 'metrics', label: t('ats.tab_metrics'), content: <MetricsTab requisitionId={selected} /> },
+        ]} />
+        {candidate && <CandidatePanel id={candidate} onClose={() => setCandidate(null)} />}
         {toastNode}
       </main>
     </>

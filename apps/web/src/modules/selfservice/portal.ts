@@ -16,6 +16,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/boletas', key: 'portal.nav_payslips', icon: 'file', exact: true, permission: null, module: 'payroll' },
   // PRE-4: adelanto de sueldo sobre lo devengado.
   { href: '/mi/adelanto', key: 'portal.nav_advances', icon: 'file', exact: true, permission: 'payroll.salary_advances.create', module: 'advances' },
+  // ATS-8: vacantes internas y referidos.
+  { href: '/mi/vacantes-internas', key: 'portal.nav_internal_jobs', icon: 'file', exact: true, permission: 'recruiting.referrals.create', module: 'recruiting' },
   // DEC-9: declaración jurada de rentas de otros empleadores.
   { href: '/mi/rentas-otros-empleadores', key: 'portal.nav_external_income', icon: 'file', exact: true, permission: null, module: 'payroll' },
   // DOC-6: firmar desde el teléfono.

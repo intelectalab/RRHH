@@ -522,6 +522,12 @@
       "permissions": [
         "onboarding.templates.view"
       ]
+    },
+    "portal.internal_jobs": {
+      "module": "recruiting",
+      "permissions": [
+        "recruiting.referrals.create"
+      ]
     }
   }
 }

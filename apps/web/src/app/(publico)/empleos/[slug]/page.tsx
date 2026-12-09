@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { translate } from '@/lib/i18n'
+import { ApplyForm } from '@/modules/recruiting/ApplyForm'
 import { loadJob, requestLocale, salaryText } from '@/modules/recruiting/careers'
 import '@/modules/recruiting/careers.css'
 
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   }
 }
 
-/** ATS-3 · Oferta publicada con dirección propia, metadatos y datos estructurados de oferta de empleo (JobPosting). */
+/** ATS-3 · ATS-4 · Oferta publicada (con su formulario de postulación) con dirección propia, metadatos y datos estructurados de oferta de empleo (JobPosting). */
 export default async function EmpleoPage({ params }: { params: Params }) {
   const job = await loadJob((await params).slug)
   if (!job) notFound()
@@ -40,6 +41,7 @@ export default async function EmpleoPage({ params }: { params: Params }) {
         {job.requirements && <section><h2>{t('careers.requirements')}</h2><p className="careers-text">{job.requirements}</p></section>}
         {job.benefits && <section><h2>{t('careers.benefits')}</h2><p className="careers-text">{job.benefits}</p></section>}
       </article>
+      <ApplyForm slug={job.slug} />
     </main>
   )
 }
