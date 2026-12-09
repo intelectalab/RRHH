@@ -1401,19 +1401,35 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, PATCH | `/candidates/{id}` | `recruiting.candidates.{view,update}` | 4 |
 | POST | `/candidates/{id}/anonymize` | `recruiting.candidates.anonymize` | 4 |
 | GET, POST | `/applications` | `recruiting.applications.{view,create}` | 4 |
-| GET, PATCH | `/applications/{id}` | `recruiting.applications.{view,update}` | 4 |
-| POST | `/applications/{id}/{move-stage,reject,withdraw,hire}` | `recruiting.applications.{move_stage,reject,withdraw,hire}` | 4 |
+| GET | `/applications/{id}` | `recruiting.applications.view` | 4 |
+| POST | `/applications/{id}/{move-stage,reject,withdraw}` | `recruiting.applications.{move_stage,reject,withdraw}` | 4 |
 | GET, POST | `/talent-pools` | `recruiting.talent_pools.{view,create}` | 4 |
 | GET, PATCH, DELETE | `/talent-pools/{id}` | `recruiting.talent_pools.{view,update,delete}` | 4 |
+| GET, POST | `/recruitment-pipelines` | `recruiting.requisitions.{view,create}` | 4 |
+| GET, PATCH | `/recruitment-pipelines/{id}` | `recruiting.requisitions.{view,update}` | 4 |
+| POST | `/applications/{id}/start-review` | `recruiting.applications.move_stage` | 4 |
+| GET | `/job-requisitions/{id}/board` | `recruiting.applications.view` | 4 |
+| GET | `/recruiting-rejection-reasons` | `recruiting.applications.view` | 4 |
+| POST | `/candidates/{id}/notes` | `recruiting.candidates.view` | 4 |
+| GET | `/talent-search` | `recruiting.talent_pools.view` | 4 |
+| POST | `/talent-pools/{id}/members` | `recruiting.talent_pools.update` | 4 |
+| DELETE | `/talent-pools/{id}/members/{candidate_id}` | `recruiting.talent_pools.update` | 4 |
+| GET | `/job-requisitions/{id}/costs` | `recruiting.requisitions.view` | 4 |
+| POST | `/job-requisitions/{id}/costs` | `recruiting.requisitions.update` | 4 |
+| GET | `/recruiting-metrics` | `recruiting.requisitions.view` | 4 |
+| GET | `/me/internal-jobs` | `recruiting.referrals.create` | 4 |
+| POST | `/me/internal-jobs/{requisition_id}/apply` | `recruiting.referrals.create` | 4 |
+| GET | `/me/referrals` | `recruiting.referrals.create` | 4 |
+| POST | `/me/referrals` | `recruiting.referrals.create` | 4 |
+| POST | `/public/careers/jobs/{slug}/applications` | público | 4 |
+| GET | `/public/careers/applications/{token}` | público | 4 |
+| POST | `/public/careers/applications/{token}/withdraw` | público | 4 |
 | POST | `/job-requisitions/{id}/return` | `recruiting.requisitions.approve` | 4 |
 | POST | `/job-requisitions/{id}/cancel` | `recruiting.requisitions.close` | 4 |
 | GET | `/career-site` | `recruiting.requisitions.view` | 4 |
 | PATCH | `/career-site` | `recruiting.career_site.update` | 4 |
 | GET | `/public/careers` | público | 4 |
 | GET | `/public/careers/jobs/{slug}` | público | 4 |
-| GET | `/public/jobs` | público | 4 |
-| GET | `/public/jobs/{slug}` | público | 4 |
-| POST | `/public/jobs/{slug}/applications` | público | 4 |
 
 **ENT · Entrevistas y ofertas**
 

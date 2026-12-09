@@ -160,6 +160,14 @@ final class JobPostings
             ->where(fn ($w) => $w->whereNull('p.expires_at')->orWhere('p.expires_at', '>', $now));
     }
 
+    /** ATS-4 · Vacante de una oferta visible en el portal (para postular). */
+    public function requisitionForSlug(string $slug): ?\stdClass
+    {
+        $p = $this->visible()->where('p.slug', $slug)->first(['r.id']);
+
+        return $p === null ? null : DB::table('job_requisitions')->where('id', $p->id)->first();
+    }
+
     /**
      * @param  array{q?: string|null, modality?: string|null, site_id?: string|null}  $filters
      * @return array<string, mixed>

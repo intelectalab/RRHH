@@ -278,6 +278,19 @@ final class DomainEventTypes
     // Selección / Reclutamiento
     public const CANDIDATE_HIRED = 'candidate.hired.v1';
 
+    // ATS-4 a ATS-8 · Postulaciones y fichas de candidato.
+    public const CANDIDATE_APPLIED = 'candidate.applied.v1';
+
+    public const APPLICATION_STAGE_CHANGED = 'application.stage_changed.v1';
+
+    public const APPLICATION_REJECTED = 'application.rejected.v1';
+
+    public const APPLICATION_WITHDRAWN = 'application.withdrawn.v1';
+
+    public const CANDIDATE_ANONYMIZED = 'candidate.anonymized.v1';
+
+    public const CANDIDATE_MESSAGE_REQUESTED = 'candidate.message_requested.v1';
+
     public const OFFER_ACCEPTED = 'offer.accepted.v1';
 
     // Documentos / Archivos
@@ -801,6 +814,12 @@ final class DomainEventTypes
             'required_fields' => ['payslip_id', 'employee_id', 'period_id'],
             'description' => 'Boleta publicada y lista para entrega',
         ],
+        self::CANDIDATE_APPLIED => ['version' => 1, 'required_fields' => ['application_id', 'candidate_id', 'requisition_id'], 'description' => 'Postulación recibida (portal público, interna o referida); al candidato externo se le confirma la recepción con su enlace de seguimiento, que viaja cifrado (ATS-4)'],
+        self::APPLICATION_STAGE_CHANGED => ['version' => 1, 'required_fields' => ['application_id', 'requisition_id', 'status'], 'description' => 'La postulación cambió de etapa en el tablero (ME-06, ATS-5)'],
+        self::APPLICATION_REJECTED => ['version' => 1, 'required_fields' => ['application_id', 'requisition_id', 'reason_code'], 'description' => 'Postulación descartada con motivo del catálogo (RN-ATS-06)'],
+        self::APPLICATION_WITHDRAWN => ['version' => 1, 'required_fields' => ['application_id', 'requisition_id'], 'description' => 'El candidato o el reclutador retiró la postulación (ME-06)'],
+        self::CANDIDATE_ANONYMIZED => ['version' => 1, 'required_fields' => ['candidate_id'], 'description' => 'Datos personales del candidato anonimizados al vencer su plazo o a pedido (RN-ATS-04)'],
+        self::CANDIDATE_MESSAGE_REQUESTED => ['version' => 1, 'required_fields' => ['application_id', 'email_enc', 'subject', 'body'], 'description' => 'Mensaje al correo del candidato (acción automática de etapa o mensaje de cierre); el correo viaja cifrado (ATS-5)'],
         self::CANDIDATE_HIRED => [
             'version' => 1,
             'required_fields' => ['candidate_id', 'job_opening_id'],

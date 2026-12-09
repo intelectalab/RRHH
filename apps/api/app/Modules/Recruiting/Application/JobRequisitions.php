@@ -37,7 +37,11 @@ final class JobRequisitions
     public const OPEN_STATUSES = ['draft', 'pending_approval', 'approved', 'open', 'on_hold'];
 
     private const EDITABLE = ['title', 'description', 'requirements', 'benefits_text', 'work_modality', 'employment_kind', 'openings',
-        'salary_min', 'salary_max', 'currency', 'recruiter_user_id', 'hiring_manager_user_id', 'selection_team', 'is_internal_only', 'site_id'];
+        'salary_min', 'salary_max', 'currency', 'recruiter_user_id', 'hiring_manager_user_id', 'selection_team', 'is_internal_only', 'site_id',
+        'application_form', 'recruitment_pipeline_id'];
+
+    /** ATS-4 · ATS-5 · El formulario y la plantilla de proceso se ajustan mientras la vacante está abierta. */
+    private const LIVE_EDITABLE = ['application_form', 'recruitment_pipeline_id'];
 
     public function __construct(
         private readonly JobRequisitionStateMachine $machine,
@@ -47,6 +51,7 @@ final class JobRequisitions
         private readonly JobPostings $postings,
         private readonly AuditLogger $audit,
         private readonly OutboxService $outbox,
+        private readonly ApplicationForms $forms,
     ) {}
 
     /**
@@ -104,10 +109,15 @@ final class JobRequisitions
     public function update(string $id, array $input, ?string $userId): array
     {
         $r = $this->find($id);
-        if ((string) $r->status !== 'draft') {
+        $data = $this->validated($input, false);
+        if ((string) $r->status !== 'draft' && (array_diff(array_keys($data), self::LIVE_EDITABLE) !== [] || ! in_array((string) $r->status, self::OPEN_STATUSES, true))) {
             throw new AyniException('not_editable', 409, (string) trans('recruiting.requisitions.not_editable'));
         }
-        $data = $this->validated($input, false);
+        if (array_key_exists('recruitment_pipeline_id', $data) && $data['recruitment_pipeline_id'] !== $r->recruitment_pipeline_id
+            && DB::table('applications')->where('job_requisition_id', $id)->whereNull('deleted_at')->whereIn('status', ['new', 'active', 'offer'])->exists()) {
+            // ATS-5 · Con postulaciones abiertas, sus etapas son las de la plantilla actual.
+            throw new AyniException('pipeline_in_use', 409, (string) trans('recruiting.pipelines.requisition_in_use'));
+        }
         if ($data === []) {
             return $this->show($id);
         }
@@ -235,6 +245,8 @@ final class JobRequisitions
             'closed_at' => self::iso($r->closed_at), 'return_reason' => $r->return_reason, 'cancellation_reason' => $r->cancellation_reason,
             'managed_by_flow' => $flow !== null, 'approval' => $flow === null ? null : $this->approvals->summary($flow),
             'postings' => $this->postings->forRequisition((string) $r->id),
+            'recruitment_pipeline_id' => $r->recruitment_pipeline_id, 'application_form' => $this->forms->forRequisition($r),
+            'applications_count' => DB::table('applications')->where('job_requisition_id', $r->id)->whereNull('deleted_at')->count(),
             'allowed_actions' => $this->allowedFor((string) $r->status, $flow !== null)];
     }
 
@@ -325,6 +337,17 @@ final class JobRequisitions
         }
         if (array_key_exists('is_internal_only', $out)) {
             $out['is_internal_only'] = (bool) $out['is_internal_only'];
+        }
+        if (array_key_exists('application_form', $out)) {
+            try {
+                $out['application_form'] = $out['application_form'] === null ? null : $this->forms->validateConfig($out['application_form']);
+            } catch (ValidationException $e) {
+                $errors += $e->errors();
+            }
+        }
+        if (array_key_exists('recruitment_pipeline_id', $out) && $out['recruitment_pipeline_id'] !== null
+            && (! is_string($out['recruitment_pipeline_id']) || preg_match('/^[0-9a-f-]{36}$/i', $out['recruitment_pipeline_id']) !== 1 || ! DB::table('recruitment_pipelines')->where('id', $out['recruitment_pipeline_id'])->whereNull('deleted_at')->exists())) {
+            $errors['recruitment_pipeline_id'] = [(string) trans('validation.exists', ['attribute' => 'recruitment_pipeline_id'])];
         }
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);

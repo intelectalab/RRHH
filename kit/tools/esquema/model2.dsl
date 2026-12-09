@@ -620,6 +620,7 @@
 @pipeline_stages soft | Etapas de un embudo.
   recruitment_pipeline_id -> recruitment_pipelines ; name
   kind enum(new,screening,interview,assessment,references,offer,hired,rejected,custom)! ; sort_order ; sla_days integer
+  automation j
 @job_requisitions main soft lock | Vacante: se abre contra una posición o una solicitud aprobada cuando la política lo exige.
   code ; title ; position_id ?-> positions ; position_request_id ?-> position_requests ; job_profile_id ?-> job_profiles
   org_unit_id ?-> org_units ; site_id ?-> sites ; legal_entity_id ?-> legal_entities
@@ -629,7 +630,7 @@
   status enum(draft,pending_approval,approved,open,on_hold,filled,cancelled,closed)=draft ; is_internal_only
   workflow_instance_id ?-> workflow_instances ; opened_at ; closed_at ; uniq code
   selection_team j ; submitted_at ; approved_at ; approved_by_user_id ?-> users ; return_reason ; cancellation_reason
-  created_by_user_id ?-> users
+  created_by_user_id ?-> users ; application_form j
 @career_sites soft lock | Portal público de empleos configurable, con formulario y metadatos para buscadores.
   slug text! ; legal_entity_id ?-> legal_entities ; title ; intro ; seo j ; branding j ; application_form j ; is_published
   uniq slug
@@ -644,6 +645,8 @@
   source enum(career_site,referral,job_board,social_network,agency,internal,import,manual)=manual ; source_detail
   salary_expectation money #S ; currency cur? ; cv_file_id ?-> stored_files ; parsed_profile j ; summary ; is_internal
   employment_id ?-> employments ; consent_id ?-> consents ; retention_until date ; anonymized_at ; idx email
+  cv_text ; skills text[] ; years_experience smallint ; talent_pool_opt_in bool=f ; accommodation_needs_enc
+  created_by_user_id ?-> users
 @candidate_experiences | Experiencia laboral del candidato.
   candidate_id -> candidates ; employer ; job_title ; started_on ; finished_on ; description
 @candidate_education | Formación del candidato.
@@ -653,6 +656,9 @@
   pipeline_stage_id ?-> pipeline_stages ; status enum(active,hired,rejected,withdrawn,on_hold,new,offer)=new ; rejection_reason_code
   rejection_note ; score numeric(5,2) ; applied_at ts=now ; answers j ; referral_id ?-> referrals
   hired_employment_id ?-> employments ; uniq candidate_id, job_requisition_id
+  source ; is_internal bool=f ; flagged_for_review bool=f ; review_flags j ; tracking_token_hash ; stage_entered_at ts
+  rejected_at ts ; rejection_message ; withdrawn_at ts ; withdrawal_reason ; manager_notified_at ts ; consent_id ?-> consents
+  created_by_user_id ?-> users ; idx tracking_token_hash
 @application_stage_events imm | Historial inalterable de movimientos de una postulación entre etapas.
   application_id -> applications ; from_stage_id ?-> pipeline_stages ; to_stage_id ?-> pipeline_stages
   moved_by_user_id ?-> users ; note ; occurred_at ts=now
@@ -665,6 +671,10 @@
   referrer_employment_id -> employments ; candidate_id ?-> candidates ; job_requisition_id ?-> job_requisitions
   referred_name ; referred_contact_enc ; relationship ; status enum(submitted,in_process,hired,rejected,rewarded)=submitted
   reward_amount money ; currency cur? ; reward_incident_id ?-> payroll_incidents
+  application_id ?-> applications ; note
+@requisition_costs | Costos de reclutamiento de una vacante (avisos, agencia, pruebas) para medir el costo por contratación (ATS-9).
+  job_requisition_id -> job_requisitions ; concept text! ; category enum(job_board,agency,assessment,advertising,referral_bonus,other)=other
+  amount money! ; currency cur? ; incurred_on date! ; created_by_user_id ?-> users
 @background_checks lock sens | Verificaciones del candidato (identidad, referencias, estudios, antecedentes, psicometría) con consentimiento.
   candidate_id -> candidates ; application_id ?-> applications
   kind enum(identity,references,education,criminal_record,credit,psychometric,other)! ; provider

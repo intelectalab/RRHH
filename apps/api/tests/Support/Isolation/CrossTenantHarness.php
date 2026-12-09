@@ -76,6 +76,7 @@ use App\Modules\Payroll\Infrastructure\Models\SalaryAdvance;
 use App\Modules\Payroll\Infrastructure\Models\Settlement;
 use App\Modules\Payroll\Infrastructure\Models\StatutoryFiling;
 use App\Modules\Payroll\Infrastructure\Models\WithholdingCertificate;
+use App\Modules\Recruiting\Infrastructure\Models\JobRequisition;
 use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
 use App\Modules\Settings\Infrastructure\Models\CustomFieldDefinition;
@@ -115,6 +116,8 @@ final class CrossTenantHarness
         'ProjectCost' => Timesheet::class,
         // OFF-4 · El portal del ex colaborador busca el documento solo entre los propios: el de A no aparece para B.
         '/me/former-employee-documents/{id}/file' => OffboardingProcess::class,
+        // ATS-8 · Postular a una vacante interna de A desde B: la vacante no existe para B.
+        '/me/internal-jobs/{requisition_id}/apply' => JobRequisition::class,
         // Listados propios o de registro (sin esquema de recurso): se siembran avisos y entregas de A.
         '/notifications' => Notification::class,
         '/trash/{id}/restore' => User::class,

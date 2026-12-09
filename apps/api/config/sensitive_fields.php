@@ -47,6 +47,11 @@ return [
         'selfie' => ['time.punches.biometric.view', 'biometric'],
     ],
     'Application' => ['expected_salary' => ['recruiting.candidates.salary_expectation.view', 'salary']],
+    // ATS-6 · Pretensión salarial del candidato; RN-ATS-11: los ajustes razonables (discapacidad) no los ve el equipo evaluador.
+    'Candidate' => [
+        'salary_expectation' => ['recruiting.candidates.salary_expectation.view', 'salary'],
+        'accommodation_needs' => ['recruiting.candidates.anonymize', 'health'],
+    ],
     'Benefit' => ['cost' => ['benefits.benefits.cost.view', 'salary']],
     'BenefitRun' => ['totals' => ['payroll.benefit_runs.view', 'salary']],
     'Compensation' => [

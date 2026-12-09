@@ -110,6 +110,14 @@ return [
             'in_app' => ['subject' => 'El contrato de {employee} vence en {days_left} días', 'body' => 'El contrato de {employee} vence el {ends_on}. {explanation} Decide si se renueva, se convierte a plazo indeterminado o no se renueva.'],
             'email' => ['subject' => 'El contrato de {employee} vence en {days_left} días', 'body' => "Hola {name}:\n\nEn {organization}, el contrato de {employee} vence el {ends_on} (faltan {days_left} días). {explanation}\n\nDecide si se renueva, se convierte a plazo indeterminado o no se renueva: {link}"],
         ],
+        'recruiting.stage_task' => [
+            'in_app' => ['subject' => 'Tarea de selección: {candidate}', 'body' => '{candidate} pasó a {stage}. {task}'],
+            'email' => ['subject' => 'Tarea de selección: {candidate}', 'body' => "Hola {name}:\n\nEn {organization}, {candidate} pasó a {stage}. {task}\n\nRevísalo aquí: {link}"],
+        ],
+        'recruiting.internal_application' => [
+            'in_app' => ['subject' => '{employee} postuló a una vacante interna', 'body' => '{employee} avanza en el proceso de la vacante «{title}».'],
+            'email' => ['subject' => '{employee} postuló a una vacante interna', 'body' => "Hola {name}:\n\nEn {organization}, {employee}, de tu equipo, avanza en el proceso de la vacante interna «{title}».\n\nMás detalles: {link}"],
+        ],
         'contracts.cap_approaching' => [
             'in_app' => ['subject' => '{employee} se acerca al tope de contratos a plazo', 'body' => 'Al terminar el contrato que vence el {ends_on}, {employee} queda cerca del tope permitido. {explanation} Renovar podría desnaturalizar el contrato.'],
             'email' => ['subject' => '{employee} se acerca al tope de contratos a plazo', 'body' => "Hola {name}:\n\nEn {organization}, al terminar el contrato que vence el {ends_on}, {employee} queda cerca del tope de contratos a plazo. {explanation}\n\nRenovar podría desnaturalizar el contrato. Revísalo aquí: {link}"],

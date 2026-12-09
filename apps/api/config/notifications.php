@@ -76,6 +76,9 @@ return [
         'shifts.swap_requested' => ['variables' => ['employee', 'date'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'shifts.swap_decided' => ['variables' => ['date', 'outcome'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'remote_work.response_due' => ['variables' => ['employee', 'due_on'], 'link' => '/personas/teletrabajo', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // ATS-5 · Tarea automática de una etapa para el reclutador; ATS-8 · aviso al jefe actual por una postulación interna.
+        'recruiting.stage_task' => ['variables' => ['candidate', 'stage', 'task'], 'link' => '/talento/reclutamiento', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'recruiting.internal_application' => ['variables' => ['employee', 'title'], 'link' => '/', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'contracts.cap_approaching' => ['variables' => ['employee', 'ends_on', 'explanation'], 'link' => '/personas/contratos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // AUS-3: un descanso pasó a subsidio; quien gestiona subsidios presenta el reembolso (sin datos de salud).
         'absences.subsidy_started' => ['variables' => ['employee', 'days', 'starts_on'], 'link' => '/tiempo/subsidios', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],

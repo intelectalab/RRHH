@@ -110,6 +110,14 @@ return [
             'in_app' => ['subject' => '{employee}\'s contract ends in {days_left} days', 'body' => '{employee}\'s contract ends on {ends_on}. {explanation} Decide whether to renew it, convert it to an indefinite contract or let it end.'],
             'email' => ['subject' => '{employee}\'s contract ends in {days_left} days', 'body' => "Hello {name}:\n\nIn {organization}, {employee}'s contract ends on {ends_on} ({days_left} days left). {explanation}\n\nDecide whether to renew it, convert it to an indefinite contract or let it end: {link}"],
         ],
+        'recruiting.stage_task' => [
+            'in_app' => ['subject' => 'Recruiting task: {candidate}', 'body' => '{candidate} moved to {stage}. {task}'],
+            'email' => ['subject' => 'Recruiting task: {candidate}', 'body' => "Hello {name}:\n\nIn {organization}, {candidate} moved to {stage}. {task}\n\nReview it here: {link}"],
+        ],
+        'recruiting.internal_application' => [
+            'in_app' => ['subject' => '{employee} applied to an internal opening', 'body' => '{employee} is moving forward in the process for “{title}”.'],
+            'email' => ['subject' => '{employee} applied to an internal opening', 'body' => "Hello {name}:\n\nIn {organization}, {employee}, from your team, is moving forward in the process for the internal opening “{title}”.\n\nMore details: {link}"],
+        ],
         'contracts.cap_approaching' => [
             'in_app' => ['subject' => '{employee} is close to the fixed-term contract cap', 'body' => 'When the contract ending on {ends_on} is over, {employee} will be close to the allowed cap. {explanation} Renewing could turn the contract into an indefinite one by law.'],
             'email' => ['subject' => '{employee} is close to the fixed-term contract cap', 'body' => "Hello {name}:\n\nIn {organization}, when the contract ending on {ends_on} is over, {employee} will be close to the fixed-term contract cap. {explanation}\n\nRenewing could turn the contract into an indefinite one by law. Review it here: {link}"],

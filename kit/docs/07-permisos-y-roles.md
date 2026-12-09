@@ -882,9 +882,9 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `recruiting.talent_pools.create` | Crear la base de talento |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 | `recruiting.talent_pools.delete` | Eliminar la base de talento |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 | `recruiting.talent_pools.update` | Editar la base de talento |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
-| `recruiting.career_site.update` **(+)** | Configurar el portal de empleos y el formulario |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
-| `recruiting.referrals.create` **(+)** | Referir candidatos y postular a vacantes internas |  |  |  |  |  | ✓ | ✓ |  |  |  |  |
-| `recruiting.candidates.salary_expectation.view` **(S)** **(+)** | Ver pretensión salarial del candidato |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
+| `recruiting.career_site.update` | Configurar el portal de empleos y el formulario |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
+| `recruiting.referrals.create` | Referir candidatos y postular a vacantes internas |  |  |  |  |  | ✓ | ✓ |  |  |  |  |
+| `recruiting.candidates.salary_expectation.view` **(S)** | Ver pretensión salarial del candidato |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 
 #### ENT · Entrevistas y ofertas
 

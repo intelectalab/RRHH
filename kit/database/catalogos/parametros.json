@@ -1766,6 +1766,40 @@
       "opciones": null
     },
     {
+      "codigo": "reclutamiento.aviso_jefe_postulacion_interna",
+      "modulo": "recruiting",
+      "nombre": "Aviso al jefe actual por una postulación interna",
+      "tipo": "select",
+      "valor_por_defecto": "offer",
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "ATS-8 · Etapa desde la que se avisa al jefe actual de un colaborador que postuló a una vacante interna; antes, la postulación es confidencial frente a él. «never» = no se le avisa.",
+      "opciones": [
+        "screening",
+        "interview",
+        "assessment",
+        "references",
+        "offer",
+        "hired",
+        "never"
+      ]
+    },
+    {
+      "codigo": "reclutamiento.recompensa_referido",
+      "modulo": "recruiting",
+      "nombre": "Reconocimiento por referido contratado",
+      "tipo": "text",
+      "valor_por_defecto": null,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "ATS-8 · Regla de reconocimiento que se muestra al colaborador al referir (p. ej. el bono o el beneficio que entrega la empresa). Vacío = sin reconocimiento publicado.",
+      "opciones": null
+    },
+    {
       "codigo": "onboarding.dias_preingreso",
       "modulo": "onboarding",
       "nombre": "Inicio del pre-ingreso (días)",

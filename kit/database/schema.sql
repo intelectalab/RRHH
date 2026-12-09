@@ -9131,6 +9131,7 @@ CREATE TABLE pipeline_stages (
   kind text NOT NULL CHECK (kind IN ('new','screening','interview','assessment','references','offer','hired','rejected','custom')),
   sort_order integer NOT NULL DEFAULT 0,
   sla_days integer,
+  automation jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9179,6 +9180,7 @@ CREATE TABLE job_requisitions (
   return_reason text,
   cancellation_reason text,
   created_by_user_id uuid,
+  application_form jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9300,6 +9302,12 @@ CREATE TABLE candidates (
   consent_id uuid,
   retention_until date,
   anonymized_at timestamptz,
+  cv_text text,
+  skills text[],
+  years_experience smallint,
+  talent_pool_opt_in boolean NOT NULL DEFAULT false,
+  accommodation_needs_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9307,13 +9315,15 @@ CREATE TABLE candidates (
   CONSTRAINT uq_candidates_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_candidates_person_id FOREIGN KEY (tenant_id, person_id) REFERENCES people (tenant_id, id),
   CONSTRAINT fk_candidates_cv_file_id FOREIGN KEY (tenant_id, cv_file_id) REFERENCES stored_files (tenant_id, id),
-  CONSTRAINT fk_candidates_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_candidates_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_candidates_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE candidates IS 'Candidato. Se conserva en la base de talento aunque no sea contratado, con plazo de retención.';
 CREATE INDEX ix_candidates_person_id ON candidates (tenant_id, person_id);
 CREATE INDEX ix_candidates_cv_file_id ON candidates (tenant_id, cv_file_id);
 CREATE INDEX ix_candidates_employment_id ON candidates (tenant_id, employment_id);
 CREATE INDEX ix_candidates_consent_id ON candidates (tenant_id, consent_id);
+CREATE INDEX ix_candidates_created_by_user_id ON candidates (tenant_id, created_by_user_id);
 CREATE INDEX ix_candidates_email ON candidates (tenant_id, email);
 ALTER TABLE candidates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE candidates FORCE ROW LEVEL SECURITY;
@@ -9376,6 +9386,19 @@ CREATE TABLE applications (
   answers jsonb,
   referral_id uuid,
   hired_employment_id uuid,
+  source text,
+  is_internal boolean NOT NULL DEFAULT false,
+  flagged_for_review boolean NOT NULL DEFAULT false,
+  review_flags jsonb,
+  tracking_token_hash text,
+  stage_entered_at timestamptz,
+  rejected_at timestamptz,
+  rejection_message text,
+  withdrawn_at timestamptz,
+  withdrawal_reason text,
+  manager_notified_at timestamptz,
+  consent_id uuid,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9385,7 +9408,8 @@ CREATE TABLE applications (
   CONSTRAINT fk_applications_job_requisition_id FOREIGN KEY (tenant_id, job_requisition_id) REFERENCES job_requisitions (tenant_id, id),
   CONSTRAINT fk_applications_job_posting_id FOREIGN KEY (tenant_id, job_posting_id) REFERENCES job_postings (tenant_id, id),
   CONSTRAINT fk_applications_pipeline_stage_id FOREIGN KEY (tenant_id, pipeline_stage_id) REFERENCES pipeline_stages (tenant_id, id),
-  CONSTRAINT fk_applications_hired_employment_id FOREIGN KEY (tenant_id, hired_employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_applications_hired_employment_id FOREIGN KEY (tenant_id, hired_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_applications_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE applications IS 'Postulación de un candidato a una vacante y su etapa actual.';
 CREATE UNIQUE INDEX uq_applications_candidate_id_job_requisition_id ON applications (tenant_id, candidate_id, job_requisition_id) WHERE deleted_at IS NULL;
@@ -9394,6 +9418,9 @@ CREATE INDEX ix_applications_job_posting_id ON applications (tenant_id, job_post
 CREATE INDEX ix_applications_pipeline_stage_id ON applications (tenant_id, pipeline_stage_id);
 CREATE INDEX ix_applications_referral_id ON applications (tenant_id, referral_id);
 CREATE INDEX ix_applications_hired_employment_id ON applications (tenant_id, hired_employment_id);
+CREATE INDEX ix_applications_consent_id ON applications (tenant_id, consent_id);
+CREATE INDEX ix_applications_created_by_user_id ON applications (tenant_id, created_by_user_id);
+CREATE INDEX ix_applications_tracking_token_hash ON applications (tenant_id, tracking_token_hash);
 ALTER TABLE applications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE applications FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON applications USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -9480,6 +9507,8 @@ CREATE TABLE referrals (
   reward_amount numeric(14,2),
   currency char(3),
   reward_incident_id uuid,
+  application_id uuid,
+  note text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -9487,17 +9516,43 @@ CREATE TABLE referrals (
   CONSTRAINT fk_referrals_referrer_employment_id FOREIGN KEY (tenant_id, referrer_employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_referrals_candidate_id FOREIGN KEY (tenant_id, candidate_id) REFERENCES candidates (tenant_id, id),
   CONSTRAINT fk_referrals_job_requisition_id FOREIGN KEY (tenant_id, job_requisition_id) REFERENCES job_requisitions (tenant_id, id),
-  CONSTRAINT fk_referrals_reward_incident_id FOREIGN KEY (tenant_id, reward_incident_id) REFERENCES payroll_incidents (tenant_id, id)
+  CONSTRAINT fk_referrals_reward_incident_id FOREIGN KEY (tenant_id, reward_incident_id) REFERENCES payroll_incidents (tenant_id, id),
+  CONSTRAINT fk_referrals_application_id FOREIGN KEY (tenant_id, application_id) REFERENCES applications (tenant_id, id)
 );
 COMMENT ON TABLE referrals IS 'Referidos por colaboradores (E-14), con su estado y recompensa.';
 CREATE INDEX ix_referrals_referrer_employment_id ON referrals (tenant_id, referrer_employment_id);
 CREATE INDEX ix_referrals_candidate_id ON referrals (tenant_id, candidate_id);
 CREATE INDEX ix_referrals_job_requisition_id ON referrals (tenant_id, job_requisition_id);
 CREATE INDEX ix_referrals_reward_incident_id ON referrals (tenant_id, reward_incident_id);
+CREATE INDEX ix_referrals_application_id ON referrals (tenant_id, application_id);
 ALTER TABLE referrals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE referrals FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON referrals USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_referrals_touch BEFORE UPDATE ON referrals FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE requisition_costs (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  job_requisition_id uuid NOT NULL,
+  concept text NOT NULL,
+  category text NOT NULL DEFAULT 'other' CHECK (category IN ('job_board','agency','assessment','advertising','referral_bonus','other')),
+  amount numeric(14,2) NOT NULL,
+  currency char(3),
+  incurred_on date NOT NULL,
+  created_by_user_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_requisition_costs_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_requisition_costs_job_requisition_id FOREIGN KEY (tenant_id, job_requisition_id) REFERENCES job_requisitions (tenant_id, id),
+  CONSTRAINT fk_requisition_costs_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE requisition_costs IS 'Costos de reclutamiento de una vacante (avisos, agencia, pruebas) para medir el costo por contratación (ATS-9).';
+CREATE INDEX ix_requisition_costs_job_requisition_id ON requisition_costs (tenant_id, job_requisition_id);
+CREATE INDEX ix_requisition_costs_created_by_user_id ON requisition_costs (tenant_id, created_by_user_id);
+ALTER TABLE requisition_costs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE requisition_costs FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON requisition_costs USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_requisition_costs_touch BEFORE UPDATE ON requisition_costs FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE background_checks (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -16006,6 +16061,7 @@ ALTER TABLE accounting_exports ADD CONSTRAINT fk_accounting_exports_integration_
 ALTER TABLE settlements ADD CONSTRAINT fk_settlements_termination_id FOREIGN KEY (tenant_id, termination_id) REFERENCES terminations (tenant_id, id);
 ALTER TABLE candidates ADD CONSTRAINT fk_candidates_consent_id FOREIGN KEY (tenant_id, consent_id) REFERENCES consents (tenant_id, id);
 ALTER TABLE applications ADD CONSTRAINT fk_applications_referral_id FOREIGN KEY (tenant_id, referral_id) REFERENCES referrals (tenant_id, id);
+ALTER TABLE applications ADD CONSTRAINT fk_applications_consent_id FOREIGN KEY (tenant_id, consent_id) REFERENCES consents (tenant_id, id);
 ALTER TABLE background_checks ADD CONSTRAINT fk_background_checks_integration_id FOREIGN KEY (tenant_id, integration_id) REFERENCES integrations (tenant_id, id);
 ALTER TABLE background_checks ADD CONSTRAINT fk_background_checks_consent_id FOREIGN KEY (tenant_id, consent_id) REFERENCES consents (tenant_id, id);
 ALTER TABLE scorecard_template_criteria ADD CONSTRAINT fk_scorecard_template_criteria_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
@@ -20252,6 +20308,8 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('prestamos.adelanto_aprobacion_automatica', 'advances', 'Aprobar solos los adelantos dentro del tope', 'PRE-4 · El adelanto de sueldo que el colaborador pide desde su portal dentro del tope y de la frecuencia de la política se aprueba sin revisión manual. Apagado: queda solicitado hasta que Payroll lo apruebe.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('reclutamiento.retencion_candidatos_meses', 'recruiting', 'Retención de candidatos (meses)', 'Meses que se conservan los datos de candidatos no contratados, según el consentimiento.', 'integer', '24'::jsonb, ARRAY['organization'], NULL),
   ('reclutamiento.mostrar_rango_salarial', 'recruiting', 'Mostrar rango salarial', 'Publica el rango salarial en el portal de empleos.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('reclutamiento.aviso_jefe_postulacion_interna', 'recruiting', 'Aviso al jefe actual por una postulación interna', 'ATS-8 · Etapa desde la que se avisa al jefe actual de un colaborador que postuló a una vacante interna; antes, la postulación es confidencial frente a él. «never» = no se le avisa.', 'select', '"offer"'::jsonb, ARRAY['organization','legal_entity'], '["screening", "interview", "assessment", "references", "offer", "hired", "never"]'::jsonb),
+  ('reclutamiento.recompensa_referido', 'recruiting', 'Reconocimiento por referido contratado', 'ATS-8 · Regla de reconocimiento que se muestra al colaborador al referir (p. ej. el bono o el beneficio que entrega la empresa). Vacío = sin reconocimiento publicado.', 'text', 'null'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('onboarding.dias_preingreso', 'onboarding', 'Inicio del pre-ingreso (días)', 'Días antes del ingreso en que empieza el pre-onboarding.', 'integer', '7'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('onboarding.preingreso_vigencia_dias', 'onboarding', 'Vigencia del enlace de pre-ingreso (días)', 'ONB-1 · Días que dura el enlace personal de pre-ingreso; vencido, RRHH lo reenvía.', 'integer', '30'::jsonb, ARRAY['organization'], NULL),
   ('onboarding.codigo_verificacion_minutos', 'onboarding', 'Vigencia del código de verificación (minutos)', 'ONB-1 · Minutos que dura el código que recibe el futuro colaborador para entrar a su pre-ingreso.', 'integer', '15'::jsonb, ARRAY['organization'], NULL),
