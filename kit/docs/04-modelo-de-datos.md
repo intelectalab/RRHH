@@ -20,27 +20,27 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 559 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 487 |
+| Tablas | 561 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 489 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 490 |
-| Claves foráneas | 1883 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1270 |
-| — simples `tenant_id` → `tenants(id)` | 500 |
+| Políticas RLS | 492 |
+| Claves foráneas | 1898 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1283 |
+| — simples `tenant_id` → `tenants(id)` | 502 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2637 |
-| — creados con `CREATE INDEX` | 1369 |
-| Triggers | 585 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2654 |
+| — creados con `CREATE INDEX` | 1380 |
+| Triggers | 587 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 33 |
-| Restricciones `CHECK` | 706 |
-| Restricciones `UNIQUE` | 676 |
-| Columnas | 7960 |
+| Restricciones `CHECK` | 710 |
+| Restricciones `UNIQUE` | 680 |
+| Columnas | 8015 |
 | Columnas marcadas `-- SENSIBLE` | 183 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 65 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 30 |
 | Tablas con borrado lógico (`deleted_at`) | 179 |
-| Tablas con concurrencia optimista (`lock_version`) | 273 |
+| Tablas con concurrencia optimista (`lock_version`) | 275 |
 | Funciones | 32 |
 | Vistas | 1 |
 | Permisos en el catálogo | 941 |
@@ -93,7 +93,7 @@ Tablas por épica:
 | 3 | LOC | Locadores | 4 |
 | 4 | ATS | Reclutamiento, portal de empleos y base de talento | 15 |
 | 4 | ENT | Entrevistas y ofertas | 8 |
-| 4 | ONB | Pre-onboarding y onboarding | 6 |
+| 4 | ONB | Pre-onboarding y onboarding | 8 |
 | 4 | OFF | Offboarding | 3 |
 | 4 | DES | Evaluación de desempeño | 12 |
 | 4 | OKR | Objetivos | 5 |
@@ -2913,9 +2913,9 @@ erDiagram
 
 #### `onboarding_templates`
 
-- **Propósito:** Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto.
+- **Propósito:** Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto. probation_review_template_id: formulario breve (de los formularios de evaluación de DES-2) con que el jefe evalúa el periodo de prueba (ONB-6).
 - **Columnas clave:** `name`, `kind`, `is_default`, `status`, `description`, `version`, `published_at`, `retired_at`, `termination_category`.
-- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional); `replaces_template_id` → `onboarding_templates` (opcional).
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional); `replaces_template_id` → `onboarding_templates` (opcional); `probation_review_template_id` → `review_templates` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `onboarding_template_tasks`
@@ -2934,10 +2934,24 @@ erDiagram
 
 #### `onboarding_tasks`
 
-- **Propósito:** Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan.
-- **Columnas clave:** `title`, `task_kind`, `due_on`, `status`, `completed_at`, `subject_type`, `subject_id`, `is_required`, `sort_order`, `assignee_kind`, `description`, `weight`, `is_compliance`, `offset_days`, `skip_reason`, `completion_note`, `notes`.
+- **Propósito:** Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan. reminded_at y escalated_at registran el recordatorio al responsable y el aviso al jefe y a RRHH de una tarea vencida (ONB-5, RN-ONB-08).
+- **Columnas clave:** `title`, `task_kind`, `due_on`, `status`, `completed_at`, `subject_type`, `subject_id`, `is_required`, `sort_order`, `assignee_kind`, `description`, `weight`, `is_compliance`, `offset_days`, `skip_reason`, `completion_note`, `notes`, `reminded_at`, `escalated_at`.
 - **Relaciones:** `onboarding_process_id` → `onboarding_processes`; `onboarding_template_task_id` → `onboarding_template_tasks` (opcional); `assignee_user_id` → `users` (opcional); `completed_by_user_id` → `users` (opcional); `assignee_role_id` → `roles` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
+
+#### `onboarding_checkpoints`
+
+- **Propósito:** Hitos de seguimiento del onboarding (ONB-5): a los días del parámetro onboarding.hitos_seguimiento_dias desde el ingreso (30, 60 y 90 por defecto) el jefe o RRHH registra la reunión de seguimiento con sus notas; el proceso cierra formalmente con la acción completar.
+- **Columnas clave:** `day_offset`, `due_on`, `status`, `held_at`, `notes`.
+- **Relaciones:** `onboarding_process_id` → `onboarding_processes`; `held_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `onboarding_process_id`, `day_offset`.
+
+#### `probation_reviews`
+
+- **Propósito:** Evaluación del periodo de prueba (ONB-6, RN-ONB-10): se crea para el jefe vigente con la anticipación del parámetro onboarding.evaluacion_prueba_anticipacion_dias antes del fin del periodo de prueba; el jefe responde el formulario breve y recomienda, y una persona de RRHH registra la decisión con su autor. Ninguna regla automática confirma ni cesa.
+- **Columnas clave:** `probation_ends_on`, `status`, `answers`, `score`, `recommendation`, `recommendation_comment`, `submitted_at`, `decision`, `decision_reason`, `decided_at`, `cancelled_at`, `cancellation_reason`.
+- **Relaciones:** `employment_id` → `employments`; `onboarding_process_id` → `onboarding_processes` (opcional); `manager_employment_id` → `employments` (opcional); `review_template_id` → `review_templates` (opcional); `onboarding_task_id` → `onboarding_tasks` (opcional); `submitted_by_user_id` → `users` (opcional); `decided_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `employment_id`, `probation_ends_on`.
 
 #### `preboarding_submissions`
 
@@ -3031,8 +3045,8 @@ erDiagram
 
 #### `performance_cycle_participants`
 
-- **Propósito:** Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01).
-- **Columnas clave:** `status`, `final_score` (S), `final_rating_label`, `calibrated_score` (S), `results_published_at`, `acknowledged_at`, `is_manual`, `exclusion_reason`, `result_breakdown` (S), `calibrated_rating_label`, `feedback_held_at`, `feedback_notes` (S), `acknowledgement_comment`.
+- **Propósito:** Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01). goals_snapshot: cumplimiento de sus objetivos del periodo (OKR-5), leído del módulo de objetivos mientras la campaña está abierta y congelado al cerrarla (goals_frozen_at).
+- **Columnas clave:** `status`, `final_score` (S), `final_rating_label`, `calibrated_score` (S), `results_published_at`, `acknowledged_at`, `is_manual`, `exclusion_reason`, `result_breakdown` (S), `calibrated_rating_label`, `feedback_held_at`, `feedback_notes` (S), `acknowledgement_comment`, `goals_snapshot`, `goals_frozen_at`.
 - **Relaciones:** `performance_cycle_id` → `performance_cycles`; `employment_id` → `employments`; `manager_employment_id` → `employments` (opcional); `job_profile_id` → `job_profiles` (opcional); `org_unit_id` → `org_units` (opcional); `review_template_id` → `review_templates` (opcional); `feedback_by_user_id` → `users` (opcional); `report_document_id` → `documents` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); contiene columnas sensibles (S); único: `performance_cycle_id`, `employment_id`.
 
@@ -3166,36 +3180,36 @@ erDiagram
 
 #### `one_on_one_series`
 
-- **Propósito:** Serie de reuniones individuales entre un jefe y un colaborador.
-- **Columnas clave:** `cadence`, `is_active`.
+- **Propósito:** Serie de reuniones individuales entre un jefe y un colaborador (FBK-1). La frecuencia es de la pareja (cadence; custom usa cadence_days). Si cambia el jefe, la serie se cierra (RN-FBK-04); sin 1:1 dentro de la frecuencia más la tolerancia del parámetro desempeno.uno_a_uno_tolerancia_dias se recuerda a ambos (RN-FBK-06, reminded_at).
+- **Columnas clave:** `cadence`, `is_active`, `cadence_days`, `closed_at`, `closed_reason`, `reminded_at`.
 - **Relaciones:** `manager_employment_id` → `employments`; `report_employment_id` → `employments`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); único: `manager_employment_id`, `report_employment_id`.
 
 #### `one_on_one_meetings`
 
 - **Propósito:** Reunión individual.
-- **Columnas clave:** `scheduled_at`, `held_at`, `status`, `shared_notes`.
-- **Relaciones:** `one_on_one_series_id` → `one_on_one_series`.
+- **Columnas clave:** `scheduled_at`, `held_at`, `status`, `shared_notes`, `cancellation_reason`.
+- **Relaciones:** `one_on_one_series_id` → `one_on_one_series`; `held_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `one_on_one_items`
 
-- **Propósito:** Temas, notas y compromisos de una reunión; pueden ser privados de su autor.
-- **Columnas clave:** `kind`, `content`, `is_private`, `due_on`, `status`.
+- **Propósito:** Temas, notas y compromisos de una reunión; pueden ser privados de su autor (RN-FBK-01: solo los ve quien los escribió). Los compromisos abiertos se arrastran a la agenda de la siguiente reunión de la serie (RN-FBK-03) y, vencidos, se avisan una vez (FBK-2, overdue_notified_at).
+- **Columnas clave:** `kind`, `content`, `is_private`, `due_on`, `status`, `completed_at`, `overdue_notified_at`.
 - **Relaciones:** `one_on_one_meeting_id` → `one_on_one_meetings`; `author_user_id` → `users`; `owner_employment_id` → `employments` (opcional); `carried_from_item_id` → `one_on_one_items` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `feedback_requests`
 
-- **Propósito:** Solicitud de feedback sobre un colaborador.
-- **Columnas clave:** `question`, `due_on`, `status`.
-- **Relaciones:** `requester_user_id` → `users`; `about_employment_id` → `employments`; `asked_user_id` → `users`.
+- **Propósito:** Solicitud de feedback sobre un colaborador (FBK-3): aparece en Pendientes de quien debe responder; responder crea el feedback y declinar lleva motivo.
+- **Columnas clave:** `question`, `due_on`, `status`, `answered_at`, `declined_at`, `decline_reason`.
+- **Relaciones:** `requester_user_id` → `users`; `about_employment_id` → `employments`; `asked_user_id` → `users`; `competency_id` → `competencies` (opcional); `goal_id` → `goals` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `feedback_entries`
 
-- **Propósito:** Feedback continuo, con visibilidad y vínculo opcional a competencia, objetivo o campaña.
-- **Columnas clave:** `kind`, `content`, `visibility`.
+- **Propósito:** Feedback continuo (FBK-3), con visibilidad y vínculo opcional a competencia, objetivo o campaña. RN-FBK-02: recipient = autor y receptor; recipient_and_manager = además el jefe vigente del receptor; manager_only = autor y jefe; private = solo su autor. is_anonymous oculta el autor a los demás solo si el parámetro desempeno.feedback_anonimo lo permite.
+- **Columnas clave:** `kind`, `content`, `visibility`, `is_anonymous`.
 - **Relaciones:** `about_employment_id` → `employments`; `author_user_id` → `users`; `feedback_request_id` → `feedback_requests` (opcional); `competency_id` → `competencies` (opcional); `goal_id` → `goals` (opcional); `performance_cycle_id` → `performance_cycles` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
 
