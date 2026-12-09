@@ -76,6 +76,7 @@ use App\Modules\Payroll\Infrastructure\Models\SalaryAdvance;
 use App\Modules\Payroll\Infrastructure\Models\Settlement;
 use App\Modules\Payroll\Infrastructure\Models\StatutoryFiling;
 use App\Modules\Payroll\Infrastructure\Models\WithholdingCertificate;
+use App\Modules\Performance\Infrastructure\Models\CalibrationSession;
 use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
 use App\Modules\Settings\Infrastructure\Models\CustomFieldDefinition;
@@ -395,6 +396,12 @@ final class CrossTenantHarness
         '/attendance-periods/{period}/reopen' => PayrollPeriod::class,
         'AiUsageLog' => AiInteraction::class,
         '/ai/help-assistant/answers/{id}/feedback' => AiInteraction::class,
+        // DES-5 · Sesiones de calibración (rutas propias, sin esquema de recurso).
+        '/calibration-sessions/{id}' => CalibrationSession::class,
+        '/calibration-sessions/{id}/adjustments' => CalibrationSession::class,
+        '/calibration-sessions/{id}/close' => CalibrationSession::class,
+        // DES-6 · Pestaña de desempeño de la ficha.
+        '/employments/{employment_id}/performance-results' => Employment::class,
     ];
 
     /**

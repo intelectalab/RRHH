@@ -10068,12 +10068,14 @@ CREATE TABLE rating_scales (
   name text NOT NULL,
   min_value numeric(5,2) NOT NULL,
   max_value numeric(5,2) NOT NULL,
+  description text,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   CONSTRAINT uq_rating_scales_tenant_id UNIQUE (tenant_id, id)
 );
-COMMENT ON TABLE rating_scales IS 'Escalas de calificación.';
+COMMENT ON TABLE rating_scales IS 'Escalas de calificación con niveles y descriptores (DES-2).';
 ALTER TABLE rating_scales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rating_scales FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON rating_scales USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10104,15 +10106,21 @@ CREATE TABLE review_templates (
   name text NOT NULL,
   rating_scale_id uuid,
   description text,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','archived')),
+  version integer NOT NULL DEFAULT 1,
+  previous_version_id uuid,
+  published_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_review_templates_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT fk_review_templates_rating_scale_id FOREIGN KEY (tenant_id, rating_scale_id) REFERENCES rating_scales (tenant_id, id)
+  CONSTRAINT fk_review_templates_rating_scale_id FOREIGN KEY (tenant_id, rating_scale_id) REFERENCES rating_scales (tenant_id, id),
+  CONSTRAINT fk_review_templates_previous_version_id FOREIGN KEY (tenant_id, previous_version_id) REFERENCES review_templates (tenant_id, id)
 );
-COMMENT ON TABLE review_templates IS 'Plantilla de evaluación.';
+COMMENT ON TABLE review_templates IS 'Formulario de evaluación versionado (DES-2): se edita en borrador; publicado ya no cambia y una campaña lanzada lo usa tal cual. Una versión nueva parte de la anterior.';
 CREATE INDEX ix_review_templates_rating_scale_id ON review_templates (tenant_id, rating_scale_id);
+CREATE INDEX ix_review_templates_previous_version_id ON review_templates (tenant_id, previous_version_id);
 ALTER TABLE review_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE review_templates FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON review_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10126,12 +10134,13 @@ CREATE TABLE review_template_sections (
   kind text NOT NULL CHECK (kind IN ('competencies','goals','questions','summary')),
   weight numeric(5,2),
   sort_order integer NOT NULL DEFAULT 0,
+  competencies_from_job_profile boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_review_template_sections_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_review_template_sections_review_template_id FOREIGN KEY (tenant_id, review_template_id) REFERENCES review_templates (tenant_id, id)
 );
-COMMENT ON TABLE review_template_sections IS 'Secciones de una plantilla (competencias, objetivos, preguntas, resumen) con peso.';
+COMMENT ON TABLE review_template_sections IS 'Secciones de una plantilla (competencias, objetivos, preguntas, resumen) con peso. Una sección de competencias sin preguntas toma las competencias del perfil del puesto de cada evaluado.';
 CREATE INDEX ix_review_template_sections_review_template_id ON review_template_sections (tenant_id, review_template_id);
 ALTER TABLE review_template_sections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE review_template_sections FORCE ROW LEVEL SECURITY;
@@ -10148,6 +10157,7 @@ CREATE TABLE review_template_questions (
   is_required boolean NOT NULL DEFAULT true,
   applies_to text[],
   sort_order integer NOT NULL DEFAULT 0,
+  help_text text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_review_template_questions_tenant_id UNIQUE (tenant_id, id),
@@ -10179,22 +10189,60 @@ CREATE TABLE performance_cycles (
   anonymous_peers boolean NOT NULL DEFAULT true,
   min_anonymous_responses smallint NOT NULL DEFAULT 3,
   goal_cycle_id uuid,
+  description text,
+  other_weight numeric(5,2),
+  cutoff_date date,
+  evaluation_due_on date,
+  feedback_due_on date,
+  population_filters jsonb,
+  cloned_from_cycle_id uuid,
+  min_tenure_days smallint,
+  launched_at timestamptz,
+  evaluation_closed_at timestamptz,
+  results_published_at timestamptz,
+  closed_at timestamptz,
+  cancelled_at timestamptz,
+  cancellation_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_performance_cycles_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_performance_cycles_review_template_id FOREIGN KEY (tenant_id, review_template_id) REFERENCES review_templates (tenant_id, id),
-  CONSTRAINT fk_performance_cycles_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id)
+  CONSTRAINT fk_performance_cycles_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_performance_cycles_cloned_from_cycle_id FOREIGN KEY (tenant_id, cloned_from_cycle_id) REFERENCES performance_cycles (tenant_id, id)
 );
 COMMENT ON TABLE performance_cycles IS 'Campaña de evaluación (90°, 180°, 270° o 360°) con pesos por evaluador y reglas de anonimato de pares.';
 CREATE INDEX ix_performance_cycles_review_template_id ON performance_cycles (tenant_id, review_template_id);
 CREATE INDEX ix_performance_cycles_legal_entity_id ON performance_cycles (tenant_id, legal_entity_id);
 CREATE INDEX ix_performance_cycles_goal_cycle_id ON performance_cycles (tenant_id, goal_cycle_id);
+CREATE INDEX ix_performance_cycles_cloned_from_cycle_id ON performance_cycles (tenant_id, cloned_from_cycle_id);
 ALTER TABLE performance_cycles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE performance_cycles FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON performance_cycles USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_performance_cycles_touch BEFORE UPDATE ON performance_cycles FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE performance_cycle_templates (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  performance_cycle_id uuid NOT NULL,
+  job_level_id uuid NOT NULL,
+  review_template_id uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_performance_cycle_templates_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_performance_cycle_templates_performance_cycle_id_jo_cf962975 UNIQUE (tenant_id, performance_cycle_id, job_level_id),
+  CONSTRAINT fk_performance_cycle_templates_performance_cycle_id FOREIGN KEY (tenant_id, performance_cycle_id) REFERENCES performance_cycles (tenant_id, id),
+  CONSTRAINT fk_performance_cycle_templates_job_level_id FOREIGN KEY (tenant_id, job_level_id) REFERENCES job_levels (tenant_id, id),
+  CONSTRAINT fk_performance_cycle_templates_review_template_id FOREIGN KEY (tenant_id, review_template_id) REFERENCES review_templates (tenant_id, id)
+);
+COMMENT ON TABLE performance_cycle_templates IS 'Formulario por nivel de puesto dentro de una campaña (DES-2): quien no tiene uno para su nivel usa el de la campaña.';
+CREATE INDEX ix_performance_cycle_templates_job_level_id ON performance_cycle_templates (tenant_id, job_level_id);
+CREATE INDEX ix_performance_cycle_templates_review_template_id ON performance_cycle_templates (tenant_id, review_template_id);
+ALTER TABLE performance_cycle_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE performance_cycle_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON performance_cycle_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_performance_cycle_templates_touch BEFORE UPDATE ON performance_cycle_templates FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE performance_cycle_participants (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -10208,6 +10256,18 @@ CREATE TABLE performance_cycle_participants (
   calibrated_score numeric(6,3),  -- SENSIBLE
   results_published_at timestamptz,
   acknowledged_at timestamptz,
+  job_profile_id uuid,
+  org_unit_id uuid,
+  review_template_id uuid,
+  is_manual boolean NOT NULL DEFAULT false,
+  exclusion_reason text,
+  result_breakdown jsonb,  -- SENSIBLE
+  calibrated_rating_label text,
+  feedback_held_at timestamptz,
+  feedback_notes text,  -- SENSIBLE
+  feedback_by_user_id uuid,
+  acknowledgement_comment text,
+  report_document_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -10215,11 +10275,21 @@ CREATE TABLE performance_cycle_participants (
   CONSTRAINT uq_performance_cycle_participants_performance_cycle_id_34d7139c UNIQUE (tenant_id, performance_cycle_id, employment_id),
   CONSTRAINT fk_performance_cycle_participants_performance_cycle_id FOREIGN KEY (tenant_id, performance_cycle_id) REFERENCES performance_cycles (tenant_id, id),
   CONSTRAINT fk_performance_cycle_participants_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
-  CONSTRAINT fk_performance_cycle_participants_manager_employment_id FOREIGN KEY (tenant_id, manager_employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_performance_cycle_participants_manager_employment_id FOREIGN KEY (tenant_id, manager_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_performance_cycle_participants_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
+  CONSTRAINT fk_performance_cycle_participants_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
+  CONSTRAINT fk_performance_cycle_participants_review_template_id FOREIGN KEY (tenant_id, review_template_id) REFERENCES review_templates (tenant_id, id),
+  CONSTRAINT fk_performance_cycle_participants_feedback_by_user_id FOREIGN KEY (tenant_id, feedback_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_performance_cycle_participants_report_document_id FOREIGN KEY (tenant_id, report_document_id) REFERENCES documents (tenant_id, id)
 );
-COMMENT ON TABLE performance_cycle_participants IS 'Evaluado dentro de una campaña y su resultado final y calibrado.';
+COMMENT ON TABLE performance_cycle_participants IS 'Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01).';
 CREATE INDEX ix_performance_cycle_participants_employment_id ON performance_cycle_participants (tenant_id, employment_id);
 CREATE INDEX ix_performance_cycle_participants_manager_employment_id ON performance_cycle_participants (tenant_id, manager_employment_id);
+CREATE INDEX ix_performance_cycle_participants_job_profile_id ON performance_cycle_participants (tenant_id, job_profile_id);
+CREATE INDEX ix_performance_cycle_participants_org_unit_id ON performance_cycle_participants (tenant_id, org_unit_id);
+CREATE INDEX ix_performance_cycle_participants_review_template_id ON performance_cycle_participants (tenant_id, review_template_id);
+CREATE INDEX ix_performance_cycle_participants_feedback_by_user_id ON performance_cycle_participants (tenant_id, feedback_by_user_id);
+CREATE INDEX ix_performance_cycle_participants_report_document_id ON performance_cycle_participants (tenant_id, report_document_id);
 ALTER TABLE performance_cycle_participants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE performance_cycle_participants FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON performance_cycle_participants USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10235,16 +10305,27 @@ CREATE TABLE reviews (
   overall_score numeric(6,3),
   overall_comment text,
   submitted_at timestamptz,
+  nomination_status text NOT NULL DEFAULT 'approved' CHECK (nomination_status IN ('approved','proposed','rejected')),
+  nominated_by_user_id uuid,
+  nomination_note text,
+  started_at timestamptz,
+  reopened_at timestamptz,
+  reopen_reason text,
+  cancelled_at timestamptz,
+  cancellation_reason text,
+  last_reminded_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_reviews_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_reviews_performance_cycle_participant_id FOREIGN KEY (tenant_id, performance_cycle_participant_id) REFERENCES performance_cycle_participants (tenant_id, id),
-  CONSTRAINT fk_reviews_reviewer_employment_id FOREIGN KEY (tenant_id, reviewer_employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_reviews_reviewer_employment_id FOREIGN KEY (tenant_id, reviewer_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_reviews_nominated_by_user_id FOREIGN KEY (tenant_id, nominated_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE reviews IS 'Evaluación de un evaluador sobre un evaluado (auto, jefe, par, subordinado u otro).';
+COMMENT ON TABLE reviews IS 'Evaluación de un evaluador sobre un evaluado (auto, jefe, par, subordinado u otro). Los pares los propone el evaluado y los valida el jefe (nomination_status).';
 CREATE INDEX ix_reviews_performance_cycle_participant_id ON reviews (tenant_id, performance_cycle_participant_id);
 CREATE INDEX ix_reviews_reviewer_employment_id ON reviews (tenant_id, reviewer_employment_id);
+CREATE INDEX ix_reviews_nominated_by_user_id ON reviews (tenant_id, nominated_by_user_id);
 ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reviews FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON reviews USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10254,18 +10335,23 @@ CREATE TABLE review_answers (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
   review_id uuid NOT NULL,
-  review_template_question_id uuid NOT NULL,
+  review_template_question_id uuid,
   rating numeric(5,2),
   comment text,
+  review_template_section_id uuid,
+  competency_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_review_answers_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT uq_review_answers_review_id_review_template_question_id UNIQUE (tenant_id, review_id, review_template_question_id),
   CONSTRAINT fk_review_answers_review_id FOREIGN KEY (tenant_id, review_id) REFERENCES reviews (tenant_id, id),
-  CONSTRAINT fk_review_answers_review_template_question_id FOREIGN KEY (tenant_id, review_template_question_id) REFERENCES review_template_questions (tenant_id, id)
+  CONSTRAINT fk_review_answers_review_template_question_id FOREIGN KEY (tenant_id, review_template_question_id) REFERENCES review_template_questions (tenant_id, id),
+  CONSTRAINT fk_review_answers_review_template_section_id FOREIGN KEY (tenant_id, review_template_section_id) REFERENCES review_template_sections (tenant_id, id)
 );
-COMMENT ON TABLE review_answers IS 'Respuestas de una evaluación.';
+COMMENT ON TABLE review_answers IS 'Respuestas de una evaluación: a una pregunta del formulario o a una competencia del perfil del puesto.';
 CREATE INDEX ix_review_answers_review_template_question_id ON review_answers (tenant_id, review_template_question_id);
+CREATE INDEX ix_review_answers_review_template_section_id ON review_answers (tenant_id, review_template_section_id);
+CREATE INDEX ix_review_answers_competency_id ON review_answers (tenant_id, competency_id);
 ALTER TABLE review_answers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE review_answers FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON review_answers USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10280,6 +10366,7 @@ CREATE TABLE calibration_sessions (
   facilitator_user_id uuid,
   held_at timestamptz,
   status text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','in_progress','closed')),
+  closed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -16012,6 +16099,7 @@ ALTER TABLE scorecard_template_criteria ADD CONSTRAINT fk_scorecard_template_cri
 ALTER TABLE onboarding_processes ADD CONSTRAINT fk_onboarding_processes_termination_id FOREIGN KEY (tenant_id, termination_id) REFERENCES terminations (tenant_id, id);
 ALTER TABLE review_template_questions ADD CONSTRAINT fk_review_template_questions_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
 ALTER TABLE performance_cycles ADD CONSTRAINT fk_performance_cycles_goal_cycle_id FOREIGN KEY (tenant_id, goal_cycle_id) REFERENCES goal_cycles (tenant_id, id);
+ALTER TABLE review_answers ADD CONSTRAINT fk_review_answers_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
 ALTER TABLE sst_committee_meetings ADD CONSTRAINT fk_sst_committee_meetings_minutes_ledger_entry_id FOREIGN KEY (tenant_id, minutes_ledger_entry_id) REFERENCES compliance_ledger_entries (tenant_id, id);
 ALTER TABLE dashboard_widgets ADD CONSTRAINT fk_dashboard_widgets_report_definition_id FOREIGN KEY (tenant_id, report_definition_id) REFERENCES report_definitions (tenant_id, id);
 ALTER TABLE ai_interactions ADD CONSTRAINT fk_ai_interactions_api_token_id FOREIGN KEY (tenant_id, api_token_id) REFERENCES api_tokens (tenant_id, id);
@@ -20258,6 +20346,8 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('offboarding.acceso_ex_colaborador_dias', 'onboarding', 'Acceso del ex colaborador (días)', 'OFF-4 · RN-OFF-02: días desde el cese en que el ex colaborador puede ingresar solo para descargar sus boletas y documentos de cese.', 'integer', '365'::jsonb, ARRAY['organization'], NULL),
   ('offboarding.encuesta_salida_dias_antes', 'onboarding', 'Envío de la encuesta de salida (días antes)', 'OFF-3 · RN-OFF-09: días antes del último día de labores en que se envía la encuesta de salida cuando la plantilla no fija otra anticipación.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('desempeno.minimo_respuestas_anonimas', 'performance', 'Mínimo de respuestas de pares', 'Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
+  ('desempeno.dias_gracia', 'performance', 'Días de gracia de una evaluación vencida', 'RN-DES-08 · Días después de la fecha límite en que se sigue recordando al evaluador; pasado el plazo, RRHH puede pasar a calibración sin esa respuesta.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
+  ('desempeno.meses_minimos_jefe', 'performance', 'Meses mínimos como jefe para evaluar solo', 'RN-DES-10 · Si el jefe del evaluado lo es desde hace menos meses que este mínimo, se propone al jefe anterior como evaluador adicional.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'Días de anticipación del recordatorio.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
   ('compensaciones.tamano_minimo_grupo', 'compensation', 'Tamaño mínimo de grupo', 'Grupo mínimo para mostrar promedios salariales en el reporte de brecha.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('encuestas.umbral_anonimato', 'engagement', 'Umbral de anonimato', 'Mínimo de respuestas por segmento para mostrar resultados (C-06).', 'integer', '5'::jsonb, ARRAY['organization'], NULL),

@@ -186,6 +186,18 @@ return [
             'in_app' => ['subject' => 'Review “{title}”', 'body' => 'The help article “{title}” of your organization is due for review on {review_on}. It is marked for review and still visible.'],
             'email' => ['subject' => 'Time to review “{title}”', 'body' => "Hello {name}:\n\nAt {organization}, the help article “{title}” is due for review on {review_on}. It stays visible to its audience while you review it.\n\nReview it here: {link}"],
         ],
+        'performance.review_assigned' => [
+            'in_app' => ['subject' => 'Review of {evaluee} in “{cycle}”', 'body' => 'You have to review {evaluee} in the “{cycle}” cycle. Due: {due_on}.'],
+            'email' => ['subject' => 'Review of {evaluee} in “{cycle}”', 'body' => "Hello {name}:\n\nAt {organization}, you have to review {evaluee} in the “{cycle}” cycle. It is due on {due_on}.\n\nStart here: {link}"],
+        ],
+        'performance.review_reminder' => [
+            'in_app' => ['subject' => 'You have {pending} pending reviews', 'body' => 'In the “{cycle}” cycle you still have {pending} reviews to complete. Due: {due_on}.'],
+            'email' => ['subject' => 'You have {pending} pending reviews', 'body' => "Hello {name}:\n\nAt {organization}, you still have {pending} reviews to complete in the “{cycle}” cycle. They are due on {due_on}.\n\nComplete them here: {link}"],
+        ],
+        'performance.results_published' => [
+            'in_app' => ['subject' => 'Your results for “{cycle}” are published', 'body' => 'You can now see your results for the “{cycle}” cycle and acknowledge them.'],
+            'email' => ['subject' => 'Your results for “{cycle}” are published', 'body' => "Hello {name}:\n\nAt {organization}, your results for the “{cycle}” cycle are published. Review and acknowledge them here: {link}"],
+        ],
         'tickets.created' => [
             'in_app' => ['subject' => 'New request {number}: {subject}', 'body' => '{employee} sent a {category} request: {subject}.'],
             'email' => ['subject' => 'New request {number}: {subject}', 'body' => "Hi {name}:\n\nAt {organization}, {employee} sent request {number} ({category}): {subject}.\n\nHandle it here: {link}"],

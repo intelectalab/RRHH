@@ -230,6 +230,31 @@ final class DomainEventTypes
     /** ATS-2 · Publicación o retiro de una oferta en una bolsa externa: sale por el adaptador. */
     public const JOB_POSTING_SYNC_REQUESTED = 'job_posting.sync_requested.v1';
 
+    // DES-1 a DES-6 · Evaluación de desempeño (ME-25 campaña, ME-26 evaluación individual).
+    public const REVIEW_CYCLE_LAUNCHED = 'review_cycle.launched.v1';
+
+    public const REVIEW_CYCLE_EVALUATION_CLOSED = 'review_cycle.evaluation_closed.v1';
+
+    public const REVIEW_CYCLE_CANCELLED = 'review_cycle.cancelled.v1';
+
+    public const REVIEW_CYCLE_CLOSED = 'review_cycle.closed.v1';
+
+    public const REVIEW_ASSIGNED = 'review.assigned.v1';
+
+    public const REVIEW_STARTED = 'review.started.v1';
+
+    public const REVIEW_SUBMITTED = 'review.submitted.v1';
+
+    public const REVIEW_REOPENED = 'review.reopened.v1';
+
+    public const REVIEW_CALIBRATED = 'review.calibrated.v1';
+
+    public const REVIEW_PUBLISHED = 'review.published.v1';
+
+    public const REVIEW_ACKNOWLEDGED = 'review.acknowledged.v1';
+
+    public const REVIEW_CANCELLED = 'review.cancelled.v1';
+
     /** PRE-5 · Desembolso de un adelanto por billetera ordenado: el suscriptor llama al proveedor con idempotencia. */
     public const ADVANCE_PAYOUT_REQUESTED = 'advance.payout_requested.v1';
 
@@ -743,6 +768,18 @@ final class DomainEventTypes
         self::REQUISITION_ON_HOLD => ['version' => 1, 'required_fields' => ['requisition_id'], 'description' => 'Vacante pausada: sale del portal y conserva sus postulaciones'],
         self::REQUISITION_CLOSED => ['version' => 1, 'required_fields' => ['requisition_id', 'position_id', 'status'], 'description' => 'Vacante cubierta o cancelada; si se cancela, la posición sale de reclutamiento'],
         self::JOB_POSTING_SYNC_REQUESTED => ['version' => 1, 'required_fields' => ['job_posting_id', 'operation'], 'description' => 'Publicar o retirar una oferta en una bolsa de empleo externa por el adaptador'],
+        self::REVIEW_CYCLE_LAUNCHED => ['version' => 1, 'required_fields' => ['cycle_id', 'participants'], 'description' => 'Campaña de evaluación lanzada: población congelada y evaluaciones creadas'],
+        self::REVIEW_CYCLE_EVALUATION_CLOSED => ['version' => 1, 'required_fields' => ['cycle_id'], 'description' => 'Campaña de evaluación en calibración: respuestas bloqueadas y resultados calculados'],
+        self::REVIEW_CYCLE_CANCELLED => ['version' => 1, 'required_fields' => ['cycle_id', 'reason'], 'description' => 'Campaña de evaluación cancelada con motivo'],
+        self::REVIEW_CYCLE_CLOSED => ['version' => 1, 'required_fields' => ['cycle_id'], 'description' => 'Campaña de evaluación cerrada: sus resultados quedan como insumo de desarrollo, 9-box y compensación (RN-DES-09)'],
+        self::REVIEW_ASSIGNED => ['version' => 1, 'required_fields' => ['review_id', 'cycle_id', 'relationship'], 'description' => 'Evaluación asignada a un evaluador'],
+        self::REVIEW_STARTED => ['version' => 1, 'required_fields' => ['review_id', 'cycle_id'], 'description' => 'El evaluador empezó una evaluación'],
+        self::REVIEW_SUBMITTED => ['version' => 1, 'required_fields' => ['review_id', 'cycle_id'], 'description' => 'Evaluación enviada; ya no se edita salvo reapertura (RN-DES-03)'],
+        self::REVIEW_REOPENED => ['version' => 1, 'required_fields' => ['review_id', 'cycle_id', 'reason'], 'description' => 'Evaluación reabierta por RRHH con motivo'],
+        self::REVIEW_CALIBRATED => ['version' => 1, 'required_fields' => ['participant_id', 'cycle_id'], 'description' => 'Resultado ajustado en calibración con valor original, nuevo y motivo (RN-DES-05)'],
+        self::REVIEW_PUBLISHED => ['version' => 1, 'required_fields' => ['cycle_id', 'participants'], 'description' => 'Resultados publicados al jefe y al evaluado'],
+        self::REVIEW_ACKNOWLEDGED => ['version' => 1, 'required_fields' => ['participant_id', 'cycle_id'], 'description' => 'El evaluado dio acuse de sus resultados'],
+        self::REVIEW_CANCELLED => ['version' => 1, 'required_fields' => ['review_id', 'cycle_id'], 'description' => 'Evaluación cancelada (por RRHH o por el cese del evaluado o del evaluador, RN-DES-07)'],
         self::ADVANCE_PAYOUT_REQUESTED => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id'], 'description' => 'Pago de un adelanto por billetera digital ordenado; sale por el adaptador con idempotencia (RN-PRE-09)'],
         self::ADVANCE_PAYOUT_REJECTED => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id', 'reason'], 'description' => 'La billetera rechazó el pago de un adelanto; el adelanto se revierte'],
         self::PAYROLL_PAID => [

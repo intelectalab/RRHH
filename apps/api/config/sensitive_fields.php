@@ -34,6 +34,13 @@ return [
         'is_rehire_eligible' => ['onboarding.offboardings.exit_reason.view', 'other'],
         'dismissal_justification' => ['onboarding.offboardings.exit_reason.view', 'disciplinary'],
     ],
+    // DES-6 · RN-DES-06: resultado de evaluación de otra persona (calificación final y calibrada, y su nivel).
+    'ReviewCycleParticipant' => [
+        'final_score' => ['performance.reviews.results.view', 'other'],
+        'final_rating_label' => ['performance.reviews.results.view', 'other'],
+        'calibrated_score' => ['performance.reviews.results.view', 'other'],
+        'calibrated_rating_label' => ['performance.reviews.results.view', 'other'],
+    ],
     // ASI-3 · Evidencia de una marca de la app (respuesta de /time-punches/{id}/evidence): ubicación y selfie.
     // TSH-4 · RN-TSH-04: el costo de cada persona y su costo por hora (derivados del sueldo).
     'ProjectCost' => [

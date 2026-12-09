@@ -20,22 +20,22 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 554 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 482 |
+| Tablas | 555 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 483 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 485 |
-| Claves foráneas | 1840 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1232 |
-| — simples `tenant_id` → `tenants(id)` | 495 |
+| Políticas RLS | 486 |
+| Claves foráneas | 1854 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1245 |
+| — simples `tenant_id` → `tenants(id)` | 496 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2587 |
-| — creados con `CREATE INDEX` | 1333 |
-| Triggers | 578 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2602 |
+| — creados con `CREATE INDEX` | 1345 |
+| Triggers | 579 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 33 |
-| Restricciones `CHECK` | 693 |
-| Restricciones `UNIQUE` | 667 |
-| Columnas | 7768 |
-| Columnas marcadas `-- SENSIBLE` | 180 |
+| Restricciones `CHECK` | 696 |
+| Restricciones `UNIQUE` | 669 |
+| Columnas | 7821 |
+| Columnas marcadas `-- SENSIBLE` | 182 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 64 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 28 |
@@ -95,7 +95,7 @@ Tablas por épica:
 | 4 | ENT | Entrevistas y ofertas | 7 |
 | 4 | ONB | Pre-onboarding y onboarding | 6 |
 | 4 | OFF | Offboarding | 3 |
-| 4 | DES | Evaluación de desempeño | 11 |
+| 4 | DES | Evaluación de desempeño | 12 |
 | 4 | OKR | Objetivos | 4 |
 | 4 | CMP | Competencias y habilidades | 7 |
 | 4 | FBK | Reuniones 1:1 y feedback | 5 |
@@ -2961,8 +2961,8 @@ erDiagram
 
 #### `rating_scales`
 
-- **Propósito:** Escalas de calificación.
-- **Columnas clave:** `name`, `min_value`, `max_value`.
+- **Propósito:** Escalas de calificación con niveles y descriptores (DES-2).
+- **Columnas clave:** `name`, `min_value`, `max_value`, `description`, `status`.
 - **Relaciones:** ninguna además de la organización.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
 
@@ -2975,57 +2975,64 @@ erDiagram
 
 #### `review_templates`
 
-- **Propósito:** Plantilla de evaluación.
-- **Columnas clave:** `name`, `description`.
-- **Relaciones:** `rating_scale_id` → `rating_scales` (opcional).
+- **Propósito:** Formulario de evaluación versionado (DES-2): se edita en borrador; publicado ya no cambia y una campaña lanzada lo usa tal cual. Una versión nueva parte de la anterior.
+- **Columnas clave:** `name`, `description`, `status`, `version`, `published_at`.
+- **Relaciones:** `rating_scale_id` → `rating_scales` (opcional); `previous_version_id` → `review_templates` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `review_template_sections`
 
-- **Propósito:** Secciones de una plantilla (competencias, objetivos, preguntas, resumen) con peso.
-- **Columnas clave:** `title`, `kind`, `weight`, `sort_order`.
+- **Propósito:** Secciones de una plantilla (competencias, objetivos, preguntas, resumen) con peso. Una sección de competencias sin preguntas toma las competencias del perfil del puesto de cada evaluado.
+- **Columnas clave:** `title`, `kind`, `weight`, `sort_order`, `competencies_from_job_profile`.
 - **Relaciones:** `review_template_id` → `review_templates`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 #### `review_template_questions`
 
 - **Propósito:** Preguntas de una sección.
-- **Columnas clave:** `text`, `kind`, `is_required`, `applies_to`, `sort_order`.
+- **Columnas clave:** `text`, `kind`, `is_required`, `applies_to`, `sort_order`, `help_text`.
 - **Relaciones:** `review_template_section_id` → `review_template_sections`; `competency_id` → `competencies` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 #### `performance_cycles`
 
 - **Propósito:** Campaña de evaluación (90°, 180°, 270° o 360°) con pesos por evaluador y reglas de anonimato de pares.
-- **Columnas clave:** `name`, `kind`, `period_start`, `period_end`, `status`, `self_weight`, `manager_weight`, `peer_weight`, `report_weight`, `goals_weight`, `anonymous_peers`, `min_anonymous_responses`.
-- **Relaciones:** `review_template_id` → `review_templates`; `legal_entity_id` → `legal_entities` (opcional); `goal_cycle_id` → `goal_cycles` (opcional).
+- **Columnas clave:** `name`, `kind`, `period_start`, `period_end`, `status`, `self_weight`, `manager_weight`, `peer_weight`, `report_weight`, `goals_weight`, `anonymous_peers`, `min_anonymous_responses`, `description`, `other_weight`, `cutoff_date`, `evaluation_due_on`, `feedback_due_on`, `population_filters`, `min_tenure_days`, `launched_at`, `evaluation_closed_at`, `results_published_at`, `closed_at`, `cancelled_at`, `cancellation_reason`.
+- **Relaciones:** `review_template_id` → `review_templates`; `legal_entity_id` → `legal_entities` (opcional); `goal_cycle_id` → `goal_cycles` (opcional); `cloned_from_cycle_id` → `performance_cycles` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
+
+#### `performance_cycle_templates`
+
+- **Propósito:** Formulario por nivel de puesto dentro de una campaña (DES-2): quien no tiene uno para su nivel usa el de la campaña.
+- **Columnas clave:** solo claves foráneas.
+- **Relaciones:** `performance_cycle_id` → `performance_cycles`; `job_level_id` → `job_levels`; `review_template_id` → `review_templates`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `performance_cycle_id`, `job_level_id`.
 
 #### `performance_cycle_participants`
 
-- **Propósito:** Evaluado dentro de una campaña y su resultado final y calibrado.
-- **Columnas clave:** `status`, `final_score` (S), `final_rating_label`, `calibrated_score` (S), `results_published_at`, `acknowledged_at`.
-- **Relaciones:** `performance_cycle_id` → `performance_cycles`; `employment_id` → `employments`; `manager_employment_id` → `employments` (opcional).
+- **Propósito:** Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01).
+- **Columnas clave:** `status`, `final_score` (S), `final_rating_label`, `calibrated_score` (S), `results_published_at`, `acknowledged_at`, `is_manual`, `exclusion_reason`, `result_breakdown` (S), `calibrated_rating_label`, `feedback_held_at`, `feedback_notes` (S), `acknowledgement_comment`.
+- **Relaciones:** `performance_cycle_id` → `performance_cycles`; `employment_id` → `employments`; `manager_employment_id` → `employments` (opcional); `job_profile_id` → `job_profiles` (opcional); `org_unit_id` → `org_units` (opcional); `review_template_id` → `review_templates` (opcional); `feedback_by_user_id` → `users` (opcional); `report_document_id` → `documents` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); contiene columnas sensibles (S); único: `performance_cycle_id`, `employment_id`.
 
 #### `reviews`
 
-- **Propósito:** Evaluación de un evaluador sobre un evaluado (auto, jefe, par, subordinado u otro).
-- **Columnas clave:** `relationship`, `status`, `overall_score`, `overall_comment`, `submitted_at`.
-- **Relaciones:** `performance_cycle_participant_id` → `performance_cycle_participants`; `reviewer_employment_id` → `employments` (opcional).
+- **Propósito:** Evaluación de un evaluador sobre un evaluado (auto, jefe, par, subordinado u otro). Los pares los propone el evaluado y los valida el jefe (nomination_status).
+- **Columnas clave:** `relationship`, `status`, `overall_score`, `overall_comment`, `submitted_at`, `nomination_status`, `nomination_note`, `started_at`, `reopened_at`, `reopen_reason`, `cancelled_at`, `cancellation_reason`, `last_reminded_at`.
+- **Relaciones:** `performance_cycle_participant_id` → `performance_cycle_participants`; `reviewer_employment_id` → `employments` (opcional); `nominated_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `review_answers`
 
-- **Propósito:** Respuestas de una evaluación.
+- **Propósito:** Respuestas de una evaluación: a una pregunta del formulario o a una competencia del perfil del puesto.
 - **Columnas clave:** `rating`, `comment`.
-- **Relaciones:** `review_id` → `reviews`; `review_template_question_id` → `review_template_questions`.
+- **Relaciones:** `review_id` → `reviews`; `review_template_question_id` → `review_template_questions` (opcional); `review_template_section_id` → `review_template_sections` (opcional); `competency_id` → `competencies` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `review_id`, `review_template_question_id`.
 
 #### `calibration_sessions`
 
 - **Propósito:** Sesión de calibración de resultados.
-- **Columnas clave:** `name`, `held_at`, `status`.
+- **Columnas clave:** `name`, `held_at`, `status`, `closed_at`.
 - **Relaciones:** `performance_cycle_id` → `performance_cycles`; `org_unit_id` → `org_units` (opcional); `facilitator_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 

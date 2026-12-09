@@ -94,6 +94,10 @@ return [
         'certificates.issued' => ['variables' => ['certificate'], 'link' => '/mi/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // AYU-4 · RN-AYU-04: artículo de la organización por revisar (al responsable).
         'help.article_review_due' => ['variables' => ['title', 'review_on'], 'link' => '/configuracion/ayuda', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // DES-4 · DES-6: evaluación asignada, recordatorio (RN-DES-08) y resultados publicados.
+        'performance.review_assigned' => ['variables' => ['cycle', 'evaluee', 'due_on'], 'link' => '/mi/evaluaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'performance.review_reminder' => ['variables' => ['cycle', 'pending', 'due_on'], 'link' => '/mi/evaluaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'performance.results_published' => ['variables' => ['cycle'], 'link' => '/mi/evaluaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'certificates.rejected' => ['variables' => ['certificate', 'reason'], 'link' => '/mi/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // ESS-5: solicitud a RRHH nueva o respondida (a quien la atiende) y cambio de estado (al solicitante).
         'tickets.created' => ['variables' => ['number', 'subject', 'employee', 'category'], 'link' => '/personas/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
