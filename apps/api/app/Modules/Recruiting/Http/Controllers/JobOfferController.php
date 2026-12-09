@@ -2,8 +2,8 @@
 
 namespace App\Modules\Recruiting\Http\Controllers;
 
-use App\Modules\Recruiting\Application\JobOffers;
 use App\Modules\Recruiting\Application\InterviewScope;
+use App\Modules\Recruiting\Application\JobOffers;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\SensitiveFields;
