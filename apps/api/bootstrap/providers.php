@@ -57,5 +57,6 @@ return [
     OnboardingServiceProvider::class,
     OffboardingServiceProvider::class,
     RecruitingServiceProvider::class,
+    PerformanceServiceProvider::class,
     AttendanceServiceProvider::class,
 ];

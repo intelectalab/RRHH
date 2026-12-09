@@ -1520,9 +1520,50 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/review-cycles` | `performance.cycles.{view,create}` | 4 |
 | GET, PATCH | `/review-cycles/{id}` | `performance.cycles.{view,update}` | 4 |
 | POST | `/review-cycles/{id}/{launch,start-calibration,close}` | `performance.cycles.{launch,start_calibration,close}` | 4 |
+| GET | `/review-cycle-participants/{id}` | `performance.reviews.view` | 4 |
 | GET | `/reviews` | `performance.reviews.view` | 4 |
 | GET, PATCH | `/reviews/{id}` | `performance.reviews.{view,update}` | 4 |
-| POST | `/reviews/{id}/{submit,share,reopen}` | `performance.reviews.{submit,share,reopen}` | 4 |
+| GET | `/review-templates` | `performance.cycles.view` | 4 |
+| GET | `/review-templates/{id}` | `performance.cycles.view` | 4 |
+| GET | `/rating-scales` | `performance.cycles.view` | 4 |
+| GET | `/rating-scales/{id}` | `performance.cycles.view` | 4 |
+| POST | `/rating-scales` | `performance.review_templates.update` | 4 |
+| PATCH | `/rating-scales/{id}` | `performance.review_templates.update` | 4 |
+| POST | `/rating-scales/{id}/archive` | `performance.review_templates.update` | 4 |
+| POST | `/review-templates` | `performance.review_templates.update` | 4 |
+| PATCH | `/review-templates/{id}` | `performance.review_templates.update` | 4 |
+| POST | `/review-templates/{id}/publish` | `performance.review_templates.update` | 4 |
+| POST | `/review-templates/{id}/archive` | `performance.review_templates.update` | 4 |
+| POST | `/review-templates/{id}/new-version` | `performance.review_templates.update` | 4 |
+| POST | `/review-cycles/{id}/clone` | `performance.cycles.create` | 4 |
+| GET | `/review-cycles/{id}/participants` | `performance.cycles.view` | 4 |
+| POST | `/review-cycles/{id}/participants` | `performance.cycles.update` | 4 |
+| POST | `/review-cycles/{id}/populate` | `performance.cycles.update` | 4 |
+| POST | `/review-cycles/{id}/publish` | `performance.reviews.share` | 4 |
+| POST | `/review-cycles/{id}/cancel` | `performance.cycles.update` | 4 |
+| POST | `/review-cycles/{id}/remind` | `performance.cycles.update` | 4 |
+| GET | `/review-cycles/{id}/progress` | `performance.cycles.view` | 4 |
+| POST | `/review-cycle-participants/{id}/exclude` | `performance.cycles.update` | 4 |
+| POST | `/review-cycle-participants/{id}/include` | `performance.cycles.update` | 4 |
+| GET | `/review-cycle-participants/{id}/reviewers` | `performance.reviews.view` | 4 |
+| POST | `/review-cycle-participants/{id}/reviewers` | `performance.reviews.update` | 4 |
+| POST | `/reviews/{id}/approve-nomination` | `performance.reviews.update` | 4 |
+| POST | `/reviews/{id}/reject-nomination` | `performance.reviews.update` | 4 |
+| GET | `/me/reviews` | `performance.reviews.view` | 4 |
+| POST | `/reviews/{id}/start` | `performance.reviews.submit` | 4 |
+| POST | `/reviews/{id}/submit` | `performance.reviews.submit` | 4 |
+| POST | `/reviews/{id}/reopen` | `performance.reviews.reopen` | 4 |
+| POST | `/reviews/{id}/cancel` | `performance.cycles.update` | 4 |
+| GET | `/review-cycles/{id}/calibration-sessions` | `performance.reviews.calibrate` | 4 |
+| POST | `/review-cycles/{id}/calibration-sessions` | `performance.reviews.calibrate` | 4 |
+| GET | `/review-cycles/{id}/distribution` | `performance.reviews.results.view` | 4 |
+| GET | `/calibration-sessions/{id}` | `performance.reviews.calibrate` | 4 |
+| POST | `/calibration-sessions/{id}/adjustments` | `performance.reviews.calibrate` | 4 |
+| POST | `/calibration-sessions/{id}/close` | `performance.reviews.calibrate` | 4 |
+| GET | `/review-cycle-participants/{id}/results` | `performance.reviews.view` | 4 |
+| POST | `/review-cycle-participants/{id}/feedback-meeting` | `performance.reviews.share` | 4 |
+| POST | `/review-cycle-participants/{id}/acknowledge` | `performance.reviews.update` | 4 |
+| GET | `/employments/{employment_id}/performance-results` | `performance.reviews.view` | 4 |
 
 **OKR · Objetivos**
 

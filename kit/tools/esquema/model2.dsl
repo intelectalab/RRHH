@@ -772,37 +772,49 @@
   main_reason_code ; would_recommend smallint ; uniq termination_id
 
 #E DES | Evaluación de desempeño
-@rating_scales soft | Escalas de calificación.
-  name ; min_value numeric(5,2)! ; max_value numeric(5,2)!
+@rating_scales soft | Escalas de calificación con niveles y descriptores (DES-2).
+  name ; min_value numeric(5,2)! ; max_value numeric(5,2)! ; description ; status enum(active,archived)=active
 @rating_scale_levels | Niveles de una escala.
   rating_scale_id -> rating_scales ; value numeric(5,2)! ; label text! ; description ; uniq rating_scale_id, value
-@review_templates soft lock | Plantilla de evaluación.
-  name ; rating_scale_id ?-> rating_scales ; description
-@review_template_sections | Secciones de una plantilla (competencias, objetivos, preguntas, resumen) con peso.
+@review_templates soft lock | Formulario de evaluación versionado (DES-2): se edita en borrador; publicado ya no cambia y una campaña lanzada lo usa tal cual. Una versión nueva parte de la anterior.
+  name ; rating_scale_id ?-> rating_scales ; description ; status enum(draft,published,archived)=draft
+  version integer=1 ; previous_version_id ?-> review_templates ; published_at
+@review_template_sections | Secciones de una plantilla (competencias, objetivos, preguntas, resumen) con peso. Una sección de competencias sin preguntas toma las competencias del perfil del puesto de cada evaluado.
   review_template_id -> review_templates ; title ; kind enum(competencies,goals,questions,summary)! ; weight numeric(5,2)
-  sort_order
+  sort_order ; competencies_from_job_profile bool=f
 @review_template_questions | Preguntas de una sección.
   review_template_section_id -> review_template_sections ; competency_id ?-> competencies ; text text!
-  kind enum(rating,text,choice)=rating ; is_required bool=t ; applies_to text[] ; sort_order
+  kind enum(rating,text,choice)=rating ; is_required bool=t ; applies_to text[] ; sort_order ; help_text
 @performance_cycles main soft lock | Campaña de evaluación (90°, 180°, 270° o 360°) con pesos por evaluador y reglas de anonimato de pares.
   name ; review_template_id -> review_templates ; kind enum(d90,d180,d270,d360)! ; period_start date! ; period_end date!
   legal_entity_id ?-> legal_entities ; status enum(draft,nomination,in_progress,calibration,results_published,closed,cancelled)=draft
   self_weight numeric(5,2) ; manager_weight numeric(5,2) ; peer_weight numeric(5,2) ; report_weight numeric(5,2)
   goals_weight numeric(5,2) ; anonymous_peers bool=t ; min_anonymous_responses smallint=3 ; goal_cycle_id ?-> goal_cycles
-@performance_cycle_participants lock | Evaluado dentro de una campaña y su resultado final y calibrado.
+  description ; other_weight numeric(5,2) ; cutoff_date date ; evaluation_due_on date ; feedback_due_on date
+  population_filters jsonb ; cloned_from_cycle_id ?-> performance_cycles ; min_tenure_days smallint
+  launched_at ; evaluation_closed_at ; results_published_at ; closed_at ; cancelled_at ; cancellation_reason
+@performance_cycle_templates | Formulario por nivel de puesto dentro de una campaña (DES-2): quien no tiene uno para su nivel usa el de la campaña.
+  performance_cycle_id -> performance_cycles ; job_level_id -> job_levels ; review_template_id -> review_templates
+  uniq performance_cycle_id, job_level_id
+@performance_cycle_participants lock | Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01).
   performance_cycle_id -> performance_cycles ; employment_id -> employments ; manager_employment_id ?-> employments
   status enum(pending,in_progress,completed,excluded)=pending ; final_score numeric(6,3) #S ; final_rating_label
   calibrated_score numeric(6,3) #S ; results_published_at ; acknowledged_at ; uniq performance_cycle_id, employment_id
-@reviews lock | Evaluación de un evaluador sobre un evaluado (auto, jefe, par, subordinado u otro).
+  job_profile_id ?-> job_profiles ; org_unit_id ?-> org_units ; review_template_id ?-> review_templates
+  is_manual bool=f ; exclusion_reason ; result_breakdown jsonb #S ; calibrated_rating_label
+  feedback_held_at ; feedback_notes #S ; feedback_by_user_id ?-> users ; acknowledgement_comment ; report_document_id ?-> documents
+@reviews lock | Evaluación de un evaluador sobre un evaluado (auto, jefe, par, subordinado u otro). Los pares los propone el evaluado y los valida el jefe (nomination_status).
   performance_cycle_participant_id -> performance_cycle_participants ; reviewer_employment_id ?-> employments
   relationship enum(self,manager,peer,direct_report,other)! ; status enum(pending,in_progress,submitted,declined,calibrated,published,acknowledged,cancelled)=pending
   overall_score numeric(6,3) ; overall_comment ; submitted_at
-@review_answers | Respuestas de una evaluación.
-  review_id -> reviews ; review_template_question_id -> review_template_questions ; rating numeric(5,2) ; comment
-  uniq review_id, review_template_question_id
+  nomination_status enum(approved,proposed,rejected)=approved ; nominated_by_user_id ?-> users ; nomination_note
+  started_at ; reopened_at ; reopen_reason ; cancelled_at ; cancellation_reason ; last_reminded_at
+@review_answers | Respuestas de una evaluación: a una pregunta del formulario o a una competencia del perfil del puesto.
+  review_id -> reviews ; review_template_question_id ?-> review_template_questions ; rating numeric(5,2) ; comment
+  uniq review_id, review_template_question_id ; review_template_section_id ?-> review_template_sections ; competency_id ?-> competencies
 @calibration_sessions lock | Sesión de calibración de resultados.
   performance_cycle_id -> performance_cycles ; name ; org_unit_id ?-> org_units ; facilitator_user_id ?-> users ; held_at
-  status enum(planned,in_progress,closed)=planned
+  status enum(planned,in_progress,closed)=planned ; closed_at
 @calibration_adjustments imm | Ajuste de calibración con justificación obligatoria; inalterable.
   calibration_session_id -> calibration_sessions ; performance_cycle_participant_id -> performance_cycle_participants
   previous_score numeric(6,3) ; new_score numeric(6,3)! ; justification text! ; adjusted_by_user_id -> users

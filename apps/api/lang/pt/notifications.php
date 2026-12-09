@@ -214,6 +214,18 @@ return [
             'in_app' => ['subject' => 'Revise «{title}»', 'body' => 'O artigo «{title}» da ajuda da sua organização tem revisão em {review_on}. Ficou marcado para revisão e continua visível.'],
             'email' => ['subject' => 'Hora de revisar «{title}»', 'body' => "Olá {name}:\n\nEm {organization}, o artigo «{title}» da ajuda tem revisão em {review_on}. Continua visível para o público enquanto você o revisa.\n\nRevise aqui: {link}"],
         ],
+        'performance.review_assigned' => [
+            'in_app' => ['subject' => 'Avaliação de {evaluee} em “{cycle}”', 'body' => 'Você deve avaliar {evaluee} no ciclo “{cycle}”. Prazo: {due_on}.'],
+            'email' => ['subject' => 'Avaliação de {evaluee} em “{cycle}”', 'body' => "Olá {name}:\n\nNa {organization}, você deve avaliar {evaluee} no ciclo “{cycle}”. O prazo vence em {due_on}.\n\nComece aqui: {link}"],
+        ],
+        'performance.review_reminder' => [
+            'in_app' => ['subject' => 'Você tem {pending} avaliações pendentes', 'body' => 'No ciclo “{cycle}” faltam {pending} avaliações. Prazo: {due_on}.'],
+            'email' => ['subject' => 'Você tem {pending} avaliações pendentes', 'body' => "Olá {name}:\n\nNa {organization}, no ciclo “{cycle}” faltam {pending} avaliações. O prazo vence em {due_on}.\n\nConclua aqui: {link}"],
+        ],
+        'performance.results_published' => [
+            'in_app' => ['subject' => 'Seus resultados de “{cycle}” foram publicados', 'body' => 'Você já pode ver seus resultados do ciclo “{cycle}” e confirmar a ciência.'],
+            'email' => ['subject' => 'Seus resultados de “{cycle}” foram publicados', 'body' => "Olá {name}:\n\nNa {organization}, seus resultados do ciclo “{cycle}” foram publicados. Revise e confirme a ciência aqui: {link}"],
+        ],
         'tickets.created' => [
             'in_app' => ['subject' => 'Nova solicitação {number}: {subject}', 'body' => '{employee} enviou uma solicitação de {category}: {subject}.'],
             'email' => ['subject' => 'Nova solicitação {number}: {subject}', 'body' => "Olá {name}:\n\nEm {organization}, {employee} enviou a solicitação {number} ({category}): {subject}.\n\nAtenda aqui: {link}"],

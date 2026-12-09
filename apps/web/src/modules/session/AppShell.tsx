@@ -96,6 +96,7 @@ const MENU: NavLink[] = [
   // OKR-1 a OKR-4 · CMP-1 a CMP-4 · Objetivos y competencias.
   { href: '/talento/objetivos', key: 'shell.modules_objectives', group: 'talent', icon: 'checkSquare', module: 'performance', visible: (can) => can('performance.objectives.view') },
   { href: '/talento/competencias', key: 'shell.modules_competencies', group: 'talent', icon: 'users', module: 'performance', visible: (can) => can('performance.competencies.view') || can('performance.skills.view') },
+  { href: '/talento/evaluaciones', key: 'shell.modules_performance', group: 'talent', icon: 'users', module: 'performance', visible: (can) => can('performance.cycles.view') },
   { href: '/nomina/locadores', key: 'shell.modules_contractors', group: 'payroll', icon: 'file', module: 'contractors', visible: (can) => can('payroll.contractors.view') || can('payroll.contractor_invoices.view') },
   { href: '/nomina/declaraciones', key: 'shell.modules_declarations', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },
   { href: '/nomina/bitacora-declaraciones', key: 'shell.modules_declaration_log', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },

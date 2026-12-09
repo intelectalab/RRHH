@@ -85,6 +85,8 @@ return [
     'pantalla-competencias' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['talent.competencies']],
     'pantalla-mis-objetivos' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['portal.objectives']],
     'pantalla-mis-habilidades' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['portal.skills']],
+    'pantalla-evaluaciones' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['performance.cycles']],
+    'pantalla-mis-evaluaciones' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['portal.reviews']],
     'pantalla-micro-pequena-empresa' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.small_business']],
     'pantalla-construccion-civil' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.construction']],
     'pantalla-regimen-agrario' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.agrarian']],

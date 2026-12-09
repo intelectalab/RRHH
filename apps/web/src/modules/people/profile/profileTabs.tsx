@@ -6,6 +6,7 @@ import { PensionHealthSection } from '../PensionHealthSection'
 import { DocumentsTab } from '@/modules/documents/DocumentsTab'
 import { CompetenciesTab } from '@/modules/performance/CompetenciesTab'
 import { VacationsTab } from '@/modules/vacations/VacationsTab'
+import { PerformanceTab } from '@/modules/performance/PerformanceTab'
 import { AbsencesTab } from './AbsencesTab'
 import { CompensationTab } from './CompensationTab'
 import { ContractsTab } from './ContractsTab'
@@ -58,6 +59,8 @@ export const PROFILE_TABS: ProfileTabDef[] = [
   { id: 'absences', label: 'ficha.tab_absences', module: 'time_off', permission: 'time.absences.view', render: (c) => <AbsencesTab {...c} /> },
   // CMP-3 · CMP-4: competencias frente al perfil del puesto y habilidades (módulo performance).
   { id: 'competencies', label: 'ficha.tab_competencies', module: 'performance', permission: 'performance.skills.view', render: (c) => <CompetenciesTab {...c} /> },
+  // DES-6: resultados de desempeño publicados (permiso por campo y registro de accesos en el servidor).
+  { id: 'performance', label: 'ficha.tab_performance', module: 'performance', permission: 'performance.reviews.results.view', render: (c) => <PerformanceTab {...c} /> },
 ]
 
 /** Pestañas visibles para la sesión: módulo contratado y permiso. */

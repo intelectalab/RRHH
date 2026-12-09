@@ -957,9 +957,9 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `performance.reviews.share` | Publicar resultados de evaluaciones asignadas y resultados propios publicados |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
 | `performance.reviews.submit` | Enviar evaluaciones asignadas y resultados propios publicados |  | ○ | ○ | ○ | ○ | ○ | ○ |  | ○ |  | ○ |
 | `performance.reviews.update` | Editar evaluaciones asignadas y resultados propios publicados |  | ○ | ○ | ○ | ○ | ○ | ○ |  | ○ |  | ○ |
-| `performance.reviews.calibrate` **(+)** | Ajustar calificaciones en sesiones de calibración |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `performance.review_templates.update` **(+)** | Diseñar formularios y escalas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `performance.reviews.results.view` **(S)** **(+)** | Ver resultados de evaluación de otras personas dentro de su alcance |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
+| `performance.reviews.calibrate` | Ajustar calificaciones en sesiones de calibración |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `performance.review_templates.update` | Diseñar formularios y escalas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `performance.reviews.results.view` **(S)** | Ver resultados de evaluación de otras personas dentro de su alcance |  | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |
 
 #### OKR · Objetivos
 

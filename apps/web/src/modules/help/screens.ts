@@ -35,6 +35,7 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/personas/renovaciones', key: 'people.renewal_batches' },
   { route: '/documentos/firmas', key: 'documents.signatures' },
   { route: '/mi/firmas', key: 'portal.signatures' },
+  { route: '/mi/evaluaciones', key: 'portal.reviews' },
   { route: '/personas/solicitudes', key: 'people.requests' },
   { route: '/mi-equipo', key: 'my_team' },
   { route: '/documentos/vencimientos', key: 'documents.expiry' },
@@ -95,6 +96,7 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/talento/competencias', key: 'talent.competencies' },
   { route: '/mi/objetivos', key: 'portal.objectives' },
   { route: '/mi/habilidades', key: 'portal.skills' },
+  { route: '/talento/evaluaciones', key: 'performance.cycles' },
   { route: '/mi/perfil', key: 'portal.profile' },
   { route: '/mi/solicitudes', key: 'portal.requests' },
 ]

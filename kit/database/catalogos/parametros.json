@@ -1949,6 +1949,30 @@
       "opciones": null
     },
     {
+      "codigo": "desempeno.dias_gracia",
+      "modulo": "performance",
+      "nombre": "Días de gracia de una evaluación vencida",
+      "tipo": "integer",
+      "valor_por_defecto": 7,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "RN-DES-08 · Días después de la fecha límite en que se sigue recordando al evaluador; pasado el plazo, RRHH puede pasar a calibración sin esa respuesta.",
+      "opciones": null
+    },
+    {
+      "codigo": "desempeno.meses_minimos_jefe",
+      "modulo": "performance",
+      "nombre": "Meses mínimos como jefe para evaluar solo",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "RN-DES-10 · Si el jefe del evaluado lo es desde hace menos meses que este mínimo, se propone al jefe anterior como evaluador adicional.",
+      "opciones": null
+    },
+    {
       "codigo": "aprendizaje.aviso_vencimiento_dias",
       "modulo": "learning",
       "nombre": "Aviso de curso por vencer",

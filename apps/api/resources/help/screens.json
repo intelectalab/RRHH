@@ -559,6 +559,18 @@
       "permissions": [
         "performance.skills.view"
       ]
+    },
+    "performance.cycles": {
+      "module": "performance",
+      "permissions": [
+        "performance.cycles.view"
+      ]
+    },
+    "portal.reviews": {
+      "module": "performance",
+      "permissions": [
+        "performance.reviews.view"
+      ]
     }
   }
 }

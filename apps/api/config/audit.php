@@ -28,6 +28,7 @@ return [
         'union_membership' => 'UnionMembership',
         'loan' => 'Loan',
         'job_requisition' => 'JobRequisition',
+        'performance_cycle_participant' => 'ReviewCycleParticipant',
         'contractor' => 'Contractor',
         'contractor_engagement' => 'ContractorEngagement',
         'contractor_invoice' => 'ContractorInvoice',

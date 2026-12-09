@@ -214,6 +214,18 @@ return [
             'in_app' => ['subject' => 'Revisa «{title}»', 'body' => 'El artículo «{title}» de la ayuda de tu organización tiene revisión el {review_on}. Quedó marcado por revisar y sigue visible.'],
             'email' => ['subject' => 'Toca revisar «{title}»', 'body' => "Hola {name}:\n\nEn {organization}, el artículo «{title}» de la ayuda tiene revisión el {review_on}. Sigue visible para su audiencia mientras lo revisas.\n\nRevísalo aquí: {link}"],
         ],
+        'performance.review_assigned' => [
+            'in_app' => ['subject' => 'Evaluación de {evaluee} en «{cycle}»', 'body' => 'Tienes que evaluar a {evaluee} en la campaña «{cycle}». Plazo: {due_on}.'],
+            'email' => ['subject' => 'Evaluación de {evaluee} en «{cycle}»', 'body' => "Hola {name}:\n\nEn {organization}, tienes que evaluar a {evaluee} en la campaña «{cycle}». El plazo vence el {due_on}.\n\nEmpieza aquí: {link}"],
+        ],
+        'performance.review_reminder' => [
+            'in_app' => ['subject' => 'Tienes {pending} evaluaciones pendientes', 'body' => 'En la campaña «{cycle}» te faltan {pending} evaluaciones. Plazo: {due_on}.'],
+            'email' => ['subject' => 'Tienes {pending} evaluaciones pendientes', 'body' => "Hola {name}:\n\nEn {organization}, en la campaña «{cycle}» te faltan {pending} evaluaciones. El plazo vence el {due_on}.\n\nCompleta tus evaluaciones aquí: {link}"],
+        ],
+        'performance.results_published' => [
+            'in_app' => ['subject' => 'Tus resultados de «{cycle}» están publicados', 'body' => 'Ya puedes ver tus resultados de la campaña «{cycle}» y dar tu acuse.'],
+            'email' => ['subject' => 'Tus resultados de «{cycle}» están publicados', 'body' => "Hola {name}:\n\nEn {organization}, ya están publicados tus resultados de la campaña «{cycle}». Revísalos y da tu acuse aquí: {link}"],
+        ],
         'tickets.created' => [
             'in_app' => ['subject' => 'Nueva solicitud {number}: {subject}', 'body' => '{employee} envió una solicitud de {category}: {subject}.'],
             'email' => ['subject' => 'Nueva solicitud {number}: {subject}', 'body' => "Hola {name}:\n\nEn {organization}, {employee} envió la solicitud {number} ({category}): {subject}.\n\nAtiéndela aquí: {link}"],
