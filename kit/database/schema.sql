@@ -10394,6 +10394,8 @@ CREATE TABLE performance_cycle_participants (
   feedback_by_user_id uuid,
   acknowledgement_comment text,
   report_document_id uuid,
+  goals_snapshot jsonb,
+  goals_frozen_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -10408,7 +10410,7 @@ CREATE TABLE performance_cycle_participants (
   CONSTRAINT fk_performance_cycle_participants_feedback_by_user_id FOREIGN KEY (tenant_id, feedback_by_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_performance_cycle_participants_report_document_id FOREIGN KEY (tenant_id, report_document_id) REFERENCES documents (tenant_id, id)
 );
-COMMENT ON TABLE performance_cycle_participants IS 'Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01).';
+COMMENT ON TABLE performance_cycle_participants IS 'Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01). goals_snapshot: cumplimiento de sus objetivos del periodo (OKR-5), leído del módulo de objetivos mientras la campaña está abierta y congelado al cerrarla (goals_frozen_at).';
 CREATE INDEX ix_performance_cycle_participants_employment_id ON performance_cycle_participants (tenant_id, employment_id);
 CREATE INDEX ix_performance_cycle_participants_manager_employment_id ON performance_cycle_participants (tenant_id, manager_employment_id);
 CREATE INDEX ix_performance_cycle_participants_job_profile_id ON performance_cycle_participants (tenant_id, job_profile_id);

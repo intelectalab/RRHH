@@ -8629,7 +8629,9 @@
     "my_title": "Mis objetivos",
     "my_sub": "Tus objetivos del ciclo y su avance",
     "my_empty_title": "Sin objetivos asignados",
-    "my_empty_text": "Cuando tu jefe o tú definan objetivos para el ciclo, aparecerán aquí."
+    "my_empty_text": "Cuando tu jefe o tú definan objetivos para el ciclo, aparecerán aquí.",
+    "status_achieved": "Logrado",
+    "status_missed": "No logrado"
   },
   "cmp": {
     "title": "Competencias y habilidades",
@@ -8939,6 +8941,15 @@
     "competency": "Competencia",
     "feedback": "Devolución",
     "tab_empty_title": "Sin resultados publicados",
-    "tab_empty_text": "Los resultados aparecen cuando se publica una campaña."
+    "tab_empty_text": "Los resultados aparecen cuando se publica una campaña.",
+    "goal_cycle": "Ciclo de objetivos",
+    "goal_cycle_by_period": "Los del periodo evaluado",
+    "goals_live": "Objetivos aprobados del periodo, tomados del módulo de objetivos. Se congelan al cerrar la campaña.",
+    "goals_frozen": "Objetivos y cumplimiento congelados al cerrar la campaña.",
+    "goals_empty": "El colaborador no tiene objetivos aprobados en el periodo: esta sección no pondera.",
+    "goal": "Objetivo",
+    "goal_weight": "Peso",
+    "goal_attainment": "Cumplimiento",
+    "goals_total": "Cumplimiento del periodo: {pct} % · nota de la sección: {rating}"
   }
 }

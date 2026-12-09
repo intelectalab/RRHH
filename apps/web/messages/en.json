@@ -8629,7 +8629,9 @@
     "my_title": "My objectives",
     "my_sub": "Your objectives for the cycle and their progress",
     "my_empty_title": "No objectives assigned",
-    "my_empty_text": "When you or your manager define objectives for the cycle, they will appear here."
+    "my_empty_text": "When you or your manager define objectives for the cycle, they will appear here.",
+    "status_achieved": "Achieved",
+    "status_missed": "Missed"
   },
   "cmp": {
     "title": "Competencies and skills",
@@ -8939,6 +8941,15 @@
     "competency": "Competency",
     "feedback": "Feedback meeting",
     "tab_empty_title": "No published results",
-    "tab_empty_text": "Results appear when a cycle is published."
+    "tab_empty_text": "Results appear when a cycle is published.",
+    "goal_cycle": "Objectives cycle",
+    "goal_cycle_by_period": "Those within the review period",
+    "goals_live": "Approved objectives for the period, taken from the objectives module. They are frozen when the campaign closes.",
+    "goals_frozen": "Objectives and attainment frozen when the campaign closed.",
+    "goals_empty": "The employee has no approved objectives in the period: this section carries no weight.",
+    "goal": "Objective",
+    "goal_weight": "Weight",
+    "goal_attainment": "Attainment",
+    "goals_total": "Period attainment: {pct}% · section rating: {rating}"
   }
 }

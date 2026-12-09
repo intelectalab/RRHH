@@ -796,13 +796,14 @@
 @performance_cycle_templates | Formulario por nivel de puesto dentro de una campaña (DES-2): quien no tiene uno para su nivel usa el de la campaña.
   performance_cycle_id -> performance_cycles ; job_level_id -> job_levels ; review_template_id -> review_templates
   uniq performance_cycle_id, job_level_id
-@performance_cycle_participants lock | Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01).
+@performance_cycle_participants lock | Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01). goals_snapshot: cumplimiento de sus objetivos del periodo (OKR-5), leído del módulo de objetivos mientras la campaña está abierta y congelado al cerrarla (goals_frozen_at).
   performance_cycle_id -> performance_cycles ; employment_id -> employments ; manager_employment_id ?-> employments
   status enum(pending,in_progress,completed,excluded)=pending ; final_score numeric(6,3) #S ; final_rating_label
   calibrated_score numeric(6,3) #S ; results_published_at ; acknowledged_at ; uniq performance_cycle_id, employment_id
   job_profile_id ?-> job_profiles ; org_unit_id ?-> org_units ; review_template_id ?-> review_templates
   is_manual bool=f ; exclusion_reason ; result_breakdown jsonb #S ; calibrated_rating_label
   feedback_held_at ; feedback_notes #S ; feedback_by_user_id ?-> users ; acknowledgement_comment ; report_document_id ?-> documents
+  goals_snapshot jsonb ; goals_frozen_at
 @reviews lock | Evaluación de un evaluador sobre un evaluado (auto, jefe, par, subordinado u otro). Los pares los propone el evaluado y los valida el jefe (nomination_status).
   performance_cycle_participant_id -> performance_cycle_participants ; reviewer_employment_id ?-> employments
   relationship enum(self,manager,peer,direct_report,other)! ; status enum(pending,in_progress,submitted,declined,calibrated,published,acknowledged,cancelled)=pending

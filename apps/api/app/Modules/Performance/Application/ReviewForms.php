@@ -353,12 +353,13 @@ final class ReviewForms
         $rated = false;
         $weights = [];
         foreach ($sections as $s) {
-            $hasRating = $s['competencies_from_job_profile'] || in_array('rating', array_column($s['questions'], 'kind'), true);
+            // OKR-5 · La sección de objetivos se califica con el cumplimiento del módulo de objetivos: no necesita preguntas.
+            $hasRating = $s['competencies_from_job_profile'] || $s['kind'] === 'goals' || in_array('rating', array_column($s['questions'], 'kind'), true);
             $rated = $rated || $hasRating;
             if ($s['kind'] !== 'summary' && $s['weight'] !== null) {
                 $weights[] = (float) $s['weight'];
             }
-            if ($s['questions'] === [] && ! $s['competencies_from_job_profile']) {
+            if ($s['questions'] === [] && ! $s['competencies_from_job_profile'] && $s['kind'] !== 'goals') {
                 throw ValidationException::withMessages(['sections' => [(string) trans('performance.forms.empty_section', ['section' => $s['title']])]]);
             }
         }

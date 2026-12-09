@@ -40,6 +40,7 @@ final class ReviewResults
         private readonly Notifier $notifier,
         private readonly AuditLogger $audit,
         private readonly OutboxService $outbox,
+        private readonly GoalAttainment $goals,
     ) {}
 
     /**
@@ -232,8 +233,10 @@ final class ReviewResults
         $sections = array_map(fn (array $s): array => ['id' => $s['id'], 'kind' => $s['kind'], 'weight' => $s['weight']], $this->forms->sectionsOf($templateId));
         $reviews = DB::table('reviews')->where('performance_cycle_participant_id', $p->id)->whereIn('status', ['submitted', 'calibrated', 'published', 'acknowledged'])->get();
         $answers = DB::table('review_answers')->whereIn('review_id', $reviews->pluck('id'))->get()->groupBy('review_id');
-        $input = $reviews->map(fn (\stdClass $r): array => ['relationship' => (string) $r->relationship, 'answers' => ($answers[$r->id] ?? collect())
-            ->map(fn (\stdClass $a): array => ['section_id' => $a->review_template_section_id, 'competency_id' => $a->competency_id, 'rating' => $a->rating])->all()])->all();
+        // OKR-5 · La sección de objetivos se califica con el cumplimiento del evaluado (igual para cada evaluación).
+        $goalAnswers = $this->goals->answers($sections, (string) $p->id, $templateId);
+        $input = $reviews->map(fn (\stdClass $r): array => ['relationship' => (string) $r->relationship, 'answers' => array_merge(($answers[$r->id] ?? collect())
+            ->map(fn (\stdClass $a): array => ['section_id' => $a->review_template_section_id, 'competency_id' => $a->competency_id, 'rating' => $a->rating])->all(), $goalAnswers)])->all();
         $scale = DB::table('review_templates')->where('id', $templateId)->value('rating_scale_id');
 
         return $this->calculator->calculate($sections, $input, ['self' => $c->self_weight, 'manager' => $c->manager_weight, 'peer' => $c->peer_weight,

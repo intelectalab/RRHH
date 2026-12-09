@@ -27,6 +27,8 @@ export type ReviewCycle = {
   legal_entity_name: string | null
   review_template_id: string
   review_template_name: string | null
+  goal_cycle_id?: string | null
+  goal_cycle_name?: string | null
   self_weight: string | null
   manager_weight: string | null
   peer_weight: string | null
@@ -86,7 +88,12 @@ export type ReviewTemplate = {
 }
 
 export type FormCompetency = { competency_id: string; name: string; description: string | null; required_level: number }
-export type FormSection = { id: string; title: string; kind: Section['kind']; weight: string | null; questions: Question[]; competencies: FormCompetency[] }
+export type FormGoal = { goal_id: string; title: string; status: string; weight: string | null; progress_pct: string; final_score: string | null; attainment_pct: string; cycle_name: string | null }
+export type FormSection = {
+  id: string; title: string; kind: Section['kind']; weight: string | null; questions: Question[]; competencies: FormCompetency[]
+  // OKR-5 · Sección de objetivos: viene del módulo de objetivos (solo lectura).
+  goals?: FormGoal[]; attainment_pct?: string | null; goals_rating?: string | null; goals_frozen_at?: string | null
+}
 export type ReviewForm = { template_name: string | null; scale: { min_value: string; max_value: string; levels: ScaleLevel[] } | null; sections: FormSection[] }
 export type Answer = { question_id?: string | null; section_id?: string | null; competency_id?: string | null; rating?: string | number | null; comment?: string | null }
 

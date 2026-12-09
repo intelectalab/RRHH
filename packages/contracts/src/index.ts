@@ -31710,6 +31710,9 @@ export interface components {
             /** @description Identificador opaco */
             review_template_id: string;
             review_template_name?: string | null;
+            /** @description Identificador opaco */
+            goal_cycle_id?: string | null;
+            goal_cycle_name?: string | null;
             level_templates?: {
                 [key: string]: unknown;
             }[] | null;
@@ -31768,6 +31771,8 @@ export interface components {
             legal_entity_id?: string | null;
             /** @description Identificador opaco */
             review_template_id?: string;
+            /** @description Identificador opaco */
+            goal_cycle_id?: string | null;
             /** @description DES-2 · Formulario por nivel de puesto: job_level_id y review_template_id (publicado) */
             level_templates?: Record<string, never>[];
             self_weight?: string | null;
