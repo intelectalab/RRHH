@@ -522,6 +522,18 @@
       "permissions": [
         "onboarding.templates.view"
       ]
+    },
+    "performance.cycles": {
+      "module": "performance",
+      "permissions": [
+        "performance.cycles.view"
+      ]
+    },
+    "portal.reviews": {
+      "module": "performance",
+      "permissions": [
+        "performance.reviews.view"
+      ]
     }
   }
 }

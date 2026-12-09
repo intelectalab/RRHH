@@ -5,6 +5,7 @@ import { InsuranceSection } from '../InsuranceSection'
 import { PensionHealthSection } from '../PensionHealthSection'
 import { DocumentsTab } from '@/modules/documents/DocumentsTab'
 import { VacationsTab } from '@/modules/vacations/VacationsTab'
+import { PerformanceTab } from '@/modules/performance/PerformanceTab'
 import { AbsencesTab } from './AbsencesTab'
 import { CompensationTab } from './CompensationTab'
 import { ContractsTab } from './ContractsTab'
@@ -55,6 +56,8 @@ export const PROFILE_TABS: ProfileTabDef[] = [
   { id: 'vacations', label: 'ficha.tab_vacations', module: 'time_off', permission: 'time.vacation_balances.view', render: (c) => <VacationsTab {...c} /> },
   // AUS-2: ausencias y permisos de la relación laboral (módulo time_off).
   { id: 'absences', label: 'ficha.tab_absences', module: 'time_off', permission: 'time.absences.view', render: (c) => <AbsencesTab {...c} /> },
+  // DES-6: resultados de desempeño publicados (permiso por campo y registro de accesos en el servidor).
+  { id: 'performance', label: 'ficha.tab_performance', module: 'performance', permission: 'performance.reviews.results.view', render: (c) => <PerformanceTab {...c} /> },
 ]
 
 /** Pestañas visibles para la sesión: módulo contratado y permiso. */

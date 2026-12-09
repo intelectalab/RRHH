@@ -79,6 +79,8 @@ return [
     'pantalla-rentas-otros-empleadores' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['portal.external_income']],
     'pantalla-mi-adelanto' => ['kind' => 'screen', 'module' => 'advances', 'roles' => [], 'screens' => ['portal.advances']],
     'pantalla-reclutamiento' => ['kind' => 'screen', 'module' => 'recruiting', 'roles' => [], 'screens' => ['recruiting.requisitions']],
+    'pantalla-evaluaciones' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['performance.cycles']],
+    'pantalla-mis-evaluaciones' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['portal.reviews']],
     'pantalla-micro-pequena-empresa' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.small_business']],
     'pantalla-construccion-civil' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.construction']],
     'pantalla-regimen-agrario' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['payroll.agrarian']],

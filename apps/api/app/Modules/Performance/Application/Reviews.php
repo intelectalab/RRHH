@@ -54,7 +54,16 @@ final class Reviews
             ->whereNull('c.deleted_at')->whereIn('p.employment_id', $mine)->whereIn('c.status', ['in_progress', 'calibration', 'results_published', 'closed'])
             ->where('p.status', '!=', 'excluded')->orderByDesc('c.period_end')->get(['p.id', 'p.performance_cycle_id', 'c.name', 'c.status', 'c.kind', 'p.results_published_at', 'p.acknowledged_at']);
 
+        // DES-3 · Pares propuestos que me toca validar como jefe del evaluado.
+        $nominations = DB::table('reviews as r')->join('performance_cycle_participants as p', 'p.id', '=', 'r.performance_cycle_participant_id')
+            ->join('performance_cycles as c', 'c.id', '=', 'p.performance_cycle_id')->whereNull('c.deleted_at')->where('c.status', 'in_progress')
+            ->whereIn('p.manager_employment_id', $mine)->where('r.nomination_status', 'proposed')->orderBy('r.created_at')
+            ->get(['r.id', 'r.relationship', 'r.nomination_note', 'r.reviewer_employment_id', 'p.employment_id', 'c.name as cycle_name']);
+
         return [
+            'nominations' => $nominations->map(fn (\stdClass $n): array => ['id' => (string) $n->id, 'relationship' => (string) $n->relationship,
+                'cycle_name' => (string) $n->cycle_name, 'person_name' => $this->access->nameOf((string) $n->employment_id),
+                'reviewer_name' => $this->access->nameOf($n->reviewer_employment_id), 'note' => $n->nomination_note])->all(),
             'reviews' => $reviews->map(fn (\stdClass $r): array => $this->present($r, false))->all(),
             'participations' => $participations->map(fn (\stdClass $p): array => ['id' => (string) $p->id, 'cycle_id' => (string) $p->performance_cycle_id,
                 'cycle_name' => (string) $p->name, 'cycle_status' => (string) $p->status, 'kind' => (string) $p->kind,
