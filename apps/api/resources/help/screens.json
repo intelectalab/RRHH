@@ -605,6 +605,19 @@
         "careers.development_plans.view"
       ]
     },
+    "experience.surveys": {
+      "module": "engagement",
+      "permissions": [
+        "engagement.surveys.view",
+        "engagement.action_plans.view"
+      ]
+    },
+    "portal.surveys": {
+      "module": "engagement",
+      "permissions": [
+        "engagement.surveys.respond"
+      ]
+    },
     "compensation.bands": {
       "module": "compensation",
       "permissions": [
