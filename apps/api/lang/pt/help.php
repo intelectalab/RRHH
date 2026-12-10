@@ -14,4 +14,6 @@ return [
     'escalation_screen' => 'Tela: :screen',
     'escalation_consulted' => 'Artigos consultados:',
     'escalation_from' => 'Enviada por: :name',
+    'kind_invalid' => 'O tipo deve ser artigo ou pergunta frequente.',
+    'kb_category_taken' => 'Já existe uma categoria com esse nome.',
 ];

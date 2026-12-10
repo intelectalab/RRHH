@@ -41,8 +41,12 @@ use App\Modules\Documents\Infrastructure\Models\DocumentRequest;
 use App\Modules\Documents\Infrastructure\Models\DocumentTemplate;
 use App\Modules\Documents\Infrastructure\Models\SignatureRequest;
 use App\Modules\HelpCenter\Infrastructure\Models\HelpOrgArticle;
+use App\Modules\HelpCenter\Infrastructure\Models\KbCategory;
+use App\Modules\Helpdesk\Infrastructure\Models\SlaPolicy;
 use App\Modules\Helpdesk\Infrastructure\Models\Ticket;
 use App\Modules\Helpdesk\Infrastructure\Models\TicketCategory;
+use App\Modules\Helpdesk\Infrastructure\Models\TicketQueue;
+use App\Modules\Helpdesk\Infrastructure\Models\TicketResponseTemplate;
 use App\Modules\Identity\Infrastructure\Models\SupportAccessGrant;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Imports\Infrastructure\Models\SetupChecklistItem;
@@ -382,6 +386,14 @@ final class CrossTenantHarness
         '/help/articles/{id}/feedback' => HelpOrgArticle::class,
         '/tickets/{id}/messages' => Ticket::class,
         '/tickets/{id}/messages/{message_id}/file' => Ticket::class,
+        // HSD-3 · HSD-4 · HSD-5 · HSD-7: colas, políticas de SLA, respuestas y categorías de A; mover, enlazar y valorar solicitudes de A.
+        '/ticket-queues/{id}' => TicketQueue::class,
+        '/sla-policies/{id}' => SlaPolicy::class,
+        '/ticket-response-templates/{id}' => TicketResponseTemplate::class,
+        '/kb-categories/{id}' => KbCategory::class,
+        '/tickets/{id}/move' => Ticket::class,
+        '/tickets/{id}/rate' => Ticket::class,
+        '/tickets/{id}/articles' => Ticket::class,
         '/document-categories/{id}/archive' => DocumentCategory::class,
         '/document-categories/{id}/restore' => DocumentCategory::class,
         '/documents/expiring' => Document::class,

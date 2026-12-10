@@ -9860,6 +9860,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/helpdesk/knowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buscador de la base de conocimiento: artículos y preguntas frecuentes de la organización visibles para el usuario (o, con for_ticket_id, para el solicitante de esa solicitud) (HSD-6) */
+        get: operations["getHelpdeskKnowledge"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/helpdesk/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reporte de la mesa de ayuda: volumen por estado, tiempos promedio, cumplimiento de SLA por tipo y por cola, satisfacción, artículos más usados y tipos sin artículo; sin lo confidencial (RN-HSD-05). Requiere alcance de organización (HSD-7) */
+        get: operations["getHelpdeskReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/helpdesk/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Artículos sugeridos para el asunto que escribe el solicitante, solo los que puede ver (HSD-6) */
+        get: operations["getHelpdeskSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/helpdesk/workload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Carga por agente: solicitudes abiertas asignadas por estado y vencidas, de todas las colas (alcance organización) o de las colas del usuario (HSD-4) */
+        get: operations["getHelpdeskWorkload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/holiday-calendars": {
         parameters: {
             query?: never;
@@ -11037,6 +11105,41 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/kb-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categorías de la base de conocimiento de la organización (las mismas del centro de ayuda) con su cantidad de artículos (HSD-5) */
+        get: operations["getKbCategories"];
+        put?: never;
+        /** Crear una categoría de la base de conocimiento (name, description, parent_id, sort_order); 409 si el nombre ya existe */
+        post: operations["postKbCategories"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kb-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Editar o archivar (status archived) una categoría de la base de conocimiento */
+        patch: operations["patchKbCategoriesId"];
         trace?: never;
     };
     "/kiosk/{device_id}": {
@@ -23704,6 +23807,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sla-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Políticas de SLA con plazos de primera respuesta y de resolución por prioridad, horario hábil o corrido y porcentaje de aviso (HSD-3) */
+        get: operations["getSlaPolicies"];
+        put?: never;
+        /** Crear una política de SLA (name, first_response_hours, resolution_hours, business_hours_only, warn_before_pct, targets[{priority, first_response_hours, resolution_hours}]); 422 si la resolución es menor que la primera respuesta */
+        post: operations["postSlaPolicies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sla-policies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Editar o archivar una política de SLA; las solicitudes ya creadas conservan sus plazos */
+        patch: operations["patchSlaPoliciesId"];
+        trace?: never;
+    };
     "/sst/committee-meetings": {
         parameters: {
             query?: never;
@@ -25245,6 +25383,76 @@ export interface paths {
         patch: operations["patchTicketCategoriesId"];
         trace?: never;
     };
+    "/ticket-queues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Colas de la mesa de ayuda con sus agentes, modo de asignación (manual o turno rotativo), supervisor, confidencialidad y solicitudes abiertas (HSD-4); 403 module_not_enabled sin el módulo */
+        get: operations["getTicketQueues"];
+        put?: never;
+        /** Crear una cola (name, description, assignment_mode manual|round_robin, supervisor_user_id, is_confidential, member_user_ids); 409 si el nombre ya existe */
+        post: operations["postTicketQueues"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ticket-queues/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Editar una cola o sus agentes; status archived la archiva (las solicitudes conservan su cola); queda auditado */
+        patch: operations["patchTicketQueuesId"];
+        trace?: never;
+    };
+    "/ticket-response-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Respuestas predefinidas activas: las generales y las de las colas del agente (todas para quien configura) (HSD-4) */
+        get: operations["getTicketResponseTemplates"];
+        put?: never;
+        /** Crear una respuesta predefinida (name, body, ticket_queue_id opcional, kb_article_id opcional) */
+        post: operations["postTicketResponseTemplates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ticket-response-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Editar o archivar (status archived) una respuesta predefinida */
+        patch: operations["patchTicketResponseTemplatesId"];
+        trace?: never;
+    };
     "/tickets": {
         parameters: {
             query?: never;
@@ -25279,6 +25487,23 @@ export interface paths {
         head?: never;
         /** Actualizar Ticket */
         patch: operations["patchTicketsId"];
+        trace?: never;
+    };
+    "/tickets/{id}/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enlazar artículos usados para resolver la solicitud (deben ser visibles para el solicitante); 403 sobre la propia solicitud (RN-HSD-07) */
+        post: operations["postTicketsIdArticles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/tickets/{id}/assign": {
@@ -25349,6 +25574,40 @@ export interface paths {
         get: operations["getTicketsIdMessagesMessageIdFile"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mover la solicitud abierta a otra cola con motivo (queda en el historial); libera al asignado si no es agente de la nueva cola y, con turno rotativo, reasigna (HSD-4) */
+        post: operations["postTicketsIdMove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets/{id}/rate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Valoración del solicitante (rating 1 a 5 y comentario) de su solicitud resuelta o cerrada, una sola vez (HSD-7); 409 si no corresponde */
+        post: operations["postTicketsIdRate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -35391,6 +35650,34 @@ export interface components {
             }[] | null;
             allowed_actions: string[];
             version: number;
+            /** @description Identificador opaco */
+            queue_id?: string | null;
+            queue_name?: string | null;
+            form_data?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** @description Identificador opaco */
+            parent_ticket_id?: string | null;
+            parent_number?: string | null;
+            /** @enum {string|null} */
+            sla_state?: "none" | "on_track" | "at_risk" | "breached" | "paused" | "met" | null;
+            sla_paused?: boolean | null;
+            first_response_breached?: boolean | null;
+            resolution_breached?: boolean | null;
+            /** Format: date-time */
+            escalated_at?: string | null;
+            satisfaction_rating?: number | null;
+            satisfaction_comment?: string | null;
+            /** Format: date-time */
+            satisfaction_rated_at?: string | null;
+            can_rate?: boolean | null;
+            can_follow_up?: boolean | null;
+            articles?: {
+                [key: string]: unknown;
+            }[] | null;
+            follow_ups?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -35424,6 +35711,34 @@ export interface components {
             /** @enum {string} */
             channel?: "portal" | "email" | "whatsapp" | "ai_assistant";
             messages?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** @description Identificador opaco */
+            queue_id?: string | null;
+            queue_name?: string | null;
+            form_data?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** @description Identificador opaco */
+            parent_ticket_id?: string | null;
+            parent_number?: string | null;
+            /** @enum {string|null} */
+            sla_state?: "none" | "on_track" | "at_risk" | "breached" | "paused" | "met" | null;
+            sla_paused?: boolean | null;
+            first_response_breached?: boolean | null;
+            resolution_breached?: boolean | null;
+            /** Format: date-time */
+            escalated_at?: string | null;
+            satisfaction_rating?: number | null;
+            satisfaction_comment?: string | null;
+            /** Format: date-time */
+            satisfaction_rated_at?: string | null;
+            can_rate?: boolean | null;
+            can_follow_up?: boolean | null;
+            articles?: {
+                [key: string]: unknown;
+            }[] | null;
+            follow_ups?: {
                 [key: string]: unknown;
             }[] | null;
         };
@@ -60146,6 +60461,119 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    getHelpdeskKnowledge: {
+        parameters: {
+            query?: {
+                /** @description Texto a buscar */
+                q?: string;
+                /** @description Categoría (uuid) */
+                category_id?: string;
+                /** @description Solicitud cuyo solicitante define la audiencia (uuid) */
+                for_ticket_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getHelpdeskReport: {
+        parameters: {
+            query?: {
+                /** @description Desde (AAAA-MM-DD, fecha de creación) */
+                from?: string;
+                /** @description Hasta (AAAA-MM-DD) */
+                to?: string;
+                /** @description Cola (uuid) */
+                queue_id?: string;
+                /** @description Tipo de solicitud (uuid) */
+                category_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getHelpdeskSuggestions: {
+        parameters: {
+            query: {
+                /** @description Asunto que escribe el solicitante */
+                subject: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getHelpdeskWorkload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getHolidayCalendars: {
         parameters: {
             query?: {
@@ -63037,6 +63465,94 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getKbCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postKbCategories: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchKbCategoriesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getKioskDeviceId: {
@@ -91734,6 +92250,92 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getSlaPolicies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postSlaPolicies: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchSlaPoliciesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getSstCommitteeMeetings: {
         parameters: {
             query?: {
@@ -95641,6 +96243,180 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getTicketQueues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postTicketQueues: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchTicketQueuesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTicketResponseTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postTicketResponseTemplates: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchTicketResponseTemplatesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getTickets: {
         parameters: {
             query?: {
@@ -95787,6 +96563,41 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postTicketsIdArticles: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postTicketsIdAssign: {
         parameters: {
             query?: never;
@@ -95878,6 +96689,11 @@ export interface operations {
                     /** Format: binary */
                     file?: string;
                     is_internal_note?: boolean;
+                    /**
+                     * Format: uuid
+                     * @description HSD-6 · Artículo que se inserta en la respuesta (visible para el solicitante)
+                     */
+                    kb_article_id?: string;
                 };
             };
         };
@@ -95926,6 +96742,78 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    postTicketsIdMove: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postTicketsIdRate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postTicketsIdReopen: {

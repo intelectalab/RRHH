@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\HelpCenter\Http\Controllers\HelpCenterController;
+use App\Modules\HelpCenter\Http\Controllers\KbCategoryController;
 use App\Modules\HelpCenter\Http\Controllers\OrgArticleController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +32,9 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::patch('/help/org-articles/{id}', [OrgArticleController::class, 'update'])->middleware('permission:help.org_articles.update');
     Route::post('/help/org-articles/{id}/publish', [OrgArticleController::class, 'publish'])->middleware('permission:help.org_articles.publish');
     Route::post('/help/org-articles/{id}/archive', [OrgArticleController::class, 'archive'])->middleware('permission:help.org_articles.archive');
+
+    // HSD-5 · Categorías de la base de conocimiento (las mismas del centro de ayuda).
+    Route::get('/kb-categories', [KbCategoryController::class, 'index'])->middleware('permission:help.org_articles.view');
+    Route::post('/kb-categories', [KbCategoryController::class, 'store'])->middleware('permission:help.org_articles.update');
+    Route::patch('/kb-categories/{id}', [KbCategoryController::class, 'update'])->middleware('permission:help.org_articles.update');
 });

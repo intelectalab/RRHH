@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $audience
  * @property string|null $owner_user_id
  * @property string|null $review_on
+ * @property string|null $kind
  * @property int $version
  * @property int $lock_version
  * @property Carbon|null $published_at

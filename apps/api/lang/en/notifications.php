@@ -254,6 +254,22 @@ return [
             'in_app' => ['subject' => 'Your request {number} changed', 'body' => '{number} · {subject}: {status}.'],
             'email' => ['subject' => 'Your request {number} changed', 'body' => "Hi {name}:\n\nAt {organization}, your request {number} ({subject}) is now: {status}.\n\nSee the details here: {link}"],
         ],
+        'tickets.sla_warning' => [
+            'in_app' => ['subject' => 'Request {number} is about to be overdue', 'body' => '{number} · {subject} is due on {due_at} (queue {queue}).'],
+            'email' => ['subject' => 'Request {number} is about to be overdue', 'body' => "Hello {name}:\n\nAt {organization}, request {number} ({subject}) in queue {queue} is about to reach its deadline: {due_at}.\n\nHandle it here: {link}"],
+        ],
+        'tickets.sla_breached' => [
+            'in_app' => ['subject' => 'Request {number} is overdue', 'body' => '{number} · {subject} was due on {due_at} (queue {queue}).'],
+            'email' => ['subject' => 'Request {number} is overdue', 'body' => "Hello {name}:\n\nAt {organization}, request {number} ({subject}) in queue {queue} missed its deadline on {due_at} and was escalated.\n\nReview it here: {link}"],
+        ],
+        'tickets.auto_closed' => [
+            'in_app' => ['subject' => 'Your request {number} was closed', 'body' => '{number} · {subject} was closed for lack of response. If you still need it, create a new one from the closed request.'],
+            'email' => ['subject' => 'Your request {number} was closed', 'body' => "Hello {name}:\n\nAt {organization}, your request {number} ({subject}) was closed automatically because the deadline passed without a reply. If you still need it, create a new linked request from its detail: {link}"],
+        ],
+        'tickets.satisfaction' => [
+            'in_app' => ['subject' => 'How did we do on {number}?', 'body' => 'Rate the service on your request {number}: {subject}.'],
+            'email' => ['subject' => 'How did we do on {number}?', 'body' => "Hello {name}:\n\nAt {organization}, your request {number} ({subject}) is closed. Tell us how we did here: {link}"],
+        ],
         'billing.invoice_issued' => [
             'in_app' => ['subject' => 'New GestiaHR invoice', 'body' => 'Invoice {number} for {total}, due on {due_on}.'],
             'email' => ['subject' => 'Your GestiaHR invoice {number}', 'body' => "Hi {name},\n\nWe issued electronic invoice {number} for {organization} for {total}, due on {due_on}.\n\nSee your account statement here: {link}"],

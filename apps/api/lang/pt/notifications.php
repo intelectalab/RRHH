@@ -254,6 +254,22 @@ return [
             'in_app' => ['subject' => 'Sua solicitação {number} mudou', 'body' => '{number} · {subject}: {status}.'],
             'email' => ['subject' => 'Sua solicitação {number} mudou', 'body' => "Olá {name}:\n\nEm {organization}, sua solicitação {number} ({subject}) agora está: {status}.\n\nVeja o detalhe aqui: {link}"],
         ],
+        'tickets.sla_warning' => [
+            'in_app' => ['subject' => 'A solicitação {number} está para vencer', 'body' => '{number} · {subject} vence em {due_at} (fila {queue}).'],
+            'email' => ['subject' => 'A solicitação {number} está para vencer', 'body' => "Olá {name}:\n\nEm {organization}, a solicitação {number} ({subject}) da fila {queue} está para vencer o prazo: {due_at}.\n\nAtenda aqui: {link}"],
+        ],
+        'tickets.sla_breached' => [
+            'in_app' => ['subject' => 'A solicitação {number} venceu o prazo', 'body' => '{number} · {subject} venceu em {due_at} (fila {queue}).'],
+            'email' => ['subject' => 'A solicitação {number} venceu o prazo', 'body' => "Olá {name}:\n\nEm {organization}, a solicitação {number} ({subject}) da fila {queue} venceu o prazo em {due_at} e foi escalada.\n\nRevise aqui: {link}"],
+        ],
+        'tickets.auto_closed' => [
+            'in_app' => ['subject' => 'Sua solicitação {number} foi encerrada', 'body' => '{number} · {subject} foi encerrada por falta de resposta. Se ainda precisar, crie uma nova a partir da encerrada.'],
+            'email' => ['subject' => 'Sua solicitação {number} foi encerrada', 'body' => "Olá {name}:\n\nEm {organization}, sua solicitação {number} ({subject}) foi encerrada automaticamente porque o prazo passou sem resposta. Se ainda precisar, crie uma nova vinculada a partir do detalhe: {link}"],
+        ],
+        'tickets.satisfaction' => [
+            'in_app' => ['subject' => 'Como foi o atendimento em {number}?', 'body' => 'Avalie o atendimento da sua solicitação {number}: {subject}.'],
+            'email' => ['subject' => 'Como foi o atendimento em {number}?', 'body' => "Olá {name}:\n\nEm {organization}, sua solicitação {number} ({subject}) foi encerrada. Conte como foi o atendimento aqui: {link}"],
+        ],
         'billing.invoice_issued' => [
             'in_app' => ['subject' => 'Nova fatura do GestiaHR', 'body' => 'Fatura {number} de {total}, vence em {due_on}.'],
             'email' => ['subject' => 'Sua fatura do GestiaHR {number}', 'body' => "Olá {name}:\n\nEmitimos a fatura eletrônica {number} de {organization} no valor de {total}, com vencimento em {due_on}.\n\nVeja seu extrato aqui: {link}"],

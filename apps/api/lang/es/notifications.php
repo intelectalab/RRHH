@@ -254,6 +254,22 @@ return [
             'in_app' => ['subject' => 'Tu solicitud {number} cambió', 'body' => '{number} · {subject}: {status}.'],
             'email' => ['subject' => 'Tu solicitud {number} cambió', 'body' => "Hola {name}:\n\nEn {organization}, tu solicitud {number} ({subject}) ahora está: {status}.\n\nRevisa el detalle aquí: {link}"],
         ],
+        'tickets.sla_warning' => [
+            'in_app' => ['subject' => 'La solicitud {number} está por vencer', 'body' => '{number} · {subject} vence el {due_at} (cola {queue}).'],
+            'email' => ['subject' => 'La solicitud {number} está por vencer', 'body' => "Hola {name}:\n\nEn {organization}, la solicitud {number} ({subject}) de la cola {queue} está por vencer su plazo: {due_at}.\n\nAtiéndela aquí: {link}"],
+        ],
+        'tickets.sla_breached' => [
+            'in_app' => ['subject' => 'La solicitud {number} venció su plazo', 'body' => '{number} · {subject} venció el {due_at} (cola {queue}).'],
+            'email' => ['subject' => 'La solicitud {number} venció su plazo', 'body' => "Hola {name}:\n\nEn {organization}, la solicitud {number} ({subject}) de la cola {queue} venció su plazo el {due_at} y se escaló.\n\nRevísala aquí: {link}"],
+        ],
+        'tickets.auto_closed' => [
+            'in_app' => ['subject' => 'Tu solicitud {number} se cerró', 'body' => '{number} · {subject} se cerró por falta de respuesta. Si aún la necesitas, crea una nueva desde la cerrada.'],
+            'email' => ['subject' => 'Tu solicitud {number} se cerró', 'body' => "Hola {name}:\n\nEn {organization}, tu solicitud {number} ({subject}) se cerró automáticamente porque pasó el plazo sin respuesta. Si aún la necesitas, crea una nueva enlazada desde su detalle: {link}"],
+        ],
+        'tickets.satisfaction' => [
+            'in_app' => ['subject' => '¿Cómo te atendimos en {number}?', 'body' => 'Valora la atención de tu solicitud {number}: {subject}.'],
+            'email' => ['subject' => '¿Cómo te atendimos en {number}?', 'body' => "Hola {name}:\n\nEn {organization}, tu solicitud {number} ({subject}) quedó cerrada. Cuéntanos cómo te atendimos aquí: {link}"],
+        ],
         'billing.invoice_issued' => [
             'in_app' => ['subject' => 'Nuevo comprobante de GestiaHR', 'body' => 'Comprobante {number} por {total}, vence el {due_on}.'],
             'email' => ['subject' => 'Tu comprobante de GestiaHR {number}', 'body' => "Hola {name}:\n\nEmitimos el comprobante electrónico {number} de {organization} por {total}, con vencimiento el {due_on}.\n\nRevisa tu estado de cuenta aquí: {link}"],

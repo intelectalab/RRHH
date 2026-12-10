@@ -50,9 +50,14 @@ final class TicketInboxSource implements InboxSource
             ->where(fn ($q) => $q->whereNull('valid_from')->orWhere('valid_from', '<=', $today))
             ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', $today))->pluck('role_id')->all();
 
+        // HSD-4 · Lo sin asignar de las colas del agente (o, sin cola, de un tipo que atiende uno de sus roles).
+        $queues = DB::table('ticket_queue_members')->where('user_id', $userId)->where('is_active', true)->pluck('ticket_queue_id')->all();
+        $none = ['00000000-0000-0000-0000-000000000000'];
+
         return DB::table('tickets as t')->join('ticket_categories as c', 'c.id', '=', 't.ticket_category_id')
             ->whereNull('t.deleted_at')->whereIn('t.status', ['new', 'in_progress'])->where('t.requester_user_id', '<>', $userId)
             ->where(fn ($w) => $w->where('t.assignee_user_id', $userId)
-                ->orWhere(fn ($u) => $u->whereNull('t.assignee_user_id')->whereIn('c.default_assignee_role_id', $roles === [] ? ['00000000-0000-0000-0000-000000000000'] : $roles)));
+                ->orWhere(fn ($u) => $u->whereNull('t.assignee_user_id')->whereIn('t.ticket_queue_id', $queues === [] ? $none : $queues))
+                ->orWhere(fn ($u) => $u->whereNull('t.assignee_user_id')->whereNull('t.ticket_queue_id')->whereIn('c.default_assignee_role_id', $roles === [] ? $none : $roles)));
     }
 }

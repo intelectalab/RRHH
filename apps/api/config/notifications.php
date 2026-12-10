@@ -130,6 +130,11 @@ return [
         'tickets.created' => ['variables' => ['number', 'subject', 'employee', 'category'], 'link' => '/personas/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'tickets.replied' => ['variables' => ['number', 'subject', 'employee', 'category'], 'link' => '/personas/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'tickets.updated' => ['variables' => ['number', 'subject', 'status'], 'link' => '/mi/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // HSD-3 · HSD-2 · HSD-7: plazo por vencer o vencido (al responsable y al supervisor de la cola), cierre automático y valoración (al solicitante).
+        'tickets.sla_warning' => ['variables' => ['number', 'subject', 'due_at', 'queue'], 'link' => '/personas/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
+        'tickets.sla_breached' => ['variables' => ['number', 'subject', 'due_at', 'queue'], 'link' => '/personas/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
+        'tickets.auto_closed' => ['variables' => ['number', 'subject'], 'link' => '/mi/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'tickets.satisfaction' => ['variables' => ['number', 'subject'], 'link' => '/mi/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'limits.reached' => ['variables' => ['metric', 'current', 'limit', 'percent'], 'link' => '/configuracion/consumo', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
     ],
 

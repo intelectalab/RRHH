@@ -4808,6 +4808,8 @@ CREATE TABLE kb_categories (
   name text NOT NULL,
   parent_id uuid,
   sort_order integer NOT NULL DEFAULT 0,
+  description text,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -4834,6 +4836,7 @@ CREATE TABLE kb_articles (
   owner_user_id uuid,
   review_on date,
   version integer NOT NULL DEFAULT 1,
+  kind text NOT NULL DEFAULT 'article' CHECK (kind IN ('article','faq')),
   view_count integer NOT NULL DEFAULT 0,
   published_at timestamptz,
   search_vector tsvector GENERATED ALWAYS AS (to_tsvector('spanish', coalesce(title, '') || ' ' || coalesce(body, ''))) STORED,
@@ -12905,6 +12908,8 @@ CREATE TABLE sla_policies (
   resolution_hours integer,
   business_hours_only boolean NOT NULL DEFAULT true,
   escalation jsonb,
+  warn_before_pct smallint NOT NULL DEFAULT 80,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -12915,6 +12920,72 @@ ALTER TABLE sla_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sla_policies FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON sla_policies USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_sla_policies_touch BEFORE UPDATE ON sla_policies FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE sla_policy_targets (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  sla_policy_id uuid NOT NULL,
+  priority text NOT NULL DEFAULT 'normal' CHECK (priority IN ('low','normal','high','urgent')),
+  first_response_hours integer NOT NULL,
+  resolution_hours integer NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_sla_policy_targets_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_sla_policy_targets_sla_policy_id_priority UNIQUE (tenant_id, sla_policy_id, priority),
+  CONSTRAINT fk_sla_policy_targets_sla_policy_id FOREIGN KEY (tenant_id, sla_policy_id) REFERENCES sla_policies (tenant_id, id)
+);
+COMMENT ON TABLE sla_policy_targets IS 'Plazos de una política de SLA por prioridad (HSD-3).';
+ALTER TABLE sla_policy_targets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sla_policy_targets FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON sla_policy_targets USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_sla_policy_targets_touch BEFORE UPDATE ON sla_policy_targets FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE ticket_queues (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  name text NOT NULL,
+  description text,
+  assignment_mode text NOT NULL DEFAULT 'manual' CHECK (assignment_mode IN ('manual','round_robin')),
+  supervisor_user_id uuid,
+  is_confidential boolean NOT NULL DEFAULT false,
+  last_assigned_user_id uuid,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_ticket_queues_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_ticket_queues_supervisor_user_id FOREIGN KEY (tenant_id, supervisor_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_ticket_queues_last_assigned_user_id FOREIGN KEY (tenant_id, last_assigned_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE ticket_queues IS 'Cola de atención de la mesa de ayuda con su modo de asignación y supervisor (HSD-4).';
+CREATE UNIQUE INDEX uq_ticket_queues_name ON ticket_queues (tenant_id, name) WHERE deleted_at IS NULL;
+CREATE INDEX ix_ticket_queues_supervisor_user_id ON ticket_queues (tenant_id, supervisor_user_id);
+CREATE INDEX ix_ticket_queues_last_assigned_user_id ON ticket_queues (tenant_id, last_assigned_user_id);
+ALTER TABLE ticket_queues ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ticket_queues FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON ticket_queues USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_ticket_queues_touch BEFORE UPDATE ON ticket_queues FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE ticket_queue_members (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  ticket_queue_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  is_active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_ticket_queue_members_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_ticket_queue_members_ticket_queue_id_user_id UNIQUE (tenant_id, ticket_queue_id, user_id),
+  CONSTRAINT fk_ticket_queue_members_ticket_queue_id FOREIGN KEY (tenant_id, ticket_queue_id) REFERENCES ticket_queues (tenant_id, id),
+  CONSTRAINT fk_ticket_queue_members_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE ticket_queue_members IS 'Agentes de una cola (solo ven las colas a las que pertenecen).';
+CREATE INDEX ix_ticket_queue_members_user_id ON ticket_queue_members (tenant_id, user_id);
+ALTER TABLE ticket_queue_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ticket_queue_members FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON ticket_queue_members USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_ticket_queue_members_touch BEFORE UPDATE ON ticket_queue_members FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE ticket_categories (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -12929,6 +13000,8 @@ CREATE TABLE ticket_categories (
   description text,
   requires_attachment boolean NOT NULL DEFAULT false,
   sort_order integer NOT NULL DEFAULT 100,
+  ticket_queue_id uuid,
+  default_priority text NOT NULL DEFAULT 'normal' CHECK (default_priority IN ('low','normal','high','urgent')),
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
@@ -12936,13 +13009,15 @@ CREATE TABLE ticket_categories (
   CONSTRAINT uq_ticket_categories_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_ticket_categories_parent_id FOREIGN KEY (tenant_id, parent_id) REFERENCES ticket_categories (tenant_id, id),
   CONSTRAINT fk_ticket_categories_default_assignee_role_id FOREIGN KEY (tenant_id, default_assignee_role_id) REFERENCES roles (tenant_id, id),
-  CONSTRAINT fk_ticket_categories_sla_policy_id FOREIGN KEY (tenant_id, sla_policy_id) REFERENCES sla_policies (tenant_id, id)
+  CONSTRAINT fk_ticket_categories_sla_policy_id FOREIGN KEY (tenant_id, sla_policy_id) REFERENCES sla_policies (tenant_id, id),
+  CONSTRAINT fk_ticket_categories_ticket_queue_id FOREIGN KEY (tenant_id, ticket_queue_id) REFERENCES ticket_queues (tenant_id, id)
 );
 COMMENT ON TABLE ticket_categories IS 'Categorías de solicitudes a RRHH.';
 CREATE UNIQUE INDEX uq_ticket_categories_code ON ticket_categories (tenant_id, code) WHERE deleted_at IS NULL;
 CREATE INDEX ix_ticket_categories_parent_id ON ticket_categories (tenant_id, parent_id);
 CREATE INDEX ix_ticket_categories_default_assignee_role_id ON ticket_categories (tenant_id, default_assignee_role_id);
 CREATE INDEX ix_ticket_categories_sla_policy_id ON ticket_categories (tenant_id, sla_policy_id);
+CREATE INDEX ix_ticket_categories_ticket_queue_id ON ticket_categories (tenant_id, ticket_queue_id);
 ALTER TABLE ticket_categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ticket_categories FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON ticket_categories USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -12969,6 +13044,18 @@ CREATE TABLE tickets (
   satisfaction_rating smallint,
   channel text NOT NULL DEFAULT 'portal' CHECK (channel IN ('portal','email','whatsapp','ai_assistant','help_center')),
   help_escalation_id uuid,
+  ticket_queue_id uuid,
+  form_data jsonb,
+  sla_paused_at timestamptz,
+  sla_paused_minutes integer NOT NULL DEFAULT 0,
+  first_response_breached boolean NOT NULL DEFAULT false,
+  resolution_breached boolean NOT NULL DEFAULT false,
+  sla_warned_at timestamptz,
+  escalated_at timestamptz,
+  satisfaction_comment text,
+  satisfaction_rated_at timestamptz,
+  satisfaction_requested_at timestamptz,
+  parent_ticket_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -12979,7 +13066,9 @@ CREATE TABLE tickets (
   CONSTRAINT fk_tickets_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_tickets_assignee_user_id FOREIGN KEY (tenant_id, assignee_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_tickets_sla_policy_id FOREIGN KEY (tenant_id, sla_policy_id) REFERENCES sla_policies (tenant_id, id),
-  CONSTRAINT fk_tickets_help_escalation_id FOREIGN KEY (tenant_id, help_escalation_id) REFERENCES help_escalations (tenant_id, id)
+  CONSTRAINT fk_tickets_help_escalation_id FOREIGN KEY (tenant_id, help_escalation_id) REFERENCES help_escalations (tenant_id, id),
+  CONSTRAINT fk_tickets_ticket_queue_id FOREIGN KEY (tenant_id, ticket_queue_id) REFERENCES ticket_queues (tenant_id, id),
+  CONSTRAINT fk_tickets_parent_ticket_id FOREIGN KEY (tenant_id, parent_ticket_id) REFERENCES tickets (tenant_id, id)
 );
 COMMENT ON TABLE tickets IS 'Solicitud del colaborador a RRHH con estados y plazos.';
 CREATE UNIQUE INDEX uq_tickets_number ON tickets (tenant_id, number) WHERE deleted_at IS NULL;
@@ -12989,6 +13078,8 @@ CREATE INDEX ix_tickets_employment_id ON tickets (tenant_id, employment_id);
 CREATE INDEX ix_tickets_assignee_user_id ON tickets (tenant_id, assignee_user_id);
 CREATE INDEX ix_tickets_sla_policy_id ON tickets (tenant_id, sla_policy_id);
 CREATE INDEX ix_tickets_help_escalation_id ON tickets (tenant_id, help_escalation_id);
+CREATE INDEX ix_tickets_parent_ticket_id ON tickets (tenant_id, parent_ticket_id);
+CREATE INDEX ix_tickets_ticket_queue_id_status ON tickets (tenant_id, ticket_queue_id, status);
 ALTER TABLE tickets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tickets FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON tickets USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -13002,20 +13093,23 @@ CREATE TABLE ticket_messages (
   body text NOT NULL,
   is_internal_note boolean NOT NULL DEFAULT false,
   via text NOT NULL DEFAULT 'portal' CHECK (via IN ('portal','email','whatsapp','system')),
-  event text NOT NULL DEFAULT 'comment' CHECK (event IN ('created','assigned','info_requested','replied','resolved','reopened','closed','comment')),
+  event text NOT NULL DEFAULT 'comment' CHECK (event IN ('created','assigned','info_requested','replied','resolved','reopened','closed','comment','escalated','queue_changed','rated')),
   stored_file_id uuid,
   file_name text,
+  kb_article_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_ticket_messages_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_ticket_messages_ticket_id FOREIGN KEY (tenant_id, ticket_id) REFERENCES tickets (tenant_id, id),
   CONSTRAINT fk_ticket_messages_author_user_id FOREIGN KEY (tenant_id, author_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_ticket_messages_stored_file_id FOREIGN KEY (tenant_id, stored_file_id) REFERENCES stored_files (tenant_id, id)
+  CONSTRAINT fk_ticket_messages_stored_file_id FOREIGN KEY (tenant_id, stored_file_id) REFERENCES stored_files (tenant_id, id),
+  CONSTRAINT fk_ticket_messages_kb_article_id FOREIGN KEY (tenant_id, kb_article_id) REFERENCES kb_articles (tenant_id, id)
 );
 COMMENT ON TABLE ticket_messages IS 'Mensajes y notas internas de una solicitud.';
 CREATE INDEX ix_ticket_messages_ticket_id ON ticket_messages (tenant_id, ticket_id);
 CREATE INDEX ix_ticket_messages_author_user_id ON ticket_messages (tenant_id, author_user_id);
 CREATE INDEX ix_ticket_messages_stored_file_id ON ticket_messages (tenant_id, stored_file_id);
+CREATE INDEX ix_ticket_messages_kb_article_id ON ticket_messages (tenant_id, kb_article_id);
 ALTER TABLE ticket_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ticket_messages FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON ticket_messages USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -13040,6 +13134,29 @@ ALTER TABLE ticket_article_links ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ticket_article_links FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON ticket_article_links USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_ticket_article_links_touch BEFORE UPDATE ON ticket_article_links FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE ticket_response_templates (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  name text NOT NULL,
+  body text NOT NULL,
+  ticket_queue_id uuid,
+  kb_article_id uuid,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  CONSTRAINT uq_ticket_response_templates_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_ticket_response_templates_ticket_queue_id FOREIGN KEY (tenant_id, ticket_queue_id) REFERENCES ticket_queues (tenant_id, id),
+  CONSTRAINT fk_ticket_response_templates_kb_article_id FOREIGN KEY (tenant_id, kb_article_id) REFERENCES kb_articles (tenant_id, id)
+);
+COMMENT ON TABLE ticket_response_templates IS 'Respuestas predefinidas de la mesa de ayuda, por cola o para todas (HSD-4).';
+CREATE INDEX ix_ticket_response_templates_ticket_queue_id ON ticket_response_templates (tenant_id, ticket_queue_id);
+CREATE INDEX ix_ticket_response_templates_kb_article_id ON ticket_response_templates (tenant_id, kb_article_id);
+ALTER TABLE ticket_response_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ticket_response_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON ticket_response_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_ticket_response_templates_touch BEFORE UPDATE ON ticket_response_templates FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- ==================================================================================================
 -- FASE 7 · OPERACIÓN Y CUMPLIMIENTO
@@ -21047,6 +21164,11 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('ia.retencion_bitacora_dias', 'core', 'Retención del contenido de la bitácora de IA (días)', 'IAR-2 · RN-IAR: días que se conserva el texto cifrado de la pregunta y la respuesta de cada uso de IA. Pasado el plazo se vacía el contenido; la fila (quién, cuándo, propósito, consumo) se conserva.', 'integer', '365'::jsonb, ARRAY['organization'], '{"min": 30, "max": 3650}'::jsonb),
   ('mesa_ayuda.sla_respuesta_horas', 'helpdesk', 'Primera respuesta (horas)', 'Plazo por defecto de primera respuesta.', 'integer', '8'::jsonb, ARRAY['organization'], NULL),
   ('mesa_ayuda.sla_resolucion_horas', 'helpdesk', 'Resolución (horas)', 'Plazo por defecto de resolución.', 'integer', '48'::jsonb, ARRAY['organization'], NULL),
+  ('mesa_ayuda.cierre_sin_respuesta_dias', 'helpdesk', 'Cierre por falta de respuesta (días hábiles)', 'HSD-2 · RN-HSD-03: días hábiles en «esperando información» sin respuesta del solicitante tras los cuales la solicitud se cierra sola con aviso. Valor de la organización, por validar.', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
+  ('mesa_ayuda.cierre_resuelto_dias', 'helpdesk', 'Cierre de resueltas (días hábiles)', 'HSD-2 · RN-HSD-06: días hábiles en «resuelto» sin reapertura tras los cuales la solicitud pasa a «cerrado» y ya no admite reapertura. Valor de la organización, por validar.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
+  ('mesa_ayuda.horario_inicio', 'helpdesk', 'Inicio del horario de atención', 'HSD-3 · RN-HSD-01: hora de inicio del horario hábil (zona horaria de la empresa) sobre el que corre el reloj del SLA; los días de descanso y feriados salen del calendario de la empresa (CFG-8).', 'time', '"09:00"'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('mesa_ayuda.horario_fin', 'helpdesk', 'Fin del horario de atención', 'HSD-3 · RN-HSD-01: hora de fin del horario hábil sobre el que corre el reloj del SLA.', 'time', '"18:00"'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('mesa_ayuda.aviso_sla_pct', 'helpdesk', 'Aviso de SLA por vencer (% consumido)', 'HSD-3 · RN-HSD-04: porcentaje del plazo consumido desde el cual se avisa al responsable y al supervisor de la cola, si la política de SLA no define otro.', 'integer', '80'::jsonb, ARRAY['organization'], NULL),
   ('sst.aviso_examen_dias', 'sst', 'Aviso de examen médico', 'Días de anticipación del aviso de examen ocupacional por vencer.', 'integer', '30'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('sst.aviso_epp_dias', 'sst', 'Aviso de equipo por vencer', 'Días de anticipación del aviso de vencimiento de equipo de protección.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('denuncias.permitir_anonimas', 'grievances', 'Permitir denuncias anónimas', 'Acepta denuncias sin identificar al denunciante.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),

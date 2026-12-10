@@ -14,4 +14,6 @@ return [
     'escalation_screen' => 'Screen: :screen',
     'escalation_consulted' => 'Articles read:',
     'escalation_from' => 'Sent by: :name',
+    'kind_invalid' => 'The type must be article or frequently asked question.',
+    'kb_category_taken' => 'A category with that name already exists.',
 ];

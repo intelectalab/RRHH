@@ -2,6 +2,8 @@
 
 namespace App\Modules\Helpdesk\Http\Controllers;
 
+use App\Modules\Helpdesk\Application\HelpdeskKnowledge;
+use App\Modules\Helpdesk\Application\HelpdeskSettings;
 use App\Modules\Helpdesk\Application\TicketCategoryService;
 use App\Modules\Helpdesk\Application\TicketService;
 use App\Modules\Helpdesk\Infrastructure\Models\Ticket;
@@ -16,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -30,6 +33,8 @@ final class TicketController
         private readonly TicketService $tickets,
         private readonly TicketCategoryService $categories,
         private readonly OwnEmployments $own,
+        private readonly HelpdeskSettings $settings,
+        private readonly HelpdeskKnowledge $knowledge,
     ) {}
 
     public function categories(Request $request): JsonResponse
@@ -46,6 +51,7 @@ final class TicketController
             'code' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9_]+$/'],
             'name' => ['required', 'string', 'max:120'],
         ] + $this->categoryRules());
+        $this->guardHelpdeskFields($data);
 
         return response()->json(['data' => $this->categories->present($this->categories->create($data))], 201);
     }
@@ -55,8 +61,10 @@ final class TicketController
         $data = $request->validate(['name' => ['sometimes', 'string', 'max:120']] + $this->categoryRules() + [
             'status' => ['sometimes', Rule::in(['active', 'archived'])],
         ]);
+        $category = $this->categories->find($id);
+        $this->guardHelpdeskFields($data);
 
-        return response()->json(['data' => $this->categories->present($this->categories->update($this->categories->find($id), $data))]);
+        return response()->json(['data' => $this->categories->present($this->categories->update($category, $data))]);
     }
 
     public function index(Request $request): JsonResponse
@@ -67,6 +75,8 @@ final class TicketController
             'filter.category_id' => ['sometimes', 'uuid'],
             'filter.mine' => ['sometimes', 'in:true,false,1,0'],
             'filter.assigned_to_me' => ['sometimes', 'in:true,false,1,0'],
+            'filter.queue_id' => ['sometimes', 'uuid'],
+            'filter.sla' => ['sometimes', Rule::in(['breached', 'at_risk', 'paused'])],
             'q' => ['sometimes', 'string', 'max:100'],
         ]);
         $userId = $this->userId($request);
@@ -84,6 +94,16 @@ final class TicketController
         if (in_array($input['filter']['assigned_to_me'] ?? 'false', ['true', '1'], true)) {
             $q->where('tickets.assignee_user_id', $userId);
         }
+        if (isset($input['filter']['queue_id'])) {
+            $q->where('tickets.ticket_queue_id', $input['filter']['queue_id']);
+        }
+        if (($input['filter']['sla'] ?? null) === 'breached') {
+            $q->where(fn ($w) => $w->where('tickets.resolution_breached', true)->orWhere('tickets.first_response_breached', true));
+        } elseif (($input['filter']['sla'] ?? null) === 'at_risk') {
+            $q->whereNotNull('tickets.sla_warned_at')->where('tickets.resolution_breached', false)->where('tickets.first_response_breached', false);
+        } elseif (($input['filter']['sla'] ?? null) === 'paused') {
+            $q->whereNotNull('tickets.sla_paused_at');
+        }
         if (isset($input['q'])) {
             $like = '%'.mb_strtolower($input['q']).'%';
             $q->where(fn ($w) => $w->whereRaw('lower(tickets.subject) LIKE ?', [$like])->orWhereRaw('lower(tickets.number) LIKE ?', [$like]));
@@ -93,7 +113,10 @@ final class TicketController
 
         return response()->json([
             'data' => array_map(fn (Ticket $t) => $this->tickets->present($t, $userId, $permissions, false), $rows),
-            'meta' => ['can_manage_categories' => $permissions->has('helpdesk.settings.update'), 'is_staff' => $permissions->has('helpdesk.tickets.update')],
+            'meta' => [
+                'can_manage_categories' => $permissions->has('helpdesk.settings.update'), 'is_staff' => $permissions->has('helpdesk.tickets.update'),
+                'helpdesk_enabled' => $this->settings->moduleEnabled(),
+            ],
         ]);
     }
 
@@ -106,12 +129,20 @@ final class TicketController
             'priority' => ['sometimes', Rule::in(['low', 'normal', 'high', 'urgent'])],
             'employment_id' => ['sometimes', 'nullable', 'uuid'],
             'file' => self::FILE_RULES,
+            'form_data' => ['sometimes', 'nullable', 'array'],
+            'parent_ticket_id' => ['sometimes', 'nullable', 'uuid'],
+            'suggested_article_ids' => ['sometimes', 'array', 'max:10'],
+            'suggested_article_ids.*' => ['uuid'],
         ]);
         $userId = $this->userId($request);
         // RN-ESS-01 · La solicitud se asocia a una relación laboral propia (una ajena responde 404).
         $picked = $this->own->pick($userId, $data['employment_id'] ?? null);
         $file = $request->file('file');
         $t = $this->tickets->create($data, $userId, $picked['id'] ?? null, $file instanceof UploadedFile ? $file : null);
+        // HSD-6 · Los artículos que se le sugirieron quedan enlazados (los no visibles para el solicitante se ignoran).
+        if (($data['suggested_article_ids'] ?? []) !== [] && $this->settings->moduleEnabled()) {
+            $this->knowledge->link($t, array_values(array_map('strval', (array) $data['suggested_article_ids'])), 'suggested', null);
+        }
 
         return response()->json(['data' => $this->tickets->present($t, $userId, $this->permissions($request), true)], 201);
     }
@@ -141,6 +172,10 @@ final class TicketController
             DB::transaction(function () use ($t, $changes): void {
                 $before = $t->only(array_keys($changes));
                 $t->fill($changes);
+                // HSD-3 · Cambio de tipo o prioridad: los plazos se recalculan desde la creación.
+                if (isset($changes['priority']) || isset($changes['ticket_category_id'])) {
+                    $this->tickets->reschedule($t);
+                }
                 $t->save();
                 app(AuditLogger::class)->record('ticket.updated', 'ticket', $t->id, $before, $t->only(array_keys($changes)));
             });
@@ -186,11 +221,15 @@ final class TicketController
             'body' => ['required', 'string', 'max:5000'],
             'is_internal_note' => ['sometimes', 'in:true,false,1,0'],
             'file' => self::FILE_RULES,
+            'kb_article_id' => ['sometimes', 'nullable', 'uuid'],
         ]);
         $userId = $this->userId($request);
         $file = $request->file('file');
+        if (($data['kb_article_id'] ?? null) !== null) {
+            $this->settings->requireModule();
+        }
         $this->tickets->message($t, $userId, $this->permissions($request), $data['body'],
-            in_array($data['is_internal_note'] ?? 'false', ['true', '1'], true), $file instanceof UploadedFile ? $file : null);
+            in_array($data['is_internal_note'] ?? 'false', ['true', '1'], true), $file instanceof UploadedFile ? $file : null, $data['kb_article_id'] ?? null);
 
         return response()->json(['data' => $this->tickets->present($t, $userId, $this->permissions($request), true)], 201);
     }
@@ -251,7 +290,45 @@ final class TicketController
             'requires_attachment' => ['sometimes', 'boolean'],
             'is_confidential' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:9999'],
+            // HSD-1 · Con la mesa de ayuda: cola, política de SLA, prioridad por defecto y formulario.
+            'ticket_queue_id' => ['sometimes', 'nullable', 'uuid'],
+            'sla_policy_id' => ['sometimes', 'nullable', 'uuid'],
+            'default_priority' => ['sometimes', Rule::in(['low', 'normal', 'high', 'urgent'])],
+            'form' => ['sometimes', 'nullable', 'array', 'max:20'],
+            'form.*.key' => ['required_with:form', 'string', 'max:40', 'regex:/^[a-z0-9_]+$/', 'distinct'],
+            'form.*.label' => ['required_with:form', 'string', 'max:120'],
+            'form.*.type' => ['required_with:form', Rule::in(['text', 'textarea', 'number', 'date', 'select', 'checkbox'])],
+            'form.*.required' => ['sometimes', 'boolean'],
+            'form.*.options' => ['sometimes', 'array', 'max:30'],
+            'form.*.options.*' => ['string', 'max:120'],
         ];
+    }
+
+    /**
+     * HSD-1 · Cola, SLA, prioridad y formulario son de la mesa de ayuda (módulo helpdesk); la cola y la política
+     * deben existir y estar activas, y un campo de lista necesita opciones.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function guardHelpdeskFields(array $data): void
+    {
+        $fields = array_intersect_key($data, array_flip(['ticket_queue_id', 'sla_policy_id', 'default_priority', 'form']));
+        if ($fields === []) {
+            return;
+        }
+        $this->settings->requireModule();
+        if (($data['ticket_queue_id'] ?? null) !== null && $this->settings->queue((string) $data['ticket_queue_id'])->status !== 'active') {
+            throw ValidationException::withMessages(['ticket_queue_id' => [(string) trans('helpdesk.queue_archived')]]);
+        }
+        if (($data['sla_policy_id'] ?? null) !== null && $this->settings->policy((string) $data['sla_policy_id'])->status !== 'active') {
+            throw ValidationException::withMessages(['sla_policy_id' => [(string) trans('helpdesk.policy_archived')]]);
+        }
+        foreach ((array) ($data['form'] ?? []) as $i => $field) {
+            $field = (array) $field;
+            if (($field['type'] ?? null) === 'select' && (array) ($field['options'] ?? []) === []) {
+                throw ValidationException::withMessages(["form.$i.options" => [(string) trans('helpdesk.select_needs_options')]]);
+            }
+        }
     }
 
     private function permissions(Request $request): EffectivePermissions

@@ -82,6 +82,7 @@ final class OrgArticleController
             'audience.site_ids.*' => ['string', 'max:40'],
             'owner_user_id' => [$required, 'nullable', 'string'],
             'review_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'kind' => ['sometimes', 'in:article,faq'],
         ];
     }
 }

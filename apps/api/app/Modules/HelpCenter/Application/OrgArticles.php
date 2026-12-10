@@ -29,7 +29,7 @@ final class OrgArticles
 {
     public const NOTIFY_REVIEW = 'help.article_review_due';
 
-    private const EDITABLE = ['title', 'body', 'kb_category_id', 'locale', 'audience', 'owner_user_id', 'review_on'];
+    private const EDITABLE = ['title', 'body', 'kb_category_id', 'locale', 'audience', 'owner_user_id', 'review_on', 'kind'];
 
     public function __construct(
         private readonly OrgArticleStateMachine $machine,
@@ -219,7 +219,8 @@ final class OrgArticles
             ->whereRaw('v.version_number = (SELECT max(v2.version_number) FROM kb_article_versions v2 WHERE v2.kb_article_id = a.id)')
             ->whereIn('a.status', ['published', 'in_review'])->whereNull('a.deleted_at')
             ->orderBy('v.title')
-            ->get(['a.id', 'a.slug', 'a.locale', 'a.status', 'a.audience', 'a.review_on', 'v.id as version_id', 'v.version_number', 'v.title', 'v.body', 'v.published_at']);
+            ->leftJoin('kb_categories as c', fn ($j) => $j->on('c.id', '=', 'a.kb_category_id')->whereNull('c.deleted_at'))
+            ->get(['a.id', 'a.slug', 'a.locale', 'a.status', 'a.audience', 'a.review_on', 'a.kind as kb_kind', 'a.kb_category_id', 'c.name as category_name', 'v.id as version_id', 'v.version_number', 'v.title', 'v.body', 'v.published_at']);
         if ($rows->isEmpty()) {
             return [];
         }
@@ -234,7 +235,10 @@ final class OrgArticles
                 'id' => (string) $row->id,
                 'slug' => (string) $row->slug,
                 'source' => 'organization',
-                'kind' => 'policy',
+                'kind' => $row->kb_kind === 'faq' ? 'faq' : 'policy',
+                'kb_kind' => (string) $row->kb_kind,
+                'category_id' => $row->kb_category_id === null ? null : (string) $row->kb_category_id,
+                'category_name' => $row->category_name === null ? null : (string) $row->category_name,
                 'title' => (string) $row->title,
                 'summary' => null,
                 'body' => (string) $row->body,
@@ -343,6 +347,10 @@ final class OrgArticles
                 $errors['category_id'] = [(string) trans('help.category_invalid')];
             }
         }
+        // HSD-5 · Artículo o pregunta frecuente de la mesa de ayuda (el mismo repositorio).
+        if (array_key_exists('kind', $data) && ! in_array($data['kind'], ['article', 'faq'], true)) {
+            $errors['kind'] = [(string) trans('help.kind_invalid')];
+        }
         if (($data['review_on'] ?? null) !== null && Carbon::parse((string) $data['review_on'])->lt(now()->startOfDay()) && $current?->review_on !== $data['review_on']) {
             $errors['review_on'] = [(string) trans('help.review_on_past')];
         }
@@ -413,6 +421,8 @@ final class OrgArticles
             'id' => $a->id,
             'title' => $a->title,
             'category_id' => $a->kb_category_id,
+            'category_name' => $a->kb_category_id === null ? null : DB::table('kb_categories')->where('id', $a->kb_category_id)->value('name'),
+            'kind' => $a->kind ?? 'article',
             'body' => $a->body,
             'locale' => $a->locale,
             'audience' => [

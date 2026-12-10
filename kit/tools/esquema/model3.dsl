@@ -64,9 +64,19 @@
 #E HSD | Mesa de ayuda y base de conocimiento
 @sla_policies soft | Plazos de primera respuesta y de resolución.
   name ; first_response_hours integer ; resolution_hours integer ; business_hours_only bool=t ; escalation j
+  warn_before_pct smallint=80 ; status enum(active,archived)=active
+@sla_policy_targets | Plazos de una política de SLA por prioridad (HSD-3).
+  sla_policy_id -> sla_policies ; priority enum(low,normal,high,urgent)=normal ; first_response_hours integer! ; resolution_hours integer!
+  uniq sla_policy_id, priority
+@ticket_queues soft lock | Cola de atención de la mesa de ayuda con su modo de asignación y supervisor (HSD-4).
+  name ; description ; assignment_mode enum(manual,round_robin)=manual ; supervisor_user_id ?-> users ; is_confidential bool=f
+  last_assigned_user_id ?-> users ; status enum(active,archived)=active ; uniq name
+@ticket_queue_members | Agentes de una cola (solo ven las colas a las que pertenecen).
+  ticket_queue_id -> ticket_queues ; user_id -> users ; is_active bool=t ; uniq ticket_queue_id, user_id
 @ticket_categories soft | Categorías de solicitudes a RRHH.
   code ; name ; parent_id ?-> ticket_categories ; default_assignee_role_id ?-> roles ; sla_policy_id ?-> sla_policies
   form j ; is_confidential ; description ; requires_attachment bool=f ; sort_order integer=100
+  ticket_queue_id ?-> ticket_queues ; default_priority enum(low,normal,high,urgent)=normal
   status enum(active,archived)=active ; uniq code
 @tickets main soft lock | Solicitud del colaborador a RRHH con estados y plazos.
   number text! ; ticket_category_id -> ticket_categories ; requester_user_id -> users ; employment_id ?-> employments
@@ -74,12 +84,18 @@
   priority enum(low,normal,high,urgent)=normal ; assignee_user_id ?-> users ; sla_policy_id ?-> sla_policies
   first_response_due_at ; resolution_due_at ; first_responded_at ; resolved_at ; closed_at ; satisfaction_rating smallint
   channel enum(portal,email,whatsapp,ai_assistant,help_center)=portal ; help_escalation_id ?-> help_escalations ; uniq number
+  ticket_queue_id ?-> ticket_queues ; form_data j ; sla_paused_at ; sla_paused_minutes integer=0 ; first_response_breached bool=f
+  resolution_breached bool=f ; sla_warned_at ; escalated_at ; satisfaction_comment ; satisfaction_rated_at ; satisfaction_requested_at
+  parent_ticket_id ?-> tickets ; idx ticket_queue_id, status
 @ticket_messages | Mensajes y notas internas de una solicitud.
   ticket_id -> tickets ; author_user_id ?-> users ; body text! ; is_internal_note ; via enum(portal,email,whatsapp,system)=portal
-  event enum(created,assigned,info_requested,replied,resolved,reopened,closed,comment)=comment ; stored_file_id ?-> stored_files ; file_name
+  event enum(created,assigned,info_requested,replied,resolved,reopened,closed,comment,escalated,queue_changed,rated)=comment ; stored_file_id ?-> stored_files ; file_name
+  kb_article_id ?-> kb_articles
 @ticket_article_links | Artículos sugeridos o usados para resolver una solicitud.
   ticket_id -> tickets ; kb_article_id -> kb_articles ; kind enum(suggested,used_in_resolution)=suggested
   uniq ticket_id, kb_article_id
+@ticket_response_templates soft | Respuestas predefinidas de la mesa de ayuda, por cola o para todas (HSD-4).
+  name ; body text! ; ticket_queue_id ?-> ticket_queues ; kb_article_id ?-> kb_articles ; status enum(active,archived)=active
 
 #F 7 | Operación y cumplimiento
 

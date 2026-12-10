@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $event
  * @property string|null $stored_file_id
  * @property string|null $file_name
+ * @property string|null $kb_article_id
  * @property Carbon|null $created_at
  */
 class TicketMessage extends Model

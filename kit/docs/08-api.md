@@ -1845,6 +1845,30 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, PATCH | `/announcements/{id}` | `engagement.announcements.{view,update}` | 6 |
 | POST | `/announcements/{id}/{publish,archive,acknowledge}` | `engagement.announcements.{publish,archive,acknowledge}` | 6 |
 
+**HSD · Mesa de ayuda**
+
+| Método | Ruta | Permiso | Fase |
+|---|---|---|---|
+| GET | `/ticket-queues` | `helpdesk.tickets.update` | 6 |
+| POST | `/ticket-queues` | `helpdesk.settings.update` | 6 |
+| PATCH | `/ticket-queues/{id}` | `helpdesk.settings.update` | 6 |
+| POST | `/tickets/{id}/move` | `helpdesk.tickets.assign` | 6 |
+| GET | `/ticket-response-templates` | `helpdesk.tickets.update` | 6 |
+| POST | `/ticket-response-templates` | `helpdesk.settings.update` | 6 |
+| PATCH | `/ticket-response-templates/{id}` | `helpdesk.settings.update` | 6 |
+| GET | `/helpdesk/workload` | `helpdesk.tickets.assign` | 6 |
+| GET | `/sla-policies` | `helpdesk.settings.update` | 6 |
+| POST | `/sla-policies` | `helpdesk.settings.update` | 6 |
+| PATCH | `/sla-policies/{id}` | `helpdesk.settings.update` | 6 |
+| GET | `/helpdesk/knowledge` | `helpdesk.tickets.create` | 6 |
+| GET | `/helpdesk/suggestions` | `helpdesk.tickets.create` | 6 |
+| POST | `/tickets/{id}/articles` | `helpdesk.tickets.update` | 6 |
+| POST | `/tickets/{id}/rate` | `helpdesk.tickets.create` | 6 |
+| GET | `/helpdesk/report` | `helpdesk.tickets.view` | 6 |
+| GET | `/kb-categories` | `help.org_articles.view` | 6 |
+| POST | `/kb-categories` | `help.org_articles.update` | 6 |
+| PATCH | `/kb-categories/{id}` | `help.org_articles.update` | 6 |
+
 ### Fase 7 · Operación y cumplimiento
 
 

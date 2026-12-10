@@ -4,8 +4,10 @@ namespace App\Modules\HelpCenter;
 
 use App\Modules\HelpCenter\Application\HelpLibrary;
 use App\Modules\HelpCenter\Console\MarkArticlesForReview;
+use App\Modules\HelpCenter\Infrastructure\Help\OrgKnowledgeBase;
 use App\Shared\Help\HelpCorpus;
 use App\Shared\Help\HelpScreens;
+use App\Shared\Help\OrgKnowledge;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +22,8 @@ final class HelpCenterServiceProvider extends ServiceProvider
     {
         $this->app->singleton(HelpScreens::class);
         $this->app->bind(HelpCorpus::class, HelpLibrary::class);
+        // HSD-5 · HSD-6 · La mesa de ayuda sugiere y envía artículos de la organización con su audiencia.
+        $this->app->bind(OrgKnowledge::class, OrgKnowledgeBase::class);
     }
 
     public function boot(): void

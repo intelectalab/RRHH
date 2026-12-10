@@ -2255,6 +2255,68 @@
       "opciones": null
     },
     {
+      "codigo": "mesa_ayuda.cierre_sin_respuesta_dias",
+      "modulo": "helpdesk",
+      "nombre": "Cierre por falta de respuesta (días hábiles)",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "HSD-2 · RN-HSD-03: días hábiles en «esperando información» sin respuesta del solicitante tras los cuales la solicitud se cierra sola con aviso. Valor de la organización, por validar.",
+      "opciones": null
+    },
+    {
+      "codigo": "mesa_ayuda.cierre_resuelto_dias",
+      "modulo": "helpdesk",
+      "nombre": "Cierre de resueltas (días hábiles)",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "HSD-2 · RN-HSD-06: días hábiles en «resuelto» sin reapertura tras los cuales la solicitud pasa a «cerrado» y ya no admite reapertura. Valor de la organización, por validar.",
+      "opciones": null
+    },
+    {
+      "codigo": "mesa_ayuda.horario_inicio",
+      "modulo": "helpdesk",
+      "nombre": "Inicio del horario de atención",
+      "tipo": "time",
+      "valor_por_defecto": "09:00",
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "HSD-3 · RN-HSD-01: hora de inicio del horario hábil (zona horaria de la empresa) sobre el que corre el reloj del SLA; los días de descanso y feriados salen del calendario de la empresa (CFG-8).",
+      "opciones": null
+    },
+    {
+      "codigo": "mesa_ayuda.horario_fin",
+      "modulo": "helpdesk",
+      "nombre": "Fin del horario de atención",
+      "tipo": "time",
+      "valor_por_defecto": "18:00",
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "HSD-3 · RN-HSD-01: hora de fin del horario hábil sobre el que corre el reloj del SLA.",
+      "opciones": null
+    },
+    {
+      "codigo": "mesa_ayuda.aviso_sla_pct",
+      "modulo": "helpdesk",
+      "nombre": "Aviso de SLA por vencer (% consumido)",
+      "tipo": "integer",
+      "valor_por_defecto": 80,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "HSD-3 · RN-HSD-04: porcentaje del plazo consumido desde el cual se avisa al responsable y al supervisor de la cola, si la política de SLA no define otro.",
+      "opciones": null
+    },
+    {
       "codigo": "sst.aviso_examen_dias",
       "modulo": "sst",
       "nombre": "Aviso de examen médico",

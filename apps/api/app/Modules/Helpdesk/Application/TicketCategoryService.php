@@ -121,6 +121,16 @@ final class TicketCategoryService
             'default_assignee_role_name' => $c->default_assignee_role_id === null ? null : DB::table('roles')->where('id', $c->default_assignee_role_id)->value('name'),
             'requires_attachment' => $c->requires_attachment, 'is_confidential' => $c->is_confidential,
             'sort_order' => $c->sort_order, 'status' => $c->status,
+            // HSD-1 · Cola, política de SLA, prioridad por defecto y formulario de la mesa de ayuda.
+            'ticket_queue_id' => $c->ticket_queue_id,
+            'ticket_queue_name' => $c->ticket_queue_id === null ? null : DB::table('ticket_queues')->where('id', $c->ticket_queue_id)->value('name'),
+            'sla_policy_id' => $c->sla_policy_id,
+            'sla_policy_name' => $c->sla_policy_id === null ? null : DB::table('sla_policies')->where('id', $c->sla_policy_id)->value('name'),
+            'default_priority' => $c->default_priority,
+            'form' => array_map(fn ($f): array => [
+                'key' => (string) ((array) $f)['key'], 'label' => (string) ((array) $f)['label'], 'type' => (string) ((array) $f)['type'],
+                'required' => (bool) (((array) $f)['required'] ?? false), 'options' => array_values(array_map('strval', (array) (((array) $f)['options'] ?? []))),
+            ], (array) ($c->form ?? [])),
         ];
     }
 

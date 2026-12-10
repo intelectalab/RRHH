@@ -21,6 +21,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property bool $requires_attachment
  * @property int $sort_order
  * @property string $status
+ * @property string|null $sla_policy_id
+ * @property string|null $ticket_queue_id
+ * @property string $default_priority
+ * @property list<array<string, mixed>>|null $form
  */
 class TicketCategory extends Model
 {
@@ -36,7 +40,7 @@ class TicketCategory extends Model
 
     protected $guarded = ['id', 'tenant_id'];
 
-    protected $attributes = ['status' => 'active', 'is_confidential' => false, 'requires_attachment' => false, 'sort_order' => 100];
+    protected $attributes = ['status' => 'active', 'is_confidential' => false, 'requires_attachment' => false, 'sort_order' => 100, 'default_priority' => 'normal'];
 
     protected $casts = ['is_confidential' => 'boolean', 'requires_attachment' => 'boolean', 'sort_order' => 'integer', 'form' => 'array'];
 

@@ -51,6 +51,7 @@ return [
     'pantalla-teletrabajo' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['people.remote_work']],
     'pantalla-constancias' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['people.certificates']],
     'pantalla-solicitudes-rrhh' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['people.requests']],
+    'pantalla-mesa-de-ayuda' => ['kind' => 'screen', 'module' => 'helpdesk', 'roles' => [], 'screens' => ['people.requests', 'portal.requests']],
     'pantalla-mi-equipo' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['my_team']],
     'pantalla-vencimientos' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['documents.expiry']],
     'pantalla-solicitudes-documentos' => ['kind' => 'screen', 'module' => 'core', 'roles' => [], 'screens' => ['documents.requests']],

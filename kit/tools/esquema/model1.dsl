@@ -646,10 +646,11 @@
 @help_article_feedback | Valoración «¿te sirvió?» de un artículo del producto por un usuario de la organización.
   help_article_id => help_articles ; user_id ?-> users ; is_helpful boolean! ; comment ; screen_key
 @kb_categories soft | Categorías de los artículos de la organización (también las usa la mesa de ayuda).
-  name ; parent_id ?-> kb_categories ; sort_order
+  name ; parent_id ?-> kb_categories ; sort_order ; description ; status enum(active,archived)=active
 @kb_articles soft lock | Artículos y políticas de la organización (reglamento, vacaciones, permisos) con audiencia, responsable y revisión.
   kb_category_id ?-> kb_categories ; title ; slug text! ; body text! ; locale text=es
   status enum(draft,published,in_review,archived)=draft ; audience j ; owner_user_id ?-> users ; review_on date ; version integer=1
+  kind enum(article,faq)=article
   view_count integer=0 ; published_at ; search_vector tsvector GENERATED ALWAYS AS (to_tsvector('spanish', coalesce(title, '') || ' ' || coalesce(body, ''))) STORED ; uniq slug, locale
 @kb_article_versions imm | Versión publicada de un artículo de la organización; no se modifica.
   kb_article_id -> kb_articles ; version_number integer! ; title ; body text! ; published_by_user_id ?-> users ; published_at ts!
