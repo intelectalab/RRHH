@@ -54,4 +54,22 @@ return [
         'observed_subject' => 'Revise sua pré-admissão em :company',
         'observed_body' => "Recursos Humanos revisou sua pré-admissão e precisa de uma correção:\n\n:reason\n\nEntre com seu link pessoal para corrigir.",
     ],
+    'checkpoints' => [
+        'not_running' => 'O acompanhamento é registrado enquanto o processo está em andamento ou pausado.',
+        'already_held' => 'Este marco já tem o acompanhamento registrado.',
+        'only_manager' => 'Somente o gestor do novo colaborador ou o RH registram o acompanhamento.',
+        'reminded' => 'Tarefas lembradas: :reminded · escaladas ao gestor e ao RH: :escalated',
+    ],
+    'probation' => [
+        'only_manager' => 'Somente o gestor do colaborador envia a avaliação do período de experiência.',
+        'only_hr' => 'Somente o RH, dentro do seu escopo, registra a decisão do período de experiência.',
+        'answers_invalid' => 'As respostas não são válidas.',
+        'answer_required' => 'Esta pergunta é obrigatória.',
+        'answer_out_of_scale' => 'A nota está fora da escala do formulário.',
+        'recommendation_confirm' => 'confirmar',
+        'recommendation_terminate' => 'não aprovado no período de experiência',
+        'task_title' => 'Avaliar o período de experiência',
+        'complete_via_review' => 'Esta tarefa é encerrada ao enviar a avaliação do período de experiência.',
+        'created' => 'Avaliações do período de experiência criadas: :count',
+    ],
 ];

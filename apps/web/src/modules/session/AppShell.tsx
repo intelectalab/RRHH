@@ -106,6 +106,8 @@ const MENU: NavLink[] = [
   { href: '/compensacion/bandas', key: 'shell.modules_salary_bands', group: 'talent', icon: 'sliders', module: 'compensation', visible: (can) => can('compensation.bands.view') },
   { href: '/compensacion/revision', key: 'shell.modules_salary_review', group: 'talent', icon: 'checkSquare', module: 'compensation', visible: (can) => can('compensation.cycles.view') || can('compensation.proposals.view') },
   { href: '/compensacion/igualdad', key: 'shell.modules_pay_equity', group: 'talent', icon: 'file', module: 'compensation', visible: (can) => can('compensation.pay_equity.view') },
+  // FBK-1 a FBK-3 · Reuniones 1:1 y feedback continuo (solo lo propio).
+  { href: '/talento/conversaciones', key: 'shell.modules_conversations', group: 'talent', icon: 'users', module: 'performance', visible: (can) => can('performance.one_on_ones.view') || can('performance.feedback.view') },
   { href: '/nomina/locadores', key: 'shell.modules_contractors', group: 'payroll', icon: 'file', module: 'contractors', visible: (can) => can('payroll.contractors.view') || can('payroll.contractor_invoices.view') },
   { href: '/nomina/declaraciones', key: 'shell.modules_declarations', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },
   { href: '/nomina/bitacora-declaraciones', key: 'shell.modules_declaration_log', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },

@@ -1486,6 +1486,14 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/onboarding-processes/{id}/preboarding/documents/{document_id}/review` | `onboarding.processes.review_preboarding` | 4 |
 | GET | `/onboarding-processes/{id}/preboarding/documents/{document_id}/file` | `onboarding.processes.review_preboarding` | 4 |
 | POST | `/onboarding-processes/{id}/confirm-hire` | `onboarding.processes.start` | 4 |
+| GET | `/onboarding-dashboard` | `onboarding.processes.view` | 4 |
+| POST | `/onboarding-processes/{id}/checkpoints/{checkpoint_id}/hold` | `onboarding.processes.complete_task` | 4 |
+| GET | `/me/onboarding` | `onboarding.processes.complete_task` | 4 |
+| GET | `/probation-reviews` | `onboarding.processes.complete_task` | 4 |
+| GET | `/probation-reviews/{id}` | `onboarding.processes.complete_task` | 4 |
+| POST | `/probation-reviews/{id}/submit` | `onboarding.processes.complete_task` | 4 |
+| POST | `/probation-reviews/{id}/decide` | `onboarding.processes.complete` | 4 |
+| POST | `/probation-reviews/{id}/cancel` | `onboarding.processes.complete` | 4 |
 | GET | `/preboarding/{token}` | público | 4 |
 | POST | `/preboarding/{token}/verification-code` | público | 4 |
 | POST | `/preboarding/{token}/session` | público | 4 |
@@ -1623,11 +1631,20 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
-| GET, POST | `/one-on-ones` | `performance.one_on_ones.{view,create}` | 4 |
-| GET, PATCH | `/one-on-ones/{id}` | `performance.one_on_ones.{view,update}` | 4 |
+| GET, POST | `/one-on-one-series` | `performance.one_on_ones.{view,create}` | 4 |
+| GET | `/one-on-one-series/{id}` | `performance.one_on_ones.view` | 4 |
+| GET | `/one-on-ones/{id}` | `performance.one_on_ones.view` | 4 |
 | POST | `/one-on-ones/{id}/{complete,cancel}` | `performance.one_on_ones.{complete,cancel}` | 4 |
 | GET, POST | `/feedback` | `performance.feedback.{view,create}` | 4 |
 | GET | `/feedback/{id}` | `performance.feedback.view` | 4 |
+| GET, POST | `/feedback-requests` | `performance.feedback.{view,create}` | 4 |
+| POST | `/one-on-one-series/{id}/close` | `performance.one_on_ones.update` | 4 |
+| POST | `/one-on-ones/{id}/items` | `performance.one_on_ones.update` | 4 |
+| POST | `/one-on-one-items/{id}/complete` | `performance.one_on_ones.update` | 4 |
+| POST | `/one-on-one-items/{id}/drop` | `performance.one_on_ones.update` | 4 |
+| GET | `/me/one-on-one-commitments` | `performance.one_on_ones.view` | 4 |
+| POST | `/feedback-requests/{id}/decline` | `performance.feedback.create` | 4 |
+| GET | `/conversation-usage` | `performance.feedback.view_usage` | 4 |
 
 **LMS · Aprendizaje**
 

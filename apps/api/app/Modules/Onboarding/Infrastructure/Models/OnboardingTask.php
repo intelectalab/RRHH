@@ -34,6 +34,8 @@ use Illuminate\Support\Carbon;
  * @property int $offset_days
  * @property string|null $skip_reason
  * @property string|null $completion_note
+ * @property Carbon|null $reminded_at
+ * @property Carbon|null $escalated_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $lock_version
@@ -51,7 +53,8 @@ class OnboardingTask extends Model
 
     protected $guarded = ['id', 'tenant_id', 'lock_version'];
 
-    protected $casts = ['due_on' => 'date', 'completed_at' => 'datetime', 'is_required' => 'boolean', 'is_compliance' => 'boolean'];
+    protected $casts = ['due_on' => 'date', 'completed_at' => 'datetime', 'is_required' => 'boolean', 'is_compliance' => 'boolean',
+        'reminded_at' => 'datetime', 'escalated_at' => 'datetime'];
 
     protected static function newFactory(): OnboardingTaskFactory
     {

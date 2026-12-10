@@ -117,6 +117,7 @@ final class OnboardingTemplateController
             'org_unit_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('org_units', 'id')],
             'job_profile_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('job_profiles', 'id')],
             'is_default' => ['sometimes', 'boolean'],
+            'probation_review_template_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('review_templates', 'id')->whereNull('deleted_at')],
             'tasks' => [$creating ? 'sometimes' : 'sometimes', 'array', 'max:150'],
         ];
     }

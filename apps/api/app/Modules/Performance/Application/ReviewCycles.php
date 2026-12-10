@@ -31,7 +31,7 @@ final class ReviewCycles
 
     private const EDITABLE = ['name', 'description', 'kind', 'period_start', 'period_end', 'cutoff_date', 'evaluation_due_on', 'feedback_due_on',
         'legal_entity_id', 'review_template_id', 'self_weight', 'manager_weight', 'peer_weight', 'report_weight', 'other_weight', 'goals_weight',
-        'anonymous_peers', 'min_anonymous_responses', 'min_tenure_days', 'population_filters'];
+        'anonymous_peers', 'min_anonymous_responses', 'min_tenure_days', 'population_filters', 'goal_cycle_id'];
 
     public function __construct(
         private readonly ReviewCycleStateMachine $machine,
@@ -41,6 +41,7 @@ final class ReviewCycles
         private readonly AuditLogger $audit,
         private readonly OutboxService $outbox,
         private readonly ReviewAccess $access,
+        private readonly GoalAttainment $goals,
     ) {}
 
     /**
@@ -277,6 +278,8 @@ final class ReviewCycles
                     $event = DomainEventTypes::REVIEW_PUBLISHED;
                     break;
                 case 'close':
+                    // OKR-5 · El cumplimiento de objetivos queda congelado al cerrar la campaña.
+                    $payload['goals_frozen'] = $this->goals->freezeCycle($id);
                     $extra = ['closed_at' => now()];
                     $event = DomainEventTypes::REVIEW_CYCLE_CLOSED;
                     break;
@@ -342,7 +345,8 @@ final class ReviewCycles
             'period_start' => (string) $c->period_start, 'period_end' => (string) $c->period_end, 'cutoff_date' => $c->cutoff_date,
             'evaluation_due_on' => $c->evaluation_due_on, 'feedback_due_on' => $c->feedback_due_on,
             'legal_entity_id' => $c->legal_entity_id, 'legal_entity_name' => $legalEntity,
-            'review_template_id' => (string) $c->review_template_id,
+            'review_template_id' => (string) $c->review_template_id, 'goal_cycle_id' => $c->goal_cycle_id,
+            'goal_cycle_name' => $c->goal_cycle_id === null ? null : DB::table('goal_cycles')->where('id', $c->goal_cycle_id)->value('name'),
             'review_template_name' => DB::table('review_templates')->where('id', $c->review_template_id)->value('name'),
             'level_templates' => DB::table('performance_cycle_templates as t')->join('job_levels as l', 'l.id', '=', 't.job_level_id')
                 ->where('t.performance_cycle_id', $c->id)->orderBy('l.rank')->get(['t.job_level_id', 'l.name as job_level_name', 't.review_template_id'])
@@ -616,6 +620,12 @@ final class ReviewCycles
         $entity = $merged['legal_entity_id'] ?? null;
         if ($entity !== null && (! is_string($entity) || ! DB::table('legal_entities')->where('id', $entity)->whereNull('deleted_at')->exists())) {
             $errors['legal_entity_id'] = [(string) trans('validation.exists', ['attribute' => 'legal_entity_id'])];
+        }
+        // OKR-5 · Ciclo de objetivos cuyo cumplimiento alimenta la sección de objetivos del formulario.
+        $goalCycle = $merged['goal_cycle_id'] ?? null;
+        if ($goalCycle !== null && (! is_string($goalCycle) || preg_match('/^[0-9a-f-]{36}$/i', $goalCycle) !== 1
+            || ! DB::table('goal_cycles')->where('id', $goalCycle)->whereNull('deleted_at')->exists())) {
+            $errors['goal_cycle_id'] = [(string) trans('validation.exists', ['attribute' => 'goal_cycle_id'])];
         }
         $sum = 0.0;
         $any = false;

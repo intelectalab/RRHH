@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $site_id
  * @property string|null $org_unit_id
  * @property string|null $job_profile_id
+ * @property string|null $probation_review_template_id
  * @property bool $is_default
  * @property string|null $status
  * @property string|null $description

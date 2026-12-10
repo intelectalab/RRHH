@@ -35,6 +35,8 @@ final class Reviews
         private readonly ResultCalculator $calculator,
         private readonly AuditLogger $audit,
         private readonly OutboxService $outbox,
+        private readonly GoalAttainment $goals,
+        private readonly PeriodFeedback $periodFeedback,
     ) {}
 
     /**
@@ -113,7 +115,7 @@ final class Reviews
             throw new AyniException('not_found', 404, (string) trans('errors.not_found'));
         }
 
-        return $this->present($r, $reviewer);
+        return $this->present($r, $reviewer, $reviewer ? $userId : null);
     }
 
     /**
@@ -203,7 +205,7 @@ final class Reviews
             $this->audit->record('review.'.$action, 'review', (string) $r->id, ['status' => (string) $r->status],
                 ['status' => DB::table('reviews')->where('id', $r->id)->value('status')], $reason);
 
-            return $this->present($this->find((string) $r->id), $this->isReviewer($userId, $r));
+            return $this->present($this->find((string) $r->id), $this->isReviewer($userId, $r), $this->isReviewer($userId, $r) ? $userId : null);
         });
     }
 
@@ -219,13 +221,24 @@ final class Reviews
         $levels = $this->forms->levelsOf($template?->rating_scale_id);
         $scale = $template?->rating_scale_id === null ? null : DB::table('rating_scales')->where('id', $template->rating_scale_id)->first(['min_value', 'max_value']);
         $sections = [];
+        $attainment = null;
         foreach ($this->forms->sectionsOf($templateId) as $s) {
             $questions = array_values(array_filter($s['questions'], fn (array $q): bool => $q['applies_to'] === null || $q['applies_to'] === [] || in_array($r->relationship, $q['applies_to'], true)));
             $competencies = $s['competencies_from_job_profile'] ? $this->profileCompetencies($r->job_profile_id) : [];
-            if ($questions === [] && $competencies === [] && $s['kind'] !== 'summary') {
+            if ($questions === [] && $competencies === [] && ! in_array($s['kind'], ['summary', 'goals'], true)) {
                 continue;
             }
-            $sections[] = ['id' => $s['id'], 'title' => $s['title'], 'kind' => $s['kind'], 'weight' => $s['weight'], 'questions' => $questions, 'competencies' => $competencies];
+            $section = ['id' => $s['id'], 'title' => $s['title'], 'kind' => $s['kind'], 'weight' => $s['weight'], 'questions' => $questions, 'competencies' => $competencies];
+            if ($s['kind'] === 'goals') {
+                // OKR-5 · Los objetivos y su cumplimiento vienen del módulo de objetivos: no se redigitan.
+                $attainment ??= $this->goals->forParticipant((string) $r->performance_cycle_participant_id);
+                $section['goals'] = $attainment['goals'];
+                $section['attainment_pct'] = $attainment['attainment_pct'];
+                $section['goals_rating'] = $this->goals->rating($attainment['attainment_pct'], $scale?->min_value === null ? null : (string) $scale->min_value,
+                    $scale?->max_value === null ? null : (string) $scale->max_value);
+                $section['goals_frozen_at'] = $attainment['frozen_at'] === null ? null : CarbonImmutable::parse($attainment['frozen_at'])->toIso8601String();
+            }
+            $sections[] = $section;
         }
 
         return ['template_id' => $templateId, 'template_name' => $template?->name, 'version' => $template === null ? null : (int) $template->version,
@@ -392,6 +405,7 @@ final class Reviews
         $sections = array_map(fn (array $s): array => ['id' => $s['id'], 'kind' => $s['kind'], 'weight' => $s['weight']], $form['sections']);
         $answers = DB::table('review_answers')->where('review_id', $r->id)->get()->map(fn (\stdClass $a): array => ['section_id' => $a->review_template_section_id,
             'competency_id' => $a->competency_id, 'rating' => $a->rating])->all();
+        $answers = array_merge($answers, $this->goals->answers($sections, (string) $r->performance_cycle_participant_id, $form['template_id']));
 
         return $this->calculator->calculate($sections, [['relationship' => (string) $r->relationship, 'answers' => $answers]], [], 1, $form['scale']['levels'] ?? [])['score'];
     }
@@ -425,7 +439,7 @@ final class Reviews
     /**
      * @return array<string, mixed>
      */
-    private function present(\stdClass $r, bool $withAnswers): array
+    private function present(\stdClass $r, bool $withAnswers, ?string $viewerUserId = null): array
     {
         if (! isset($r->cycle_id)) {
             $r = $this->find((string) $r->id);
@@ -448,6 +462,10 @@ final class Reviews
             $data['form'] = $this->form($r);
             $data['answers'] = DB::table('review_answers')->where('review_id', $r->id)->get()->map(fn (\stdClass $a): array => ['question_id' => $a->review_template_question_id,
                 'section_id' => $a->review_template_section_id, 'competency_id' => $a->competency_id, 'rating' => $a->rating === null ? null : (string) $a->rating, 'comment' => $a->comment])->all();
+            // FBK-4 · Feedback y compromisos de 1:1 del periodo, de solo lectura y según su visibilidad, para quien evalúa.
+            if ($viewerUserId !== null) {
+                $data['period_feedback'] = $this->periodFeedback->forReview($r, $viewerUserId);
+            }
         }
 
         return $data;

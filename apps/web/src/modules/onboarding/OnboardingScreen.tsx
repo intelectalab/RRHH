@@ -15,8 +15,9 @@ import { EmptyState } from '@/ui/components/States'
 import { Tabs } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
 import { ReasonModal } from './ReasonModal'
+import { ProbationTab } from './ProbationTab'
 import { TemplatesTab } from './TemplatesTab'
-import { PROCESS_STATUSES, PROCESS_TONE, SECTIONS, inviteBody, type InviteForm, type OnboardingProcess, type PreboardingReview, type Section } from './onboarding'
+import { PROCESS_STATUSES, PROCESS_TONE, SECTIONS, inviteBody, type DelayCause, type InviteForm, type OnboardingDashboard, type OnboardingProcess, type PreboardingReview, type Section } from './onboarding'
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
 type Option = { id: string; name: string }
@@ -26,6 +27,8 @@ type Options = { legal_entities: Option[]; job_profiles: Option[]; org_units: Op
  * Personas → Onboarding (ONB-1 a ONB-4). Procesos de pre-ingreso y onboarding con su avance; registrar un
  * pre-ingreso envía el enlace personal al futuro colaborador. En el detalle, RRHH revisa lo recibido (aprueba u
  * observa con motivo), confirma el alta y sigue las tareas de cada responsable. Las plantillas, en su pestaña.
+ * ONB-5 · Tablero con los procesos en curso y los atrasados con su causa; hitos de seguimiento en el detalle.
+ * ONB-6 · Pestaña de evaluaciones del periodo de prueba.
  */
 export function OnboardingScreen() {
   const { t, locale } = useT()
@@ -43,6 +46,7 @@ export function OnboardingScreen() {
     { key: 'entity', label: t('onb.entity'), render: (r) => r.legal_entity_name ?? '' },
     { key: 'progress', label: t('onb.progress'), render: (r) => r.status === 'preboarding' ? t('onb.preboarding_progress', { pct: r.preboarding?.completion ?? 0 }) : `${r.progress} %` },
     { key: 'overdue', label: t('onb.overdue'), render: (r) => (r.overdue_tasks > 0 ? <span className="st wa">{r.overdue_tasks}</span> : '') },
+    { key: 'delayed', label: t('onb.delayed'), render: (r) => (r.delayed ? <span className="st er">{t('onb.delayed_yes')}</span> : '') },
     { key: 'status', label: t('onb.status'), render: (r) => <span className={`st ${PROCESS_TONE[r.status]}`}>{t(`onb.status_${r.status}`)}</span> },
   ]
   const filters: TableFilter[] = [{ key: 'status', label: t('onb.status'), options: PROCESS_STATUSES.map((s) => ({ value: s, label: t(`onb.status_${s}`) })) }]
@@ -67,18 +71,60 @@ export function OnboardingScreen() {
     <>
       <PageHeader title={t('onb.title')} sub={t('onb.sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
-        {can('onboarding.templates.view') ? (
-          <Tabs label={t('onb.title')} value={tab} onChange={setTab} items={[
-            { id: 'processes', label: t('onb.tab_processes'), content: processes },
-            { id: 'templates', label: t('onb.tab_templates'), content: <TemplatesTab toast={toast} /> },
-          ]} />
-        ) : processes}
+        <Tabs label={t('onb.title')} value={tab} onChange={setTab} items={[
+          { id: 'processes', label: t('onb.tab_processes'), content: processes },
+          ...(can('onboarding.templates.view') ? [{ id: 'dashboard', label: t('onb.tab_dashboard'), content: <DashboardTab onOpen={setDetail} reloadKey={reloadKey} /> }] : []),
+          // ONB-6 · Evaluaciones del periodo de prueba (el jefe, las de su equipo; RRHH, las de su alcance).
+          { id: 'probation', label: t('onb.tab_probation'), content: <ProbationTab toast={toast} /> },
+          ...(can('onboarding.templates.view') ? [{ id: 'templates', label: t('onb.tab_templates'), content: <TemplatesTab toast={toast} /> }] : []),
+        ]} />
       </main>
       {inviting && <InviteModal onClose={() => setInviting(false)} onSaved={() => { setInviting(false); setReloadKey((k) => k + 1); toast(t('onb.invited')) }} toast={toast} />}
       {detail && <ProcessPanel id={detail} onClose={() => setDetail(null)} onChanged={() => setReloadKey((k) => k + 1)} toast={toast} />}
       {toastNode}
     </>
   )
+}
+
+/** ONB-5 · Tablero: procesos por estado, avance promedio y atrasados con su causa. */
+function DashboardTab({ onOpen, reloadKey }: { onOpen: (id: string) => void; reloadKey: number }) {
+  const { t } = useT()
+  const [data, setData] = useState<OnboardingDashboard | null>(null)
+  useEffect(() => { void api.get<{ data: OnboardingDashboard }>('/onboarding-dashboard').then((r) => setData(r.data)).catch(() => setData(null)) }, [reloadKey])
+  if (!data) return <span className="esq" style={{ width: 240 }} />
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      <dl className="d-flex flex-wrap gap-4">
+        {PROCESS_STATUSES.map((s) => <div key={s}><dt className="sub2">{t(`onb.status_${s}`)}</dt><dd className="h5">{data.counts[s] ?? 0}</dd></div>)}
+        <div><dt className="sub2">{t('onb.average_progress')}</dt><dd className="h5">{data.average_progress === null ? '—' : `${data.average_progress} %`}</dd></div>
+      </dl>
+      <section className="card" style={{ padding: 16 }} aria-labelledby="onb-delayed">
+        <h2 id="onb-delayed" className="h6">{t('onb.delayed_title', { count: data.delayed.length })}</h2>
+        {data.delayed.length === 0 ? <p>{t('onb.delayed_none')}</p> : (
+          <table className="table table-sm">
+            <thead><tr><th>{t('onb.person')}</th><th>{t('onb.progress')}</th><th>{t('onb.delay_cause')}</th><th /></tr></thead>
+            <tbody>
+              {data.delayed.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.person_name ?? ''}</td>
+                  <td>{`${p.progress} %`}</td>
+                  <td><ul className="list-unstyled mb-0">{p.delay_causes.map((c, i) => <li key={i}><DelayCauseText cause={c} /></li>)}</ul></td>
+                  <td className="text-end"><button type="button" className="btn btn-ter btn-sm" onClick={() => onOpen(p.id)}>{t('onb.detail')}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </div>
+  )
+}
+
+function DelayCauseText({ cause }: { cause: DelayCause }) {
+  const { t } = useT()
+  return cause.kind === 'task'
+    ? <>{t('onb.cause_task', { title: cause.title, days: cause.days, who: cause.assignee_name ?? t(`onb.assignee_${cause.assignee_kind ?? 'hr'}`) })}</>
+    : <>{t('onb.cause_checkpoint', { day: cause.day_offset, days: cause.days })}</>
 }
 
 function InviteModal({ onClose, onSaved, toast }: { onClose: () => void; onSaved: () => void; toast: Toast }) {
@@ -166,7 +212,7 @@ function ProcessPanel({ id, onClose, onChanged, toast }: { id: string; onClose: 
   const { can } = useSession()
   const [process, setProcess] = useState<OnboardingProcess | null>(null)
   const [review, setReview] = useState<PreboardingReview | null>(null)
-  const [asking, setAsking] = useState<{ title: string; run: (reason: string) => Promise<unknown> } | null>(null)
+  const [asking, setAsking] = useState<{ title: string; label?: string; run: (reason: string) => Promise<unknown> } | null>(null)
 
   const load = useCallback(async () => {
     const r = await api.get<{ data: OnboardingProcess }>(`/onboarding-processes/${id}`)
@@ -213,6 +259,12 @@ function ProcessPanel({ id, onClose, onChanged, toast }: { id: string; onClose: 
         {process.template_name && <> · {t('onb.template_used', { name: process.template_name })}</>}
       </p>
       {process.status_reason && <Notice tone="warn">{process.status_reason}</Notice>}
+      {process.delayed && (
+        <Notice tone="warn">
+          <b>{t('onb.delayed_because')}</b>
+          <ul className="mb-0">{process.delay_causes.map((c, i) => <li key={i}><DelayCauseText cause={c} /></li>)}</ul>
+        </Notice>
+      )}
 
       {pb && process.status === 'preboarding' && (
         <section className="mb-4" aria-labelledby="onb-pb">
@@ -228,7 +280,7 @@ function ProcessPanel({ id, onClose, onChanged, toast }: { id: string; onClose: 
 
       {process.tasks && process.tasks.length > 0 && (
         <section aria-labelledby="onb-tasks">
-          <h3 id="onb-tasks" className="h6">{t('onb.tasks', { done: process.tasks_done, total: process.tasks_total, pct: process.progress })}</h3>
+          <h3 id="onb-tasks" className="h6">{t('onb.tasks_required', { done: process.required_done, total: process.required_total, pct: process.progress })}</h3>
           <table className="table table-sm">
             <thead><tr><th>{t('onb.task')}</th><th>{t('onb.assignee')}</th><th>{t('onb.due')}</th><th>{t('onb.status')}</th><th /></tr></thead>
             <tbody>
@@ -252,7 +304,30 @@ function ProcessPanel({ id, onClose, onChanged, toast }: { id: string; onClose: 
           </table>
         </section>
       )}
-      {asking && <ReasonModal title={asking.title} onClose={() => setAsking(null)} onSubmit={async (reason) => { await asking.run(reason); setAsking(null) }} />}
+      {process.checkpoints && process.checkpoints.length > 0 && (
+        <section className="mt-4" aria-labelledby="onb-checkpoints">
+          <h3 id="onb-checkpoints" className="h6">{t('onb.checkpoints')}</h3>
+          <table className="table table-sm">
+            <thead><tr><th>{t('onb.checkpoint')}</th><th>{t('onb.due')}</th><th>{t('onb.status')}</th><th /></tr></thead>
+            <tbody>
+              {process.checkpoints.map((c) => (
+                <tr key={c.id}>
+                  <td>{t('onb.checkpoint_day', { day: c.day_offset })}{c.notes && <div className="sub2">{c.notes}</div>}</td>
+                  <td className={c.overdue ? 'text-danger' : ''}>{formatDate(locale, c.due_on)}</td>
+                  <td>{c.status === 'held' ? t('onb.checkpoint_held', { who: c.held_by_name ?? '' }) : t(`onb.checkpoint_${c.status}`)}</td>
+                  <td className="text-end">
+                    {c.status === 'pending' && ['in_progress', 'paused'].includes(process.status) && (
+                      <button type="button" className="btn btn-ter btn-sm" onClick={() => setAsking({ title: t('onb.checkpoint_record', { day: c.day_offset }), label: t('onb.checkpoint_notes'),
+                        run: (notes) => run(() => post(`/checkpoints/${c.id}/hold`, { notes }), t('onb.checkpoint_saved')) })}>{t('onb.checkpoint_record_short')}</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+      {asking && <ReasonModal title={asking.title} label={asking.label} onClose={() => setAsking(null)} onSubmit={async (reason) => { await asking.run(reason); setAsking(null) }} />}
     </SidePanel>
   )
 }

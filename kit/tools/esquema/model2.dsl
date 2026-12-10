@@ -722,11 +722,12 @@
   created_by_user_id ?-> users ; submitted_at ts ; approved_at ts ; approved_by_user_id ?-> users
 
 #E ONB | Pre-onboarding y onboarding
-@onboarding_templates soft lock | Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto.
+@onboarding_templates soft lock | Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto. probation_review_template_id: formulario breve (de los formularios de evaluación de DES-2) con que el jefe evalúa el periodo de prueba (ONB-6).
   name ; kind enum(preboarding,onboarding,offboarding)! ; legal_entity_id ?-> legal_entities ; site_id ?-> sites
   org_unit_id ?-> org_units ; job_profile_id ?-> job_profiles ; is_default ; status enum(draft,active,inactive)=draft
   description ; version integer=1 ; replaces_template_id ?-> onboarding_templates ; published_at ; retired_at
   termination_category enum(resignation,dismissal,contract_end,mutual_agreement,retirement,death,probation_failure,other)
+  probation_review_template_id ?-> review_templates
 @onboarding_template_tasks | Tareas de una plantilla con desfase en días respecto de la fecha de referencia y responsable.
   onboarding_template_id -> onboarding_templates ; title ; description ; phase_label ; offset_days integer=0
   assignee_kind enum(new_hire,manager,hr,it,buddy,role,user)! ; assignee_role_id ?-> roles
@@ -740,12 +741,22 @@
   legal_entity_id ?-> legal_entities ; hire_proposal j ; status_reason ; started_at ; paused_at ; cancelled_at
   successor_employment_id ?-> employments ; letter_document_id ?-> documents ; charge_letter_document_id ?-> documents
   disciplinary_case_id uuid ; dismissal_justification text #S ; access_revoked_at ; exit_survey_sent_at ; cancelled_reason
-@onboarding_tasks lock | Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan.
+@onboarding_tasks lock | Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan. reminded_at y escalated_at registran el recordatorio al responsable y el aviso al jefe y a RRHH de una tarea vencida (ONB-5, RN-ONB-08).
   onboarding_process_id -> onboarding_processes ; onboarding_template_task_id ?-> onboarding_template_tasks ; title
   task_kind text! ; assignee_user_id ?-> users ; due_on ; status enum(pending,in_progress,done,skipped,blocked)=pending
   completed_at ; completed_by_user_id ?-> users ; subject_type ; subject_id uuid ; is_required bool=t ; sort_order
   assignee_kind ; description ; weight smallint=1 ; is_compliance bool=f ; offset_days integer ; skip_reason ; completion_note
-  assignee_role_id ?-> roles ; notes
+  assignee_role_id ?-> roles ; notes ; reminded_at ; escalated_at
+@onboarding_checkpoints lock | Hitos de seguimiento del onboarding (ONB-5): a los días del parámetro onboarding.hitos_seguimiento_dias desde el ingreso (30, 60 y 90 por defecto) el jefe o RRHH registra la reunión de seguimiento con sus notas; el proceso cierra formalmente con la acción completar.
+  onboarding_process_id -> onboarding_processes ; day_offset smallint! ; due_on date! ; status enum(pending,held,skipped)=pending
+  held_at ; held_by_user_id ?-> users ; notes ; uniq onboarding_process_id, day_offset
+@probation_reviews lock | Evaluación del periodo de prueba (ONB-6, RN-ONB-10): se crea para el jefe vigente con la anticipación del parámetro onboarding.evaluacion_prueba_anticipacion_dias antes del fin del periodo de prueba; el jefe responde el formulario breve y recomienda, y una persona de RRHH registra la decisión con su autor. Ninguna regla automática confirma ni cesa.
+  employment_id -> employments ; onboarding_process_id ?-> onboarding_processes ; manager_employment_id ?-> employments
+  probation_ends_on date! ; review_template_id ?-> review_templates ; onboarding_task_id ?-> onboarding_tasks
+  status enum(pending,submitted,decided,cancelled)=pending ; answers jsonb ; score numeric(6,3)
+  recommendation enum(confirm,terminate) ; recommendation_comment ; submitted_by_user_id ?-> users ; submitted_at
+  decision enum(confirm,terminate) ; decision_reason ; decided_by_user_id ?-> users ; decided_at ; cancelled_at ; cancellation_reason
+  uniq employment_id, probation_ends_on
 @preboarding_submissions lock sens | Datos que el futuro colaborador entrega antes de ingresar (personales, cuenta, contacto), cifrados hasta su validación.
   onboarding_process_id -> onboarding_processes ; access_token_hash text! ; personal_data_enc ; bank_data_enc
   emergency_contact_enc ; status enum(invited,in_progress,submitted,validated,rejected)=invited ; submitted_at
@@ -796,13 +807,14 @@
 @performance_cycle_templates | Formulario por nivel de puesto dentro de una campaña (DES-2): quien no tiene uno para su nivel usa el de la campaña.
   performance_cycle_id -> performance_cycles ; job_level_id -> job_levels ; review_template_id -> review_templates
   uniq performance_cycle_id, job_level_id
-@performance_cycle_participants lock | Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01).
+@performance_cycle_participants lock | Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01). goals_snapshot: cumplimiento de sus objetivos del periodo (OKR-5), leído del módulo de objetivos mientras la campaña está abierta y congelado al cerrarla (goals_frozen_at).
   performance_cycle_id -> performance_cycles ; employment_id -> employments ; manager_employment_id ?-> employments
   status enum(pending,in_progress,completed,excluded)=pending ; final_score numeric(6,3) #S ; final_rating_label
   calibrated_score numeric(6,3) #S ; results_published_at ; acknowledged_at ; uniq performance_cycle_id, employment_id
   job_profile_id ?-> job_profiles ; org_unit_id ?-> org_units ; review_template_id ?-> review_templates
   is_manual bool=f ; exclusion_reason ; result_breakdown jsonb #S ; calibrated_rating_label
   feedback_held_at ; feedback_notes #S ; feedback_by_user_id ?-> users ; acknowledgement_comment ; report_document_id ?-> documents
+  goals_snapshot jsonb ; goals_frozen_at
 @reviews lock | Evaluación de un evaluador sobre un evaluado (auto, jefe, par, subordinado u otro). Los pares los propone el evaluado y los valida el jefe (nomination_status).
   performance_cycle_participant_id -> performance_cycle_participants ; reviewer_employment_id ?-> employments
   relationship enum(self,manager,peer,direct_report,other)! ; status enum(pending,in_progress,submitted,declined,calibrated,published,acknowledged,cancelled)=pending
@@ -876,25 +888,30 @@
   scale_version smallint ; scale_max smallint ; recorded_by_user_id ?-> users ; comment
 
 #E FBK | Reuniones 1:1 y feedback
-@one_on_one_series soft | Serie de reuniones individuales entre un jefe y un colaborador.
+@one_on_one_series soft | Serie de reuniones individuales entre un jefe y un colaborador (FBK-1). La frecuencia es de la pareja (cadence; custom usa cadence_days). Si cambia el jefe, la serie se cierra (RN-FBK-04); sin 1:1 dentro de la frecuencia más la tolerancia del parámetro desempeno.uno_a_uno_tolerancia_dias se recuerda a ambos (RN-FBK-06, reminded_at).
   manager_employment_id -> employments ; report_employment_id -> employments
   cadence enum(weekly,biweekly,monthly,custom)=biweekly ; is_active bool=t
+  cadence_days smallint ; closed_at ; closed_reason ; reminded_at
   uniq manager_employment_id, report_employment_id
 @one_on_one_meetings lock | Reunión individual.
   one_on_one_series_id -> one_on_one_series ; scheduled_at ts! ; held_at ; status enum(scheduled,held,cancelled)=scheduled
   shared_notes
-@one_on_one_items lock | Temas, notas y compromisos de una reunión; pueden ser privados de su autor.
+  held_by_user_id ?-> users ; cancellation_reason
+@one_on_one_items lock | Temas, notas y compromisos de una reunión; pueden ser privados de su autor (RN-FBK-01: solo los ve quien los escribió). Los compromisos abiertos se arrastran a la agenda de la siguiente reunión de la serie (RN-FBK-03) y, vencidos, se avisan una vez (FBK-2, overdue_notified_at).
   one_on_one_meeting_id -> one_on_one_meetings ; kind enum(topic,note,commitment)! ; author_user_id -> users ; content text!
   is_private ; owner_employment_id ?-> employments ; due_on ; status enum(open,done,dropped)=open
   carried_from_item_id ?-> one_on_one_items
-@feedback_requests lock | Solicitud de feedback sobre un colaborador.
+  completed_at ; overdue_notified_at
+@feedback_requests lock | Solicitud de feedback sobre un colaborador (FBK-3): aparece en Pendientes de quien debe responder; responder crea el feedback y declinar lleva motivo.
   requester_user_id -> users ; about_employment_id -> employments ; asked_user_id -> users ; question ; due_on
   status enum(pending,answered,declined,expired)=pending
-@feedback_entries soft | Feedback continuo, con visibilidad y vínculo opcional a competencia, objetivo o campaña.
+  competency_id ?-> competencies ; goal_id ?-> goals ; answered_at ; declined_at ; decline_reason
+@feedback_entries soft | Feedback continuo (FBK-3), con visibilidad y vínculo opcional a competencia, objetivo o campaña. RN-FBK-02: recipient = autor y receptor; recipient_and_manager = además el jefe vigente del receptor; manager_only = autor y jefe; private = solo su autor. is_anonymous oculta el autor a los demás solo si el parámetro desempeno.feedback_anonimo lo permite.
   about_employment_id -> employments ; author_user_id -> users ; feedback_request_id ?-> feedback_requests
   kind enum(praise,constructive,note)! ; content text!
   visibility enum(recipient,recipient_and_manager,manager_only,private)=recipient ; competency_id ?-> competencies
   goal_id ?-> goals ; performance_cycle_id ?-> performance_cycles
+  is_anonymous bool=f
 
 #F 5 | Desarrollo y compensación
 

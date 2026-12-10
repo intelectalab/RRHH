@@ -2,6 +2,7 @@
 
 namespace App\Modules\Onboarding\Http\Controllers;
 
+use App\Modules\Onboarding\Application\FollowUpService;
 use App\Modules\Onboarding\Application\PreboardingService;
 use App\Modules\Onboarding\Application\ProcessService;
 use App\Modules\Onboarding\Domain\OnboardingProcessStateMachine;
@@ -39,6 +40,7 @@ final class OnboardingProcessController
         private readonly OnboardingProcessStateMachine $machine,
         private readonly DataScope $scope,
         private readonly FileService $files,
+        private readonly FollowUpService $followUp,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -209,6 +211,73 @@ final class OnboardingProcessController
         return response($file['contents'], 200, ['Content-Type' => $file['mime'], 'Content-Disposition' => 'attachment; filename="'.addslashes($file['name']).'"']);
     }
 
+    /**
+     * ONB-5 · Tablero de procesos: cuántos hay por estado, el avance de los que están en curso y los atrasados con
+     * su causa (tareas obligatorias vencidas o hitos sin registrar). Alcance por empresa.
+     */
+    public function dashboard(Request $request): JsonResponse
+    {
+        $input = $request->validate(['filter' => ['sometimes', 'array'], 'filter.legal_entity_id' => ['sometimes', 'uuid']]);
+        $base = $this->scoped($request, 'onboarding.processes.view')->where('kind', 'onboarding')
+            ->when(isset($input['filter']['legal_entity_id']), fn ($q) => $q->where('legal_entity_id', $input['filter']['legal_entity_id']));
+        $counts = array_fill_keys(self::STATUSES, 0);
+        foreach ((clone $base)->selectRaw('status, count(*) AS n')->groupBy('status')->pluck('n', 'status') as $status => $n) {
+            $counts[(string) $status] = (int) $n;
+        }
+        $running = (clone $base)->where('status', 'in_progress')->orderBy('reference_date')->limit(500)->get();
+        $rows = $running->map(fn (OnboardingProcess $p): array => $this->present($p, $request, false))->values();
+        $delayed = $rows->filter(fn (array $r): bool => $r['delayed'])->values();
+
+        return response()->json(['data' => [
+            'counts' => $counts, 'in_progress' => $rows->all(), 'delayed' => $delayed->all(),
+            'average_progress' => $rows->isEmpty() ? null : (int) round($rows->avg('progress') ?? 0),
+        ]]);
+    }
+
+    /** ONB-5 · El jefe vigente del nuevo colaborador o RRHH registra el seguimiento de un hito (30, 60 o 90 días). */
+    public function holdCheckpoint(Request $request, string $id, string $checkpointId): JsonResponse
+    {
+        abort_unless(preg_match('/^[0-9a-f-]{36}$/i', $id) === 1 && preg_match('/^[0-9a-f-]{36}$/i', $checkpointId) === 1, 404);
+        $userId = (string) $this->userId($request);
+        $process = OnboardingProcess::query()->whereKey($id)->where('kind', 'onboarding')->first();
+        abort_unless($process instanceof OnboardingProcess, 404);
+        $allowed = $this->scope->legalEntityIds($userId, 'onboarding.processes.complete');
+        $hr = $this->permissions($request)->has('onboarding.processes.complete') && ($allowed === null || in_array($process->legal_entity_id, $allowed, true));
+        if (! $hr && ! $this->followUp->isManager($process, $userId)) {
+            throw new AyniException('forbidden', 403, (string) trans('onboarding.checkpoints.only_manager'));
+        }
+        $input = $request->validate(['notes' => ['required', 'string', 'min:3', 'max:4000']]);
+
+        return response()->json(['data' => $this->followUp->hold($process, $checkpointId, $userId, (string) $input['notes'])]);
+    }
+
+    /**
+     * ONB-5 · El nuevo colaborador ve su propio avance en el portal: su proceso, sus tareas y los hitos de seguimiento.
+     */
+    public function mine(Request $request): JsonResponse
+    {
+        $person = DB::table('users')->where('id', $this->userId($request))->value('person_id');
+        $process = $person === null ? null : OnboardingProcess::query()->where('kind', 'onboarding')->where('person_id', $person)
+            ->whereIn('status', ['in_progress', 'paused', 'completed'])->orderByDesc('reference_date')->first();
+        if (! $process instanceof OnboardingProcess) {
+            return response()->json(['data' => null]);
+        }
+        $tasks = OnboardingTask::query()->where('onboarding_process_id', $process->id)->where('status', '!=', 'skipped')->orderBy('due_on')->orderBy('sort_order')->get();
+        $mine = $tasks->filter(fn (OnboardingTask $t): bool => $this->isAssignee($request, $process, $t));
+
+        return response()->json(['data' => [
+            'id' => $process->id, 'status' => $process->status, 'reference_date' => $process->reference_date?->toDateString(),
+            'progress' => (int) $process->progress_pct, 'tasks_total' => $tasks->where('is_required', true)->count(),
+            'tasks_done' => $tasks->where('is_required', true)->where('status', 'done')->count(),
+            'my_tasks' => $mine->map(fn (OnboardingTask $t): array => ['id' => $t->id, 'title' => $t->title, 'description' => $t->description,
+                'due_on' => $t->due_on?->toDateString(), 'status' => $t->status, 'is_required' => (bool) $t->is_required,
+                'overdue' => in_array($t->status, ['pending', 'in_progress'], true) && $t->due_on !== null && $t->due_on->lt(today())])->values()->all(),
+            'checkpoints' => array_map(fn (array $c): array => ['day_offset' => $c['day_offset'], 'due_on' => $c['due_on'], 'status' => $c['status'], 'held_at' => $c['held_at']],
+                $this->followUp->checkpoints($process)),
+            'completed_at' => $process->completed_at?->toIso8601String(),
+        ]]);
+    }
+
     /** ONB-2 · Confirma el alta con todo aprobado: relación laboral, ficha y legajo; emite employee.hired. */
     public function confirmHire(Request $request, string $id): JsonResponse
     {
@@ -245,11 +314,15 @@ final class OnboardingProcessController
             'progress' => (int) $p->progress_pct, 'tasks_total' => $tasks->where('status', '!=', 'skipped')->count(),
             'tasks_done' => $tasks->where('status', 'done')->count(),
             'overdue_tasks' => $open->filter(fn (OnboardingTask $t): bool => $t->due_on !== null && $t->due_on->lt(today()))->count(),
+            'required_total' => $tasks->where('status', '!=', 'skipped')->where('is_required', true)->count(),
+            'required_done' => $tasks->where('is_required', true)->where('status', 'done')->count(),
+            'delayed' => ($causes = $this->followUp->delayCauses($p, $tasks)) !== [], 'delay_causes' => $causes,
             'preboarding' => $summary, 'started_at' => $p->started_at?->toIso8601String(), 'completed_at' => $p->completed_at?->toIso8601String(),
             'allowed_actions' => $this->actions($p),
             'created_at' => $p->created_at?->toIso8601String(), 'updated_at' => $p->updated_at?->toIso8601String(),
         ];
         if ($detail) {
+            $data['checkpoints'] = $this->followUp->checkpoints($p);
             $data['tasks'] = $tasks->map(fn (OnboardingTask $t): array => [
                 'id' => $t->id, 'title' => $t->title, 'description' => $t->description, 'task_kind' => $t->task_kind,
                 'assignee_kind' => $t->assignee_kind, 'assignee_user_id' => $t->assignee_user_id,

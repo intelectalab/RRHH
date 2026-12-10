@@ -627,6 +627,19 @@
     "portal.compensation": {
       "module": "compensation",
       "permissions": []
+    },
+    "talent.conversations": {
+      "module": "performance",
+      "permissions": [
+        "performance.one_on_ones.view",
+        "performance.feedback.view"
+      ]
+    },
+    "portal.onboarding": {
+      "module": "onboarding",
+      "permissions": [
+        "onboarding.processes.complete_task"
+      ]
     }
   }
 }

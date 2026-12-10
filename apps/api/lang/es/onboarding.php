@@ -54,4 +54,22 @@ return [
         'observed_subject' => 'Revisa tu pre-ingreso en :company',
         'observed_body' => "Recursos Humanos revisó tu pre-ingreso y necesita una corrección:\n\n:reason\n\nEntra con tu enlace personal para corregirlo.",
     ],
+    'checkpoints' => [
+        'not_running' => 'El seguimiento se registra mientras el proceso está en curso o en pausa.',
+        'already_held' => 'Este hito ya tiene su seguimiento registrado.',
+        'only_manager' => 'Solo el jefe del nuevo colaborador o RRHH registran el seguimiento.',
+        'reminded' => 'Tareas recordadas: :reminded · escaladas al jefe y a RRHH: :escalated',
+    ],
+    'probation' => [
+        'only_manager' => 'Solo el jefe del colaborador envía la evaluación del periodo de prueba.',
+        'only_hr' => 'Solo RRHH, dentro de su alcance, registra la decisión del periodo de prueba.',
+        'answers_invalid' => 'Las respuestas no son válidas.',
+        'answer_required' => 'Esta pregunta es obligatoria.',
+        'answer_out_of_scale' => 'La calificación está fuera de la escala del formulario.',
+        'recommendation_confirm' => 'confirmar',
+        'recommendation_terminate' => 'no supera el periodo de prueba',
+        'task_title' => 'Evaluar el periodo de prueba',
+        'complete_via_review' => 'Esta tarea se cierra al enviar la evaluación del periodo de prueba.',
+        'created' => 'Evaluaciones del periodo de prueba creadas: :count',
+    ],
 ];

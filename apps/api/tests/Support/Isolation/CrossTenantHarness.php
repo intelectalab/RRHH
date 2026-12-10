@@ -55,6 +55,7 @@ use App\Modules\Notifications\Infrastructure\Models\NotificationDelivery;
 use App\Modules\Notifications\Infrastructure\Models\PushDevice;
 use App\Modules\Offboarding\Infrastructure\Models\OffboardingProcess;
 use App\Modules\Onboarding\Infrastructure\Models\PreboardingSubmission;
+use App\Modules\Onboarding\Infrastructure\Models\ProbationReview;
 use App\Modules\Organization\Infrastructure\Models\DirectoryEmployment;
 use App\Modules\Organization\Infrastructure\Models\EmploymentCostDistribution;
 use App\Modules\Organization\Infrastructure\Models\HeadcountBudget;
@@ -88,7 +89,10 @@ use App\Modules\Payroll\Infrastructure\Models\StatutoryFiling;
 use App\Modules\Payroll\Infrastructure\Models\WithholdingCertificate;
 use App\Modules\Performance\Infrastructure\Models\CalibrationSession;
 use App\Modules\Performance\Infrastructure\Models\EmploymentSkill;
+use App\Modules\Performance\Infrastructure\Models\FeedbackRequest;
 use App\Modules\Performance\Infrastructure\Models\GoalCycle;
+use App\Modules\Performance\Infrastructure\Models\OneOnOneItem;
+use App\Modules\Performance\Infrastructure\Models\OneOnOneMeeting;
 use App\Modules\Recruiting\Infrastructure\Models\JobRequisition;
 use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
@@ -135,6 +139,17 @@ final class CrossTenantHarness
         '/certificates/{id}/revoke' => Certificate::class,
         '/certificates/{id}/file' => Certificate::class,
         '/me/certificates/{id}/file' => Certificate::class,
+        // FBK-1 · FBK-2 · Reunión 1:1 y compromiso de A: B no los ve ni los toca.
+        'OneOnOne' => OneOnOneMeeting::class,
+        '/one-on-one-items/{id}/complete' => OneOnOneItem::class,
+        '/one-on-one-items/{id}/drop' => OneOnOneItem::class,
+        // FBK-3 · Declinar una solicitud de feedback de A.
+        '/feedback-requests/{id}/decline' => FeedbackRequest::class,
+        // ONB-6 · Evaluación del periodo de prueba de A: B no la ve ni la envía, decide o cancela.
+        '/probation-reviews/{id}' => ProbationReview::class,
+        '/probation-reviews/{id}/submit' => ProbationReview::class,
+        '/probation-reviews/{id}/decide' => ProbationReview::class,
+        '/probation-reviews/{id}/cancel' => ProbationReview::class,
         // La búsqueda global se prueba sembrando usuarios de A: B no debe encontrarlos.
         '/search' => User::class,
         // TSH-4 · El costeo se arma con las hojas de tiempo: se siembra una hoja de A y B no debe ver nada.

@@ -10,7 +10,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 import { ReviewFormFields } from './ReviewFormFields'
-import { REVIEW_TONE, answersPayload, upsertAnswer, type Answer, type MyReviews, type Network, type Results, type Review } from './performance'
+import { REVIEW_TONE, answersPayload, upsertAnswer, type Answer, type MyReviews, type Network, type PeriodFeedback, type Results, type Review } from './performance'
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
 type Option = { id: string; person_name?: string | null; employee_code?: string }
@@ -167,6 +167,7 @@ function ReviewEditor({ id, toast, onClose }: { id: string; toast: Toast; onClos
     <section className="card" style={{ padding: 16, display: 'grid', gap: 12 }}>
       <h2 className="h5">{review.relationship === 'self' ? t('des.self_review', { cycle: review.cycle_name }) : t('des.review_of', { person: review.person_name ?? '', cycle: review.cycle_name })}</h2>
       {review.reopen_reason && <Notice tone="warn">{t('des.reopened', { reason: review.reopen_reason })}</Notice>}
+      {review.period_feedback && <PeriodFeedbackPanel period={review.period_feedback} />}
       {review.form && <ReviewFormFields form={review.form} answers={answers} onChange={(a) => setAnswers((cur) => upsertAnswer(cur, a))} disabled={!editable || busy} />}
       <div><label className="form-label" htmlFor="rv-comment">{t('des.overall_comment')}</label>
         <textarea id="rv-comment" className="form-control" rows={3} disabled={!editable || busy} value={comment} onChange={(e) => setComment(e.target.value)} /></div>
@@ -283,5 +284,34 @@ export function ResultsView({ results }: { results: Results }) {
         <div key={c.relationship}><strong>{t(`des.rel_${c.relationship}`)}</strong><ul>{c.comments.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
       ))}
     </div>
+  )
+}
+
+/** FBK-4 · Feedback y compromisos de 1:1 del periodo evaluado: de solo lectura, sin salir del formulario. */
+function PeriodFeedbackPanel({ period }: { period: PeriodFeedback }) {
+  const { t, locale } = useT()
+  if (period.feedback.length === 0 && period.commitments.length === 0) return null
+  return (
+    <details className="card" style={{ padding: 12 }}>
+      <summary className="h6 mb-0">{t('des.period_feedback_title', { from: formatDate(locale, period.period_start), to: formatDate(locale, period.period_end) })}</summary>
+      {period.feedback.length > 0 && (
+        <ul className="list-unstyled mt-2 mb-2">
+          {period.feedback.map((f) => (
+            <li key={f.id} className="mb-1">
+              <span className="st in">{t(`fbk.kind_${f.kind}`)}</span> {f.content}
+              <small className="text-muted ms-1">{f.author_name ?? t('fbk.anonymous')} · {formatDate(locale, f.created_at)}{f.competency_name ? ` · ${f.competency_name}` : ''}{f.goal_title ? ` · ${f.goal_title}` : ''}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+      {period.commitments.length > 0 && (
+        <>
+          <h3 className="h6 mt-2">{t('des.period_commitments')}</h3>
+          <ul className="list-unstyled mb-0">
+            {period.commitments.map((c) => <li key={c.id}>{c.content} <small className="text-muted">{formatDate(locale, c.due_on)} · {t(`conv.commitment_${c.status}`)}</small></li>)}
+          </ul>
+        </>
+      )}
+    </details>
   )
 }

@@ -82,6 +82,8 @@ function TemplateEditor({ template, onClose, onSaved, toast }: { template: Onboa
   const [name, setName] = useState(template?.name ?? '')
   const [entity, setEntity] = useState(template?.legal_entity_id ?? '')
   const [isDefault, setIsDefault] = useState(template?.is_default ?? false)
+  const [probationForm, setProbationForm] = useState(template?.probation_review_template_id ?? '')
+  const [forms, setForms] = useState<Option[]>([])
   const [tasks, setTasks] = useState<TemplateTask[]>(template?.tasks ?? [])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [needsReason, setNeedsReason] = useState(false)
@@ -89,11 +91,13 @@ function TemplateEditor({ template, onClose, onSaved, toast }: { template: Onboa
   useEffect(() => {
     void api.get<{ data: { legal_entities: Option[] } }>('/employment-options').then((r) => setEntities(r.data.legal_entities)).catch(() => setEntities([]))
     void api.get<{ data: Option[] }>('/roles?per_page=100').then((r) => setRoles(r.data)).catch(() => setRoles([]))
+    // ONB-6 · Formularios de evaluación publicados (DES-2) para la evaluación del periodo de prueba.
+    void api.get<{ data: Array<Option & { status: string }> }>('/review-templates').then((r) => setForms(r.data.filter((x) => x.status === 'published'))).catch(() => setForms([]))
   }, [])
 
   async function save(reason?: string) {
     setErrors({})
-    const body: Record<string, unknown> = { name: name.trim(), legal_entity_id: entity || null, is_default: isDefault, tasks: templateTasksBody(tasks) }
+    const body: Record<string, unknown> = { name: name.trim(), legal_entity_id: entity || null, is_default: isDefault, probation_review_template_id: probationForm || null, tasks: templateTasksBody(tasks) }
     if (reason) body.compliance_removal_reason = reason
     try {
       if (template) await api.request(`/onboarding-templates/${template.id}`, 'PATCH', body)
@@ -135,6 +139,14 @@ function TemplateEditor({ template, onClose, onSaved, toast }: { template: Onboa
               <label className="form-check-label" htmlFor="tpl-default">{t('onb.tpl_default')}</label>
             </div>
           </div>
+        </div>
+        <div className="mb-3">
+          <label className="form-label" htmlFor="tpl-probation">{t('onb.tpl_probation_form')}</label>
+          <select id="tpl-probation" className="form-select" value={probationForm} onChange={(e) => setProbationForm(e.target.value)} aria-describedby="tpl-probation-help">
+            <option value="">{t('onb.tpl_probation_none')}</option>
+            {forms.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          </select>
+          <div id="tpl-probation-help" className="form-text">{t('onb.tpl_probation_help')}</div>
         </div>
         <p className="text-muted small">{t('onb.tpl_help')}</p>
         <table className="table table-sm">

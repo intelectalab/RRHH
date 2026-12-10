@@ -9877,6 +9877,7 @@ CREATE TABLE onboarding_templates (
   published_at timestamptz,
   retired_at timestamptz,
   termination_category text CHECK (termination_category IN ('resignation','dismissal','contract_end','mutual_agreement','retirement','death','probation_failure','other')),
+  probation_review_template_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -9888,12 +9889,13 @@ CREATE TABLE onboarding_templates (
   CONSTRAINT fk_onboarding_templates_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
   CONSTRAINT fk_onboarding_templates_replaces_template_id FOREIGN KEY (tenant_id, replaces_template_id) REFERENCES onboarding_templates (tenant_id, id)
 );
-COMMENT ON TABLE onboarding_templates IS 'Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto.';
+COMMENT ON TABLE onboarding_templates IS 'Plantilla de proceso (pre-ingreso, ingreso o salida) por empresa, sede, unidad o puesto. probation_review_template_id: formulario breve (de los formularios de evaluación de DES-2) con que el jefe evalúa el periodo de prueba (ONB-6).';
 CREATE INDEX ix_onboarding_templates_legal_entity_id ON onboarding_templates (tenant_id, legal_entity_id);
 CREATE INDEX ix_onboarding_templates_site_id ON onboarding_templates (tenant_id, site_id);
 CREATE INDEX ix_onboarding_templates_org_unit_id ON onboarding_templates (tenant_id, org_unit_id);
 CREATE INDEX ix_onboarding_templates_job_profile_id ON onboarding_templates (tenant_id, job_profile_id);
 CREATE INDEX ix_onboarding_templates_replaces_template_id ON onboarding_templates (tenant_id, replaces_template_id);
+CREATE INDEX ix_onboarding_templates_probation_review_template_id ON onboarding_templates (tenant_id, probation_review_template_id);
 ALTER TABLE onboarding_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE onboarding_templates FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON onboarding_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10012,6 +10014,8 @@ CREATE TABLE onboarding_tasks (
   completion_note text,
   assignee_role_id uuid,
   notes text,
+  reminded_at timestamptz,
+  escalated_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -10022,7 +10026,7 @@ CREATE TABLE onboarding_tasks (
   CONSTRAINT fk_onboarding_tasks_completed_by_user_id FOREIGN KEY (tenant_id, completed_by_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_onboarding_tasks_assignee_role_id FOREIGN KEY (tenant_id, assignee_role_id) REFERENCES roles (tenant_id, id)
 );
-COMMENT ON TABLE onboarding_tasks IS 'Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan.';
+COMMENT ON TABLE onboarding_tasks IS 'Tareas de un proceso, con responsable, vencimiento y vínculo al registro que generan. reminded_at y escalated_at registran el recordatorio al responsable y el aviso al jefe y a RRHH de una tarea vencida (ONB-5, RN-ONB-08).';
 CREATE INDEX ix_onboarding_tasks_onboarding_process_id ON onboarding_tasks (tenant_id, onboarding_process_id);
 CREATE INDEX ix_onboarding_tasks_onboarding_template_task_id ON onboarding_tasks (tenant_id, onboarding_template_task_id);
 CREATE INDEX ix_onboarding_tasks_assignee_user_id ON onboarding_tasks (tenant_id, assignee_user_id);
@@ -10032,6 +10036,77 @@ ALTER TABLE onboarding_tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE onboarding_tasks FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON onboarding_tasks USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_onboarding_tasks_touch BEFORE UPDATE ON onboarding_tasks FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE onboarding_checkpoints (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  onboarding_process_id uuid NOT NULL,
+  day_offset smallint NOT NULL,
+  due_on date NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','held','skipped')),
+  held_at timestamptz,
+  held_by_user_id uuid,
+  notes text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_onboarding_checkpoints_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_onboarding_checkpoints_onboarding_process_id_day_offset UNIQUE (tenant_id, onboarding_process_id, day_offset),
+  CONSTRAINT fk_onboarding_checkpoints_onboarding_process_id FOREIGN KEY (tenant_id, onboarding_process_id) REFERENCES onboarding_processes (tenant_id, id),
+  CONSTRAINT fk_onboarding_checkpoints_held_by_user_id FOREIGN KEY (tenant_id, held_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE onboarding_checkpoints IS 'Hitos de seguimiento del onboarding (ONB-5): a los días del parámetro onboarding.hitos_seguimiento_dias desde el ingreso (30, 60 y 90 por defecto) el jefe o RRHH registra la reunión de seguimiento con sus notas; el proceso cierra formalmente con la acción completar.';
+CREATE INDEX ix_onboarding_checkpoints_held_by_user_id ON onboarding_checkpoints (tenant_id, held_by_user_id);
+ALTER TABLE onboarding_checkpoints ENABLE ROW LEVEL SECURITY;
+ALTER TABLE onboarding_checkpoints FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON onboarding_checkpoints USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_onboarding_checkpoints_touch BEFORE UPDATE ON onboarding_checkpoints FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE probation_reviews (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  employment_id uuid NOT NULL,
+  onboarding_process_id uuid,
+  manager_employment_id uuid,
+  probation_ends_on date NOT NULL,
+  review_template_id uuid,
+  onboarding_task_id uuid,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','submitted','decided','cancelled')),
+  answers jsonb,
+  score numeric(6,3),
+  recommendation text CHECK (recommendation IN ('confirm','terminate')),
+  recommendation_comment text,
+  submitted_by_user_id uuid,
+  submitted_at timestamptz,
+  decision text CHECK (decision IN ('confirm','terminate')),
+  decision_reason text,
+  decided_by_user_id uuid,
+  decided_at timestamptz,
+  cancelled_at timestamptz,
+  cancellation_reason text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_probation_reviews_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_probation_reviews_employment_id_probation_ends_on UNIQUE (tenant_id, employment_id, probation_ends_on),
+  CONSTRAINT fk_probation_reviews_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_probation_reviews_onboarding_process_id FOREIGN KEY (tenant_id, onboarding_process_id) REFERENCES onboarding_processes (tenant_id, id),
+  CONSTRAINT fk_probation_reviews_manager_employment_id FOREIGN KEY (tenant_id, manager_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_probation_reviews_onboarding_task_id FOREIGN KEY (tenant_id, onboarding_task_id) REFERENCES onboarding_tasks (tenant_id, id),
+  CONSTRAINT fk_probation_reviews_submitted_by_user_id FOREIGN KEY (tenant_id, submitted_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_probation_reviews_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE probation_reviews IS 'Evaluación del periodo de prueba (ONB-6, RN-ONB-10): se crea para el jefe vigente con la anticipación del parámetro onboarding.evaluacion_prueba_anticipacion_dias antes del fin del periodo de prueba; el jefe responde el formulario breve y recomienda, y una persona de RRHH registra la decisión con su autor. Ninguna regla automática confirma ni cesa.';
+CREATE INDEX ix_probation_reviews_onboarding_process_id ON probation_reviews (tenant_id, onboarding_process_id);
+CREATE INDEX ix_probation_reviews_manager_employment_id ON probation_reviews (tenant_id, manager_employment_id);
+CREATE INDEX ix_probation_reviews_review_template_id ON probation_reviews (tenant_id, review_template_id);
+CREATE INDEX ix_probation_reviews_onboarding_task_id ON probation_reviews (tenant_id, onboarding_task_id);
+CREATE INDEX ix_probation_reviews_submitted_by_user_id ON probation_reviews (tenant_id, submitted_by_user_id);
+CREATE INDEX ix_probation_reviews_decided_by_user_id ON probation_reviews (tenant_id, decided_by_user_id);
+ALTER TABLE probation_reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE probation_reviews FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON probation_reviews USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_probation_reviews_touch BEFORE UPDATE ON probation_reviews FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 CREATE TABLE preboarding_submissions (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -10394,6 +10469,8 @@ CREATE TABLE performance_cycle_participants (
   feedback_by_user_id uuid,
   acknowledgement_comment text,
   report_document_id uuid,
+  goals_snapshot jsonb,
+  goals_frozen_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -10408,7 +10485,7 @@ CREATE TABLE performance_cycle_participants (
   CONSTRAINT fk_performance_cycle_participants_feedback_by_user_id FOREIGN KEY (tenant_id, feedback_by_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_performance_cycle_participants_report_document_id FOREIGN KEY (tenant_id, report_document_id) REFERENCES documents (tenant_id, id)
 );
-COMMENT ON TABLE performance_cycle_participants IS 'Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01).';
+COMMENT ON TABLE performance_cycle_participants IS 'Evaluado dentro de una campaña y su resultado final y calibrado. Puesto, unidad, jefe y formulario quedan congelados al lanzar (RN-DES-01). goals_snapshot: cumplimiento de sus objetivos del periodo (OKR-5), leído del módulo de objetivos mientras la campaña está abierta y congelado al cerrarla (goals_frozen_at).';
 CREATE INDEX ix_performance_cycle_participants_employment_id ON performance_cycle_participants (tenant_id, employment_id);
 CREATE INDEX ix_performance_cycle_participants_manager_employment_id ON performance_cycle_participants (tenant_id, manager_employment_id);
 CREATE INDEX ix_performance_cycle_participants_job_profile_id ON performance_cycle_participants (tenant_id, job_profile_id);
@@ -10916,6 +10993,10 @@ CREATE TABLE one_on_one_series (
   report_employment_id uuid NOT NULL,
   cadence text NOT NULL DEFAULT 'biweekly' CHECK (cadence IN ('weekly','biweekly','monthly','custom')),
   is_active boolean NOT NULL DEFAULT true,
+  cadence_days smallint,
+  closed_at timestamptz,
+  closed_reason text,
+  reminded_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -10923,7 +11004,7 @@ CREATE TABLE one_on_one_series (
   CONSTRAINT fk_one_on_one_series_manager_employment_id FOREIGN KEY (tenant_id, manager_employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_one_on_one_series_report_employment_id FOREIGN KEY (tenant_id, report_employment_id) REFERENCES employments (tenant_id, id)
 );
-COMMENT ON TABLE one_on_one_series IS 'Serie de reuniones individuales entre un jefe y un colaborador.';
+COMMENT ON TABLE one_on_one_series IS 'Serie de reuniones individuales entre un jefe y un colaborador (FBK-1). La frecuencia es de la pareja (cadence; custom usa cadence_days). Si cambia el jefe, la serie se cierra (RN-FBK-04); sin 1:1 dentro de la frecuencia más la tolerancia del parámetro desempeno.uno_a_uno_tolerancia_dias se recuerda a ambos (RN-FBK-06, reminded_at).';
 CREATE UNIQUE INDEX uq_one_on_one_series_manager_employment_id_report_employment_id ON one_on_one_series (tenant_id, manager_employment_id, report_employment_id) WHERE deleted_at IS NULL;
 CREATE INDEX ix_one_on_one_series_report_employment_id ON one_on_one_series (tenant_id, report_employment_id);
 ALTER TABLE one_on_one_series ENABLE ROW LEVEL SECURITY;
@@ -10939,14 +11020,18 @@ CREATE TABLE one_on_one_meetings (
   held_at timestamptz,
   status text NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','held','cancelled')),
   shared_notes text,
+  held_by_user_id uuid,
+  cancellation_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_one_on_one_meetings_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT fk_one_on_one_meetings_one_on_one_series_id FOREIGN KEY (tenant_id, one_on_one_series_id) REFERENCES one_on_one_series (tenant_id, id)
+  CONSTRAINT fk_one_on_one_meetings_one_on_one_series_id FOREIGN KEY (tenant_id, one_on_one_series_id) REFERENCES one_on_one_series (tenant_id, id),
+  CONSTRAINT fk_one_on_one_meetings_held_by_user_id FOREIGN KEY (tenant_id, held_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE one_on_one_meetings IS 'Reunión individual.';
 CREATE INDEX ix_one_on_one_meetings_one_on_one_series_id ON one_on_one_meetings (tenant_id, one_on_one_series_id);
+CREATE INDEX ix_one_on_one_meetings_held_by_user_id ON one_on_one_meetings (tenant_id, held_by_user_id);
 ALTER TABLE one_on_one_meetings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE one_on_one_meetings FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON one_on_one_meetings USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -10964,6 +11049,8 @@ CREATE TABLE one_on_one_items (
   due_on date,
   status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','done','dropped')),
   carried_from_item_id uuid,
+  completed_at timestamptz,
+  overdue_notified_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -10973,7 +11060,7 @@ CREATE TABLE one_on_one_items (
   CONSTRAINT fk_one_on_one_items_owner_employment_id FOREIGN KEY (tenant_id, owner_employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_one_on_one_items_carried_from_item_id FOREIGN KEY (tenant_id, carried_from_item_id) REFERENCES one_on_one_items (tenant_id, id)
 );
-COMMENT ON TABLE one_on_one_items IS 'Temas, notas y compromisos de una reunión; pueden ser privados de su autor.';
+COMMENT ON TABLE one_on_one_items IS 'Temas, notas y compromisos de una reunión; pueden ser privados de su autor (RN-FBK-01: solo los ve quien los escribió). Los compromisos abiertos se arrastran a la agenda de la siguiente reunión de la serie (RN-FBK-03) y, vencidos, se avisan una vez (FBK-2, overdue_notified_at).';
 CREATE INDEX ix_one_on_one_items_one_on_one_meeting_id ON one_on_one_items (tenant_id, one_on_one_meeting_id);
 CREATE INDEX ix_one_on_one_items_author_user_id ON one_on_one_items (tenant_id, author_user_id);
 CREATE INDEX ix_one_on_one_items_owner_employment_id ON one_on_one_items (tenant_id, owner_employment_id);
@@ -10992,18 +11079,27 @@ CREATE TABLE feedback_requests (
   question text,
   due_on date,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','answered','declined','expired')),
+  competency_id uuid,
+  goal_id uuid,
+  answered_at timestamptz,
+  declined_at timestamptz,
+  decline_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_feedback_requests_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_feedback_requests_requester_user_id FOREIGN KEY (tenant_id, requester_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_feedback_requests_about_employment_id FOREIGN KEY (tenant_id, about_employment_id) REFERENCES employments (tenant_id, id),
-  CONSTRAINT fk_feedback_requests_asked_user_id FOREIGN KEY (tenant_id, asked_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_feedback_requests_asked_user_id FOREIGN KEY (tenant_id, asked_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_feedback_requests_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id),
+  CONSTRAINT fk_feedback_requests_goal_id FOREIGN KEY (tenant_id, goal_id) REFERENCES goals (tenant_id, id)
 );
-COMMENT ON TABLE feedback_requests IS 'Solicitud de feedback sobre un colaborador.';
+COMMENT ON TABLE feedback_requests IS 'Solicitud de feedback sobre un colaborador (FBK-3): aparece en Pendientes de quien debe responder; responder crea el feedback y declinar lleva motivo.';
 CREATE INDEX ix_feedback_requests_requester_user_id ON feedback_requests (tenant_id, requester_user_id);
 CREATE INDEX ix_feedback_requests_about_employment_id ON feedback_requests (tenant_id, about_employment_id);
 CREATE INDEX ix_feedback_requests_asked_user_id ON feedback_requests (tenant_id, asked_user_id);
+CREATE INDEX ix_feedback_requests_competency_id ON feedback_requests (tenant_id, competency_id);
+CREATE INDEX ix_feedback_requests_goal_id ON feedback_requests (tenant_id, goal_id);
 ALTER TABLE feedback_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE feedback_requests FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON feedback_requests USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11021,6 +11117,7 @@ CREATE TABLE feedback_entries (
   competency_id uuid,
   goal_id uuid,
   performance_cycle_id uuid,
+  is_anonymous boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -11032,7 +11129,7 @@ CREATE TABLE feedback_entries (
   CONSTRAINT fk_feedback_entries_goal_id FOREIGN KEY (tenant_id, goal_id) REFERENCES goals (tenant_id, id),
   CONSTRAINT fk_feedback_entries_performance_cycle_id FOREIGN KEY (tenant_id, performance_cycle_id) REFERENCES performance_cycles (tenant_id, id)
 );
-COMMENT ON TABLE feedback_entries IS 'Feedback continuo, con visibilidad y vínculo opcional a competencia, objetivo o campaña.';
+COMMENT ON TABLE feedback_entries IS 'Feedback continuo (FBK-3), con visibilidad y vínculo opcional a competencia, objetivo o campaña. RN-FBK-02: recipient = autor y receptor; recipient_and_manager = además el jefe vigente del receptor; manager_only = autor y jefe; private = solo su autor. is_anonymous oculta el autor a los demás solo si el parámetro desempeno.feedback_anonimo lo permite.';
 CREATE INDEX ix_feedback_entries_about_employment_id ON feedback_entries (tenant_id, about_employment_id);
 CREATE INDEX ix_feedback_entries_author_user_id ON feedback_entries (tenant_id, author_user_id);
 CREATE INDEX ix_feedback_entries_feedback_request_id ON feedback_entries (tenant_id, feedback_request_id);
@@ -16656,7 +16753,9 @@ ALTER TABLE background_checks ADD CONSTRAINT fk_background_checks_integration_id
 ALTER TABLE background_checks ADD CONSTRAINT fk_background_checks_consent_id FOREIGN KEY (tenant_id, consent_id) REFERENCES consents (tenant_id, id);
 ALTER TABLE scorecard_template_criteria ADD CONSTRAINT fk_scorecard_template_criteria_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
 ALTER TABLE job_offers ADD CONSTRAINT fk_job_offers_onboarding_process_id FOREIGN KEY (tenant_id, onboarding_process_id) REFERENCES onboarding_processes (tenant_id, id);
+ALTER TABLE onboarding_templates ADD CONSTRAINT fk_onboarding_templates_probation_review_template_id FOREIGN KEY (tenant_id, probation_review_template_id) REFERENCES review_templates (tenant_id, id);
 ALTER TABLE onboarding_processes ADD CONSTRAINT fk_onboarding_processes_termination_id FOREIGN KEY (tenant_id, termination_id) REFERENCES terminations (tenant_id, id);
+ALTER TABLE probation_reviews ADD CONSTRAINT fk_probation_reviews_review_template_id FOREIGN KEY (tenant_id, review_template_id) REFERENCES review_templates (tenant_id, id);
 ALTER TABLE review_template_questions ADD CONSTRAINT fk_review_template_questions_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
 ALTER TABLE performance_cycles ADD CONSTRAINT fk_performance_cycles_goal_cycle_id FOREIGN KEY (tenant_id, goal_cycle_id) REFERENCES goal_cycles (tenant_id, id);
 ALTER TABLE review_answers ADD CONSTRAINT fk_review_answers_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
@@ -20920,6 +21019,9 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('onboarding.dias_preingreso', 'onboarding', 'Inicio del pre-ingreso (días)', 'Días antes del ingreso en que empieza el pre-onboarding.', 'integer', '7'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('onboarding.preingreso_vigencia_dias', 'onboarding', 'Vigencia del enlace de pre-ingreso (días)', 'ONB-1 · Días que dura el enlace personal de pre-ingreso; vencido, RRHH lo reenvía.', 'integer', '30'::jsonb, ARRAY['organization'], NULL),
   ('onboarding.codigo_verificacion_minutos', 'onboarding', 'Vigencia del código de verificación (minutos)', 'ONB-1 · Minutos que dura el código que recibe el futuro colaborador para entrar a su pre-ingreso.', 'integer', '15'::jsonb, ARRAY['organization'], NULL),
+  ('onboarding.hitos_seguimiento_dias', 'onboarding', 'Hitos de seguimiento del onboarding (días)', 'ONB-5 · Días desde el ingreso en que el jefe o RRHH registra el seguimiento formal del nuevo colaborador (por defecto 30, 60 y 90). Valor de la organización.', 'list', '[30, 60, 90]'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('onboarding.escalamiento_dias', 'onboarding', 'Escalamiento de tareas vencidas (días)', 'ONB-5 · RN-ONB-08: días después del vencimiento de una tarea de onboarding sin completar en que se avisa al jefe del nuevo colaborador y a RRHH; al responsable se le recuerda desde el día siguiente al vencimiento. Valor de la organización.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 60}'::jsonb),
+  ('onboarding.evaluacion_prueba_anticipacion_dias', 'onboarding', 'Aviso de la evaluación del periodo de prueba (días antes)', 'ONB-6 · RN-ONB-10: días antes del fin del periodo de prueba en que se crea la evaluación para el jefe y se le avisa. Valor de la organización.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 90}'::jsonb),
   ('offboarding.acceso_ex_colaborador_dias', 'onboarding', 'Acceso del ex colaborador (días)', 'OFF-4 · RN-OFF-02: días desde el cese en que el ex colaborador puede ingresar solo para descargar sus boletas y documentos de cese.', 'integer', '365'::jsonb, ARRAY['organization'], NULL),
   ('offboarding.encuesta_salida_dias_antes', 'onboarding', 'Envío de la encuesta de salida (días antes)', 'OFF-3 · RN-OFF-09: días antes del último día de labores en que se envía la encuesta de salida cuando la plantilla no fija otra anticipación.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('objetivos.frecuencia_actualizacion_dias', 'performance', 'Frecuencia de actualización de objetivos (días)', 'OKR-4 · RN-OKR-06: días sin registrar avance tras los cuales un objetivo activo se marca «sin actualizar» y se recuerda a su dueño, cuando el ciclo no fija su propia frecuencia. Valor de la organización.', 'integer', '14'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 180}'::jsonb),
@@ -20928,6 +21030,8 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('carrera.nine_box_corte_bajo_pct', 'careers', 'Matriz 9-box: corte de desempeño bajo (%)', 'CAR-6 · Posición del resultado publicado dentro de su escala (0 % = mínimo, 100 % = máximo) por debajo de la cual el eje de desempeño es «bajo». Criterio de la organización, no legal; por validar con RRHH.', 'integer', '40'::jsonb, ARRAY['organization'], '{"min": 1, "max": 99}'::jsonb),
   ('carrera.nine_box_corte_alto_pct', 'careers', 'Matriz 9-box: corte de desempeño alto (%)', 'CAR-6 · Posición del resultado publicado dentro de su escala desde la cual el eje de desempeño es «alto»; entre ambos cortes es «medio». Criterio de la organización, no legal; por validar con RRHH.', 'integer', '75'::jsonb, ARRAY['organization'], '{"min": 1, "max": 100}'::jsonb),
   ('desempeno.minimo_respuestas_anonimas', 'performance', 'Mínimo de respuestas de pares', 'Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
+  ('desempeno.uno_a_uno_tolerancia_dias', 'performance', 'Tolerancia para recordar un 1:1 (días)', 'FBK-1 · RN-FBK-06: días, además de la frecuencia de la serie, sin una reunión 1:1 realizada tras los cuales se recuerda al jefe y al colaborador. Valor de la organización.', 'integer', '3'::jsonb, ARRAY['organization'], '{"min": 0, "max": 60}'::jsonb),
+  ('desempeno.feedback_anonimo', 'performance', 'Feedback anónimo permitido', 'FBK-3 · Si es verdadero, quien da feedback puede ocultar su nombre a quien lo recibe y a su jefe (el registro guarda el autor para su propia consulta). Por defecto, quien recibe feedback sabe quién lo dio.', 'boolean', 'false'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.dias_gracia', 'performance', 'Días de gracia de una evaluación vencida', 'RN-DES-08 · Días después de la fecha límite en que se sigue recordando al evaluador; pasado el plazo, RRHH puede pasar a calibración sin esa respuesta.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.meses_minimos_jefe', 'performance', 'Meses mínimos como jefe para evaluar solo', 'RN-DES-10 · Si el jefe del evaluado lo es desde hace menos meses que este mínimo, se propone al jefe anterior como evaluador adicional.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('aprendizaje.aviso_vencimiento_dias', 'learning', 'Aviso de curso por vencer', 'Días de anticipación del recordatorio.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),

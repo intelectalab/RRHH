@@ -26,6 +26,7 @@ const MASTER_DATA_ALLOWED = [
     'job_offers.base_salary' => 'Oferta a un candidato antes de que exista la relación laboral.',
     'performance_cycle_participants.manager_employment_id' => 'Evaluador fijado al abrir el ciclo (fotografía de solo lectura del ciclo).',
     'one_on_one_series.manager_employment_id' => 'Participante de la serie de reuniones 1:1.',
+    'probation_reviews.manager_employment_id' => 'Jefe a quien se pidió la evaluación del periodo de prueba (ONB-6): hecho histórico de la evaluación, no el jefe vigente.',
     'compensation_review_budgets.manager_user_id' => 'Responsable del presupuesto de revisión salarial.',
     'compensation_review_proposals.current_salary' => 'Fotografía inmutable del sueldo al proponer el incremento.',
     'compensation_review_proposals.manager_user_id' => 'COM-4 · Jefe que propone, fijado al lanzar la campaña (fotografía de la campaña, no la línea de reporte).',

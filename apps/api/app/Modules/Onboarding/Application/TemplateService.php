@@ -77,6 +77,7 @@ final class TemplateService
                 'name' => $input['name'], 'kind' => $input['kind'] ?? 'onboarding', 'description' => $input['description'] ?? null,
                 'legal_entity_id' => $input['legal_entity_id'] ?? null, 'site_id' => $input['site_id'] ?? null,
                 'org_unit_id' => $input['org_unit_id'] ?? null, 'job_profile_id' => $input['job_profile_id'] ?? null,
+                'probation_review_template_id' => $input['probation_review_template_id'] ?? null,
                 'is_default' => (bool) ($input['is_default'] ?? false), 'status' => 'draft', 'version' => 1,
             ])->save();
             $this->replaceTasks($template, $tasks);
@@ -97,7 +98,7 @@ final class TemplateService
 
         return DB::transaction(function () use ($template, $input): OnboardingTemplate {
             $before = $this->auditable($template);
-            $template->fill(array_intersect_key($input, array_flip(['name', 'description', 'legal_entity_id', 'site_id', 'org_unit_id', 'job_profile_id', 'is_default'])));
+            $template->fill(array_intersect_key($input, array_flip(['name', 'description', 'legal_entity_id', 'site_id', 'org_unit_id', 'job_profile_id', 'is_default', 'probation_review_template_id'])));
             if (array_key_exists('tasks', $input)) {
                 $tasks = $this->normalizeTasks((array) $input['tasks'], $template->legal_entity_id);
                 $removed = $this->removedCompliance($template, $tasks);
@@ -249,6 +250,9 @@ final class TemplateService
             'legal_entity_id' => $template->legal_entity_id, 'site_id' => $template->site_id, 'org_unit_id' => $template->org_unit_id,
             'job_profile_id' => $template->job_profile_id, 'is_default' => (bool) $template->is_default, 'version' => (int) $template->version,
             'replaces_template_id' => $template->replaces_template_id, 'status' => $template->status,
+            // ONB-6 · Formulario breve (de DES-2) con que el jefe evalúa el periodo de prueba.
+            'probation_review_template_id' => $template->probation_review_template_id,
+            'probation_review_template_name' => $template->probation_review_template_id === null ? null : DB::table('review_templates')->where('id', $template->probation_review_template_id)->value('name'),
             'published_at' => $template->published_at?->toIso8601String(),
             'tasks_count' => OnboardingTemplateTask::query()->where('onboarding_template_id', $template->id)->count(),
             'allowed_actions' => array_merge($this->machine->allowedActions((string) $template->status), $template->status === 'active' ? ['new_version'] : []),

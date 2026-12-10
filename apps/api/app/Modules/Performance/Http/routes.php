@@ -2,8 +2,10 @@
 
 use App\Modules\Performance\Http\Controllers\CompetencyController;
 use App\Modules\Performance\Http\Controllers\CompetencyLevelController;
+use App\Modules\Performance\Http\Controllers\FeedbackController;
 use App\Modules\Performance\Http\Controllers\GoalCycleController;
 use App\Modules\Performance\Http\Controllers\ObjectiveController;
+use App\Modules\Performance\Http\Controllers\OneOnOneController;
 use App\Modules\Performance\Http\Controllers\ReviewController;
 use App\Modules\Performance\Http\Controllers\ReviewCycleController;
 use App\Modules\Performance\Http\Controllers\ReviewFormController;
@@ -138,4 +140,26 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::post('/review-cycle-participants/{id}/feedback-meeting', [ReviewController::class, 'feedbackMeeting'])->middleware('permission:performance.reviews.share');
     Route::post('/review-cycle-participants/{id}/acknowledge', [ReviewController::class, 'acknowledge'])->middleware('permission:performance.reviews.update');
     Route::get('/employments/{employment_id}/performance-results', [ReviewController::class, 'employmentResults'])->middleware('permission:performance.reviews.view');
+
+    // FBK-1 · FBK-2 · Reuniones 1:1: series por pareja, reuniones con agenda, notas (privadas de su autor) y compromisos.
+    Route::get('/one-on-one-series', [OneOnOneController::class, 'index'])->middleware('permission:performance.one_on_ones.view');
+    Route::post('/one-on-one-series', [OneOnOneController::class, 'store'])->middleware('permission:performance.one_on_ones.create');
+    Route::get('/one-on-one-series/{id}', [OneOnOneController::class, 'show'])->middleware('permission:performance.one_on_ones.view');
+    Route::post('/one-on-one-series/{id}/close', [OneOnOneController::class, 'close'])->middleware('permission:performance.one_on_ones.update');
+    Route::get('/one-on-ones/{id}', [OneOnOneController::class, 'meeting'])->middleware('permission:performance.one_on_ones.view');
+    Route::post('/one-on-ones/{id}/items', [OneOnOneController::class, 'addItem'])->middleware('permission:performance.one_on_ones.update');
+    Route::post('/one-on-ones/{id}/complete', [OneOnOneController::class, 'complete'])->middleware('permission:performance.one_on_ones.complete');
+    Route::post('/one-on-ones/{id}/cancel', [OneOnOneController::class, 'cancel'])->middleware('permission:performance.one_on_ones.cancel');
+    Route::post('/one-on-one-items/{id}/complete', [OneOnOneController::class, 'completeItem'])->middleware('permission:performance.one_on_ones.update');
+    Route::post('/one-on-one-items/{id}/drop', [OneOnOneController::class, 'dropItem'])->middleware('permission:performance.one_on_ones.update');
+    Route::get('/me/one-on-one-commitments', [OneOnOneController::class, 'myCommitments'])->middleware('permission:performance.one_on_ones.view');
+
+    // FBK-3 · Feedback continuo y solicitudes (en Pendientes); indicadores de uso sin contenido (RN-FBK-05).
+    Route::get('/feedback', [FeedbackController::class, 'index'])->middleware('permission:performance.feedback.view');
+    Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('permission:performance.feedback.create');
+    Route::get('/feedback/{id}', [FeedbackController::class, 'show'])->middleware('permission:performance.feedback.view');
+    Route::get('/feedback-requests', [FeedbackController::class, 'requests'])->middleware('permission:performance.feedback.view');
+    Route::post('/feedback-requests', [FeedbackController::class, 'storeRequest'])->middleware('permission:performance.feedback.create');
+    Route::post('/feedback-requests/{id}/decline', [FeedbackController::class, 'decline'])->middleware('permission:performance.feedback.create');
+    Route::get('/conversation-usage', [FeedbackController::class, 'usage'])->middleware('permission:performance.feedback.view_usage');
 });

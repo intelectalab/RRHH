@@ -298,6 +298,37 @@ return [
             'in_app' => ['subject' => 'Llegaste al límite del plan', 'body' => '{metric}: {current} de {limit}. Las nuevas altas o subidas quedan bloqueadas hasta ampliar el plan o liberar espacio.'],
             'email' => ['subject' => 'Tu organización llegó a un límite del plan', 'body' => "Hola {name}:\n\nEn {organization}, {metric} llegó a {current} de {limit}. Desde ahora no se pueden hacer nuevas altas o subidas de ese tipo; todo lo registrado sigue disponible.\n\nAmplía el plan o suma un complemento aquí: {link}"],
         ],
+        'onboarding.task_overdue' => [
+            'in_app' => ['subject' => 'Tarea de onboarding vencida: {title}', 'body' => 'La tarea «{title}» del ingreso de {employee} venció hace {days} días.'],
+            'email' => ['subject' => 'Tarea de onboarding vencida: {title}', 'body' => "Hola {name}:\n\nEn {organization}, la tarea «{title}» del ingreso de {employee} venció hace {days} días. Complétala aquí: {link}"],
+        ],
+        'onboarding.task_escalated' => [
+            'in_app' => ['subject' => 'Onboarding atrasado: {employee}', 'body' => 'La tarea «{title}» del ingreso de {employee} sigue sin completarse {days} días después de vencer.'],
+            'email' => ['subject' => 'Onboarding atrasado: {employee}', 'body' => "Hola {name}:\n\nEn {organization}, la tarea «{title}» del ingreso de {employee} sigue sin completarse {days} días después de vencer.\n\nRevisa el proceso aquí: {link}"],
+        ],
+        'onboarding.probation_review' => [
+            'in_app' => ['subject' => 'Evalúa el periodo de prueba de {employee}', 'body' => 'El periodo de prueba de {employee} termina el {ends_on}. Completa su evaluación y tu recomendación.'],
+            'email' => ['subject' => 'Evalúa el periodo de prueba de {employee}', 'body' => "Hola {name}:\n\nEn {organization}, el periodo de prueba de {employee} termina el {ends_on}. Completa su evaluación y tu recomendación aquí: {link}"],
+        ],
+        'onboarding.probation_to_decide' => [
+            'in_app' => ['subject' => 'Periodo de prueba por decidir: {employee}', 'body' => 'El jefe de {employee} envió la evaluación del periodo de prueba (vence el {ends_on}) con la recomendación: {recommendation}.'],
+            'email' => ['subject' => 'Periodo de prueba por decidir: {employee}', 'body' => "Hola {name}:\n\nEn {organization}, el jefe de {employee} envió la evaluación del periodo de prueba (vence el {ends_on}) con la recomendación: {recommendation}.\n\nRegistra la decisión aquí: {link}"],
+        ],
+        'one_on_ones.commitment_overdue' => [
+            'in_app' => ['subject' => 'Compromiso vencido: {commitment}', 'body' => 'El compromiso «{commitment}» de tu reunión 1:1 venció el {due_on}.'],
+            'email' => ['subject' => 'Compromiso vencido: {commitment}', 'body' => "Hola {name}:\n\nEn {organization}, el compromiso «{commitment}» de tu reunión 1:1 venció el {due_on}.\n\nRevísalo aquí: {link}"],
+        ],
+        'one_on_ones.reminder' => [
+            'in_app' => ['subject' => 'Agenda tu 1:1 con {person}', 'body' => 'Han pasado {days} días sin una reunión 1:1 con {person}.'],
+            'email' => ['subject' => 'Agenda tu 1:1 con {person}', 'body' => "Hola {name}:\n\nEn {organization}, han pasado {days} días sin una reunión 1:1 con {person}. Agéndala aquí: {link}"],
+        ],
+        'feedback.requested' => [
+            'in_app' => ['subject' => '{requester} te pide feedback', 'body' => '{requester} te pide feedback sobre {about}.'],
+            'email' => ['subject' => '{requester} te pide feedback', 'body' => "Hola {name}:\n\nEn {organization}, {requester} te pide feedback sobre {about}.\n\nResponde aquí: {link}"],
+        ],
+        'feedback.received' => [
+            'in_app' => ['subject' => 'Recibiste feedback', 'body' => '{author} te dejó feedback.'],
+        ],
     ],
     'subject_types' => [
         'vacation_request' => 'vacaciones',

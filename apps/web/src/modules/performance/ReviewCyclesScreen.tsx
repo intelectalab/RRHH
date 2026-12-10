@@ -59,8 +59,9 @@ function Cycles({ toast }: { toast: Toast }) {
   const [rows, setRows] = useState<ReviewCycle[] | null>(null)
   const [templates, setTemplates] = useState<ReviewTemplate[]>([])
   const [units, setUnits] = useState<Option[]>([])
+  const [goalCycles, setGoalCycles] = useState<Option[]>([])
   const [selected, setSelected] = useState<string | null>(null)
-  const empty = { name: '', kind: 'd180', period_start: '', period_end: '', evaluation_due_on: '', review_template_id: '', org_unit_id: '', self_weight: '', manager_weight: '', peer_weight: '', report_weight: '', other_weight: '' }
+  const empty = { name: '', kind: 'd180', period_start: '', period_end: '', evaluation_due_on: '', review_template_id: '', org_unit_id: '', goal_cycle_id: '', self_weight: '', manager_weight: '', peer_weight: '', report_weight: '', other_weight: '' }
   const [form, setForm] = useState(empty)
 
   const load = useCallback(async () => {
@@ -70,6 +71,8 @@ function Cycles({ toast }: { toast: Toast }) {
   useEffect(() => {
     void api.get<{ data: ReviewTemplate[] }>('/review-templates').then((r) => setTemplates(r.data.filter((x) => x.status === 'published'))).catch(() => setTemplates([]))
     void api.get<{ data: Option[] }>('/org-units').then((r) => setUnits(r.data)).catch(() => setUnits([]))
+    // OKR-5 · Ciclo de objetivos cuyo cumplimiento alimenta la sección «objetivos» del formulario.
+    void api.get<{ data: Option[] }>('/goal-cycles').then((r) => setGoalCycles(r.data)).catch(() => setGoalCycles([]))
   }, [])
 
   const create = async () => {
@@ -77,6 +80,7 @@ function Cycles({ toast }: { toast: Toast }) {
       const body: Record<string, unknown> = { name: form.name, kind: form.kind, period_start: form.period_start, period_end: form.period_end, review_template_id: form.review_template_id }
       if (form.evaluation_due_on) body.evaluation_due_on = form.evaluation_due_on
       if (form.org_unit_id) body.population_filters = { org_unit_ids: [form.org_unit_id] }
+      if (form.goal_cycle_id) body.goal_cycle_id = form.goal_cycle_id
       for (const k of ['self_weight', 'manager_weight', 'peer_weight', 'report_weight', 'other_weight'] as const) if (form[k] !== '') body[k] = form[k]
       const r = await api.post<{ data: ReviewCycle }>('/review-cycles', body)
       setForm(empty)
@@ -115,6 +119,11 @@ function Cycles({ toast }: { toast: Toast }) {
               <select id="dc-unit" className="form-control" value={form.org_unit_id} onChange={(e) => setForm({ ...form, org_unit_id: e.target.value })}>
                 <option value="">{t('des.all_units')}</option>
                 {units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+              </select></div>
+            <div><label className="form-label" htmlFor="dc-goals">{t('des.goal_cycle')}</label>
+              <select id="dc-goals" className="form-control" value={form.goal_cycle_id} onChange={(e) => setForm({ ...form, goal_cycle_id: e.target.value })}>
+                <option value="">{t('des.goal_cycle_by_period')}</option>
+                {goalCycles.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
               </select></div>
           </div>
           <p className="sub2">{t('des.weights_hint')}</p>
