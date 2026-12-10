@@ -32,6 +32,9 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/evaluaciones', key: 'portal.nav_reviews', icon: 'checkSquare', exact: true, permission: 'performance.reviews.view', module: 'performance' },
   // CAR-1 a CAR-4: mi plan de desarrollo, mis rutas y mis nominaciones comunicadas.
   { href: '/mi/desarrollo', key: 'portal.nav_development', icon: 'user', exact: true, permission: 'careers.development_plans.view', module: 'careers' },
+  // BNF-4: mis beneficios (inscribirme, mis solicitudes y cómo usarlos). REC-2 · REC-3: muro de reconocimientos.
+  { href: '/mi/beneficios', key: 'portal.nav_benefits', icon: 'checkSquare', exact: true, permission: 'benefits.enrollments.view', module: 'benefits' },
+  { href: '/mi/reconocimientos', key: 'portal.nav_recognitions', icon: 'user', exact: true, permission: 'engagement.recognitions.view', module: 'engagement' },
   // COM-1 · COM-7: política remunerativa (acuse) y mi compensación total si la organización la publica.
   { href: '/mi/compensacion', key: 'portal.nav_compensation', icon: 'file', exact: true, permission: null, module: 'compensation' },
   { href: '/mi/solicitudes', key: 'portal.nav_requests', icon: 'checkSquare', exact: false, permission: ['people.certificates.request', 'helpdesk.tickets.create'], module: 'core' },

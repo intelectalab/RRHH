@@ -16,7 +16,7 @@ type ExportJob = Schema<'ExportJob'>
  * llega como aviso con enlace a «Mis exportaciones».
  */
 export function ExportButton({ resource, filters = {}, onError, onQueued }: {
-  resource: 'users' | 'legal_entities' | 'employments' | 'vacation_schedule' | 'fifth_category_ledger' | 'overtime_report' | 'project_costs' | 'succession_matrix'
+  resource: 'users' | 'legal_entities' | 'employments' | 'vacation_schedule' | 'fifth_category_ledger' | 'overtime_report' | 'project_costs' | 'succession_matrix' | 'recognition_report'
   filters?: Record<string, string>
   onError?: (message: string) => void
   onQueued?: (message: string) => void

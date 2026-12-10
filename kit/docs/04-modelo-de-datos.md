@@ -20,27 +20,27 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 566 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 494 |
+| Tablas | 570 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 498 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 497 |
-| Claves foráneas | 1952 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1332 |
-| — simples `tenant_id` → `tenants(id)` | 507 |
+| Políticas RLS | 501 |
+| Claves foráneas | 1975 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1351 |
+| — simples `tenant_id` → `tenants(id)` | 511 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2715 |
-| — creados con `CREATE INDEX` | 1429 |
-| Triggers | 593 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2742 |
+| — creados con `CREATE INDEX` | 1447 |
+| Triggers | 597 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 34 |
-| Restricciones `CHECK` | 718 |
-| Restricciones `UNIQUE` | 686 |
-| Columnas | 8198 |
-| Columnas marcadas `-- SENSIBLE` | 187 |
+| Restricciones `CHECK` | 725 |
+| Restricciones `UNIQUE` | 691 |
+| Columnas | 8280 |
+| Columnas marcadas `-- SENSIBLE` | 189 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 65 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 31 |
-| Tablas con borrado lógico (`deleted_at`) | 181 |
-| Tablas con concurrencia optimista (`lock_version`) | 277 |
+| Tablas con borrado lógico (`deleted_at`) | 184 |
+| Tablas con concurrencia optimista (`lock_version`) | 280 |
 | Funciones | 32 |
 | Vistas | 1 |
 | Permisos en el catálogo | 941 |
@@ -102,9 +102,9 @@ Tablas por épica:
 | 5 | LMS | Aprendizaje y plan anual | 15 |
 | 5 | CAR | Desarrollo, carrera, sucesión y 9-box | 11 |
 | 5 | COM | Compensaciones, bandas, revisión salarial e igualdad salarial | 9 |
-| 5 | BNF | Beneficios | 3 |
+| 5 | BNF | Beneficios | 6 |
 | 6 | ENC | Encuestas, clima y eNPS | 9 |
-| 6 | REC | Reconocimientos | 5 |
+| 6 | REC | Reconocimientos | 6 |
 | 6 | CIN | Comunicación interna | 5 |
 | 6 | HSD | Mesa de ayuda y base de conocimiento | 5 |
 | 7 | SST | Seguridad y salud en el trabajo | 22 |
@@ -3226,6 +3226,7 @@ erDiagram
   users |o--o{ talent_reviews : "closed_by_user_id"
   legal_entities |o--o{ compensation_review_cycles : "legal_entity_id"
   users |o--o{ compensation_review_cycles : "created_by_user_id"
+  legal_entities |o--o{ benefits : "legal_entity_id"
   payroll_concepts |o--o{ benefits : "payroll_concept_id"
 ```
 
@@ -3487,24 +3488,45 @@ erDiagram
 
 #### `benefits`
 
-- **Propósito:** Catálogo de beneficios de la empresa.
-- **Columnas clave:** `code`, `name`, `category`, `description`, `provider_name`, `cost_employer`, `cost_employee`, `currency`, `requires_enrollment`, `starts_on`, `ends_on`, `status`.
-- **Relaciones:** `payroll_concept_id` → `payroll_concepts` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
+- **Propósito:** Catálogo de beneficios de una empresa (BNF-1): seguro, plan de salud, alimentación, movilidad, educación, descuentos, bienestar y otros. El costo para la empresa es sensible (benefits.benefits.cost.view). Los conceptos de planilla son el del copago (descuento) y el del aporte de la empresa (BNF-5).
+- **Columnas clave:** `code`, `name`, `category`, `description`, `provider_name`, `is_legal`, `is_remunerative`, `cost_employer` (S), `cost_employee`, `currency`, `requires_enrollment`, `requires_approval`, `allows_dependents`, `max_dependents`, `capacity`, `show_value`, `usage_instructions`, `starts_on`, `ends_on`, `status`, `archived_at`, `archive_reason`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `payroll_concept_id` → `payroll_concepts` (opcional); `employer_payroll_concept_id` → `payroll_concepts` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); contiene columnas sensibles (S); único: `code`.
+
+#### `benefit_plans`
+
+- **Propósito:** Planes o niveles de un beneficio con su costo (BNF-1).
+- **Columnas clave:** `code`, `name`, `description`, `cost_employer` (S), `cost_employee`, `currency`, `sort_order`, `status`.
+- **Relaciones:** `benefit_id` → `benefits`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); contiene columnas sensibles (S); único: `benefit_id`, `code`.
 
 #### `benefit_eligibility_rules`
 
-- **Propósito:** Reglas de elegibilidad de un beneficio.
-- **Columnas clave:** `min_tenure_months`, `employment_kind`, `conditions`.
-- **Relaciones:** `benefit_id` → `benefits`; `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `job_level_id` → `job_levels` (opcional); `job_category_id` → `job_categories` (opcional).
+- **Propósito:** Reglas de elegibilidad de un beneficio (BNF-2): cada regla es un conjunto de condiciones que deben cumplirse todas; basta una regla que se cumpla. Sin reglas, el beneficio es para todos los de su empresa.
+- **Columnas clave:** `include_subunits`, `min_tenure_months`, `employment_kind`, `worker_category`, `conditions`.
+- **Relaciones:** `benefit_id` → `benefits`; `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional); `job_level_id` → `job_levels` (opcional); `job_category_id` → `job_categories` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
+
+#### `benefit_enrollment_windows`
+
+- **Propósito:** Ventanas de inscripción (BNF-3 · RN-BNF-03): fuera de ellas la inscripción pide excepción de RRHH, salvo evento de vida. Sin beneficio, la ventana vale para todos los de su empresa.
+- **Columnas clave:** `name`, `opens_on`, `closes_on`, `status`.
+- **Relaciones:** `benefit_id` → `benefits` (opcional); `legal_entity_id` → `legal_entities` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); `CHECK (closes_on >= opens_on)`.
 
 #### `benefit_enrollments`
 
-- **Propósito:** Beneficios de cada colaborador.
-- **Columnas clave:** `status`, `starts_on`, `ends_on`, `option_code`, `dependents_covered` (S).
-- **Relaciones:** `benefit_id` → `benefits`; `employment_id` → `employments`; `workflow_instance_id` → `workflow_instances` (opcional).
+- **Propósito:** Beneficios de cada colaborador (BNF-3): solicitud, aprobación, vigencia y fin. Al terminar cesa su concepto de planilla (RN-BNF-04).
+- **Columnas clave:** `status`, `starts_on`, `ends_on`, `option_code`, `dependents_covered` (S), `cost_accepted_at`, `cost_acceptance_text`, `outside_window`, `life_event`, `exception_reason`, `decided_at`, `decision_reason`, `end_reason`, `ended_by`.
+- **Relaciones:** `benefit_id` → `benefits`; `employment_id` → `employments`; `benefit_plan_id` → `benefit_plans` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `requested_by_user_id` → `users` (opcional); `decided_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); contiene columnas sensibles (S).
+
+#### `benefit_enrollment_dependents`
+
+- **Propósito:** Dependientes cubiertos por una inscripción, tomados de los derechohabientes registrados (RN-BNF-06).
+- **Columnas clave:** solo claves foráneas.
+- **Relaciones:** `benefit_enrollment_id` → `benefit_enrollments`; `dependent_id` → `dependents`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `benefit_enrollment_id`, `dependent_id`.
 
 
 ## 12. Fase 6 · Experiencia
@@ -3590,30 +3612,30 @@ erDiagram
 
 #### `company_values`
 
-- **Propósito:** Valores de la empresa.
-- **Columnas clave:** `name`, `description`, `icon`, `sort_order`.
+- **Propósito:** Valores de la empresa (REC-1); se activan y desactivan sin perder el historial.
+- **Columnas clave:** `name`, `description`, `icon`, `sort_order`, `status`.
 - **Relaciones:** ninguna además de la organización.
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `recognition_badges`
 
-- **Propósito:** Insignias.
-- **Columnas clave:** `name`, `description`, `points`.
-- **Relaciones:** `icon_file_id` → `stored_files` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
+- **Propósito:** Insignias (REC-1); cada una se asocia a un valor de la empresa.
+- **Columnas clave:** `name`, `description`, `icon`, `points`, `status`.
+- **Relaciones:** `company_value_id` → `company_values`; `icon_file_id` → `stored_files` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `recognitions`
 
-- **Propósito:** Reconocimiento entre compañeros, ligado a un valor o insignia.
-- **Columnas clave:** `message`, `visibility`.
-- **Relaciones:** `giver_user_id` → `users`; `company_value_id` → `company_values` (opcional); `recognition_badge_id` → `recognition_badges` (opcional).
+- **Propósito:** Reconocimiento entre compañeros, ligado a un valor o insignia (REC-2). Público en el muro o privado (emisor, reconocidos y sus jefes). La moderación lo oculta con motivo, sin borrarlo (RN-REC-03).
+- **Columnas clave:** `message`, `visibility`, `hidden_at`, `hidden_reason`.
+- **Relaciones:** `giver_user_id` → `users`; `giver_employment_id` → `employments` (opcional); `company_value_id` → `company_values` (opcional); `recognition_badge_id` → `recognition_badges` (opcional); `legal_entity_id` → `legal_entities` (opcional); `hidden_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
 
 #### `recognition_recipients`
 
 - **Propósito:** Personas reconocidas.
 - **Columnas clave:** solo claves foráneas.
-- **Relaciones:** `recognition_id` → `recognitions`; `employment_id` → `employments`.
+- **Relaciones:** `recognition_id` → `recognitions`; `employment_id` → `employments`; `org_unit_id` → `org_units` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `recognition_id`, `employment_id`.
 
 #### `recognition_reactions`
@@ -3622,6 +3644,13 @@ erDiagram
 - **Columnas clave:** `kind`.
 - **Relaciones:** `recognition_id` → `recognitions`; `user_id` → `users`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `recognition_id`, `user_id`, `kind`.
+
+#### `recognition_comments`
+
+- **Propósito:** Comentarios del muro (REC-3); RRHH puede ocultarlos con motivo.
+- **Columnas clave:** `body`, `hidden_at`, `hidden_reason`.
+- **Relaciones:** `recognition_id` → `recognitions`; `user_id` → `users`; `hidden_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
 
 
 ### CIN · Comunicación interna

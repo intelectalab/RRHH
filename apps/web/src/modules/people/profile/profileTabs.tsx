@@ -3,8 +3,10 @@ import { BankAccountsSection } from '../BankAccountsSection'
 import { DependentsSection } from '../DependentsSection'
 import { InsuranceSection } from '../InsuranceSection'
 import { PensionHealthSection } from '../PensionHealthSection'
+import { BenefitsTab } from '@/modules/benefits/BenefitsTab'
 import { DocumentsTab } from '@/modules/documents/DocumentsTab'
 import { CompetenciesTab } from '@/modules/performance/CompetenciesTab'
+import { RecognitionsTab } from '@/modules/recognitions/RecognitionsTab'
 import { VacationsTab } from '@/modules/vacations/VacationsTab'
 import { PerformanceTab } from '@/modules/performance/PerformanceTab'
 import { AbsencesTab } from './AbsencesTab'
@@ -61,6 +63,10 @@ export const PROFILE_TABS: ProfileTabDef[] = [
   { id: 'competencies', label: 'ficha.tab_competencies', module: 'performance', permission: 'performance.skills.view', render: (c) => <CompetenciesTab {...c} /> },
   // DES-6: resultados de desempeño publicados (permiso por campo y registro de accesos en el servidor).
   { id: 'performance', label: 'ficha.tab_performance', module: 'performance', permission: 'performance.reviews.results.view', render: (c) => <PerformanceTab {...c} /> },
+  // BNF-2 · BNF-3: inscripciones a beneficios y elegibilidad vigente (módulo benefits).
+  { id: 'benefits', label: 'ficha.tab_benefits', module: 'benefits', permission: 'benefits.enrollments.view', render: (c) => <BenefitsTab {...c} /> },
+  // REC-2: reconocimientos recibidos y dados (módulo engagement).
+  { id: 'recognitions', label: 'ficha.tab_recognitions', module: 'engagement', permission: 'engagement.recognitions.view', render: (c) => <RecognitionsTab {...c} /> },
 ]
 
 /** Pestañas visibles para la sesión: módulo contratado y permiso. */

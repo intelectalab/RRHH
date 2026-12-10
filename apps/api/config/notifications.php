@@ -89,8 +89,8 @@ return [
         // BNF-3 · Decisión de RRHH sobre una inscripción a un beneficio (al colaborador).
         'benefit.enrollment_decided' => ['variables' => ['benefit', 'decision'], 'link' => '/mi/beneficios', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // REC-2 · Reconocimiento recibido (a los reconocidos y a sus jefes) · REC-3 · RN-REC-03 · ocultado por moderación (al autor).
-        'recognition.received' => ['variables' => ['giver', 'recipients', 'value'], 'link' => '/experiencia/reconocimientos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
-        'recognition.hidden' => ['variables' => ['reason'], 'link' => '/experiencia/reconocimientos', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
+        'recognition.received' => ['variables' => ['giver', 'recipients', 'value'], 'link' => '/mi/reconocimientos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'recognition.hidden' => ['variables' => ['reason'], 'link' => '/mi/reconocimientos', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
         // CMP-3 · Habilidad declarada por validar (al jefe) y certificación por vencer o validación por renovar (RN-CMP-06).
         'skills.validation_requested' => ['variables' => ['employee', 'skill'], 'link' => '/talento/competencias', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
         'skills.expiring' => ['variables' => ['employee', 'skill', 'date'], 'link' => '/mi/habilidades', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
