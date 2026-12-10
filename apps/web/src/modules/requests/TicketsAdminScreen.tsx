@@ -7,7 +7,9 @@ import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { ticketTone } from '@/modules/selfservice/portal'
 import { TicketDetail } from '@/modules/selfservice/TicketDetail'
-import type { Ticket, TicketCategory } from '@/modules/selfservice/types'
+import type { SlaState, Ticket, TicketCategory } from '@/modules/selfservice/types'
+import { useSession } from '@/modules/session/SessionProvider'
+import { CategoryHelpdeskFields, KbCategoriesPanel, QueuesPanel, ReportPanel, SlaPanel, TemplatesPanel, WorkloadPanel, type Queue } from './helpdesk'
 import { Card } from '@/ui/components/Card'
 import { Modal } from '@/ui/components/Modal'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -23,6 +25,8 @@ type View = keyof typeof VIEWS | 'mine'
 /**
  * ESS-5 · Solicitudes a RRHH: la bandeja de quien atiende (abiertas, asignadas a mí, resueltas y cerradas)
  * con el detalle y sus acciones, y la configuración de los tipos de solicitud (helpdesk.settings.update).
+ * HSD-1 a HSD-7 · Con la mesa de ayuda: filtros por cola y SLA, colas, políticas de SLA, respuestas predefinidas,
+ * categorías de la base de conocimiento, carga por agente y reportes.
  */
 export function TicketsAdminScreen() {
   const { t, locale } = useT()
@@ -31,7 +35,11 @@ export function TicketsAdminScreen() {
   const [tab, setTab] = useState('tickets')
   const [view, setView] = useState<View>('open')
   const [rows, setRows] = useState<Ticket[] | null>(null)
-  const [meta, setMeta] = useState<{ can_manage_categories: boolean; is_staff: boolean } | null>(null)
+  const { can } = useSession()
+  const [meta, setMeta] = useState<{ can_manage_categories: boolean; is_staff: boolean; helpdesk_enabled?: boolean } | null>(null)
+  const [queueFilter, setQueueFilter] = useState('')
+  const [slaFilter, setSlaFilter] = useState<'' | 'breached' | 'at_risk' | 'paused'>('')
+  const [queues, setQueues] = useState<Queue[]>([])
   const [categories, setCategories] = useState<TicketCategory[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [open, setOpen] = useState<Ticket | null>(null)
@@ -40,8 +48,9 @@ export function TicketsAdminScreen() {
 
   const load = useCallback(async () => {
     try {
-      const q = view === 'mine' ? '?filter[assigned_to_me]=true' : `?filter[status]=${VIEWS[view]}`
-      const res = await api.get<{ data: Ticket[]; meta: { can_manage_categories: boolean; is_staff: boolean } }>(`/tickets${q}`)
+      const q = (view === 'mine' ? '?filter[assigned_to_me]=true' : `?filter[status]=${VIEWS[view]}`)
+        + (queueFilter ? `&filter[queue_id]=${queueFilter}` : '') + (slaFilter ? `&filter[sla]=${slaFilter}` : '')
+      const res = await api.get<{ data: Ticket[]; meta: { can_manage_categories: boolean; is_staff: boolean; helpdesk_enabled?: boolean } }>(`/tickets${q}`)
       setRows(res.data)
       setMeta(res.meta)
       if (res.meta.can_manage_categories) {
@@ -51,7 +60,12 @@ export function TicketsAdminScreen() {
     } catch {
       setFailed(true)
     }
-  }, [view])
+  }, [view, queueFilter, slaFilter])
+
+  const helpdesk = Boolean(meta?.helpdesk_enabled)
+  useEffect(() => {
+    if (helpdesk && can('helpdesk.tickets.update')) api.get<{ data: Queue[] }>('/ticket-queues').then((r) => setQueues(r.data)).catch(() => undefined)
+  }, [helpdesk, can])
 
   useEffect(() => { void load() }, [load])
 
@@ -71,7 +85,10 @@ export function TicketsAdminScreen() {
     if (!editing) return
     setBusy(true)
     try {
-      const body = { name: editing.name, description: editing.description ?? null, requires_attachment: Boolean(editing.requires_attachment), is_confidential: Boolean(editing.is_confidential) }
+      const base = { name: editing.name, description: editing.description ?? null, requires_attachment: Boolean(editing.requires_attachment), is_confidential: Boolean(editing.is_confidential) }
+      const body = helpdesk
+        ? { ...base, ticket_queue_id: editing.ticket_queue_id ?? null, sla_policy_id: editing.sla_policy_id ?? null, default_priority: editing.default_priority ?? 'normal', form: editing.form ?? [] }
+        : base
       if (editing.id) await api.request(`/ticket-categories/${editing.id}`, 'PATCH', body)
       else await api.post('/ticket-categories', { ...body, code: editing.code })
       setEditing(null)
@@ -100,12 +117,26 @@ export function TicketsAdminScreen() {
           <button key={v} type="button" className={`chip${view === v ? ' on' : ''}`} aria-pressed={view === v} onClick={() => setView(v)}>{t(`tickets.view_${v}`)}</button>
         ))}
       </div>
+      {helpdesk && (
+        <div className="d-flex gap-2 mb-3">
+          {queues.length > 0 && (
+            <select className="form-select" aria-label={t('hsd.queue')} value={queueFilter} onChange={(e) => setQueueFilter(e.target.value)}>
+              <option value="">{t('hsd.all_queues')}</option>
+              {queues.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+          )}
+          <select className="form-select" aria-label={t('hsd.sla')} value={slaFilter} onChange={(e) => setSlaFilter(e.target.value as typeof slaFilter)}>
+            <option value="">{t('hsd.sla_any')}</option>
+            {(['breached', 'at_risk', 'paused'] as SlaState[]).map((s) => <option key={s} value={s}>{t(`hsd.sla_${s}`)}</option>)}
+          </select>
+        </div>
+      )}
       {!rows ? <SkeletonBlock height={240} /> : rows.length === 0 ? <EmptyState title={t('tickets.admin_empty_title')} text={t('tickets.admin_empty_text')} /> : (
         <Card flush>
           <table className="table">
             <thead><tr>
               <th>{t('tickets.number')}</th><th>{t('tickets.subject')}</th><th>{t('tickets.requester')}</th>
-              <th>{t('tickets.assignee')}</th><th>{t('tickets.state')}</th><th>{t('tickets.created')}</th>
+              {helpdesk && <th>{t('hsd.queue')}</th>}<th>{t('tickets.assignee')}</th><th>{t('tickets.state')}</th><th>{t('tickets.created')}</th>
             </tr></thead>
             <tbody>
               {rows.map((r) => (
@@ -113,10 +144,12 @@ export function TicketsAdminScreen() {
                   <td><button type="button" className="btn btn-ter btn-sm" onClick={() => void openTicket(r.id)}>{r.number}</button></td>
                   <td>{r.subject}<span className="sub2"> · {r.category_name}</span></td>
                   <td>{r.person_name ?? r.requester_name ?? '—'}</td>
+                  {helpdesk && <td>{r.queue_name ?? '—'}</td>}
                   <td>{r.assignee_name ?? t('tickets.unassigned')}</td>
                   <td>
                     <StatusBadge tone={ticketTone(r.status)}>{t(`tickets.status_${r.status}`)}</StatusBadge>{' '}
                     {r.overdue && <StatusBadge tone="er">{t('tickets.overdue')}</StatusBadge>}
+                    {helpdesk && (r.sla_state === 'at_risk' || r.sla_state === 'breached') && !r.overdue && <StatusBadge tone={r.sla_state === 'breached' ? 'er' : 'wa'}>{t(`hsd.sla_${r.sla_state}`)}</StatusBadge>}
                   </td>
                   <td>{formatDate(locale, r.created_at)}</td>
                 </tr>
@@ -139,6 +172,9 @@ export function TicketsAdminScreen() {
                 {c.description && <span className="sub2">{c.description}</span>}
                 <span>
                   {c.requires_attachment && <Tag>{t('tickets.requires_attachment')}</Tag>}{' '}
+                  {c.ticket_queue_name && <Tag tone="in">{c.ticket_queue_name}</Tag>}{' '}
+                  {c.sla_policy_name && <Tag tone="oc">{c.sla_policy_name}</Tag>}{' '}
+                  {(c.form ?? []).length > 0 && <Tag>{t('hsd.fields_count', { n: (c.form ?? []).length })}</Tag>}{' '}
                   {c.is_confidential && <Tag tone="pe">{t('tickets.confidential')}</Tag>}{' '}
                   {c.status === 'archived' && <Tag tone="gr">{t('tickets.archived')}</Tag>}
                 </span>
@@ -154,16 +190,28 @@ export function TicketsAdminScreen() {
     </Card>
   )
 
+  const settings = helpdesk && can('helpdesk.settings.update')
+  const tabs = [
+    { id: 'tickets', label: t('tickets.tab_inbox'), content: list },
+    ...(meta?.can_manage_categories ? [{ id: 'types', label: t('tickets.categories'), content: types }] : []),
+    ...(settings ? [
+      { id: 'queues', label: t('hsd.queues'), content: <QueuesPanel toast={toast} /> },
+      { id: 'sla', label: t('hsd.sla'), content: <SlaPanel toast={toast} /> },
+      { id: 'templates', label: t('hsd.templates'), content: <TemplatesPanel toast={toast} /> },
+      { id: 'kb', label: t('hsd.kb'), content: <KbCategoriesPanel toast={toast} /> },
+    ] : []),
+    ...(helpdesk && can('helpdesk.tickets.assign') ? [{ id: 'workload', label: t('hsd.workload'), content: <WorkloadPanel /> }] : []),
+    ...(helpdesk && can('helpdesk.settings.update') ? [{ id: 'report', label: t('hsd.report'), content: <ReportPanel /> }] : []),
+  ]
+
   return (
     <>
       <PageHeader title={t('tickets.admin_title')} sub={t('tickets.admin_sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         {failed ? <ErrorState text={t('common.load_error')} retryLabel={t('common.retry')} onRetry={() => void load()} />
-          : meta?.can_manage_categories
-            ? <Tabs items={[{ id: 'tickets', label: t('tickets.tab_inbox'), content: list }, { id: 'types', label: t('tickets.categories'), content: types }]} value={tab} onChange={setTab} label={t('tickets.admin_title')} />
-            : list}
+          : tabs.length > 1 ? <Tabs items={tabs} value={tab} onChange={setTab} label={t('tickets.admin_title')} /> : list}
       </main>
-      {open && <TicketDetail ticket={open} staff toast={toast} onClose={() => setOpen(null)} onChange={(tk) => { setOpen(tk); void load() }} />}
+      {open && <TicketDetail ticket={open} staff helpdesk={helpdesk} toast={toast} onClose={() => setOpen(null)} onChange={(tk) => { setOpen(tk); void load() }} />}
       {editing && (
         <Modal title={editing.id ? t('tickets.edit_category') : t('tickets.new_category')} onClose={() => setEditing(null)} footer={
           <>
@@ -190,6 +238,7 @@ export function TicketsAdminScreen() {
               <input type="checkbox" className="form-check-input" checked={Boolean(editing.is_confidential)} onChange={(e) => setEditing((c) => ({ ...c, is_confidential: e.target.checked }))} />{' '}
               {t('tickets.confidential')}
             </label>
+            {helpdesk && <CategoryHelpdeskFields value={editing} onChange={setEditing} />}
           </form>
         </Modal>
       )}

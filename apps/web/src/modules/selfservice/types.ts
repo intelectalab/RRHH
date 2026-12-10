@@ -142,10 +142,23 @@ export type TicketCategory = {
   is_confidential: boolean
   sort_order: number
   status: 'active' | 'archived'
+  /** HSD-1 · Con la mesa de ayuda: cola, política de SLA, prioridad por defecto y formulario del tipo. */
+  ticket_queue_id?: string | null
+  ticket_queue_name?: string | null
+  sla_policy_id?: string | null
+  sla_policy_name?: string | null
+  default_priority?: TicketPriority
+  form?: TicketFormField[]
 }
+export type TicketPriority = 'low' | 'normal' | 'high' | 'urgent'
+export type TicketFormField = { key: string; label: string; type: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'checkbox'; required: boolean; options: string[] }
+export type SlaState = 'none' | 'on_track' | 'at_risk' | 'breached' | 'paused' | 'met'
+/** HSD-5 · HSD-6 · Artículo de la base de conocimiento (sugerido o buscado). */
+export type KnowledgeHit = { id: string; title: string; excerpt: string; kind: string; category_id: string | null; category_name: string | null }
 export type TicketMessage = {
   id: string
-  event: 'created' | 'assigned' | 'info_requested' | 'replied' | 'resolved' | 'reopened' | 'closed' | 'comment'
+  event: 'created' | 'assigned' | 'info_requested' | 'replied' | 'resolved' | 'reopened' | 'closed' | 'comment' | 'escalated' | 'queue_changed' | 'rated'
+  kb_article_id?: string | null
   body: string
   is_internal_note: boolean
   author_name: string | null
@@ -164,7 +177,7 @@ export type Ticket = {
   subject: string
   description: string | null
   status: TicketStatus
-  priority: 'low' | 'normal' | 'high' | 'urgent'
+  priority: TicketPriority
   assignee_user_id: string | null
   assignee_name: string | null
   resolution_due_at: string | null
@@ -174,4 +187,23 @@ export type Ticket = {
   messages?: TicketMessage[]
   created_at: string | null
   updated_at: string | null
+  first_response_due_at?: string | null
+  /** HSD-1 a HSD-7 · Con la mesa de ayuda. */
+  queue_id?: string | null
+  queue_name?: string | null
+  is_confidential?: boolean
+  form_data?: Array<{ key: string; label: string; value: string | number | boolean }>
+  sla_state?: SlaState
+  sla_paused?: boolean
+  first_response_breached?: boolean
+  resolution_breached?: boolean
+  escalated_at?: string | null
+  satisfaction_rating?: number | null
+  satisfaction_comment?: string | null
+  can_rate?: boolean
+  can_follow_up?: boolean
+  parent_ticket_id?: string | null
+  parent_number?: string | null
+  articles?: Array<{ id: string; title: string; kind: 'suggested' | 'used_in_resolution' }>
+  follow_ups?: Array<{ id: string; number: string; status: TicketStatus }>
 }

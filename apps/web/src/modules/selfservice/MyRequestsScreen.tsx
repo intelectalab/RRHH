@@ -1,6 +1,7 @@
 'use client'
 
 import { FieldHelp } from '@/modules/help/HelpCenter'
+import { ArticleSuggestions, TicketFormFields } from '@/modules/requests/helpdesk'
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { formatDate } from '@/lib/format'
@@ -27,6 +28,8 @@ type Types = { employments: OwnEmployment[]; employment: OwnEmployment | null; t
  * ESS-4 · ESS-5 · Mis trámites: pedir constancias (las de emisión automática salen al instante; las demás
  * pasan por aprobación o por RRHH) y solicitudes a RRHH con su estado e historial. Todo lo decide el servidor:
  * qué constancias están disponibles, qué acciones se pueden hacer y en qué estado queda cada trámite.
+ * HSD-1 · HSD-6 · HSD-7 · Con la mesa de ayuda: formulario del tipo, artículos sugeridos al escribir el asunto,
+ * valoración de la atención y seguimiento de una solicitud cerrada.
  */
 export function MyRequestsScreen() {
   const { t, locale } = useT()
@@ -48,6 +51,10 @@ export function MyRequestsScreen() {
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState<Ticket | null>(null)
+  const [helpdesk, setHelpdesk] = useState(false)
+  const [formData, setFormData] = useState<Record<string, string | boolean>>({})
+  const [suggested, setSuggested] = useState<string[]>([])
+  const [parent, setParent] = useState<Ticket | null>(null)
   const [viewing, setViewing] = useState<{ url: string; title: string } | null>(null)
 
   const load = useCallback(async () => {
@@ -59,7 +66,9 @@ export function MyRequestsScreen() {
       }
       if (canTickets) {
         setCategories((await api.get<{ data: TicketCategory[] }>('/ticket-categories')).data)
-        setTickets((await api.get<{ data: Ticket[] }>('/tickets?filter[mine]=true')).data)
+        const mine = await api.get<{ data: Ticket[]; meta?: { helpdesk_enabled?: boolean } }>('/tickets?filter[mine]=true')
+        setTickets(mine.data)
+        setHelpdesk(Boolean(mine.meta?.helpdesk_enabled))
       }
       setFailed(false)
     } catch {
@@ -104,11 +113,18 @@ export function MyRequestsScreen() {
       if (form.description) body.append('description', form.description)
       if (employment) body.append('employment_id', employment.id)
       if (files[0]) body.append('file', files[0])
+      for (const [k, v] of Object.entries(formData)) {
+        if (v !== '') body.append(`form_data[${k}]`, typeof v === 'boolean' ? (v ? '1' : '0') : v)
+      }
+      if (parent) body.append('parent_ticket_id', parent.id)
+      suggested.forEach((id) => body.append('suggested_article_ids[]', id))
       const created = (await api.postForm<{ data: Ticket }>('/tickets', body)).data
       toast(t('tickets.created_ok', { number: created.number }))
       setCreating(false)
       setForm({ category_id: '', subject: '', description: '' })
       setFiles([])
+      setFormData({})
+      setParent(null)
       await load()
       setOpen(created)
     } catch (err) {
@@ -233,14 +249,17 @@ export function MyRequestsScreen() {
           </>
         }>
           <form id="form-ticket" onSubmit={(e) => void createTicket(e)}>
+            {parent && <p className="note">{t('hsd.follow_up_hint', { number: parent.number })}</p>}
             <label className="form-label" htmlFor="tk-cat">{t('tickets.category')}</label> <FieldHelp field="category" />
-            <select id="tk-cat" className="form-select" required value={form.category_id} onChange={(e) => setForm((f) => ({ ...f, category_id: e.target.value }))}>
+            <select id="tk-cat" className="form-select" required value={form.category_id} onChange={(e) => { setForm((f) => ({ ...f, category_id: e.target.value })); setFormData({}) }}>
               <option value="">{t('tickets.choose_category')}</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
             {category?.description && <p className="sub2">{category.description}</p>}
             <label className="form-label mt-2" htmlFor="tk-subject">{t('tickets.subject')}</label>
             <input id="tk-subject" className="form-control" required maxLength={200} value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} />
+            {helpdesk && <ArticleSuggestions subject={form.subject} onFound={setSuggested} />}
+            {category?.form && category.form.length > 0 && <TicketFormFields fields={category.form} value={formData} onChange={setFormData} />}
             <label className="form-label mt-2" htmlFor="tk-desc">{t('tickets.description')}</label>
             <textarea id="tk-desc" className="form-control" rows={4} maxLength={5000} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
             <FileUploader label={category?.requires_attachment ? t('tickets.attach_required') : t('tickets.attach')} files={files} onChange={setFiles}
@@ -250,8 +269,9 @@ export function MyRequestsScreen() {
       )}
 
       {open && (
-        <TicketDetail ticket={open} staff={false} toast={toast} onClose={() => setOpen(null)}
-          onChange={(tk) => { setOpen(tk); void load() }} />
+        <TicketDetail ticket={open} staff={false} toast={toast} onClose={() => setOpen(null)} helpdesk={helpdesk}
+          onChange={(tk) => { setOpen(tk); void load() }}
+          onFollowUp={(tk) => { setParent(tk); setForm({ category_id: tk.category_id, subject: tk.subject, description: '' }); setOpen(null); setCreating(true) }} />
       )}
       {viewing && <FileViewer url={viewing.url} title={viewing.title} onClose={() => setViewing(null)} />}
       {toastNode}
