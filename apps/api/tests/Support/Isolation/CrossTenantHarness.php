@@ -16,6 +16,7 @@ use App\Modules\Careers\Infrastructure\Models\DevelopmentPlan;
 use App\Modules\Careers\Infrastructure\Models\DevelopmentPlanAction;
 use App\Modules\Careers\Infrastructure\Models\PotentialQuestionnaire;
 use App\Modules\Certificates\Infrastructure\Models\CertificateRequest;
+use App\Modules\Communications\Infrastructure\Models\Announcement;
 use App\Modules\Compensation\Infrastructure\Models\PayEquityReport;
 use App\Modules\Compensation\Infrastructure\Models\PayEquityReportLine;
 use App\Modules\Compensation\Infrastructure\Models\SalaryPolicy;
@@ -483,6 +484,8 @@ final class CrossTenantHarness
         '/calibration-sessions/{id}' => CalibrationSession::class,
         '/calibration-sessions/{id}/adjustments' => CalibrationSession::class,
         '/calibration-sessions/{id}/close' => CalibrationSession::class,
+        // CIN-1 · RN-CIN-05 · Publicación del jefe a su equipo (ruta propia sobre posts).
+        '/team-announcements/{id}' => Announcement::class,
         // DES-6 · Pestaña de desempeño de la ficha.
         '/employments/{employment_id}/performance-results' => Employment::class,
     ];

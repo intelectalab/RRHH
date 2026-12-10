@@ -196,6 +196,11 @@ test('el Auditor consulta todo y no puede modificar nada en el sistema', functio
     $readOnlyPosts = [...$readOnlyPosts, 'api/v1/ai/help-assistant/ask', 'api/v1/ai/help-assistant/answers/{id}/feedback'];
     // ONB-3: probar una plantilla de onboarding con un ingreso de ejemplo calcula fechas y responsables sin guardar nada.
     $readOnlyPosts = [...$readOnlyPosts, 'api/v1/onboarding-templates/{id}/preview'];
+    // CIN-1 a CIN-4: calcular el alcance de un segmento no guarda nada; la constancia de lectura propia, la preferencia
+    // propia de mostrar el cumpleaños y la inscripción propia a un evento son registros del usuario (no datos del sistema);
+    // enviar a revisión solo lo puede hacer el autor de la publicación, y el Auditor no puede crear publicaciones.
+    $readOnlyPosts = [...$readOnlyPosts, 'api/v1/announcement-audience/preview', 'api/v1/announcements/{id}/read', 'api/v1/me/celebration-preferences',
+        'api/v1/company-events/{id}/register', 'api/v1/company-events/{id}/cancel-registration', 'api/v1/announcements/{id}/submit'];
 
     $writes = [];
     foreach (Route::getRoutes()->getRoutes() as $route) {

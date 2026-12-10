@@ -94,6 +94,8 @@ return [
     'pantalla-mis-evaluaciones' => ['kind' => 'screen', 'module' => 'performance', 'roles' => [], 'screens' => ['portal.reviews']],
     'pantalla-desarrollo-sucesion' => ['kind' => 'screen', 'module' => 'careers', 'roles' => [], 'screens' => ['talent.careers']],
     'pantalla-mi-desarrollo' => ['kind' => 'screen', 'module' => 'careers', 'roles' => [], 'screens' => ['portal.development']],
+    'pantalla-comunicaciones' => ['kind' => 'screen', 'module' => 'engagement', 'roles' => [], 'screens' => ['engagement.communications']],
+    'pantalla-mis-comunicaciones' => ['kind' => 'screen', 'module' => 'engagement', 'roles' => [], 'screens' => ['portal.communications']],
     'pantalla-bandas-salariales' => ['kind' => 'screen', 'module' => 'compensation', 'roles' => [], 'screens' => ['compensation.bands']],
     'pantalla-revision-salarial' => ['kind' => 'screen', 'module' => 'compensation', 'roles' => [], 'screens' => ['compensation.review']],
     'pantalla-igualdad-salarial' => ['kind' => 'screen', 'module' => 'compensation', 'roles' => [], 'screens' => ['compensation.equity']],

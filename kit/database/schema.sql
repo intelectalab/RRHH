@@ -3386,6 +3386,7 @@ CREATE TABLE people (
   personal_email text,  -- SENSIBLE
   mobile_phone text,  -- SENSIBLE
   anonymized_at timestamptz,
+  show_birthday boolean,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -12770,21 +12771,40 @@ CREATE TABLE posts (
   author_user_id uuid,
   publish_at timestamptz,
   expires_at timestamptz,
-  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','scheduled','published','archived')),
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','in_review','scheduled','published','archived')),
   requires_read_confirmation boolean NOT NULL DEFAULT false,
   is_pinned boolean NOT NULL DEFAULT false,
   allow_comments boolean NOT NULL DEFAULT true,
+  version integer NOT NULL DEFAULT 1,
+  previous_post_id uuid,
+  channels jsonb NOT NULL DEFAULT '["in_app"]'::jsonb,
+  attachment_file_ids jsonb NOT NULL DEFAULT '[]'::jsonb,
+  team_only boolean NOT NULL DEFAULT false,
+  submitted_at timestamptz,
+  reviewed_by_user_id uuid,
+  reviewed_at timestamptz,
+  review_comment text,
+  published_at timestamptz,
+  archived_at timestamptz,
+  audience_size integer,
+  is_automatic boolean NOT NULL DEFAULT false,
+  celebration_key text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_posts_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_posts_cover_file_id FOREIGN KEY (tenant_id, cover_file_id) REFERENCES stored_files (tenant_id, id),
-  CONSTRAINT fk_posts_author_user_id FOREIGN KEY (tenant_id, author_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_posts_author_user_id FOREIGN KEY (tenant_id, author_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_posts_previous_post_id FOREIGN KEY (tenant_id, previous_post_id) REFERENCES posts (tenant_id, id),
+  CONSTRAINT fk_posts_reviewed_by_user_id FOREIGN KEY (tenant_id, reviewed_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE posts IS 'Noticias, comunicados y eventos, con segmentación y confirmación de lectura opcional.';
+CREATE UNIQUE INDEX uq_posts_celebration_key ON posts (tenant_id, celebration_key) WHERE deleted_at IS NULL;
 CREATE INDEX ix_posts_cover_file_id ON posts (tenant_id, cover_file_id);
 CREATE INDEX ix_posts_author_user_id ON posts (tenant_id, author_user_id);
+CREATE INDEX ix_posts_previous_post_id ON posts (tenant_id, previous_post_id);
+CREATE INDEX ix_posts_reviewed_by_user_id ON posts (tenant_id, reviewed_by_user_id);
 ALTER TABLE posts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE posts FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON posts USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -12798,19 +12818,29 @@ CREATE TABLE post_audiences (
   site_id uuid,
   org_unit_id uuid,
   include_all boolean NOT NULL DEFAULT false,
+  include_subunits boolean NOT NULL DEFAULT true,
+  job_profile_id uuid,
+  manager_employment_id uuid,
+  employment_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_post_audiences_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_post_audiences_post_id FOREIGN KEY (tenant_id, post_id) REFERENCES posts (tenant_id, id),
   CONSTRAINT fk_post_audiences_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_post_audiences_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
-  CONSTRAINT fk_post_audiences_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id)
+  CONSTRAINT fk_post_audiences_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
+  CONSTRAINT fk_post_audiences_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
+  CONSTRAINT fk_post_audiences_manager_employment_id FOREIGN KEY (tenant_id, manager_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_post_audiences_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id)
 );
-COMMENT ON TABLE post_audiences IS 'Segmentos a los que se dirige una publicación.';
+COMMENT ON TABLE post_audiences IS 'Segmentos a los que se dirige una publicación (CIN-2): se resuelven con los datos vigentes al consultar.';
 CREATE INDEX ix_post_audiences_post_id ON post_audiences (tenant_id, post_id);
 CREATE INDEX ix_post_audiences_legal_entity_id ON post_audiences (tenant_id, legal_entity_id);
 CREATE INDEX ix_post_audiences_site_id ON post_audiences (tenant_id, site_id);
 CREATE INDEX ix_post_audiences_org_unit_id ON post_audiences (tenant_id, org_unit_id);
+CREATE INDEX ix_post_audiences_job_profile_id ON post_audiences (tenant_id, job_profile_id);
+CREATE INDEX ix_post_audiences_manager_employment_id ON post_audiences (tenant_id, manager_employment_id);
+CREATE INDEX ix_post_audiences_employment_id ON post_audiences (tenant_id, employment_id);
 ALTER TABLE post_audiences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE post_audiences FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON post_audiences USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -12823,19 +12853,66 @@ CREATE TABLE post_reads (
   user_id uuid NOT NULL,
   read_at timestamptz NOT NULL,
   confirmed_at timestamptz,
+  employment_id uuid,
+  confirmed_via text CHECK (confirmed_via IN ('web','mobile','kiosk','paper')),
+  registered_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_post_reads_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT uq_post_reads_post_id_user_id UNIQUE (tenant_id, post_id, user_id),
   CONSTRAINT fk_post_reads_post_id FOREIGN KEY (tenant_id, post_id) REFERENCES posts (tenant_id, id),
-  CONSTRAINT fk_post_reads_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_post_reads_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_post_reads_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_post_reads_registered_by_user_id FOREIGN KEY (tenant_id, registered_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE post_reads IS 'Lecturas y confirmaciones de lectura.';
+COMMENT ON TABLE post_reads IS 'Lecturas y confirmaciones de lectura (solo se agregan; la confirmación guarda fecha y medio).';
 CREATE INDEX ix_post_reads_user_id ON post_reads (tenant_id, user_id);
+CREATE INDEX ix_post_reads_employment_id ON post_reads (tenant_id, employment_id);
+CREATE INDEX ix_post_reads_registered_by_user_id ON post_reads (tenant_id, registered_by_user_id);
 ALTER TABLE post_reads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE post_reads FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON post_reads USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_post_reads_touch BEFORE UPDATE ON post_reads FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE post_ack_reminders (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  post_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  stage text NOT NULL CHECK (stage IN ('recipient','manager')),
+  sent_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_post_ack_reminders_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_post_ack_reminders_post_id_user_id_stage UNIQUE (tenant_id, post_id, user_id, stage),
+  CONSTRAINT fk_post_ack_reminders_post_id FOREIGN KEY (tenant_id, post_id) REFERENCES posts (tenant_id, id),
+  CONSTRAINT fk_post_ack_reminders_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE post_ack_reminders IS 'Recordatorios de confirmación pendiente (RN-CIN-07): primero al destinatario y luego a su jefe.';
+CREATE INDEX ix_post_ack_reminders_user_id ON post_ack_reminders (tenant_id, user_id);
+ALTER TABLE post_ack_reminders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE post_ack_reminders FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON post_ack_reminders USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_post_ack_reminders_touch BEFORE UPDATE ON post_ack_reminders FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE celebration_templates (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  kind text NOT NULL CHECK (kind IN ('birthday','anniversary')),
+  title_template text NOT NULL,
+  body_template text NOT NULL,
+  is_active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  CONSTRAINT uq_celebration_templates_tenant_id UNIQUE (tenant_id, id)
+);
+COMMENT ON TABLE celebration_templates IS 'Plantillas editables de las publicaciones automáticas de cumpleaños y aniversarios (CIN-4).';
+CREATE UNIQUE INDEX uq_celebration_templates_kind ON celebration_templates (tenant_id, kind) WHERE deleted_at IS NULL;
+ALTER TABLE celebration_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE celebration_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON celebration_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_celebration_templates_touch BEFORE UPDATE ON celebration_templates FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE post_reactions (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -12874,6 +12951,10 @@ CREATE TABLE calendar_events (
   legal_entity_id uuid,
   site_id uuid,
   org_unit_id uuid,
+  registration_required boolean NOT NULL DEFAULT false,
+  capacity integer,
+  registration_closes_at timestamptz,
+  status text NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','cancelled')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -12895,6 +12976,32 @@ ALTER TABLE calendar_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE calendar_events FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON calendar_events USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_calendar_events_touch BEFORE UPDATE ON calendar_events FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE event_registrations (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  calendar_event_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  employment_id uuid,
+  status text NOT NULL DEFAULT 'registered' CHECK (status IN ('registered','cancelled','attended','no_show')),
+  registered_at timestamptz NOT NULL,
+  cancelled_at timestamptz,
+  attendance_marked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_event_registrations_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_event_registrations_calendar_event_id_user_id UNIQUE (tenant_id, calendar_event_id, user_id),
+  CONSTRAINT fk_event_registrations_calendar_event_id FOREIGN KEY (tenant_id, calendar_event_id) REFERENCES calendar_events (tenant_id, id),
+  CONSTRAINT fk_event_registrations_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_event_registrations_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id)
+);
+COMMENT ON TABLE event_registrations IS 'Inscripciones y asistencia a eventos de RRHH (CIN-4).';
+CREATE INDEX ix_event_registrations_user_id ON event_registrations (tenant_id, user_id);
+CREATE INDEX ix_event_registrations_employment_id ON event_registrations (tenant_id, employment_id);
+ALTER TABLE event_registrations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE event_registrations FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON event_registrations USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_event_registrations_touch BEFORE UPDATE ON event_registrations FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- --------------------------------------------------------------------------------------------------
 -- HSD · Mesa de ayuda y base de conocimiento
@@ -21159,6 +21266,11 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('compensaciones.fuera_de_banda_nivel_adicional', 'compensation', 'Fuera de banda exige confirmación de dirección', 'COM-4 · RN-COM-03: una propuesta que deja el sueldo fuera de banda exige justificación y, con verdadero, la confirmación expresa de dirección al aprobar.', 'boolean', 'true'::jsonb, ARRAY['organization'], NULL),
   ('compensaciones.colaborador_ve_compensacion_total', 'compensation', 'El colaborador ve su compensación total', 'COM-1: con verdadero, el colaborador ve en su portal su compensación total con historia.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('compensaciones.dias_mes_equivalente', 'compensation', 'Días para llevar un jornal a mensual', 'COM-3 · COM-8: días por los que se multiplica un sueldo diario para compararlo con bandas o en el reporte de brecha. Convención de la organización; por validar.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 31}'::jsonb),
+  ('comunicaciones.roles_con_aprobacion', 'engagement', 'Publicaciones que requieren aprobación', 'CIN-1 · RN-CIN-05: roles de sistema cuyas publicaciones no salen hasta que RRHH o comunicaciones las aprueba (pasan por «en revisión»). Política de la organización.', 'list', '["manager"]'::jsonb, ARRAY['organization'], NULL),
+  ('comunicaciones.plazo_confirmacion_dias', 'engagement', 'Plazo para confirmar la lectura (días)', 'CIN-3 · RN-CIN-07: días desde la publicación de un comunicado con lectura obligatoria en que se recuerda al destinatario que aún no confirma. Política de la organización.', 'integer', '5'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 60}'::jsonb),
+  ('comunicaciones.escalar_jefe_dias', 'engagement', 'Aviso al jefe por lectura pendiente (días)', 'CIN-3 · RN-CIN-07: días después del recordatorio al destinatario en que, si sigue sin confirmar, se avisa a su jefe. Política de la organización.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 60}'::jsonb),
+  ('comunicaciones.publicar_celebraciones', 'engagement', 'Publicar cumpleaños y aniversarios', 'CIN-4: con «sí», cada día se publican de forma automática los cumpleaños (solo de quienes los muestran) y los aniversarios de ingreso, con las plantillas editables.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('celebraciones.cumpleanos_visible_por_defecto', 'engagement', 'Cumpleaños visible por defecto', 'CIN-4 · RN-CIN-04: preferencia por defecto de quien no eligió si muestra su cumpleaños. Cada colaborador puede cambiarla desde su portal; solo se muestra el día, nunca el año ni la edad.', 'boolean', 'true'::jsonb, ARRAY['organization'], NULL),
   ('encuestas.umbral_anonimato', 'engagement', 'Umbral de anonimato', 'Mínimo de respuestas por segmento para mostrar resultados (C-06).', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
   ('ayuda.revision_anticipacion_dias', 'core', 'Aviso de revisión de artículos (días)', 'AYU-4 · RN-AYU-04: días antes de la fecha de revisión de un artículo de la organización en que se avisa a su responsable y el artículo pasa a «por revisar» (sigue visible).', 'integer', '7'::jsonb, ARRAY['organization'], '{"min": 0, "max": 90}'::jsonb),
   ('ia.retencion_bitacora_dias', 'core', 'Retención del contenido de la bitácora de IA (días)', 'IAR-2 · RN-IAR: días que se conserva el texto cifrado de la pregunta y la respuesta de cada uso de IA. Pasado el plazo se vacía el contenido; la fila (quién, cuándo, propósito, consumo) se conserva.', 'integer', '365'::jsonb, ARRAY['organization'], '{"min": 30, "max": 3650}'::jsonb),

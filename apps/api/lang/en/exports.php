@@ -2,6 +2,13 @@
 
 return [
     'columns' => [
+        'announcement' => 'Announcement',
+        'version' => 'Version',
+        'employee' => 'Employee',
+        'read_state' => 'Read status',
+        'read_at' => 'Read on',
+        'confirmed_at' => 'Confirmed on',
+        'confirmed_via' => 'Confirmation channel',
         'org_unit' => 'Unit',
         'position_code' => 'Position code',
         'incumbent' => 'Incumbent',
@@ -80,6 +87,7 @@ return [
     'resource_invalid' => 'This list cannot be exported.',
     'format_invalid' => 'Choose CSV, Excel or PDF.',
     'resources' => [
+        'announcement_reads' => 'Announcement read tracking',
         'succession_matrix' => 'Succession matrix',
         'users' => 'Users',
         'legal_entities' => 'Companies',

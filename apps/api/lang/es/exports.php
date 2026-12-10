@@ -2,6 +2,13 @@
 
 return [
     'columns' => [
+        'announcement' => 'Publicación',
+        'version' => 'Versión',
+        'employee' => 'Colaborador',
+        'read_state' => 'Estado de lectura',
+        'read_at' => 'Leído el',
+        'confirmed_at' => 'Confirmado el',
+        'confirmed_via' => 'Medio de confirmación',
         'org_unit' => 'Unidad',
         'position_code' => 'Código de posición',
         'incumbent' => 'Titular',
@@ -80,6 +87,7 @@ return [
     'resource_invalid' => 'Este listado no se puede exportar.',
     'format_invalid' => 'Elige CSV, Excel o PDF.',
     'resources' => [
+        'announcement_reads' => 'Seguimiento de lectura de comunicados',
         'succession_matrix' => 'Matriz de sucesión',
         'users' => 'Usuarios',
         'legal_entities' => 'Empresas',

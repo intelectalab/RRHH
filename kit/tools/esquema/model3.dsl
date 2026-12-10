@@ -46,20 +46,34 @@
 #E CIN | Comunicación interna
 @posts main soft lock | Noticias, comunicados y eventos, con segmentación y confirmación de lectura opcional.
   kind enum(news,announcement,event,birthday,anniversary,policy)! ; title ; body ; cover_file_id ?-> stored_files
-  author_user_id ?-> users ; publish_at ts ; expires_at ; status enum(draft,scheduled,published,archived)=draft
+  author_user_id ?-> users ; publish_at ts ; expires_at ; status enum(draft,in_review,scheduled,published,archived)=draft
   requires_read_confirmation bool=f ; is_pinned ; allow_comments bool=t
-@post_audiences | Segmentos a los que se dirige una publicación.
+  version integer=1 ; previous_post_id ?-> posts ; channels j=["in_app"] ; attachment_file_ids j=[] ; team_only bool=f
+  submitted_at ; reviewed_by_user_id ?-> users ; reviewed_at ; review_comment ; published_at ; archived_at
+  audience_size integer ; is_automatic bool=f ; celebration_key ; uniq celebration_key
+@post_audiences | Segmentos a los que se dirige una publicación (CIN-2): se resuelven con los datos vigentes al consultar.
   post_id -> posts ; legal_entity_id ?-> legal_entities ; site_id ?-> sites ; org_unit_id ?-> org_units
-  include_all bool=f
-@post_reads | Lecturas y confirmaciones de lectura.
+  include_all bool=f ; include_subunits bool=t ; job_profile_id ?-> job_profiles ; manager_employment_id ?-> employments
+  employment_id ?-> employments
+@post_reads | Lecturas y confirmaciones de lectura (solo se agregan; la confirmación guarda fecha y medio).
   post_id -> posts ; user_id -> users ; read_at ts! ; confirmed_at ; uniq post_id, user_id
+  employment_id ?-> employments ; confirmed_via enum(web,mobile,kiosk,paper) ; registered_by_user_id ?-> users
+@post_ack_reminders | Recordatorios de confirmación pendiente (RN-CIN-07): primero al destinatario y luego a su jefe.
+  post_id -> posts ; user_id -> users ; stage enum(recipient,manager)! ; sent_at ts! ; uniq post_id, user_id, stage
+@celebration_templates soft | Plantillas editables de las publicaciones automáticas de cumpleaños y aniversarios (CIN-4).
+  kind enum(birthday,anniversary)! ; title_template text! ; body_template text! ; is_active bool=t ; uniq kind
 @post_reactions | Reacciones a una publicación.
   post_id -> posts ; user_id -> users ; kind text=like ; uniq post_id, user_id, kind
 @calendar_events soft lock | Eventos del calendario de RRHH (los de vacaciones, contratos o cumpleaños se derivan de sus tablas).
   title ; kind enum(company_event,training,evaluation,interview,holiday,deadline,other)! ; starts_at ts! ; ends_at
   all_day bool=f ; location_text ; subject_type ; subject_id uuid ; visibility enum(public,audience,private)=public
   post_id ?-> posts ; created_by_user_id ?-> users ; legal_entity_id ?-> legal_entities ; site_id ?-> sites
-  org_unit_id ?-> org_units
+  org_unit_id ?-> org_units ; registration_required bool=f ; capacity integer ; registration_closes_at
+  status enum(scheduled,cancelled)=scheduled
+@event_registrations | Inscripciones y asistencia a eventos de RRHH (CIN-4).
+  calendar_event_id -> calendar_events ; user_id -> users ; employment_id ?-> employments
+  status enum(registered,cancelled,attended,no_show)=registered ; registered_at ts! ; cancelled_at ; attendance_marked_at
+  uniq calendar_event_id, user_id
 
 #E HSD | Mesa de ayuda y base de conocimiento
 @sla_policies soft | Plazos de primera respuesta y de resolución.

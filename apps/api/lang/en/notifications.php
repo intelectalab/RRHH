@@ -238,6 +238,30 @@ return [
             'in_app' => ['subject' => 'You have {pending} pending reviews', 'body' => 'In the “{cycle}” cycle you still have {pending} reviews to complete. Due: {due_on}.'],
             'email' => ['subject' => 'You have {pending} pending reviews', 'body' => "Hello {name}:\n\nAt {organization}, you still have {pending} reviews to complete in the “{cycle}” cycle. They are due on {due_on}.\n\nComplete them here: {link}"],
         ],
+        'announcements.published' => [
+            'in_app' => ['subject' => 'New post: {title}', 'body' => 'There is a new post for you: “{title}”.'],
+            'email' => ['subject' => 'New post: {title}', 'body' => "Hello {name}:\n\nAt {organization} there is a new post for you: “{title}”.\n\nRead it here: {link}"],
+        ],
+        'announcements.published_email' => [
+            'in_app' => ['subject' => 'New post: {title}', 'body' => 'There is a new post for you: “{title}”.'],
+            'email' => ['subject' => 'New post: {title}', 'body' => "Hello {name}:\n\nAt {organization} there is a new post for you: “{title}”.\n\nRead it here: {link}"],
+        ],
+        'announcements.ack_required' => [
+            'in_app' => ['subject' => 'Confirm you read: {title}', 'body' => 'You have an announcement to read and confirm: “{title}”.'],
+            'email' => ['subject' => 'Confirm you read: {title}', 'body' => "Hello {name}:\n\nAt {organization} an announcement was published that you must read and confirm: “{title}”.\n\nConfirm it here: {link}"],
+        ],
+        'announcements.ack_reminder' => [
+            'in_app' => ['subject' => 'Your confirmation is missing: {title}', 'body' => 'You have not confirmed reading “{title}” yet.'],
+            'email' => ['subject' => 'Your confirmation is missing: {title}', 'body' => "Hello {name}:\n\nAt {organization} you have not confirmed reading the announcement “{title}” yet.\n\nConfirm it here: {link}"],
+        ],
+        'announcements.ack_escalated' => [
+            'in_app' => ['subject' => '{employee} has not confirmed: {title}', 'body' => '{employee} has not confirmed reading “{title}” yet.'],
+            'email' => ['subject' => '{employee} has not confirmed: {title}', 'body' => "Hello {name}:\n\nAt {organization}, {employee} has not confirmed reading the announcement “{title}” despite the reminder.\n\nSee the tracking here: {link}"],
+        ],
+        'announcements.event_cancelled' => [
+            'in_app' => ['subject' => 'Event cancelled: {title}', 'body' => 'The event “{title}” was cancelled. Reason: {reason}.'],
+            'email' => ['subject' => 'Event cancelled: {title}', 'body' => "Hello {name}:\n\nAt {organization} the event “{title}” you registered for was cancelled. Reason: {reason}.\n\nMore information: {link}"],
+        ],
         'performance.results_published' => [
             'in_app' => ['subject' => 'Your results for “{cycle}” are published', 'body' => 'You can now see your results for the “{cycle}” cycle and acknowledge them.'],
             'email' => ['subject' => 'Your results for “{cycle}” are published', 'body' => "Hello {name}:\n\nAt {organization}, your results for the “{cycle}” cycle are published. Review and acknowledge them here: {link}"],

@@ -443,6 +443,7 @@
   first_names text! ; paternal_surname text! ; maternal_surname ; preferred_name ; birth_date date #S
   sex enum(female,male,unspecified) #S ; nationality_code ; marital_status enum(single,married,cohabiting,divorced,widowed) #S
   photo_file_id ?-> stored_files ; personal_email text #S ; mobile_phone text #S ; anonymized_at
+  show_birthday bool
 @person_documents soft | Documentos de identidad de la persona; el número se guarda cifrado y con huella para búsqueda exacta.
   person_id -> people ; doc_type enum(dni,ce,passport,ptp,cpp,ruc,refugee_card,foreign_affairs_id,foreign_id,other)! ; issuing_country text! ; number_enc text! ; number_hash text!
   expires_on ; is_primary ; file_id ?-> stored_files ; uniq doc_type, issuing_country, number_hash

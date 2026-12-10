@@ -118,6 +118,19 @@ final class DomainEventTypes
 
     public const CERTIFICATE_ISSUED = 'certificate.issued.v1';
 
+    // CIN-1 a CIN-4 · Comunicación interna.
+    public const ANNOUNCEMENT_PUBLISHED = 'announcement.published.v1';
+
+    public const ANNOUNCEMENT_READ = 'announcement.read.v1';
+
+    public const ANNOUNCEMENT_ACKNOWLEDGED = 'announcement.acknowledged.v1';
+
+    public const POLICY_PUBLISHED = 'policy.published.v1';
+
+    public const COMPANY_EVENT_CREATED = 'event.created.v1';
+
+    public const COMPANY_EVENT_CANCELLED = 'event.cancelled.v1';
+
     public const CERTIFICATE_EXPIRING = 'certificate.expiring.v1';
 
     public const TRAINING_PLAN_UPDATED = 'training_plan.updated.v1';
@@ -764,6 +777,12 @@ final class DomainEventTypes
         self::COURSE_EXPIRED => ['version' => 1, 'required_fields' => ['enrollment_id', 'course_id', 'employment_id', 'due_on'], 'description' => 'Inscripción vencida por fecha límite superada (ME-28, RN-LMS-02)'],
         self::ENROLLMENT_CANCELLED => ['version' => 1, 'required_fields' => ['enrollment_id', 'course_id', 'employment_id'], 'description' => 'Inscripción cancelada a mano o por cese (ME-28, RN-LMS-07)'],
         self::CERTIFICATE_ISSUED => ['version' => 1, 'required_fields' => ['certificate_id', 'employment_id', 'verification_code'], 'description' => 'Certificado emitido o externo registrado, con código de verificación (LMS-4, RN-LMS-09)'],
+        self::ANNOUNCEMENT_PUBLISHED => ['version' => 1, 'required_fields' => ['post_id', 'kind', 'version', 'requires_read_confirmation', 'audience_size'], 'description' => 'Publicación de comunicación interna publicada (al aprobarse, al publicarse o al llegar su fecha); se avisa a su segmento (CIN-1, CIN-2)'],
+        self::ANNOUNCEMENT_READ => ['version' => 1, 'required_fields' => ['post_id', 'user_id'], 'description' => 'Un destinatario leyó la publicación (CIN-3)'],
+        self::ANNOUNCEMENT_ACKNOWLEDGED => ['version' => 1, 'required_fields' => ['post_id', 'user_id', 'via'], 'description' => 'Un destinatario confirmó la lectura de un comunicado obligatorio; guarda fecha y medio (RN-CIN-02)'],
+        self::POLICY_PUBLISHED => ['version' => 1, 'required_fields' => ['post_id', 'version'], 'description' => 'Se publicó una política o reglamento con lectura obligatoria (CIN-3)'],
+        self::COMPANY_EVENT_CREATED => ['version' => 1, 'required_fields' => ['calendar_event_id', 'post_id', 'starts_at'], 'description' => 'Se publicó un evento de RRHH; aparece en el calendario de RRHH (CIN-4)'],
+        self::COMPANY_EVENT_CANCELLED => ['version' => 1, 'required_fields' => ['calendar_event_id', 'reason'], 'description' => 'Se canceló un evento de RRHH; se avisa a los inscritos (CIN-4)'],
         self::CERTIFICATE_EXPIRING => ['version' => 1, 'required_fields' => ['certificate_id', 'employment_id', 'expires_on'], 'description' => 'Certificado por vencer: aviso y recertificación (LMS-4, RN-LMS-03)'],
         self::TRAINING_PLAN_UPDATED => ['version' => 1, 'required_fields' => ['training_plan_id', 'status'], 'description' => 'Cambió el estado del plan anual de capacitación (LMS-7)'],
         self::OFFBOARDING_STARTED => [
