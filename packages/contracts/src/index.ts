@@ -606,6 +606,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/action-plans-dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-7 · Avance de los planes por unidad y su comparación con la medición siguiente */
+        get: operations["getActionPlansDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/action-plans/{id}": {
         parameters: {
             query?: never;
@@ -622,6 +639,40 @@ export interface paths {
         head?: never;
         /** Actualizar ActionPlan */
         patch: operations["patchActionPlansId"];
+        trace?: never;
+    };
+    "/action-plans/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ENC-7 · Activar el plan de acción */
+        post: operations["postActionPlansIdActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/action-plans/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ENC-7 · Cancelar el plan de acción con motivo */
+        post: operations["postActionPlansIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/action-plans/{id}/complete": {
@@ -642,6 +693,40 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/action-plans/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ENC-7 · Agregar una acción con responsable y fecha; crea su tarea en la bandeja */
+        post: operations["postActionPlansIdItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/action-plans/{id}/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** ENC-7 · Registrar el avance de una acción (en curso, hecha o descartada, con nota) */
+        patch: operations["patchActionPlansIdItemsItemId"];
         trace?: never;
     };
     "/activity-events": {
@@ -8059,6 +8144,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/enps-trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-5 · Tendencia del eNPS entre mediciones sucesivas */
+        get: operations["getEnpsTrend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/enrollments": {
         parameters: {
             query?: never;
@@ -12693,6 +12795,40 @@ export interface paths {
         };
         /** CAR-4 · RN-CAR-02 · Posiciones para las que RRHH me comunicó que soy sucesor */
         get: operations["getMeSuccessionNominations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/surveys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-3 · Encuestas abiertas a las que fui invitado y si ya respondí */
+        get: operations["getMeSurveys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/surveys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-3 · Formulario de una encuesta a la que fui invitado, con aviso de anonimato */
+        get: operations["getMeSurveysId"];
         put?: never;
         post?: never;
         delete?: never;
@@ -20926,6 +21062,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/surveys/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-3 · Encuesta por código de acceso (enlace o kiosko) para personal sin usuario; la organización se resuelve por el host */
+        get: operations["getPublicSurveysCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/surveys/{code}/responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ENC-3 · Responder por código de acceso; el código sirve una sola vez */
+        post: operations["postPublicSurveysCodeResponses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/testimonials": {
         parameters: {
             query?: never;
@@ -24709,6 +24879,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/survey-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-2 · Plantillas de fábrica (clima, compromiso, onboarding, salida, pulso, eNPS) y las guardadas por la organización, con sus dimensiones y preguntas sugeridas */
+        get: operations["getSurveyTemplates"];
+        put?: never;
+        /** ENC-2 · Guardar una plantilla propia (desde una encuesta con survey_id o con sus preguntas) */
+        post: operations["postSurveyTemplates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/surveys": {
         parameters: {
             query?: never;
@@ -24745,6 +24933,40 @@ export interface paths {
         patch: operations["patchSurveysId"];
         trace?: never;
     };
+    "/surveys/{id}/access-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-3 · Códigos de acceso para responder por enlace o en un kiosko (personal sin usuario o sin correo) */
+        get: operations["getSurveysIdAccessCodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archivar la encuesta; se conservan sus agregados (ME-30) */
+        post: operations["postSurveysIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/surveys/{id}/close": {
         parameters: {
             query?: never;
@@ -24759,6 +24981,57 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postSurveysIdClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-4 · RN-ENC-08 · Comentarios abiertos agrupados al nivel que cumple el umbral, sin orden de envío */
+        get: operations["getSurveysIdComments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}/enps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-5 · eNPS de la encuesta (promotores, pasivos, detractores y número de respuestas) y por segmento con el umbral */
+        get: operations["getSurveysIdEnps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}/heatmap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-6 · Mapa de calor por unidad y dimensión frente al promedio de la organización; cada celda respeta el umbral */
+        get: operations["getSurveysIdHeatmap"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -24785,6 +25058,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/surveys/{id}/new-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ENC-1 · Una encuesta lanzada no cambia sus preguntas: crea una versión nueva en borrador con las mismas preguntas, población y configuración */
+        post: operations["postSurveysIdNewVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}/participation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-3 · Participación total y por segmento; en encuestas anónimas no identifica quién respondió y agrupa los segmentos chicos */
+        get: operations["getSurveysIdParticipation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENC-1 · Vista previa de la encuesta como la verá el colaborador en el móvil (idioma con ?language=) */
+        get: operations["getSurveysIdPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publicar los resultados a los jefes en su alcance (ME-30). RN-ENC-09: con participación bajo el mínimo exige confirm_low_participation y una nota */
+        post: operations["postSurveysIdPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ENC-3 · Recordar ahora la encuesta abierta a los invitados que aún no responden */
+        post: operations["postSurveysIdRemind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/surveys/{id}/responses": {
         parameters: {
             query?: never;
@@ -24794,7 +25152,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Responder una encuesta (si es anónima no se guarda el vínculo con la persona) */
+        /** ENC-3 · ENC-4 · Responder una encuesta una sola vez (si es anónima no se guarda el vínculo con la persona) */
         post: operations["postSurveysIdResponses"];
         delete?: never;
         options?: never;
@@ -24809,10 +25167,27 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Resultados agregados respetando el umbral mínimo por segmento */
+        /** ENC-4 · ENC-6 · Resultados por dimensión y pregunta con el umbral mínimo por segmento, comparación con la medición anterior y filtros de empresa, sede y unidad */
         get: operations["getSurveysIdResults"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ENC-3 · Programar la encuesta para que se abra sola en opens_at (ME-30 programar). Fija preguntas, población y anonimato */
+        post: operations["postSurveysIdSchedule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -27976,17 +28351,34 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
-            survey_id?: string | null;
+            survey_id: string;
+            survey_title?: string | null;
             /** @description Identificador opaco */
             org_unit_id?: string | null;
+            org_unit_name?: string | null;
             title: string;
+            description?: string | null;
+            dimension: string;
+            baseline_score?: string | null;
+            current_score?: string | null;
             /** @description Identificador opaco */
-            owner_employment_id: string;
+            owner_user_id?: string | null;
+            owner_name?: string | null;
             /** Format: date */
-            due_on: string;
+            due_on?: string | null;
             progress: number;
             /** @enum {string} */
-            status: "open" | "in_progress" | "done" | "cancelled";
+            status: "draft" | "active" | "completed" | "cancelled";
+            items?: {
+                [key: string]: unknown;
+            }[] | null;
+            overdue?: boolean | null;
+            /** Format: date-time */
+            activated_at?: string | null;
+            /** Format: date-time */
+            completed_at?: string | null;
+            cancelled_reason?: string | null;
+            allowed_actions?: string[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -27994,12 +28386,14 @@ export interface components {
         };
         ActionPlanInput: {
             /** @description Identificador opaco */
-            survey_id?: string | null;
+            survey_id?: string;
             /** @description Identificador opaco */
             org_unit_id?: string | null;
             title?: string;
+            description?: string | null;
+            dimension?: string;
             /** @description Identificador opaco */
-            owner_employment_id?: string;
+            owner_user_id?: string | null;
         };
         ActivityEvent: {
             /** @description Identificador opaco */
@@ -35144,16 +35538,53 @@ export interface components {
             title: string;
             /** @enum {string} */
             kind: "climate" | "engagement" | "onboarding" | "exit" | "pulse" | "enps" | "custom";
-            anonymous: boolean;
-            min_segment_size?: number | null;
-            audience: {
-                [key: string]: unknown;
-            };
-            questions: {
-                [key: string]: unknown;
-            };
+            description?: string | null;
+            is_anonymous: boolean;
+            min_responses_per_segment: number;
+            version: number;
+            /** @description Identificador opaco */
+            previous_version_id?: string | null;
+            /** @description Identificador opaco */
+            survey_template_id?: string | null;
+            template_code?: string | null;
+            dimensions?: string[] | null;
+            languages?: string[] | null;
+            /** Format: date-time */
+            opens_at?: string | null;
+            /** Format: date-time */
+            closes_at?: string | null;
+            reminder_every_days?: number | null;
+            min_participation_pct?: string | null;
             /** @enum {string} */
-            status: "draft" | "open" | "closed";
+            delivery: "manual" | "automatic";
+            /** @enum {string} */
+            trigger: "none" | "hire_milestone" | "exit";
+            trigger_day_offset?: number | null;
+            /** @enum {string} */
+            recurrence: "none" | "weekly" | "monthly" | "quarterly";
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** @enum {string} */
+            status: "draft" | "scheduled" | "open" | "closed" | "results_published" | "archived";
+            questions?: {
+                [key: string]: unknown;
+            }[] | null;
+            audiences?: {
+                [key: string]: unknown;
+            }[] | null;
+            participation?: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            launched_at?: string | null;
+            /** Format: date-time */
+            closed_at?: string | null;
+            /** Format: date-time */
+            results_published_at?: string | null;
+            /** Format: date-time */
+            archived_at?: string | null;
+            low_participation_note?: string | null;
+            allowed_actions?: string[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -35163,14 +35594,35 @@ export interface components {
             title?: string;
             /** @enum {string} */
             kind?: "climate" | "engagement" | "onboarding" | "exit" | "pulse" | "enps" | "custom";
-            anonymous?: boolean;
-            min_segment_size?: number | null;
-            audience?: {
-                [key: string]: unknown;
-            };
+            description?: string | null;
+            is_anonymous?: boolean;
+            min_responses_per_segment?: number;
+            /** @description Identificador opaco */
+            survey_template_id?: string | null;
+            template_code?: string | null;
+            dimensions?: string[] | null;
+            languages?: string[] | null;
+            /** Format: date-time */
+            opens_at?: string | null;
+            /** Format: date-time */
+            closes_at?: string | null;
+            reminder_every_days?: number | null;
+            min_participation_pct?: string | null;
+            /** @enum {string} */
+            delivery?: "manual" | "automatic";
+            /** @enum {string} */
+            trigger?: "none" | "hire_milestone" | "exit";
+            trigger_day_offset?: number | null;
+            /** @enum {string} */
+            recurrence?: "none" | "weekly" | "monthly" | "quarterly";
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
             questions?: {
                 [key: string]: unknown;
-            };
+            }[] | null;
+            audiences?: {
+                [key: string]: unknown;
+            }[] | null;
         };
         TalentPool: {
             /** @description Identificador opaco */
@@ -38028,6 +38480,28 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getActionPlansDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getActionPlansId: {
         parameters: {
             query?: {
@@ -38097,6 +38571,78 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postActionPlansIdActivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postActionPlansIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postActionPlansIdComplete: {
         parameters: {
             query?: never;
@@ -38131,6 +38677,76 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postActionPlansIdItems: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchActionPlansIdItemsItemId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getActivityEvents: {
@@ -55913,6 +56529,33 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getEnpsTrend: {
+        parameters: {
+            query?: {
+                /** @description Tipo de encuesta (por defecto, todas las que tienen pregunta de eNPS) */
+                kind?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getEnrollments: {
         parameters: {
             query?: {
@@ -66283,6 +66926,54 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getMeSurveys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getMeSurveysId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getMeTimeBank: {
@@ -84675,6 +85366,63 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getPublicSurveysCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postPublicSurveysCodeResponses: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getPublicTestimonials: {
         parameters: {
             query?: never;
@@ -94300,6 +95048,60 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getSurveyTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postSurveyTemplates: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getSurveys: {
         parameters: {
             query?: {
@@ -94446,6 +95248,68 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getSurveysIdAccessCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    postSurveysIdArchive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postSurveysIdClose: {
         parameters: {
             query?: never;
@@ -94475,6 +95339,97 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getSurveysIdComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getSurveysIdEnps: {
+        parameters: {
+            query?: {
+                /** @description Segmento para desglosar: org_unit, site, legal_entity o tenure_band */
+                by?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getSurveysIdHeatmap: {
+        parameters: {
+            query?: {
+                /** @description Empresa */
+                legal_entity_id?: string;
+                /** @description Sede */
+                site_id?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -94518,7 +95473,97 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    postSurveysIdResponses: {
+    postSurveysIdNewVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSurveysIdParticipation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getSurveysIdPreview: {
+        parameters: {
+            query?: {
+                /** @description Idioma de la vista previa (es, en o pt) */
+                language?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postSurveysIdPublish: {
         parameters: {
             query?: never;
             header?: {
@@ -94549,13 +95594,93 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSurveysIdRemind: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSurveysIdResponses: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
     };
     getSurveysIdResults: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Empresa */
+                legal_entity_id?: string;
+                /** @description Sede */
+                site_id?: string;
+                /** @description Unidad (con sus subunidades) */
+                org_unit_id?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -94573,9 +95698,48 @@ export interface operations {
                     "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSurveysIdSchedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getSystemNotices: {

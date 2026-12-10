@@ -12436,17 +12436,36 @@ CREATE TABLE surveys (
   recurrence text NOT NULL DEFAULT 'none' CHECK (recurrence IN ('none','weekly','monthly','quarterly')),
   legal_entity_id uuid,
   created_by_user_id uuid,
+  version smallint NOT NULL DEFAULT 1,
+  previous_version_id uuid,
+  survey_template_id uuid,
+  template_code text,
+  dimensions text[],
+  languages text[],
+  reminder_every_days smallint,
+  min_participation_pct numeric(5,2),
+  delivery text NOT NULL DEFAULT 'manual' CHECK (delivery IN ('manual','automatic')),
+  trigger text NOT NULL DEFAULT 'none' CHECK (trigger IN ('none','hire_milestone','exit')),
+  trigger_day_offset smallint,
+  launched_at timestamptz,
+  closed_at timestamptz,
+  results_published_at timestamptz,
+  archived_at timestamptz,
+  low_participation_note text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_surveys_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_surveys_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
-  CONSTRAINT fk_surveys_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_surveys_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_surveys_previous_version_id FOREIGN KEY (tenant_id, previous_version_id) REFERENCES surveys (tenant_id, id)
 );
 COMMENT ON TABLE surveys IS 'Encuesta (clima, compromiso, ingreso, salida, pulso, eNPS, personalizada) con anonimato configurable y umbral mínimo por segmento (C-06).';
 CREATE INDEX ix_surveys_legal_entity_id ON surveys (tenant_id, legal_entity_id);
 CREATE INDEX ix_surveys_created_by_user_id ON surveys (tenant_id, created_by_user_id);
+CREATE INDEX ix_surveys_previous_version_id ON surveys (tenant_id, previous_version_id);
+CREATE INDEX ix_surveys_survey_template_id ON surveys (tenant_id, survey_template_id);
 ALTER TABLE surveys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE surveys FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON surveys USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -12465,6 +12484,9 @@ CREATE TABLE survey_questions (
   scale_max smallint,
   is_required boolean NOT NULL DEFAULT true,
   sort_order integer NOT NULL DEFAULT 0,
+  question_code text,
+  translations jsonb,
+  logic jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -12477,6 +12499,31 @@ ALTER TABLE survey_questions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE survey_questions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON survey_questions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_survey_questions_touch BEFORE UPDATE ON survey_questions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE survey_templates (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  name text NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('climate','engagement','onboarding','exit','pulse','enps','custom')),
+  description text,
+  dimensions text[],
+  questions jsonb NOT NULL,
+  legal_entity_id uuid,
+  created_by_user_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  CONSTRAINT uq_survey_templates_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_survey_templates_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_survey_templates_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE survey_templates IS 'Plantillas de encuesta propias de la organización con sus dimensiones y preguntas (ENC-2). Las de fábrica vienen con el producto.';
+CREATE INDEX ix_survey_templates_legal_entity_id ON survey_templates (tenant_id, legal_entity_id);
+CREATE INDEX ix_survey_templates_created_by_user_id ON survey_templates (tenant_id, created_by_user_id);
+ALTER TABLE survey_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE survey_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON survey_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_survey_templates_touch BEFORE UPDATE ON survey_templates FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE survey_audiences (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -12515,16 +12562,32 @@ CREATE TABLE survey_participations (
   invited_at timestamptz,
   reminded_at timestamptz,
   has_responded boolean NOT NULL DEFAULT false,
+  segment_legal_entity_id uuid,
+  segment_site_id uuid,
+  segment_org_unit_id uuid,
+  segment_job_level_id uuid,
+  tenure_band text,
+  access_code_hash text,
+  access_code_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  reminders_sent smallint NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_survey_participations_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT uq_survey_participations_survey_id_employment_id UNIQUE (tenant_id, survey_id, employment_id),
   CONSTRAINT fk_survey_participations_survey_id FOREIGN KEY (tenant_id, survey_id) REFERENCES surveys (tenant_id, id),
-  CONSTRAINT fk_survey_participations_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_survey_participations_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_survey_participations_segment_legal_entity_id FOREIGN KEY (tenant_id, segment_legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_survey_participations_segment_site_id FOREIGN KEY (tenant_id, segment_site_id) REFERENCES sites (tenant_id, id),
+  CONSTRAINT fk_survey_participations_segment_org_unit_id FOREIGN KEY (tenant_id, segment_org_unit_id) REFERENCES org_units (tenant_id, id),
+  CONSTRAINT fk_survey_participations_segment_job_level_id FOREIGN KEY (tenant_id, segment_job_level_id) REFERENCES job_levels (tenant_id, id)
 );
 COMMENT ON TABLE survey_participations IS 'Quién fue invitado y si ya respondió. No se enlaza con la respuesta: permite recordatorios sin romper el anonimato.';
 CREATE INDEX ix_survey_participations_employment_id ON survey_participations (tenant_id, employment_id);
+CREATE INDEX ix_survey_participations_segment_legal_entity_id ON survey_participations (tenant_id, segment_legal_entity_id);
+CREATE INDEX ix_survey_participations_segment_site_id ON survey_participations (tenant_id, segment_site_id);
+CREATE INDEX ix_survey_participations_segment_org_unit_id ON survey_participations (tenant_id, segment_org_unit_id);
+CREATE INDEX ix_survey_participations_segment_job_level_id ON survey_participations (tenant_id, segment_job_level_id);
 ALTER TABLE survey_participations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE survey_participations FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON survey_participations USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -12605,6 +12668,13 @@ CREATE TABLE survey_action_plans (
   owner_user_id uuid,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','completed','cancelled')),
   due_on date,
+  description text,
+  baseline_score numeric(6,2),
+  created_by_user_id uuid,
+  activated_at timestamptz,
+  completed_at timestamptz,
+  cancelled_reason text,
+  overdue_alerted_on date,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -12612,12 +12682,14 @@ CREATE TABLE survey_action_plans (
   CONSTRAINT uq_survey_action_plans_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_survey_action_plans_survey_id FOREIGN KEY (tenant_id, survey_id) REFERENCES surveys (tenant_id, id),
   CONSTRAINT fk_survey_action_plans_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
-  CONSTRAINT fk_survey_action_plans_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_survey_action_plans_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_survey_action_plans_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE survey_action_plans IS 'Plan de acción derivado de los resultados, por unidad y dimensión (E-25).';
 CREATE INDEX ix_survey_action_plans_survey_id ON survey_action_plans (tenant_id, survey_id);
 CREATE INDEX ix_survey_action_plans_org_unit_id ON survey_action_plans (tenant_id, org_unit_id);
 CREATE INDEX ix_survey_action_plans_owner_user_id ON survey_action_plans (tenant_id, owner_user_id);
+CREATE INDEX ix_survey_action_plans_created_by_user_id ON survey_action_plans (tenant_id, created_by_user_id);
 ALTER TABLE survey_action_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE survey_action_plans FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON survey_action_plans USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -12632,16 +12704,20 @@ CREATE TABLE survey_action_items (
   due_on date,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','in_progress','done','dropped')),
   progress_note text,
+  hr_task_id uuid,
+  completed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_survey_action_items_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_survey_action_items_survey_action_plan_id FOREIGN KEY (tenant_id, survey_action_plan_id) REFERENCES survey_action_plans (tenant_id, id),
-  CONSTRAINT fk_survey_action_items_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_survey_action_items_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_survey_action_items_hr_task_id FOREIGN KEY (tenant_id, hr_task_id) REFERENCES hr_tasks (tenant_id, id)
 );
 COMMENT ON TABLE survey_action_items IS 'Acciones de un plan con responsable y seguimiento.';
 CREATE INDEX ix_survey_action_items_survey_action_plan_id ON survey_action_items (tenant_id, survey_action_plan_id);
 CREATE INDEX ix_survey_action_items_owner_user_id ON survey_action_items (tenant_id, owner_user_id);
+CREATE INDEX ix_survey_action_items_hr_task_id ON survey_action_items (tenant_id, hr_task_id);
 ALTER TABLE survey_action_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE survey_action_items FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON survey_action_items USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -16759,6 +16835,7 @@ ALTER TABLE probation_reviews ADD CONSTRAINT fk_probation_reviews_review_templat
 ALTER TABLE review_template_questions ADD CONSTRAINT fk_review_template_questions_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
 ALTER TABLE performance_cycles ADD CONSTRAINT fk_performance_cycles_goal_cycle_id FOREIGN KEY (tenant_id, goal_cycle_id) REFERENCES goal_cycles (tenant_id, id);
 ALTER TABLE review_answers ADD CONSTRAINT fk_review_answers_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
+ALTER TABLE surveys ADD CONSTRAINT fk_surveys_survey_template_id FOREIGN KEY (tenant_id, survey_template_id) REFERENCES survey_templates (tenant_id, id);
 ALTER TABLE sst_committee_meetings ADD CONSTRAINT fk_sst_committee_meetings_minutes_ledger_entry_id FOREIGN KEY (tenant_id, minutes_ledger_entry_id) REFERENCES compliance_ledger_entries (tenant_id, id);
 ALTER TABLE dashboard_widgets ADD CONSTRAINT fk_dashboard_widgets_report_definition_id FOREIGN KEY (tenant_id, report_definition_id) REFERENCES report_definitions (tenant_id, id);
 ALTER TABLE ai_interactions ADD CONSTRAINT fk_ai_interactions_api_token_id FOREIGN KEY (tenant_id, api_token_id) REFERENCES api_tokens (tenant_id, id);
@@ -16897,6 +16974,11 @@ END
 $$;
 CREATE TRIGGER trg_surveys_anonimato BEFORE UPDATE ON surveys
   FOR EACH ROW EXECUTE FUNCTION guard_survey_anonymity();
+
+-- ENC-4 · RN-ENC-01 · Las respuestas y sus valores no llevan marca de tiempo: un uuid v7 la codifica en el
+-- identificador y permitiría cruzarla con la hora en que se marcó la participación. Su id es aleatorio (v4).
+ALTER TABLE survey_responses ALTER COLUMN id SET DEFAULT gen_random_uuid();
+ALTER TABLE survey_answers ALTER COLUMN id SET DEFAULT gen_random_uuid();
 
 -- PAI-PE · Tablas paramétricas de la planilla electrónica: validación de códigos con vigencia (SQLSTATE AY010).
 -- ¿Existe el código en la tabla paramétrica a la fecha? NULL de entrada = no se valida.
@@ -21042,7 +21124,10 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('compensaciones.fuera_de_banda_nivel_adicional', 'compensation', 'Fuera de banda exige confirmación de dirección', 'COM-4 · RN-COM-03: una propuesta que deja el sueldo fuera de banda exige justificación y, con verdadero, la confirmación expresa de dirección al aprobar.', 'boolean', 'true'::jsonb, ARRAY['organization'], NULL),
   ('compensaciones.colaborador_ve_compensacion_total', 'compensation', 'El colaborador ve su compensación total', 'COM-1: con verdadero, el colaborador ve en su portal su compensación total con historia.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('compensaciones.dias_mes_equivalente', 'compensation', 'Días para llevar un jornal a mensual', 'COM-3 · COM-8: días por los que se multiplica un sueldo diario para compararlo con bandas o en el reporte de brecha. Convención de la organización; por validar.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 31}'::jsonb),
-  ('encuestas.umbral_anonimato', 'engagement', 'Umbral de anonimato', 'Mínimo de respuestas por segmento para mostrar resultados (C-06).', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
+  ('encuestas.umbral_anonimato', 'engagement', 'Umbral de anonimato', 'Mínimo de respuestas por segmento para mostrar resultados (C-06). RN-ENC-02: no puede fijarse por debajo del mínimo de la plataforma (3).', 'integer', '5'::jsonb, ARRAY['organization'], '{"min": 3, "max": 50}'::jsonb),
+  ('encuestas.participacion_minima_pct', 'engagement', 'Participación mínima para dar por válida la medición (%)', 'ENC · RN-ENC-09: si la participación de la encuesta no alcanza este porcentaje de invitados, publicar los resultados exige confirmarlo con una nota. Valor de la organización.', 'decimal', '50'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
+  ('encuestas.recordatorio_dias', 'engagement', 'Recordatorio a quienes no respondieron (días)', 'ENC-3: cada cuántos días se recuerda la encuesta abierta a los invitados que aún no responden, si la encuesta no fija otro intervalo.', 'integer', '3'::jsonb, ARRAY['organization'], '{"min": 1, "max": 30}'::jsonb),
+  ('encuestas.recordatorios_maximos', 'engagement', 'Recordatorios por invitado', 'ENC-3: máximo de recordatorios que recibe un invitado por encuesta.', 'integer', '3'::jsonb, ARRAY['organization'], '{"min": 0, "max": 10}'::jsonb),
   ('ayuda.revision_anticipacion_dias', 'core', 'Aviso de revisión de artículos (días)', 'AYU-4 · RN-AYU-04: días antes de la fecha de revisión de un artículo de la organización en que se avisa a su responsable y el artículo pasa a «por revisar» (sigue visible).', 'integer', '7'::jsonb, ARRAY['organization'], '{"min": 0, "max": 90}'::jsonb),
   ('ia.retencion_bitacora_dias', 'core', 'Retención del contenido de la bitácora de IA (días)', 'IAR-2 · RN-IAR: días que se conserva el texto cifrado de la pregunta y la respuesta de cada uso de IA. Pasado el plazo se vacía el contenido; la fila (quién, cuándo, propósito, consumo) se conserva.', 'integer', '365'::jsonb, ARRAY['organization'], '{"min": 30, "max": 3650}'::jsonb),
   ('mesa_ayuda.sla_respuesta_horas', 'helpdesk', 'Primera respuesta (horas)', 'Plazo por defecto de primera respuesta.', 'integer', '8'::jsonb, ARRAY['organization'], NULL),

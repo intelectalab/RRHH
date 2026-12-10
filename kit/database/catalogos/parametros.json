@@ -2197,8 +2197,56 @@
       "alcances": [
         "organization"
       ],
-      "descripcion": "Mínimo de respuestas por segmento para mostrar resultados (C-06).",
-      "opciones": null
+      "descripcion": "Mínimo de respuestas por segmento para mostrar resultados (C-06). RN-ENC-02: no puede fijarse por debajo del mínimo de la plataforma (3).",
+      "opciones": {
+        "min": 3,
+        "max": 50
+      }
+    },
+    {
+      "codigo": "encuestas.participacion_minima_pct",
+      "modulo": "engagement",
+      "nombre": "Participación mínima para dar por válida la medición (%)",
+      "tipo": "decimal",
+      "valor_por_defecto": 50,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ENC · RN-ENC-09: si la participación de la encuesta no alcanza este porcentaje de invitados, publicar los resultados exige confirmarlo con una nota. Valor de la organización.",
+      "opciones": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "codigo": "encuestas.recordatorio_dias",
+      "modulo": "engagement",
+      "nombre": "Recordatorio a quienes no respondieron (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ENC-3: cada cuántos días se recuerda la encuesta abierta a los invitados que aún no responden, si la encuesta no fija otro intervalo.",
+      "opciones": {
+        "min": 1,
+        "max": 30
+      }
+    },
+    {
+      "codigo": "encuestas.recordatorios_maximos",
+      "modulo": "engagement",
+      "nombre": "Recordatorios por invitado",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ENC-3: máximo de recordatorios que recibe un invitado por encuesta.",
+      "opciones": {
+        "min": 0,
+        "max": 10
+      }
     },
     {
       "codigo": "ayuda.revision_anticipacion_dias",

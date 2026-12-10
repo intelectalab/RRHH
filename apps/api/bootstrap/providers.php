@@ -27,6 +27,7 @@ use App\Modules\Reports\ReportsServiceProvider;
 use App\Modules\Scheduling\SchedulingServiceProvider;
 use App\Modules\SelfService\SelfServiceServiceProvider;
 use App\Modules\Settings\SettingsServiceProvider;
+use App\Modules\Surveys\SurveysServiceProvider;
 use App\Modules\Timesheets\TimesheetsServiceProvider;
 use App\Modules\Vacations\VacationsServiceProvider;
 use App\Modules\Workflow\WorkflowServiceProvider;
@@ -64,4 +65,5 @@ return [
     AttendanceServiceProvider::class,
     LearningServiceProvider::class,
     CompensationServiceProvider::class,
+    SurveysServiceProvider::class,
 ];

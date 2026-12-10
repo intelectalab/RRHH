@@ -20,26 +20,26 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 566 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 494 |
+| Tablas | 567 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 495 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 497 |
-| Claves foráneas | 1952 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1332 |
-| — simples `tenant_id` → `tenants(id)` | 507 |
+| Políticas RLS | 498 |
+| Claves foráneas | 1963 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1342 |
+| — simples `tenant_id` → `tenants(id)` | 508 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2715 |
-| — creados con `CREATE INDEX` | 1429 |
-| Triggers | 593 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2727 |
+| — creados con `CREATE INDEX` | 1439 |
+| Triggers | 594 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 34 |
-| Restricciones `CHECK` | 718 |
-| Restricciones `UNIQUE` | 686 |
-| Columnas | 8198 |
-| Columnas marcadas `-- SENSIBLE` | 187 |
-| — de ellas, cifradas en la aplicación (`_enc`) | 65 |
+| Restricciones `CHECK` | 721 |
+| Restricciones `UNIQUE` | 687 |
+| Columnas | 8246 |
+| Columnas marcadas `-- SENSIBLE` | 188 |
+| — de ellas, cifradas en la aplicación (`_enc`) | 66 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 31 |
-| Tablas con borrado lógico (`deleted_at`) | 181 |
+| Tablas con borrado lógico (`deleted_at`) | 182 |
 | Tablas con concurrencia optimista (`lock_version`) | 277 |
 | Funciones | 32 |
 | Vistas | 1 |
@@ -103,7 +103,7 @@ Tablas por épica:
 | 5 | CAR | Desarrollo, carrera, sucesión y 9-box | 11 |
 | 5 | COM | Compensaciones, bandas, revisión salarial e igualdad salarial | 9 |
 | 5 | BNF | Beneficios | 3 |
-| 6 | ENC | Encuestas, clima y eNPS | 9 |
+| 6 | ENC | Encuestas, clima y eNPS | 10 |
 | 6 | REC | Reconocimientos | 5 |
 | 6 | CIN | Comunicación interna | 5 |
 | 6 | HSD | Mesa de ayuda y base de conocimiento | 5 |
@@ -3525,15 +3525,22 @@ erDiagram
 #### `surveys`
 
 - **Propósito:** Encuesta (clima, compromiso, ingreso, salida, pulso, eNPS, personalizada) con anonimato configurable y umbral mínimo por segmento (C-06).
-- **Columnas clave:** `title`, `kind`, `description`, `is_anonymous`, `min_responses_per_segment`, `segment_dimensions`, `opens_at`, `closes_at`, `status`, `recurrence`.
-- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `created_by_user_id` → `users` (opcional).
+- **Columnas clave:** `title`, `kind`, `description`, `is_anonymous`, `min_responses_per_segment`, `segment_dimensions`, `opens_at`, `closes_at`, `status`, `recurrence`, `version`, `template_code`, `dimensions`, `languages`, `reminder_every_days`, `min_participation_pct`, `delivery`, `trigger`, `trigger_day_offset`, `launched_at`, `closed_at`, `results_published_at`, `archived_at`, `low_participation_note`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `created_by_user_id` → `users` (opcional); `previous_version_id` → `surveys` (opcional); `survey_template_id` → `survey_templates` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); con respuestas, no puede cambiar `is_anonymous` (AY003).
 
 #### `survey_questions`
 
 - **Propósito:** Preguntas de una encuesta, con la dimensión de clima a la que aportan.
-- **Columnas clave:** `section`, `text`, `kind`, `dimension`, `options`, `scale_min`, `scale_max`, `is_required`, `sort_order`.
+- **Columnas clave:** `section`, `text`, `kind`, `dimension`, `options`, `scale_min`, `scale_max`, `is_required`, `sort_order`, `question_code`, `translations`, `logic`.
 - **Relaciones:** `survey_id` → `surveys`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
+
+#### `survey_templates`
+
+- **Propósito:** Plantillas de encuesta propias de la organización con sus dimensiones y preguntas (ENC-2). Las de fábrica vienen con el producto.
+- **Columnas clave:** `name`, `kind`, `description`, `dimensions`, `questions`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `created_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
 
 #### `survey_audiences`
@@ -3546,9 +3553,9 @@ erDiagram
 #### `survey_participations`
 
 - **Propósito:** Quién fue invitado y si ya respondió. No se enlaza con la respuesta: permite recordatorios sin romper el anonimato.
-- **Columnas clave:** `invited_at`, `reminded_at`, `has_responded`.
-- **Relaciones:** `survey_id` → `surveys`; `employment_id` → `employments`.
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `survey_id`, `employment_id`.
+- **Columnas clave:** `invited_at`, `reminded_at`, `has_responded`, `tenure_band`, `access_code_hash`, `access_code_enc` (S), `reminders_sent`.
+- **Relaciones:** `survey_id` → `surveys`; `employment_id` → `employments`; `segment_legal_entity_id` → `legal_entities` (opcional); `segment_site_id` → `sites` (opcional); `segment_org_unit_id` → `org_units` (opcional); `segment_job_level_id` → `job_levels` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); contiene columnas sensibles (S); columnas `_enc` cifradas en la aplicación; único: `survey_id`, `employment_id`.
 
 #### `survey_responses`
 
@@ -3574,15 +3581,15 @@ erDiagram
 #### `survey_action_plans`
 
 - **Propósito:** Plan de acción derivado de los resultados, por unidad y dimensión (E-25).
-- **Columnas clave:** `title`, `dimension`, `status`, `due_on`.
-- **Relaciones:** `survey_id` → `surveys`; `org_unit_id` → `org_units` (opcional); `owner_user_id` → `users` (opcional).
+- **Columnas clave:** `title`, `dimension`, `status`, `due_on`, `description`, `baseline_score`, `activated_at`, `completed_at`, `cancelled_reason`, `overdue_alerted_on`.
+- **Relaciones:** `survey_id` → `surveys`; `org_unit_id` → `org_units` (opcional); `owner_user_id` → `users` (opcional); `created_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `survey_action_items`
 
 - **Propósito:** Acciones de un plan con responsable y seguimiento.
-- **Columnas clave:** `description`, `due_on`, `status`, `progress_note`.
-- **Relaciones:** `survey_action_plan_id` → `survey_action_plans`; `owner_user_id` → `users` (opcional).
+- **Columnas clave:** `description`, `due_on`, `status`, `progress_note`, `completed_at`.
+- **Relaciones:** `survey_action_plan_id` → `survey_action_plans`; `owner_user_id` → `users` (opcional); `hr_task_id` → `hr_tasks` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 

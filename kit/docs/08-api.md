@@ -1826,8 +1826,31 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/action-plans` | `engagement.action_plans.{view,create}` | 6 |
 | GET, PATCH | `/action-plans/{id}` | `engagement.action_plans.{view,update}` | 6 |
 | POST | `/action-plans/{id}/complete` | `engagement.action_plans.complete` | 6 |
-| POST | `/surveys/{id}/responses` | sesión | 6 |
+| POST | `/surveys/{id}/schedule` | `engagement.surveys.update` | 6 |
+| POST | `/surveys/{id}/publish` | `engagement.surveys.update` | 6 |
+| POST | `/surveys/{id}/archive` | `engagement.surveys.update` | 6 |
+| POST | `/surveys/{id}/new-version` | `engagement.surveys.update` | 6 |
+| GET | `/surveys/{id}/preview` | `engagement.surveys.view` | 6 |
+| GET | `/survey-templates` | `engagement.surveys.view` | 6 |
+| POST | `/survey-templates` | `engagement.surveys.create` | 6 |
+| GET | `/surveys/{id}/participation` | `engagement.surveys.view` | 6 |
+| POST | `/surveys/{id}/remind` | `engagement.surveys.launch` | 6 |
+| GET | `/surveys/{id}/access-codes` | `engagement.surveys.launch` | 6 |
 | GET | `/surveys/{id}/results` | `engagement.surveys.results` | 6 |
+| GET | `/surveys/{id}/heatmap` | `engagement.surveys.results` | 6 |
+| GET | `/surveys/{id}/comments` | `engagement.surveys.comments.view` | 6 |
+| GET | `/surveys/{id}/enps` | `engagement.surveys.results` | 6 |
+| GET | `/enps-trend` | `engagement.surveys.results` | 6 |
+| GET | `/me/surveys` | `engagement.surveys.respond` | 6 |
+| GET | `/me/surveys/{id}` | `engagement.surveys.respond` | 6 |
+| POST | `/surveys/{id}/responses` | `engagement.surveys.respond` | 6 |
+| GET | `/public/surveys/{code}` | público | 6 |
+| POST | `/public/surveys/{code}/responses` | público | 6 |
+| POST | `/action-plans/{id}/activate` | `engagement.action_plans.update` | 6 |
+| POST | `/action-plans/{id}/cancel` | `engagement.action_plans.update` | 6 |
+| POST | `/action-plans/{id}/items` | `engagement.action_plans.update` | 6 |
+| PATCH | `/action-plans/{id}/items/{item_id}` | `engagement.action_plans.update` | 6 |
+| GET | `/action-plans-dashboard` | `engagement.action_plans.view` | 6 |
 
 **REC · Reconocimientos**
 

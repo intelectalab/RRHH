@@ -198,6 +198,18 @@ return [
             'in_app' => ['subject' => 'Certificado a vencer: {certificate}', 'body' => 'O certificado «{certificate}» de {employee} vence em {date}.'],
             'email' => ['subject' => 'Certificado a vencer: {certificate}', 'body' => "Olá {name}:\n\nNa {organization}, o certificado «{certificate}» de {employee} vence em {date}. A inscrição de recertificação foi criada.\n\nVeja aqui: {link}"],
         ],
+        'surveys.invited' => [
+            'in_app' => ['subject' => 'Nova pesquisa: {survey}', 'body' => 'Convidamos você a responder a pesquisa «{survey}». Fecha em {closes_on}.'],
+            'email' => ['subject' => 'Sua opinião conta: {survey}', 'body' => "Olá {name}:\n\nNa {organization}, convidamos você a responder a pesquisa «{survey}». Fecha em {closes_on}.\n\nResponda aqui: {link}"],
+        ],
+        'surveys.reminder' => [
+            'in_app' => ['subject' => 'Lembrete: {survey}', 'body' => 'A pesquisa «{survey}» continua aberta até {closes_on}.'],
+            'email' => ['subject' => 'Lembrete: {survey}', 'body' => "Olá {name}:\n\nNa {organization}, a pesquisa «{survey}» continua aberta até {closes_on}. Se você já respondeu, ignore esta mensagem.\n\nResponda aqui: {link}"],
+        ],
+        'surveys.action_plan_overdue' => [
+            'in_app' => ['subject' => 'Plano de ação vencido: {plan}', 'body' => 'O plano de ação «{plan}» venceu em {due_on} sem ser concluído.'],
+            'email' => ['subject' => 'Plano de ação vencido: {plan}', 'body' => "Olá {name}:\n\nNa {organization}, o plano de ação «{plan}» venceu em {due_on} sem ser concluído.\n\nVeja aqui: {link}"],
+        ],
         'attendance.outside_geofence' => [
             'in_app' => ['subject' => 'Registro fora da área: {employee}', 'body' => '{employee} registrou o ponto às {time} fora da área permitida ({distance}).'],
             'email' => ['subject' => 'Registro fora da área: {employee}', 'body' => "Olá {name}:\n\nEm {organization}, {employee} registrou o ponto às {time} fora da área permitida ({distance}). O registro ficou com observação.\n\nVeja aqui: {link}"],
