@@ -668,6 +668,31 @@
       "permissions": [
         "engagement.announcements.view"
       ]
+    },
+    "talent.benefits": {
+      "module": "benefits",
+      "permissions": [
+        "benefits.benefits.view",
+        "benefits.enrollments.view"
+      ]
+    },
+    "portal.benefits": {
+      "module": "benefits",
+      "permissions": [
+        "benefits.enrollments.view"
+      ]
+    },
+    "engagement.recognitions": {
+      "module": "engagement",
+      "permissions": [
+        "engagement.recognitions.view"
+      ]
+    },
+    "portal.recognitions": {
+      "module": "engagement",
+      "permissions": [
+        "engagement.recognitions.view"
+      ]
     }
   }
 }

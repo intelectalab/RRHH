@@ -107,6 +107,10 @@ const MENU: NavLink[] = [
   // ENC-1 a ENC-8 · Encuestas, clima, eNPS y planes de acción (módulo engagement).
   { href: '/experiencia/encuestas', key: 'shell.modules_surveys', group: 'talent', icon: 'checkSquare', module: 'engagement', visible: (can) => can('engagement.surveys.view') || can('engagement.action_plans.view') },
   // COM-2 a COM-8 · Bandas salariales, revisión salarial e igualdad salarial (Ley 30709).
+  // BNF-1 a BNF-5: catálogo de beneficios, inscripciones, ventanas y costo por unidad.
+  { href: '/talento/beneficios', key: 'shell.modules_benefits', group: 'talent', icon: 'checkSquare', module: 'benefits', visible: (can) => can('benefits.benefits.view') || can('benefits.enrollments.view') },
+  // REC-1 a REC-4: muro de reconocimientos, valores e insignias y reporte.
+  { href: '/experiencia/reconocimientos', key: 'shell.modules_recognitions', group: 'talent', icon: 'users', module: 'engagement', visible: (can) => can('engagement.recognitions.view') },
   { href: '/compensacion/bandas', key: 'shell.modules_salary_bands', group: 'talent', icon: 'sliders', module: 'compensation', visible: (can) => can('compensation.bands.view') },
   { href: '/compensacion/revision', key: 'shell.modules_salary_review', group: 'talent', icon: 'checkSquare', module: 'compensation', visible: (can) => can('compensation.cycles.view') || can('compensation.proposals.view') },
   { href: '/compensacion/igualdad', key: 'shell.modules_pay_equity', group: 'talent', icon: 'file', module: 'compensation', visible: (can) => can('compensation.pay_equity.view') },

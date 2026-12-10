@@ -34,6 +34,9 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/desarrollo', key: 'portal.nav_development', icon: 'user', exact: true, permission: 'careers.development_plans.view', module: 'careers' },
   // ENC-3 · Encuestas a las que fui invitado (anónimas o no); cada una se responde una vez.
   { href: '/mi/encuestas', key: 'portal.nav_surveys', icon: 'checkSquare', exact: true, permission: 'engagement.surveys.respond', module: 'engagement' },
+  // BNF-4: mis beneficios (inscribirme, mis solicitudes y cómo usarlos). REC-2 · REC-3: muro de reconocimientos.
+  { href: '/mi/beneficios', key: 'portal.nav_benefits', icon: 'checkSquare', exact: true, permission: 'benefits.enrollments.view', module: 'benefits' },
+  { href: '/mi/reconocimientos', key: 'portal.nav_recognitions', icon: 'user', exact: true, permission: 'engagement.recognitions.view', module: 'engagement' },
   // COM-1 · COM-7: política remunerativa (acuse) y mi compensación total si la organización la publica.
   { href: '/mi/compensacion', key: 'portal.nav_compensation', icon: 'file', exact: true, permission: null, module: 'compensation' },
   // CIN-1 a CIN-4: novedades de mi segmento, comunicados por confirmar, cumpleaños y eventos.

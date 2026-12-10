@@ -1082,14 +1082,28 @@
   justified_by_user_id ?-> users ; justified_at
 
 #E BNF | Beneficios
-@benefits main soft lock | Catálogo de beneficios de la empresa.
-  code ; name ; category enum(insurance,food,transport,education,discount,wellness,other)! ; description ; provider_name
-  cost_employer money ; cost_employee money ; currency cur? ; payroll_concept_id ?-> payroll_concepts
-  requires_enrollment ; starts_on ; ends_on ; status enum(draft,active,inactive)=active ; uniq code
-@benefit_eligibility_rules | Reglas de elegibilidad de un beneficio.
+@benefits main soft lock | Catálogo de beneficios de una empresa (BNF-1): seguro, plan de salud, alimentación, movilidad, educación, descuentos, bienestar y otros. El costo para la empresa es sensible (benefits.benefits.cost.view). Los conceptos de planilla son el del copago (descuento) y el del aporte de la empresa (BNF-5).
+  code ; name ; category enum(insurance,health_plan,food,transport,education,discount,wellness,other)! ; description ; provider_name
+  legal_entity_id ?-> legal_entities ; is_legal bool=f ; is_remunerative bool=f
+  cost_employer money #S ; cost_employee money ; currency cur? ; payroll_concept_id ?-> payroll_concepts
+  employer_payroll_concept_id ?-> payroll_concepts ; requires_enrollment bool=t ; requires_approval bool=f
+  allows_dependents bool=f ; max_dependents smallint ; capacity integer ; show_value bool=t ; usage_instructions
+  starts_on ; ends_on ; status enum(active,archived)=active ; archived_at ; archive_reason ; uniq code
+@benefit_plans soft lock | Planes o niveles de un beneficio con su costo (BNF-1).
+  benefit_id -> benefits ; code ; name ; description ; cost_employer money #S ; cost_employee money ; currency cur?
+  sort_order smallint=0 ; status enum(active,archived)=active ; uniq benefit_id, code
+@benefit_eligibility_rules | Reglas de elegibilidad de un beneficio (BNF-2): cada regla es un conjunto de condiciones que deben cumplirse todas; basta una regla que se cumpla. Sin reglas, el beneficio es para todos los de su empresa.
   benefit_id -> benefits ; legal_entity_id ?-> legal_entities ; site_id ?-> sites ; org_unit_id ?-> org_units
-  job_level_id ?-> job_levels ; job_category_id ?-> job_categories ; min_tenure_months smallint ; employment_kind
-  conditions j
-@benefit_enrollments lock | Beneficios de cada colaborador.
-  benefit_id -> benefits ; employment_id -> employments ; status enum(eligible,requested,active,waived,ended)=eligible
-  starts_on ; ends_on ; option_code ; dependents_covered j #S ; workflow_instance_id ?-> workflow_instances
+  include_subunits bool=t ; job_profile_id ?-> job_profiles ; job_level_id ?-> job_levels ; job_category_id ?-> job_categories
+  min_tenure_months smallint ; employment_kind ; worker_category ; conditions j
+@benefit_enrollment_windows soft | Ventanas de inscripción (BNF-3 · RN-BNF-03): fuera de ellas la inscripción pide excepción de RRHH, salvo evento de vida. Sin beneficio, la ventana vale para todos los de su empresa.
+  benefit_id ?-> benefits ; legal_entity_id ?-> legal_entities ; name ; opens_on date! ; closes_on date!
+  status enum(active,archived)=active ; check closes_on >= opens_on
+@benefit_enrollments lock | Beneficios de cada colaborador (BNF-3): solicitud, aprobación, vigencia y fin. Al terminar cesa su concepto de planilla (RN-BNF-04).
+  benefit_id -> benefits ; employment_id -> employments ; benefit_plan_id ?-> benefit_plans
+  status enum(requested,active,rejected,ended,cancelled)=requested ; starts_on ; ends_on ; option_code
+  dependents_covered j #S ; workflow_instance_id ?-> workflow_instances ; cost_accepted_at ; cost_acceptance_text
+  outside_window bool=f ; life_event enum(hire,birth,marriage,other) ; exception_reason ; requested_by_user_id ?-> users
+  decided_by_user_id ?-> users ; decided_at ; decision_reason ; end_reason ; ended_by enum(manual,eligibility,termination)
+@benefit_enrollment_dependents | Dependientes cubiertos por una inscripción, tomados de los derechohabientes registrados (RN-BNF-06).
+  benefit_enrollment_id -> benefit_enrollments ; dependent_id -> dependents ; uniq benefit_enrollment_id, dependent_id

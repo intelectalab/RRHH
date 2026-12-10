@@ -2320,6 +2320,56 @@
       }
     },
     {
+      "codigo": "beneficios.inscripcion_exige_ventana",
+      "modulo": "benefits",
+      "nombre": "La inscripción a beneficios se pide en una ventana",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "BNF-3 · RN-BNF-03: con verdadero, una inscripción pedida fuera de una ventana activa necesita la excepción de RRHH, salvo evento de vida (ingreso, nacimiento, matrimonio).",
+      "opciones": null
+    },
+    {
+      "codigo": "beneficios.colaborador_ve_valor",
+      "modulo": "benefits",
+      "nombre": "El colaborador ve el valor de sus beneficios",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "BNF-4: con verdadero, el portal muestra el costo para la empresa de los beneficios que lo permiten (show_value); con falso solo muestra lo que paga el trabajador.",
+      "opciones": null
+    },
+    {
+      "codigo": "reconocimientos.muro_activo",
+      "modulo": "engagement",
+      "nombre": "Muro de reconocimientos activo",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "REC-3 · RN-REC-04: con falso no hay muro y cada reconocimiento lo ven solo quien lo da, los reconocidos y sus jefes.",
+      "opciones": null
+    },
+    {
+      "codigo": "reconocimientos.muro_por_empresa",
+      "modulo": "engagement",
+      "nombre": "Muro segmentado por empresa",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "REC-3: con verdadero, cada colaborador ve en el muro solo los reconocimientos de su empresa.",
+      "opciones": null
+    },
+    {
       "codigo": "ayuda.revision_anticipacion_dias",
       "modulo": "core",
       "nombre": "Aviso de revisión de artículos (días)",

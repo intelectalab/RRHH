@@ -15,10 +15,11 @@
  */
 return [
     'code' => 'pe-base',
-    'version' => '1.4.0',
-    'released_on' => '2026-12-02',
+    'version' => '1.5.0',
+    'released_on' => '2026-12-11',
     'components' => ['contract_types', 'absence_types', 'holidays', 'document_templates', 'vacation_policies', 'termination_reasons', 'roles', 'payroll_concepts'],
     'changelog' => [
+        '1.5.0' => 'Beneficios con efecto en planilla (BNF-5): descuento por el copago del trabajador y beneficio otorgado por la empresa, alimentados por las inscripciones activas como novedades del periodo. Sus afectaciones y su código de la Tabla 22 están por validar. Los conceptos ya instalados no cambian.',
         '1.4.0' => 'Beneficios sociales (BSO-1 a BSO-3): gratificación con bonificación extraordinaria por meses completos del semestre y factor del régimen, CTS semestral con la fracción de la última gratificación y la proporción del régimen, y participación en utilidades desde la distribución aprobada. Cada concepto declara en qué procesos corre (los del mes no entran a la gratificación, la CTS ni las utilidades). Los conceptos ya instalados no cambian: la organización publica la nueva versión desde Conceptos.',
         '1.3.0' => 'Asignación familiar solo con hijos con sustento vigente y en los regímenes que corresponde (BSO-4); remuneración vacacional, venta de días e indemnización por vacaciones no gozadas calculadas desde el libro de vacaciones, y básica sin los días de descanso vacacional (BSO-5). Los conceptos ya instalados no cambian: la organización publica la nueva versión desde Conceptos.',
         '1.2.0' => 'Aportes (PER-6): comisión de AFP según el tipo (flujo o mixta), prima con el tope de la remuneración asegurable, EsSalud salvo para afiliados al SIS y crédito por EPS. Los conceptos ya instalados no cambian: la organización publica la nueva versión desde Conceptos.',
@@ -26,6 +27,7 @@ return [
         '1.0.0' => 'Primera versión: tipos de contrato, tipos de ausencia y licencias de ley, feriados nacionales, certificado y constancia de trabajo, políticas de vacaciones por régimen, motivos de cese (Tabla 17) y roles de sistema.',
     ],
     'por_validar' => [
+        'Afectaciones y código de la Tabla 22 del descuento por beneficio y del beneficio otorgado por la empresa (BNF-5; especialista en planillas).',
         'Afectaciones, fórmulas y códigos de la Tabla 22 de los conceptos de planilla (especialista en planillas, ADR 0021).',
         'Redacción del certificado y de la constancia de trabajo (asesoría legal).',
         'Días de vacaciones del régimen general: se toman del parámetro legal vacaciones_dias.',
