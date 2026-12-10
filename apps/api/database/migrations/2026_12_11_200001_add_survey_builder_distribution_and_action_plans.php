@@ -57,6 +57,12 @@ return new class extends Migration
               IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_survey_templates_touch') THEN
                 CREATE TRIGGER trg_survey_templates_touch BEFORE UPDATE ON survey_templates FOR EACH ROW EXECUTE FUNCTION set_updated_at();
               END IF;
+              IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gestia_app') THEN
+                GRANT SELECT, INSERT, UPDATE, DELETE ON survey_templates TO gestia_app;
+              END IF;
+              IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gestia_platform') THEN
+                GRANT SELECT, INSERT, UPDATE, DELETE ON survey_templates TO gestia_platform;
+              END IF;
             END $$;
 
             ALTER TABLE surveys ADD COLUMN IF NOT EXISTS version smallint NOT NULL DEFAULT 1;
@@ -110,9 +116,6 @@ return new class extends Migration
                 ALTER TABLE survey_participations ADD CONSTRAINT fk_survey_participations_segment_job_level_id FOREIGN KEY (tenant_id, segment_job_level_id) REFERENCES job_levels (tenant_id, id);
               END IF;
             END $$;
-
-            ALTER TABLE survey_responses ALTER COLUMN id SET DEFAULT gen_random_uuid();
-            ALTER TABLE survey_answers ALTER COLUMN id SET DEFAULT gen_random_uuid();
 
             ALTER TABLE survey_action_plans ADD COLUMN IF NOT EXISTS description text;
             ALTER TABLE survey_action_plans ADD COLUMN IF NOT EXISTS baseline_score numeric(6,2);

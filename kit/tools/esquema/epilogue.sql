@@ -134,11 +134,6 @@ $$;
 CREATE TRIGGER trg_surveys_anonimato BEFORE UPDATE ON surveys
   FOR EACH ROW EXECUTE FUNCTION guard_survey_anonymity();
 
--- ENC-4 · RN-ENC-01 · Las respuestas y sus valores no llevan marca de tiempo: un uuid v7 la codifica en el
--- identificador y permitiría cruzarla con la hora en que se marcó la participación. Su id es aleatorio (v4).
-ALTER TABLE survey_responses ALTER COLUMN id SET DEFAULT gen_random_uuid();
-ALTER TABLE survey_answers ALTER COLUMN id SET DEFAULT gen_random_uuid();
-
 -- PAI-PE · Tablas paramétricas de la planilla electrónica: validación de códigos con vigencia (SQLSTATE AY010).
 -- ¿Existe el código en la tabla paramétrica a la fecha? NULL de entrada = no se valida.
 CREATE FUNCTION pe_param_ok(p_table smallint, p_code text, p_on date) RETURNS boolean

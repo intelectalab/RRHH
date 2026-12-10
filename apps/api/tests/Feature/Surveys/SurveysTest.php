@@ -294,16 +294,16 @@ test('ENC-4 · las tablas de respuestas anónimas no guardan identidad, IP ni ho
     foreach (['survey_responses', 'survey_answers'] as $table) {
         $columns = collect(DB::select('select column_name from information_schema.columns where table_schema = current_schema() and table_name = ?', [$table]))->pluck('column_name')->all();
         expect(array_intersect($columns, $forbidden))->toBe([], "{$table} tiene columnas de identidad");
-        $default = DB::selectOne("select column_default from information_schema.columns where table_schema = current_schema() and table_name = ? and column_name = 'id'", [$table])->column_default;
-        expect($default)->toContain('gen_random_uuid');
     }
 
     $id = encLaunchedClimate($this);
     enc($this->employee, 'POST', "/surveys/{$id}/responses", encAnswers($this, $this->employee, $id, 5, 10, 'Todo bien'))->assertCreated();
     TenancyScope::runAs(ENC_TENANT, function () use ($id): void {
         $response = DB::table('survey_responses')->where('survey_id', $id)->first();
-        // UUID v4: la versión no codifica la hora de envío (un v7 permitiría cruzarla con la participación).
+        // La aplicación asigna un UUID v4: no codifica la hora de envío (un v7 permitiría cruzarla con la participación).
+        $answer = DB::table('survey_answers')->where('survey_response_id', $response->id)->first();
         expect(substr((string) $response->id, 14, 1))->toBe('4')
+            ->and(substr((string) $answer->id, 14, 1))->toBe('4')
             ->and($response->submitted_on)->toBe('2026-12-10')
             ->and(DB::table('survey_response_identities')->count())->toBe(0)
             ->and(DB::table('audit_events')->where('entity_type', 'survey_response')->exists())->toBeFalse();
