@@ -589,6 +589,21 @@
       "permissions": [
         "performance.reviews.view"
       ]
+    },
+    "talent.careers": {
+      "module": "careers",
+      "permissions": [
+        "careers.development_plans.view",
+        "careers.paths.view",
+        "careers.succession_plans.view",
+        "careers.talent_reviews.view"
+      ]
+    },
+    "portal.development": {
+      "module": "careers",
+      "permissions": [
+        "careers.development_plans.view"
+      ]
     }
   }
 }

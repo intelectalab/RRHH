@@ -3,6 +3,15 @@
 // SEG-12 · List exports.
 return [
     'columns' => [
+        'org_unit' => 'Unit',
+        'position_code' => 'Position code',
+        'incumbent' => 'Incumbent',
+        'criticality' => 'Criticality',
+        'ready_now' => 'Ready now',
+        'one_year' => 'In one year',
+        'two_years' => 'In two years',
+        'developing' => 'Developing',
+        'succession_risk' => 'Succession risk',
         'document_type' => 'Document type',
         'document_number' => 'Document number',
         'date' => 'Date',
@@ -64,7 +73,7 @@ return [
     'watermark' => 'Exported by :name on :date',
     'resource_invalid' => 'This list cannot be exported.',
     'format_invalid' => 'Choose CSV, Excel or PDF.',
-    'resources' => ['users' => 'Users', 'legal_entities' => 'Companies', 'fifth_category_ledger' => 'Fifth-category withholding ledger', 'employments' => 'Employees', 'attendance_legal_register' => 'Attendance control register', 'overtime_report' => 'Overtime report', 'project_costs' => 'Project costing'],
+    'resources' => ['succession_matrix' => 'Succession matrix', 'users' => 'Users', 'legal_entities' => 'Companies', 'fifth_category_ledger' => 'Fifth-category withholding ledger', 'employments' => 'Employees', 'attendance_legal_register' => 'Attendance control register', 'overtime_report' => 'Overtime report', 'project_costs' => 'Project costing'],
     'failed_reason' => 'The file could not be generated. Request the export again.',
     'pdf_rows' => ':count rows',
     'pdf_empty' => 'There are no rows for the selected filters.',

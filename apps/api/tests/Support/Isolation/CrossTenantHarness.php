@@ -12,6 +12,9 @@ use App\Modules\Attendance\Infrastructure\Models\AttendanceDevice;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceGeofence;
 use App\Modules\Attendance\Infrastructure\Models\AttendancePunch;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceUnmatchedPunch;
+use App\Modules\Careers\Infrastructure\Models\DevelopmentPlan;
+use App\Modules\Careers\Infrastructure\Models\DevelopmentPlanAction;
+use App\Modules\Careers\Infrastructure\Models\PotentialQuestionnaire;
 use App\Modules\Certificates\Infrastructure\Models\CertificateRequest;
 use App\Modules\Contracts\Infrastructure\Models\Contract;
 use App\Modules\Contracts\Infrastructure\Models\ContractAddendum;
@@ -136,6 +139,14 @@ final class CrossTenantHarness
         '/me/former-employee-documents/{id}/file' => OffboardingProcess::class,
         // ATS-8 · Postular a una vacante interna de A desde B: la vacante no existe para B.
         '/me/internal-jobs/{requisition_id}/apply' => JobRequisition::class,
+        // CAR-1 · CAR-3 · Brechas de un colaborador de A y acciones propias del portal: B no las encuentra.
+        '/employments/{employment_id}/development-gaps' => Employment::class,
+        '/employments/{employment_id}/career-gaps' => Employment::class,
+        '/me/development-plans/{id}/agree' => DevelopmentPlan::class,
+        '/me/development-plan-actions/{id}/progress' => DevelopmentPlanAction::class,
+        // CAR-6 · Cuestionario de potencial (rutas EXTRA sin recurso propio).
+        '/potential-questionnaires/{id}' => PotentialQuestionnaire::class,
+        '/potential-questionnaires/{id}/archive' => PotentialQuestionnaire::class,
         // Listados propios o de registro (sin esquema de recurso): se siembran avisos y entregas de A.
         '/notifications' => Notification::class,
         '/trash/{id}/restore' => User::class,

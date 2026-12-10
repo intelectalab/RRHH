@@ -11533,17 +11533,39 @@ CREATE TABLE development_plans (
   due_on date,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','completed','cancelled')),
   progress_pct smallint NOT NULL DEFAULT 0,
+  created_by_user_id uuid,
+  employee_agreed_at timestamptz,
+  employee_agreed_by_user_id uuid,
+  employee_agreement_comment text,
+  activated_at timestamptz,
+  activated_by_user_id uuid,
+  completed_at timestamptz,
+  completed_by_user_id uuid,
+  closing_notes text,
+  cancelled_at timestamptz,
+  cancel_reason text,
+  target_job_profile_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_development_plans_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_development_plans_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
-  CONSTRAINT fk_development_plans_performance_cycle_id FOREIGN KEY (tenant_id, performance_cycle_id) REFERENCES performance_cycles (tenant_id, id)
+  CONSTRAINT fk_development_plans_performance_cycle_id FOREIGN KEY (tenant_id, performance_cycle_id) REFERENCES performance_cycles (tenant_id, id),
+  CONSTRAINT fk_development_plans_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_development_plans_employee_agreed_by_user_id FOREIGN KEY (tenant_id, employee_agreed_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_development_plans_activated_by_user_id FOREIGN KEY (tenant_id, activated_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_development_plans_completed_by_user_id FOREIGN KEY (tenant_id, completed_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_development_plans_target_job_profile_id FOREIGN KEY (tenant_id, target_job_profile_id) REFERENCES job_profiles (tenant_id, id)
 );
-COMMENT ON TABLE development_plans IS 'Plan de desarrollo individual, normalmente tras una evaluación.';
+COMMENT ON TABLE development_plans IS 'Plan de desarrollo individual, normalmente tras una evaluación (CAR-1). Se acuerda entre colaborador y jefe: el colaborador da su conformidad y el jefe lo activa; rige de starts_on a due_on.';
 CREATE INDEX ix_development_plans_employment_id ON development_plans (tenant_id, employment_id);
 CREATE INDEX ix_development_plans_performance_cycle_id ON development_plans (tenant_id, performance_cycle_id);
+CREATE INDEX ix_development_plans_created_by_user_id ON development_plans (tenant_id, created_by_user_id);
+CREATE INDEX ix_development_plans_employee_agreed_by_user_id ON development_plans (tenant_id, employee_agreed_by_user_id);
+CREATE INDEX ix_development_plans_activated_by_user_id ON development_plans (tenant_id, activated_by_user_id);
+CREATE INDEX ix_development_plans_completed_by_user_id ON development_plans (tenant_id, completed_by_user_id);
+CREATE INDEX ix_development_plans_target_job_profile_id ON development_plans (tenant_id, target_job_profile_id);
 ALTER TABLE development_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE development_plans FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON development_plans USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11557,13 +11579,21 @@ CREATE TABLE development_plan_actions (
   skill_id uuid,
   current_level smallint,
   target_level smallint,
-  action_kind text NOT NULL CHECK (action_kind IN ('course','mentoring','project','reading','coaching','rotation','other')),
+  action_kind text NOT NULL CHECK (action_kind IN ('course','mentoring','project','reading','coaching','rotation','follow_up','other')),
   description text NOT NULL,
   course_id uuid,
   mentor_employment_id uuid,
   due_on date,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','in_progress','done','dropped')),
   follow_up_notes text,
+  source text NOT NULL DEFAULT 'manual' CHECK (source IN ('gap','suggested','manual')),
+  owner_employment_id uuid,
+  starts_on date,
+  progress_pct smallint NOT NULL DEFAULT 0,
+  enrollment_id uuid,
+  completed_at timestamptz,
+  dropped_reason text,
+  sort_order smallint NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -11572,14 +11602,18 @@ CREATE TABLE development_plan_actions (
   CONSTRAINT fk_development_plan_actions_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id),
   CONSTRAINT fk_development_plan_actions_skill_id FOREIGN KEY (tenant_id, skill_id) REFERENCES skills (tenant_id, id),
   CONSTRAINT fk_development_plan_actions_course_id FOREIGN KEY (tenant_id, course_id) REFERENCES courses (tenant_id, id),
-  CONSTRAINT fk_development_plan_actions_mentor_employment_id FOREIGN KEY (tenant_id, mentor_employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_development_plan_actions_mentor_employment_id FOREIGN KEY (tenant_id, mentor_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_development_plan_actions_owner_employment_id FOREIGN KEY (tenant_id, owner_employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_development_plan_actions_enrollment_id FOREIGN KEY (tenant_id, enrollment_id) REFERENCES enrollments (tenant_id, id)
 );
-COMMENT ON TABLE development_plan_actions IS 'Acciones del plan: brecha (nivel actual y objetivo) y acción (curso, mentoría, proyecto).';
+COMMENT ON TABLE development_plan_actions IS 'Acciones del plan: brecha (nivel actual y objetivo) y acción (curso, mentoría, proyecto, seguimiento) con responsable, fechas y avance. Una acción de curso crea su inscripción (RN-CAR-04).';
 CREATE INDEX ix_development_plan_actions_development_plan_id ON development_plan_actions (tenant_id, development_plan_id);
 CREATE INDEX ix_development_plan_actions_competency_id ON development_plan_actions (tenant_id, competency_id);
 CREATE INDEX ix_development_plan_actions_skill_id ON development_plan_actions (tenant_id, skill_id);
 CREATE INDEX ix_development_plan_actions_course_id ON development_plan_actions (tenant_id, course_id);
 CREATE INDEX ix_development_plan_actions_mentor_employment_id ON development_plan_actions (tenant_id, mentor_employment_id);
+CREATE INDEX ix_development_plan_actions_owner_employment_id ON development_plan_actions (tenant_id, owner_employment_id);
+CREATE INDEX ix_development_plan_actions_enrollment_id ON development_plan_actions (tenant_id, enrollment_id);
 ALTER TABLE development_plan_actions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE development_plan_actions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON development_plan_actions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11591,14 +11625,19 @@ CREATE TABLE career_paths (
   name text NOT NULL,
   job_family_id uuid,
   description text,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  archived_at timestamptz,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   CONSTRAINT uq_career_paths_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT fk_career_paths_job_family_id FOREIGN KEY (tenant_id, job_family_id) REFERENCES job_families (tenant_id, id)
+  CONSTRAINT fk_career_paths_job_family_id FOREIGN KEY (tenant_id, job_family_id) REFERENCES job_families (tenant_id, id),
+  CONSTRAINT fk_career_paths_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE career_paths IS 'Rutas de carrera.';
+COMMENT ON TABLE career_paths IS 'Rutas de carrera entre puestos de catálogo (CAR-2), con pasos que admiten bifurcaciones y rutas laterales.';
 CREATE INDEX ix_career_paths_job_family_id ON career_paths (tenant_id, job_family_id);
+CREATE INDEX ix_career_paths_created_by_user_id ON career_paths (tenant_id, created_by_user_id);
 ALTER TABLE career_paths ENABLE ROW LEVEL SECURITY;
 ALTER TABLE career_paths FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON career_paths USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11611,15 +11650,20 @@ CREATE TABLE career_path_steps (
   job_profile_id uuid NOT NULL,
   step_order smallint NOT NULL,
   typical_months smallint,
+  from_job_profile_id uuid,
+  is_lateral boolean NOT NULL DEFAULT false,
+  requirements text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_career_path_steps_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT uq_career_path_steps_career_path_id_step_order UNIQUE (tenant_id, career_path_id, step_order),
   CONSTRAINT fk_career_path_steps_career_path_id FOREIGN KEY (tenant_id, career_path_id) REFERENCES career_paths (tenant_id, id),
-  CONSTRAINT fk_career_path_steps_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id)
+  CONSTRAINT fk_career_path_steps_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
+  CONSTRAINT fk_career_path_steps_from_job_profile_id FOREIGN KEY (tenant_id, from_job_profile_id) REFERENCES job_profiles (tenant_id, id)
 );
-COMMENT ON TABLE career_path_steps IS 'Pasos de una ruta (puesto y orden).';
+COMMENT ON TABLE career_path_steps IS 'Pasos de una ruta: de un puesto origen a un puesto destino (sin origen = puesto de entrada), con meses típicos y requisitos. Varios pasos desde un mismo origen son una bifurcación.';
+CREATE INDEX ix_career_path_steps_career_path_id ON career_path_steps (tenant_id, career_path_id);
 CREATE INDEX ix_career_path_steps_job_profile_id ON career_path_steps (tenant_id, job_profile_id);
+CREATE INDEX ix_career_path_steps_from_job_profile_id ON career_path_steps (tenant_id, from_job_profile_id);
 ALTER TABLE career_path_steps ENABLE ROW LEVEL SECURITY;
 ALTER TABLE career_path_steps FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON career_path_steps USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11632,16 +11676,22 @@ CREATE TABLE succession_plans (
   criticality text NOT NULL DEFAULT 'high' CHECK (criticality IN ('low','medium','high')),
   vacancy_risk text CHECK (vacancy_risk IN ('low','medium','high')),
   notes text,
-  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','under_review','archived')),
+  review_reason text,
+  review_flagged_at timestamptz,
+  archived_at timestamptz,
+  created_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_succession_plans_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT fk_succession_plans_position_id FOREIGN KEY (tenant_id, position_id) REFERENCES positions (tenant_id, id)
+  CONSTRAINT fk_succession_plans_position_id FOREIGN KEY (tenant_id, position_id) REFERENCES positions (tenant_id, id),
+  CONSTRAINT fk_succession_plans_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE succession_plans IS 'Plan de sucesión de una posición crítica.';
+COMMENT ON TABLE succession_plans IS 'Plan de sucesión de una posición crítica (CAR-4): se define sobre posiciones, no sobre puestos de catálogo. Si el titular o un sucesor cesa o cambia de posición pasa a «por revisar» (RN-CAR-09).';
 CREATE UNIQUE INDEX uq_succession_plans_position_id ON succession_plans (tenant_id, position_id) WHERE deleted_at IS NULL;
+CREATE INDEX ix_succession_plans_created_by_user_id ON succession_plans (tenant_id, created_by_user_id);
 ALTER TABLE succession_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE succession_plans FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON succession_plans USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -11656,6 +11706,11 @@ CREATE TABLE succession_candidates (
   rank smallint,
   notes text,
   development_plan_id uuid,
+  proposed_by_user_id uuid,
+  disclosed_at timestamptz,
+  disclosed_by_user_id uuid,
+  removed_at timestamptz,
+  removed_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -11663,15 +11718,133 @@ CREATE TABLE succession_candidates (
   CONSTRAINT uq_succession_candidates_succession_plan_id_employment_id UNIQUE (tenant_id, succession_plan_id, employment_id),
   CONSTRAINT fk_succession_candidates_succession_plan_id FOREIGN KEY (tenant_id, succession_plan_id) REFERENCES succession_plans (tenant_id, id),
   CONSTRAINT fk_succession_candidates_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
-  CONSTRAINT fk_succession_candidates_development_plan_id FOREIGN KEY (tenant_id, development_plan_id) REFERENCES development_plans (tenant_id, id)
+  CONSTRAINT fk_succession_candidates_development_plan_id FOREIGN KEY (tenant_id, development_plan_id) REFERENCES development_plans (tenant_id, id),
+  CONSTRAINT fk_succession_candidates_proposed_by_user_id FOREIGN KEY (tenant_id, proposed_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_succession_candidates_disclosed_by_user_id FOREIGN KEY (tenant_id, disclosed_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE succession_candidates IS 'Posibles sucesores y su grado de preparación.';
+COMMENT ON TABLE succession_candidates IS 'Posibles sucesores y su grado de preparación, cada uno con su comentario. El sucesor no ve su condición salvo que RRHH la comunique (RN-CAR-02).';
 CREATE INDEX ix_succession_candidates_employment_id ON succession_candidates (tenant_id, employment_id);
 CREATE INDEX ix_succession_candidates_development_plan_id ON succession_candidates (tenant_id, development_plan_id);
+CREATE INDEX ix_succession_candidates_proposed_by_user_id ON succession_candidates (tenant_id, proposed_by_user_id);
+CREATE INDEX ix_succession_candidates_disclosed_by_user_id ON succession_candidates (tenant_id, disclosed_by_user_id);
 ALTER TABLE succession_candidates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE succession_candidates FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON succession_candidates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_succession_candidates_touch BEFORE UPDATE ON succession_candidates FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE potential_questionnaires (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  name text NOT NULL,
+  description text,
+  criteria jsonb NOT NULL,
+  low_cutoff numeric(5,2) NOT NULL,
+  high_cutoff numeric(5,2) NOT NULL,
+  scale_max smallint NOT NULL DEFAULT 5,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  archived_at timestamptz,
+  created_by_user_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_potential_questionnaires_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT ck_potential_questionnaires_1 CHECK (high_cutoff >= low_cutoff),
+  CONSTRAINT fk_potential_questionnaires_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE potential_questionnaires IS 'Cuestionario configurable para valorar el potencial en la matriz 9-box (CAR-6): criterios con su peso y escala, y cortes que llevan el puntaje a bajo, medio o alto.';
+CREATE INDEX ix_potential_questionnaires_created_by_user_id ON potential_questionnaires (tenant_id, created_by_user_id);
+ALTER TABLE potential_questionnaires ENABLE ROW LEVEL SECURITY;
+ALTER TABLE potential_questionnaires FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON potential_questionnaires USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_potential_questionnaires_touch BEFORE UPDATE ON potential_questionnaires FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE talent_reviews (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  name text NOT NULL,
+  org_unit_id uuid,
+  performance_cycle_id uuid,
+  potential_questionnaire_id uuid,
+  scheduled_on date,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','in_session','closed')),
+  started_at timestamptz,
+  closed_at timestamptz,
+  closed_by_user_id uuid,
+  created_by_user_id uuid,
+  summary text,
+  snapshot jsonb,  -- SENSIBLE
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_talent_reviews_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_talent_reviews_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
+  CONSTRAINT fk_talent_reviews_performance_cycle_id FOREIGN KEY (tenant_id, performance_cycle_id) REFERENCES performance_cycles (tenant_id, id),
+  CONSTRAINT fk_talent_reviews_potential_questionnaire_id FOREIGN KEY (tenant_id, potential_questionnaire_id) REFERENCES potential_questionnaires (tenant_id, id),
+  CONSTRAINT fk_talent_reviews_closed_by_user_id FOREIGN KEY (tenant_id, closed_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_talent_reviews_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE talent_reviews IS 'Sesión de revisión de talento por unidad (CAR-7) con 9-box, sucesión y planes de desarrollo. Al cerrarse guarda una foto de los datos tal como estaban; solo la ven sus participantes. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
+CREATE INDEX ix_talent_reviews_org_unit_id ON talent_reviews (tenant_id, org_unit_id);
+CREATE INDEX ix_talent_reviews_performance_cycle_id ON talent_reviews (tenant_id, performance_cycle_id);
+CREATE INDEX ix_talent_reviews_potential_questionnaire_id ON talent_reviews (tenant_id, potential_questionnaire_id);
+CREATE INDEX ix_talent_reviews_closed_by_user_id ON talent_reviews (tenant_id, closed_by_user_id);
+CREATE INDEX ix_talent_reviews_created_by_user_id ON talent_reviews (tenant_id, created_by_user_id);
+ALTER TABLE talent_reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE talent_reviews FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON talent_reviews USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_talent_reviews_touch BEFORE UPDATE ON talent_reviews FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE talent_review_participants (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  talent_review_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  role text NOT NULL DEFAULT 'member' CHECK (role IN ('facilitator','member')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_talent_review_participants_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_talent_review_participants_talent_review_id_user_id UNIQUE (tenant_id, talent_review_id, user_id),
+  CONSTRAINT fk_talent_review_participants_talent_review_id FOREIGN KEY (tenant_id, talent_review_id) REFERENCES talent_reviews (tenant_id, id),
+  CONSTRAINT fk_talent_review_participants_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE talent_review_participants IS 'Participantes autorizados de una sesión de revisión de talento.';
+CREATE INDEX ix_talent_review_participants_user_id ON talent_review_participants (tenant_id, user_id);
+ALTER TABLE talent_review_participants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE talent_review_participants FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON talent_review_participants USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_talent_review_participants_touch BEFORE UPDATE ON talent_review_participants FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE talent_review_agreements (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  talent_review_id uuid NOT NULL,
+  employment_id uuid,
+  description text NOT NULL,
+  owner_user_id uuid NOT NULL,
+  due_on date,
+  hr_task_id uuid,
+  created_by_user_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_talent_review_agreements_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_talent_review_agreements_talent_review_id FOREIGN KEY (tenant_id, talent_review_id) REFERENCES talent_reviews (tenant_id, id),
+  CONSTRAINT fk_talent_review_agreements_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_talent_review_agreements_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_talent_review_agreements_hr_task_id FOREIGN KEY (tenant_id, hr_task_id) REFERENCES hr_tasks (tenant_id, id),
+  CONSTRAINT fk_talent_review_agreements_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE talent_review_agreements IS 'Acuerdos de una sesión de revisión de talento: cada uno genera una tarea con responsable y seguimiento.';
+CREATE INDEX ix_talent_review_agreements_talent_review_id ON talent_review_agreements (tenant_id, talent_review_id);
+CREATE INDEX ix_talent_review_agreements_employment_id ON talent_review_agreements (tenant_id, employment_id);
+CREATE INDEX ix_talent_review_agreements_owner_user_id ON talent_review_agreements (tenant_id, owner_user_id);
+CREATE INDEX ix_talent_review_agreements_hr_task_id ON talent_review_agreements (tenant_id, hr_task_id);
+CREATE INDEX ix_talent_review_agreements_created_by_user_id ON talent_review_agreements (tenant_id, created_by_user_id);
+ALTER TABLE talent_review_agreements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE talent_review_agreements FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON talent_review_agreements USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_talent_review_agreements_touch BEFORE UPDATE ON talent_review_agreements FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE talent_assessments (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -11679,23 +11852,36 @@ CREATE TABLE talent_assessments (
   employment_id uuid NOT NULL,
   performance_cycle_id uuid,
   assessed_on date NOT NULL,
-  performance_score smallint NOT NULL CHECK (performance_score BETWEEN 1 AND 3),
+  performance_score smallint CHECK (performance_score BETWEEN 1 AND 3),
   potential_score smallint NOT NULL CHECK (potential_score BETWEEN 1 AND 3),
   assessed_by_user_id uuid NOT NULL,
   notes text,
   is_calibrated boolean NOT NULL DEFAULT false,
+  talent_review_id uuid,
+  potential_questionnaire_id uuid,
+  potential_answers jsonb,
+  performance_explanation jsonb,
+  potential_explanation jsonb,
+  performance_override_reason text,
+  org_unit_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_talent_assessments_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_talent_assessments_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_talent_assessments_performance_cycle_id FOREIGN KEY (tenant_id, performance_cycle_id) REFERENCES performance_cycles (tenant_id, id),
-  CONSTRAINT fk_talent_assessments_assessed_by_user_id FOREIGN KEY (tenant_id, assessed_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_talent_assessments_assessed_by_user_id FOREIGN KEY (tenant_id, assessed_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_talent_assessments_talent_review_id FOREIGN KEY (tenant_id, talent_review_id) REFERENCES talent_reviews (tenant_id, id),
+  CONSTRAINT fk_talent_assessments_potential_questionnaire_id FOREIGN KEY (tenant_id, potential_questionnaire_id) REFERENCES potential_questionnaires (tenant_id, id),
+  CONSTRAINT fk_talent_assessments_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id)
 );
-COMMENT ON TABLE talent_assessments IS 'Ubicación en la matriz 9-box (desempeño × potencial). Insumo de análisis: no desencadena decisiones automáticas (C-08). -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
+COMMENT ON TABLE talent_assessments IS 'Ubicación en la matriz 9-box (desempeño × potencial). Insumo de análisis: no desencadena decisiones automáticas (C-08). Cada cambio es una fila nueva con autor, criterios y sustento (RN-CAR-08); sin evaluación publicada el desempeño queda «sin datos». -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE INDEX ix_talent_assessments_employment_id ON talent_assessments (tenant_id, employment_id);
 CREATE INDEX ix_talent_assessments_performance_cycle_id ON talent_assessments (tenant_id, performance_cycle_id);
 CREATE INDEX ix_talent_assessments_assessed_by_user_id ON talent_assessments (tenant_id, assessed_by_user_id);
+CREATE INDEX ix_talent_assessments_talent_review_id ON talent_assessments (tenant_id, talent_review_id);
+CREATE INDEX ix_talent_assessments_potential_questionnaire_id ON talent_assessments (tenant_id, potential_questionnaire_id);
+CREATE INDEX ix_talent_assessments_org_unit_id ON talent_assessments (tenant_id, org_unit_id);
 ALTER TABLE talent_assessments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE talent_assessments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON talent_assessments USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -20644,6 +20830,8 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('objetivos.frecuencia_actualizacion_dias', 'performance', 'Frecuencia de actualización de objetivos (días)', 'OKR-4 · RN-OKR-06: días sin registrar avance tras los cuales un objetivo activo se marca «sin actualizar» y se recuerda a su dueño, cuando el ciclo no fija su propia frecuencia. Valor de la organización.', 'integer', '14'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 180}'::jsonb),
   ('habilidades.vigencia_validacion_meses', 'performance', 'Vigencia de la validación de una habilidad (meses)', 'CMP-3 · RN-CMP-06: meses tras los cuales una habilidad validada pasa a «por revalidar», cuando la habilidad no fija su propia vigencia. Valor de la organización.', 'integer', '24'::jsonb, ARRAY['organization'], '{"min": 1, "max": 120}'::jsonb),
   ('habilidades.aviso_vencimiento_dias', 'performance', 'Aviso de certificación por vencer (días)', 'CMP-3 · Días de anticipación con que se avisa al colaborador y a su jefe que una certificación registrada vence.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 365}'::jsonb),
+  ('carrera.nine_box_corte_bajo_pct', 'careers', 'Matriz 9-box: corte de desempeño bajo (%)', 'CAR-6 · Posición del resultado publicado dentro de su escala (0 % = mínimo, 100 % = máximo) por debajo de la cual el eje de desempeño es «bajo». Criterio de la organización, no legal; por validar con RRHH.', 'integer', '40'::jsonb, ARRAY['organization'], '{"min": 1, "max": 99}'::jsonb),
+  ('carrera.nine_box_corte_alto_pct', 'careers', 'Matriz 9-box: corte de desempeño alto (%)', 'CAR-6 · Posición del resultado publicado dentro de su escala desde la cual el eje de desempeño es «alto»; entre ambos cortes es «medio». Criterio de la organización, no legal; por validar con RRHH.', 'integer', '75'::jsonb, ARRAY['organization'], '{"min": 1, "max": 100}'::jsonb),
   ('desempeno.minimo_respuestas_anonimas', 'performance', 'Mínimo de respuestas de pares', 'Menos respuestas que este mínimo no se muestran, para proteger el anonimato de pares.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.dias_gracia', 'performance', 'Días de gracia de una evaluación vencida', 'RN-DES-08 · Días después de la fecha límite en que se sigue recordando al evaluador; pasado el plazo, RRHH puede pasar a calibración sin esa respuesta.', 'integer', '7'::jsonb, ARRAY['organization'], NULL),
   ('desempeno.meses_minimos_jefe', 'performance', 'Meses mínimos como jefe para evaluar solo', 'RN-DES-10 · Si el jefe del evaluado lo es desde hace menos meses que este mínimo, se propone al jefe anterior como evaluador adicional.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),

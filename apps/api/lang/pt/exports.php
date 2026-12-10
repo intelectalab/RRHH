@@ -3,6 +3,15 @@
 // SEG-12 · Exportação de listas.
 return [
     'columns' => [
+        'org_unit' => 'Unidade',
+        'position_code' => 'Código da posição',
+        'incumbent' => 'Titular',
+        'criticality' => 'Criticidade',
+        'ready_now' => 'Pronto agora',
+        'one_year' => 'Em um ano',
+        'two_years' => 'Em dois anos',
+        'developing' => 'Em desenvolvimento',
+        'succession_risk' => 'Risco de sucessão',
         'document_type' => 'Tipo de documento',
         'document_number' => 'Número do documento',
         'date' => 'Data',
@@ -64,7 +73,7 @@ return [
     'watermark' => 'Exportado por :name em :date',
     'resource_invalid' => 'Esta lista não pode ser exportada.',
     'format_invalid' => 'Escolha CSV, Excel ou PDF.',
-    'resources' => ['users' => 'Usuários', 'legal_entities' => 'Empresas', 'fifth_category_ledger' => 'Livro de retenções de quinta categoria', 'employments' => 'Colaboradores', 'attendance_legal_register' => 'Registro de controle de frequência', 'overtime_report' => 'Relatório de horas extras', 'project_costs' => 'Custeio de projetos'],
+    'resources' => ['succession_matrix' => 'Matriz de sucessão', 'users' => 'Usuários', 'legal_entities' => 'Empresas', 'fifth_category_ledger' => 'Livro de retenções de quinta categoria', 'employments' => 'Colaboradores', 'attendance_legal_register' => 'Registro de controle de frequência', 'overtime_report' => 'Relatório de horas extras', 'project_costs' => 'Custeio de projetos'],
     'failed_reason' => 'Não foi possível gerar o arquivo. Peça a exportação novamente.',
     'pdf_rows' => ':count linhas',
     'pdf_empty' => 'Não há linhas para os filtros escolhidos.',

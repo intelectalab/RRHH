@@ -966,31 +966,53 @@
   recertification_enrollment_id ?-> enrollments
 
 #E CAR | Desarrollo, carrera, sucesión y 9-box
-@development_plans soft lock | Plan de desarrollo individual, normalmente tras una evaluación.
+@development_plans soft lock | Plan de desarrollo individual, normalmente tras una evaluación (CAR-1). Se acuerda entre colaborador y jefe: el colaborador da su conformidad y el jefe lo activa; rige de starts_on a due_on.
   employment_id -> employments ; title ; origin enum(review,succession,career,self,manager)=review
   performance_cycle_id ?-> performance_cycles ; starts_on ; due_on ; status enum(draft,active,completed,cancelled)=draft
-  progress_pct smallint=0
-@development_plan_actions lock | Acciones del plan: brecha (nivel actual y objetivo) y acción (curso, mentoría, proyecto).
+  progress_pct smallint=0 ; created_by_user_id ?-> users ; employee_agreed_at ; employee_agreed_by_user_id ?-> users
+  employee_agreement_comment ; activated_at ; activated_by_user_id ?-> users ; completed_at ; completed_by_user_id ?-> users
+  closing_notes ; cancelled_at ; cancel_reason ; target_job_profile_id ?-> job_profiles
+@development_plan_actions lock | Acciones del plan: brecha (nivel actual y objetivo) y acción (curso, mentoría, proyecto, seguimiento) con responsable, fechas y avance. Una acción de curso crea su inscripción (RN-CAR-04).
   development_plan_id -> development_plans ; competency_id ?-> competencies ; skill_id ?-> skills ; current_level smallint
-  target_level smallint ; action_kind enum(course,mentoring,project,reading,coaching,rotation,other)! ; description text!
+  target_level smallint ; action_kind enum(course,mentoring,project,reading,coaching,rotation,follow_up,other)! ; description text!
   course_id ?-> courses ; mentor_employment_id ?-> employments ; due_on ; status enum(pending,in_progress,done,dropped)=pending
-  follow_up_notes
-@career_paths soft | Rutas de carrera.
-  name ; job_family_id ?-> job_families ; description
-@career_path_steps | Pasos de una ruta (puesto y orden).
+  follow_up_notes ; source enum(gap,suggested,manual)=manual ; owner_employment_id ?-> employments ; starts_on
+  progress_pct smallint=0 ; enrollment_id ?-> enrollments ; completed_at ; dropped_reason ; sort_order smallint=0
+@career_paths soft | Rutas de carrera entre puestos de catálogo (CAR-2), con pasos que admiten bifurcaciones y rutas laterales.
+  name ; job_family_id ?-> job_families ; description ; status enum(active,archived)=active ; archived_at
+  created_by_user_id ?-> users
+@career_path_steps | Pasos de una ruta: de un puesto origen a un puesto destino (sin origen = puesto de entrada), con meses típicos y requisitos. Varios pasos desde un mismo origen son una bifurcación.
   career_path_id -> career_paths ; job_profile_id -> job_profiles ; step_order smallint! ; typical_months smallint
-  uniq career_path_id, step_order
-@succession_plans soft lock | Plan de sucesión de una posición crítica.
+  from_job_profile_id ?-> job_profiles ; is_lateral bool=f ; requirements
+@succession_plans soft lock | Plan de sucesión de una posición crítica (CAR-4): se define sobre posiciones, no sobre puestos de catálogo. Si el titular o un sucesor cesa o cambia de posición pasa a «por revisar» (RN-CAR-09).
   position_id -> positions ; criticality enum(low,medium,high)=high ; vacancy_risk enum(low,medium,high) ; notes
-  status ; uniq position_id
-@succession_candidates lock | Posibles sucesores y su grado de preparación.
+  status enum(active,under_review,archived)=active ; uniq position_id ; review_reason ; review_flagged_at
+  archived_at ; created_by_user_id ?-> users
+@succession_candidates lock | Posibles sucesores y su grado de preparación, cada uno con su comentario. El sucesor no ve su condición salvo que RRHH la comunique (RN-CAR-02).
   succession_plan_id -> succession_plans ; employment_id -> employments
   readiness enum(ready_now,one_year,two_years,developing)! ; rank smallint ; notes
-  development_plan_id ?-> development_plans ; uniq succession_plan_id, employment_id
-@talent_assessments lock sens | Ubicación en la matriz 9-box (desempeño × potencial). Insumo de análisis: no desencadena decisiones automáticas (C-08).
+  development_plan_id ?-> development_plans ; uniq succession_plan_id, employment_id ; proposed_by_user_id ?-> users
+  disclosed_at ; disclosed_by_user_id ?-> users ; removed_at ; removed_reason
+@potential_questionnaires soft lock | Cuestionario configurable para valorar el potencial en la matriz 9-box (CAR-6): criterios con su peso y escala, y cortes que llevan el puntaje a bajo, medio o alto.
+  name ; description ; criteria jsonb! ; low_cutoff numeric(5,2)! ; high_cutoff numeric(5,2)! ; scale_max smallint=5
+  status enum(active,archived)=active ; archived_at ; created_by_user_id ?-> users
+  check high_cutoff >= low_cutoff
+@talent_reviews main soft lock sens | Sesión de revisión de talento por unidad (CAR-7) con 9-box, sucesión y planes de desarrollo. Al cerrarse guarda una foto de los datos tal como estaban; solo la ven sus participantes.
+  name ; org_unit_id ?-> org_units ; performance_cycle_id ?-> performance_cycles
+  potential_questionnaire_id ?-> potential_questionnaires ; scheduled_on date ; status enum(draft,in_session,closed)=draft
+  started_at ; closed_at ; closed_by_user_id ?-> users ; created_by_user_id ?-> users ; summary ; snapshot jsonb #S
+@talent_review_participants | Participantes autorizados de una sesión de revisión de talento.
+  talent_review_id -> talent_reviews ; user_id -> users ; role enum(facilitator,member)=member
+  uniq talent_review_id, user_id
+@talent_review_agreements | Acuerdos de una sesión de revisión de talento: cada uno genera una tarea con responsable y seguimiento.
+  talent_review_id -> talent_reviews ; employment_id ?-> employments ; description text! ; owner_user_id -> users
+  due_on ; hr_task_id ?-> hr_tasks ; created_by_user_id ?-> users
+@talent_assessments lock sens | Ubicación en la matriz 9-box (desempeño × potencial). Insumo de análisis: no desencadena decisiones automáticas (C-08). Cada cambio es una fila nueva con autor, criterios y sustento (RN-CAR-08); sin evaluación publicada el desempeño queda «sin datos».
   employment_id -> employments ; performance_cycle_id ?-> performance_cycles ; assessed_on date!
-  performance_score smallint! CHECK (performance_score BETWEEN 1 AND 3)
+  performance_score smallint CHECK (performance_score BETWEEN 1 AND 3)
   potential_score smallint! CHECK (potential_score BETWEEN 1 AND 3) ; assessed_by_user_id -> users ; notes ; is_calibrated
+  talent_review_id ?-> talent_reviews ; potential_questionnaire_id ?-> potential_questionnaires ; potential_answers jsonb
+  performance_explanation jsonb ; potential_explanation jsonb ; performance_override_reason ; org_unit_id ?-> org_units
 
 #E COM | Compensaciones, bandas, revisión salarial e igualdad salarial
 @salary_bands soft lock sens | Banda salarial por nivel, categoría o puesto, con vigencia.
