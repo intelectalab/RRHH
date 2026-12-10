@@ -1747,13 +1747,43 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, PATCH | `/salary-bands/{id}` | `compensation.bands.{view,update}` | 5 |
 | GET, POST | `/compensation-cycles` | `compensation.cycles.{view,create}` | 5 |
 | GET, PATCH | `/compensation-cycles/{id}` | `compensation.cycles.{view,update}` | 5 |
-| POST | `/compensation-cycles/{id}/{open,submit,approve,apply,close}` | `compensation.cycles.{open,submit,approve,apply,close}` | 5 |
-| GET, POST | `/compensation-proposals` | `compensation.proposals.{view,create}` | 5 |
+| GET | `/compensation-proposals` | `compensation.proposals.view` | 5 |
 | GET, PATCH | `/compensation-proposals/{id}` | `compensation.proposals.{view,update}` | 5 |
 | POST | `/compensation-proposals/{id}/{submit,approve,reject}` | `compensation.proposals.{submit,approve,reject}` | 5 |
 | GET, POST | `/pay-equity-categories` | `compensation.pay_equity.{view,create}` | 5 |
 | GET, PATCH | `/pay-equity-categories/{id}` | `compensation.pay_equity.{view,update}` | 5 |
 | GET | `/pay-equity/report` | `compensation.pay_equity.view` | 5 |
+| GET | `/employments/{employment_id}/total-compensation` | `people.compensations.view` | 5 |
+| GET | `/me/total-compensation` | sesión | 5 |
+| GET | `/salary-bands/{id}/history` | `compensation.bands.view` | 5 |
+| POST | `/salary-bands/{id}/archive` | `compensation.bands.update` | 5 |
+| GET | `/employments/{employment_id}/band-position` | `compensation.bands.view` | 5 |
+| GET | `/band-outliers` | `compensation.bands.view` | 5 |
+| PUT | `/compensation-cycles/{id}/budgets` | `compensation.cycles.update` | 5 |
+| GET | `/compensation-cycles/{id}/budget-status` | `compensation.cycles.view` | 5 |
+| GET | `/compensation-cycles/{id}/team` | `compensation.proposals.view` | 5 |
+| POST | `/compensation-cycles/{id}/launch` | `compensation.cycles.open` | 5 |
+| POST | `/compensation-cycles/{id}/close-proposals` | `compensation.cycles.submit` | 5 |
+| POST | `/compensation-cycles/{id}/send-to-finance` | `compensation.proposals.approve` | 5 |
+| POST | `/compensation-cycles/{id}/approve` | `compensation.cycles.approve` | 5 |
+| POST | `/compensation-cycles/{id}/return` | `compensation.cycles.approve` | 5 |
+| POST | `/compensation-cycles/{id}/apply` | `compensation.cycles.apply` | 5 |
+| POST | `/compensation-cycles/{id}/cancel` | `compensation.cycles.close` | 5 |
+| GET | `/compensation-proposals/{id}/events` | `compensation.proposals.view` | 5 |
+| POST | `/compensation-proposals/{id}/comments` | `compensation.proposals.view` | 5 |
+| GET | `/pay-equity/category-chart` | `compensation.pay_equity.view` | 5 |
+| GET | `/salary-policies` | `compensation.pay_equity.view` | 5 |
+| POST | `/salary-policies` | `compensation.pay_equity.create` | 5 |
+| PATCH | `/salary-policies/{id}` | `compensation.pay_equity.update` | 5 |
+| POST | `/salary-policies/{id}/publish` | `compensation.pay_equity.update` | 5 |
+| GET | `/salary-policy-communications` | `compensation.pay_equity.view` | 5 |
+| GET | `/me/salary-policy-communications` | sesión | 5 |
+| POST | `/me/salary-policy-communications/{id}/acknowledge` | sesión | 5 |
+| GET | `/pay-equity-reports` | `compensation.pay_equity.view` | 5 |
+| POST | `/pay-equity-reports` | `compensation.pay_equity.create` | 5 |
+| GET | `/pay-equity-reports/{id}` | `compensation.pay_equity.view` | 5 |
+| PATCH | `/pay-equity-report-lines/{id}` | `compensation.pay_equity.update` | 5 |
+| POST | `/pay-equity-reports/{id}/finalize` | `compensation.pay_equity.update` | 5 |
 
 **BNF · Beneficios**
 

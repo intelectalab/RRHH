@@ -22,6 +22,7 @@ use App\Modules\CoreHR\Infrastructure\Labor\AssignmentChangesAdapter;
 use App\Modules\CoreHR\Infrastructure\Labor\MasterDataAdapter;
 use App\Modules\CoreHR\Infrastructure\Labor\NewHiresAdapter;
 use App\Modules\CoreHR\Infrastructure\Labor\PaymentAccountsAdapter;
+use App\Modules\CoreHR\Infrastructure\Labor\ReviewIncreasesAdapter;
 use App\Modules\CoreHR\Infrastructure\SelfService\ProfileHomeCard;
 use App\Modules\CoreHR\Infrastructure\Setup\TerminationReasonsPackComponent;
 use App\Modules\CoreHR\Infrastructure\Team\CelebrationTeamDates;
@@ -35,6 +36,7 @@ use App\Shared\Labor\AssignmentChanges;
 use App\Shared\Labor\MasterData;
 use App\Shared\Labor\NewHires;
 use App\Shared\Labor\PaymentAccounts;
+use App\Shared\Labor\ReviewIncreases;
 use App\Shared\SelfService\HomeCardRegistry;
 use App\Shared\Setup\CountryPackRegistry;
 use App\Shared\Team\TeamDateRegistry;
@@ -55,6 +57,7 @@ final class CoreHRServiceProvider extends ServiceProvider
         $this->app->bind(AssignmentChanges::class, AssignmentChangesAdapter::class);
         // HIS-6 · Servicio único de datos maestros vigentes a una fecha para los demás módulos.
         $this->app->bind(MasterData::class, MasterDataAdapter::class);
+        $this->app->bind(ReviewIncreases::class, ReviewIncreasesAdapter::class);
         // PER-10 · Cuenta de pago vigente para el lote de pago de la planilla.
         $this->app->bind(PaymentAccounts::class, PaymentAccountsAdapter::class);
         // ONB-2 · Alta y datos aprobados del pre-ingreso con los casos de uso de la ficha.

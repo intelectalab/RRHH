@@ -74,6 +74,9 @@ return [
     'CompensationProposal' => [
         'current' => ['compensation.proposals.view', 'salary'],
         'proposed' => ['compensation.proposals.view', 'salary'],
+        // COM-3 · COM-4: la posición en banda revela el sueldo; el desempeño, el resultado de la evaluación.
+        'compa_ratio' => ['compensation.proposals.view', 'salary'],
+        'performance_score' => ['compensation.proposals.view', 'other'],
     ],
     // CON-3: sueldo pactado en una adenda de remuneración.
     'ContractAddendum' => ['salary_change' => ['people.employments.salary.view', 'salary']],

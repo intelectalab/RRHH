@@ -6,6 +6,7 @@ use App\Modules\Attendance\AttendanceServiceProvider;
 use App\Modules\Audit\AuditServiceProvider;
 use App\Modules\Careers\CareersServiceProvider;
 use App\Modules\Certificates\CertificatesServiceProvider;
+use App\Modules\Compensation\CompensationServiceProvider;
 use App\Modules\Contracts\ContractsServiceProvider;
 use App\Modules\CoreHR\CoreHRServiceProvider;
 use App\Modules\Documents\DocumentsServiceProvider;
@@ -60,7 +61,7 @@ return [
     OffboardingServiceProvider::class,
     RecruitingServiceProvider::class,
     CareersServiceProvider::class,
-    PerformanceServiceProvider::class,
     AttendanceServiceProvider::class,
     LearningServiceProvider::class,
+    CompensationServiceProvider::class,
 ];

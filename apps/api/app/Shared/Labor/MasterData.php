@@ -39,4 +39,11 @@ interface MasterData
      * @return array{id: string, amount: string, currency: string, pay_frequency: string, salary_basis: string, valid_from: string, valid_to: string|null}|null
      */
     public function salaryAt(string $employmentId, string $asOf): ?array;
+
+    /**
+     * COM-1 · Historia completa del sueldo de la relación (de la más antigua a la más reciente), para mostrarla.
+     *
+     * @return list<array{id: string, amount: string, currency: string, pay_frequency: string, salary_basis: string, change_reason: string|null, compensation_review_proposal_id: string|null, valid_from: string, valid_to: string|null}>
+     */
+    public function salaryHistory(string $employmentId): array;
 }

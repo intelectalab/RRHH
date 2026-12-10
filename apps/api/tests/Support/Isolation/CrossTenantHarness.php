@@ -16,6 +16,10 @@ use App\Modules\Careers\Infrastructure\Models\DevelopmentPlan;
 use App\Modules\Careers\Infrastructure\Models\DevelopmentPlanAction;
 use App\Modules\Careers\Infrastructure\Models\PotentialQuestionnaire;
 use App\Modules\Certificates\Infrastructure\Models\CertificateRequest;
+use App\Modules\Compensation\Infrastructure\Models\PayEquityReport;
+use App\Modules\Compensation\Infrastructure\Models\PayEquityReportLine;
+use App\Modules\Compensation\Infrastructure\Models\SalaryPolicy;
+use App\Modules\Compensation\Infrastructure\Models\SalaryPolicyCommunication;
 use App\Modules\Contracts\Infrastructure\Models\Contract;
 use App\Modules\Contracts\Infrastructure\Models\ContractAddendum;
 use App\Modules\Contracts\Infrastructure\Models\ContractRenewalBatch;
@@ -305,6 +309,16 @@ final class CrossTenantHarness
         '/employments/{employment_id}/compensation-changes' => CompensationChange::class,
         '/employments/{employment_id}/compensation-changes/{id}' => CompensationChange::class,
         '/employments/{employment_id}/compensation-changes/{id}/cancel' => CompensationChange::class,
+        // COM-1 · COM-3: compensación total y posición en banda de una relación de A.
+        '/employments/{employment_id}/band-position' => Compensation::class,
+        '/employments/{employment_id}/total-compensation' => Compensation::class,
+        // COM-7 · COM-8: política, acuse, reporte de brecha y sus líneas de A.
+        '/salary-policies/{id}' => SalaryPolicy::class,
+        '/salary-policies/{id}/publish' => SalaryPolicy::class,
+        '/me/salary-policy-communications/{id}/acknowledge' => SalaryPolicyCommunication::class,
+        '/pay-equity-reports/{id}' => PayEquityReport::class,
+        '/pay-equity-reports/{id}/finalize' => PayEquityReport::class,
+        '/pay-equity-report-lines/{id}' => PayEquityReportLine::class,
         '/employments/{employment_id}/bank-accounts' => BankAccount::class,
         '/employments/{employment_id}/bank-accounts/{id}/approve' => BankAccount::class,
         '/employments/{employment_id}/bank-accounts/{id}/reject' => BankAccount::class,

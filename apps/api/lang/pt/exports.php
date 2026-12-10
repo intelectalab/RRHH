@@ -1,6 +1,5 @@
 <?php
 
-// SEG-12 · Exportação de listas.
 return [
     'columns' => [
         'org_unit' => 'Unidade',
@@ -69,11 +68,28 @@ return [
         'total_cost' => 'Custo total',
         'person_cost' => 'Custo da pessoa',
         'hourly_cost' => 'Custo por hora',
+        'category_code' => 'Código da categoria',
+        'category_name' => 'Categoria',
+        'job_profile_code' => 'Código do cargo',
+        'functions' => 'Funções',
+        'responsibility_level' => 'Responsabilidade',
+        'requirements' => 'Requisitos',
+        'observation' => 'Observação',
     ],
     'watermark' => 'Exportado por :name em :date',
     'resource_invalid' => 'Esta lista não pode ser exportada.',
     'format_invalid' => 'Escolha CSV, Excel ou PDF.',
-    'resources' => ['succession_matrix' => 'Matriz de sucessão', 'users' => 'Usuários', 'legal_entities' => 'Empresas', 'fifth_category_ledger' => 'Livro de retenções de quinta categoria', 'employments' => 'Colaboradores', 'attendance_legal_register' => 'Registro de controle de frequência', 'overtime_report' => 'Relatório de horas extras', 'project_costs' => 'Custeio de projetos'],
+    'resources' => [
+        'succession_matrix' => 'Matriz de sucessão',
+        'users' => 'Usuários',
+        'legal_entities' => 'Empresas',
+        'fifth_category_ledger' => 'Livro de retenções de quinta categoria',
+        'employments' => 'Colaboradores',
+        'attendance_legal_register' => 'Registro de controle de frequência',
+        'overtime_report' => 'Relatório de horas extras',
+        'project_costs' => 'Custeio de projetos',
+        'pay_equity_category_chart' => 'Quadro de categorias e funções',
+    ],
     'failed_reason' => 'Não foi possível gerar o arquivo. Peça a exportação novamente.',
     'pdf_rows' => ':count linhas',
     'pdf_empty' => 'Não há linhas para os filtros escolhidos.',

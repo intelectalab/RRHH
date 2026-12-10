@@ -1,6 +1,5 @@
 <?php
 
-// SEG-12 · List exports.
 return [
     'columns' => [
         'org_unit' => 'Unit',
@@ -69,11 +68,28 @@ return [
         'total_cost' => 'Total cost',
         'person_cost' => 'Person cost',
         'hourly_cost' => 'Hourly cost',
+        'category_code' => 'Category code',
+        'category_name' => 'Category',
+        'job_profile_code' => 'Job code',
+        'functions' => 'Functions',
+        'responsibility_level' => 'Responsibility',
+        'requirements' => 'Requirements',
+        'observation' => 'Note',
     ],
     'watermark' => 'Exported by :name on :date',
     'resource_invalid' => 'This list cannot be exported.',
     'format_invalid' => 'Choose CSV, Excel or PDF.',
-    'resources' => ['succession_matrix' => 'Succession matrix', 'users' => 'Users', 'legal_entities' => 'Companies', 'fifth_category_ledger' => 'Fifth-category withholding ledger', 'employments' => 'Employees', 'attendance_legal_register' => 'Attendance control register', 'overtime_report' => 'Overtime report', 'project_costs' => 'Project costing'],
+    'resources' => [
+        'succession_matrix' => 'Succession matrix',
+        'users' => 'Users',
+        'legal_entities' => 'Companies',
+        'fifth_category_ledger' => 'Fifth-category withholding ledger',
+        'employments' => 'Employees',
+        'attendance_legal_register' => 'Attendance control register',
+        'overtime_report' => 'Overtime report',
+        'project_costs' => 'Project costing',
+        'pay_equity_category_chart' => 'Job category chart',
+    ],
     'failed_reason' => 'The file could not be generated. Request the export again.',
     'pdf_rows' => ':count rows',
     'pdf_empty' => 'There are no rows for the selected filters.',

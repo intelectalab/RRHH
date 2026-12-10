@@ -1,6 +1,5 @@
 <?php
 
-// SEG-12 · Exportaciones de listados.
 return [
     'columns' => [
         'org_unit' => 'Unidad',
@@ -69,11 +68,28 @@ return [
         'total_cost' => 'Costo total',
         'person_cost' => 'Costo de la persona',
         'hourly_cost' => 'Costo por hora',
+        'category_code' => 'Código de categoría',
+        'category_name' => 'Categoría',
+        'job_profile_code' => 'Código de puesto',
+        'functions' => 'Funciones',
+        'responsibility_level' => 'Responsabilidad',
+        'requirements' => 'Requisitos',
+        'observation' => 'Observación',
     ],
     'watermark' => 'Exportado por :name el :date',
     'resource_invalid' => 'Este listado no se puede exportar.',
     'format_invalid' => 'Elige CSV, Excel o PDF.',
-    'resources' => ['succession_matrix' => 'Matriz de sucesión', 'users' => 'Usuarios', 'legal_entities' => 'Empresas', 'fifth_category_ledger' => 'Libro de retenciones de quinta', 'employments' => 'Colaboradores', 'attendance_legal_register' => 'Registro de control de asistencia', 'overtime_report' => 'Reporte de sobretiempo', 'project_costs' => 'Costeo de proyectos'],
+    'resources' => [
+        'succession_matrix' => 'Matriz de sucesión',
+        'users' => 'Usuarios',
+        'legal_entities' => 'Empresas',
+        'fifth_category_ledger' => 'Libro de retenciones de quinta',
+        'employments' => 'Colaboradores',
+        'attendance_legal_register' => 'Registro de control de asistencia',
+        'overtime_report' => 'Reporte de sobretiempo',
+        'project_costs' => 'Costeo de proyectos',
+        'pay_equity_category_chart' => 'Cuadro de categorías y funciones',
+    ],
     'failed_reason' => 'No se pudo generar el archivo. Vuelve a pedir la exportación.',
     'pdf_rows' => ':count filas',
     'pdf_empty' => 'No hay filas para los filtros elegidos.',

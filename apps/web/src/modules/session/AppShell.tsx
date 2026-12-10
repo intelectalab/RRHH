@@ -102,6 +102,10 @@ const MENU: NavLink[] = [
   { href: '/talento/evaluaciones', key: 'shell.modules_performance', group: 'talent', icon: 'users', module: 'performance', visible: (can) => can('performance.cycles.view') },
   // CAR-1 a CAR-7 · Desarrollo, carrera, sucesión y revisión de talento.
   { href: '/talento/desarrollo', key: 'shell.modules_careers', group: 'talent', icon: 'users', module: 'careers', visible: (can) => can('careers.development_plans.view') || can('careers.paths.view') || can('careers.succession_plans.view') || can('careers.talent_reviews.view') },
+  // COM-2 a COM-8 · Bandas salariales, revisión salarial e igualdad salarial (Ley 30709).
+  { href: '/compensacion/bandas', key: 'shell.modules_salary_bands', group: 'talent', icon: 'sliders', module: 'compensation', visible: (can) => can('compensation.bands.view') },
+  { href: '/compensacion/revision', key: 'shell.modules_salary_review', group: 'talent', icon: 'checkSquare', module: 'compensation', visible: (can) => can('compensation.cycles.view') || can('compensation.proposals.view') },
+  { href: '/compensacion/igualdad', key: 'shell.modules_pay_equity', group: 'talent', icon: 'file', module: 'compensation', visible: (can) => can('compensation.pay_equity.view') },
   { href: '/nomina/locadores', key: 'shell.modules_contractors', group: 'payroll', icon: 'file', module: 'contractors', visible: (can) => can('payroll.contractors.view') || can('payroll.contractor_invoices.view') },
   { href: '/nomina/declaraciones', key: 'shell.modules_declarations', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },
   { href: '/nomina/bitacora-declaraciones', key: 'shell.modules_declaration_log', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },
