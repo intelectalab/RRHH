@@ -102,6 +102,10 @@ final class PayEquityController
     {
         $this->access->requireModule();
         $userId = $this->access->userId($request);
+        // Primero el recurso (404 si no es propio o es de otra organización), luego la validación.
+        if (! DB::table('salary_policy_communications')->where('id', $id)->whereIn('employment_id', $this->access->ownEmployments($userId))->exists()) {
+            throw new AyniException('not_found', 404, (string) trans('compensation.equity.communication_not_found'));
+        }
         $input = $request->validate(['full_name' => ['required', 'string', 'min:3', 'max:200']]);
         $c = $this->equity->acknowledge($id, $this->access->ownEmployments($userId), (string) $input['full_name'], $request->ip(), $request->userAgent());
 
@@ -154,6 +158,9 @@ final class PayEquityController
     public function justifyLine(Request $request, string $id): JsonResponse
     {
         $userId = $this->access->userId($request);
+        if (! DB::table('pay_equity_report_lines')->where('id', $id)->exists()) {
+            throw new AyniException('not_found', 404, (string) trans('compensation.equity.report_not_found'));
+        }
         $input = $request->validate([
             'justification' => ['sometimes', 'nullable', 'string', 'max:4000'],
             'objective_criteria' => ['sometimes', 'array'],

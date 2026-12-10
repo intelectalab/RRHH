@@ -2,6 +2,7 @@
 
 namespace App\Modules\Compensation\Application;
 
+use App\Shared\Labor\MasterData;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class TotalCompensation
 {
-    public function __construct(private readonly BandResolver $bands) {}
+    public function __construct(private readonly BandResolver $bands, private readonly MasterData $masterData) {}
 
     /**
      * @return array<string, mixed>
@@ -94,26 +95,24 @@ final class TotalCompensation
      */
     public function history(string $employmentId): array
     {
-        $rows = DB::table('employment_compensations')->where('employment_id', $employmentId)->whereNull('deleted_at')
-            ->orderBy('valid_from')->get(['id', 'base_salary', 'currency', 'pay_frequency', 'salary_basis', 'change_reason', 'valid_from', 'valid_to', 'compensation_review_proposal_id']);
         $out = [];
         $prev = null;
-        foreach ($rows as $r) {
+        foreach ($this->masterData->salaryHistory($employmentId) as $r) {
             $change = null;
-            if ($prev !== null && $prev->currency === $r->currency && BigDecimal::of((string) $prev->base_salary)->isPositive()) {
-                $change = (string) BigDecimal::of((string) $r->base_salary)->minus((string) $prev->base_salary)->multipliedBy(100)
-                    ->dividedBy((string) $prev->base_salary, 2, RoundingMode::HALF_UP);
+            if ($prev !== null && $prev['currency'] === $r['currency'] && BigDecimal::of($prev['amount'])->isPositive()) {
+                $change = (string) BigDecimal::of($r['amount'])->minus($prev['amount'])->multipliedBy(100)
+                    ->dividedBy($prev['amount'], 2, RoundingMode::HALF_UP);
             }
             $out[] = [
-                'id' => $r->id,
-                'base_salary' => self::money((string) $r->base_salary, (string) $r->currency),
-                'pay_frequency' => $r->pay_frequency,
-                'salary_basis' => $r->salary_basis,
-                'change_reason' => $r->change_reason,
+                'id' => $r['id'],
+                'base_salary' => self::money($r['amount'], $r['currency']),
+                'pay_frequency' => $r['pay_frequency'],
+                'salary_basis' => $r['salary_basis'],
+                'change_reason' => $r['change_reason'],
                 'change_pct' => $change,
-                'compensation_review_proposal_id' => $r->compensation_review_proposal_id,
-                'valid_from' => substr((string) $r->valid_from, 0, 10),
-                'valid_to' => $r->valid_to === null ? null : substr((string) $r->valid_to, 0, 10),
+                'compensation_review_proposal_id' => $r['compensation_review_proposal_id'],
+                'valid_from' => $r['valid_from'],
+                'valid_to' => $r['valid_to'],
             ];
             $prev = $r;
         }

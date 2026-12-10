@@ -158,9 +158,11 @@ final class ReviewCycleController
     public function returnToProposals(Request $request, string $id): JsonResponse
     {
         $userId = $this->access->userId($request);
+        // Primero el recurso (404 si es de otra organización), luego la validación.
+        $cycle = $this->cycles->find($id);
         $input = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:1000']]);
 
-        return $this->one($userId, $this->cycles->returnToProposals($this->cycles->find($id), $userId, (string) $input['reason']));
+        return $this->one($userId, $this->cycles->returnToProposals($cycle, $userId, (string) $input['reason']));
     }
 
     public function apply(Request $request, string $id): JsonResponse
@@ -173,9 +175,10 @@ final class ReviewCycleController
     public function cancel(Request $request, string $id): JsonResponse
     {
         $userId = $this->access->userId($request);
+        $cycle = $this->cycles->find($id);
         $input = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:1000']]);
 
-        return $this->one($userId, $this->cycles->cancel($this->cycles->find($id), $userId, (string) $input['reason']));
+        return $this->one($userId, $this->cycles->cancel($cycle, $userId, (string) $input['reason']));
     }
 
     private function status(string $userId, \stdClass $cycle): JsonResponse

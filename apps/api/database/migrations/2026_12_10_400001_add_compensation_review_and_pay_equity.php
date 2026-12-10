@@ -30,6 +30,7 @@ return new class extends Migration
             ALTER TABLE salary_bands ADD COLUMN IF NOT EXISTS band_key uuid;
             UPDATE salary_bands SET band_key = id WHERE band_key IS NULL;
             ALTER TABLE salary_bands ALTER COLUMN band_key SET NOT NULL;
+            ALTER TABLE salary_bands ALTER COLUMN band_key SET DEFAULT uuid_v7();
             ALTER TABLE salary_bands ADD COLUMN IF NOT EXISTS job_family_id uuid;
             ALTER TABLE salary_bands ADD COLUMN IF NOT EXISTS country_code text;
             ALTER TABLE salary_bands ADD COLUMN IF NOT EXISTS change_reason text;

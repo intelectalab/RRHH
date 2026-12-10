@@ -59,6 +59,7 @@ def typetok(name, tok):
         elif sqlt == 'jsonb': d = q(d) + '::jsonb'
         elif d == 'now' and sqlt == 'timestamptz': d = 'now()'
         elif d == 'today' and sqlt == 'date': d = 'current_date'
+        elif d == 'new' and sqlt == 'uuid': d = 'uuid_v7()'
         elif re.match(r'^-?\d+(\.\d+)?$', d) and sqlt != 'text': pass
         else: d = q(d)
         out += f' NOT NULL DEFAULT {d}'

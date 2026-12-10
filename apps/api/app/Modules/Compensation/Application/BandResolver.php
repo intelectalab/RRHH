@@ -3,6 +3,7 @@
 namespace App\Modules\Compensation\Application;
 
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Labor\MasterData;
 use App\Shared\Money\CurrencyConverter;
 use App\Shared\Money\Money;
 use App\Shared\Settings\ParameterResolver;
@@ -26,6 +27,7 @@ final class BandResolver
     public function __construct(
         private readonly CurrencyConverter $fx,
         private readonly ParameterResolver $parameters,
+        private readonly MasterData $masterData,
     ) {}
 
     /** Versión vigente a la fecha de la banda a la que pertenece $bandId (cualquier versión). */
@@ -112,11 +114,10 @@ final class BandResolver
     /** Compensación vigente (sueldo base) de la relación a la fecha. */
     public function compensationAt(string $employmentId, string $date): ?\stdClass
     {
-        $q = DB::table('employment_compensations')->where('employment_id', $employmentId)->whereNull('deleted_at');
-        EffectiveDated::applyAsOf($q, $date);
+        // HIS-6 · C-11: el sueldo vigente se pide al servicio de datos maestros, no a la tabla fuente.
+        $s = $this->masterData->salaryAt($employmentId, $date);
 
-        /** @var \stdClass|null */
-        return $q->first(['id', 'base_salary', 'currency', 'salary_basis', 'valid_from']);
+        return $s === null ? null : (object) ['id' => $s['id'], 'base_salary' => $s['amount'], 'currency' => $s['currency'], 'salary_basis' => $s['salary_basis'], 'valid_from' => $s['valid_from']];
     }
 
     /**

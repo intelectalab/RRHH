@@ -4,10 +4,9 @@ namespace App\Modules\Compensation\Application;
 
 use App\Modules\Compensation\Domain\ProposalStateMachine;
 use App\Modules\Compensation\Domain\ReviewCycleStateMachine;
-use App\Modules\CoreHR\Application\CompensationService;
-use App\Modules\CoreHR\Infrastructure\Models\Employment;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Labor\ReviewIncreases;
 use App\Shared\Money\CurrencyConverter;
 use App\Shared\Money\Money;
 use App\Shared\Outbox\Contracts\OutboxWriter;
@@ -43,7 +42,7 @@ final class ReviewCycles
         private readonly BandResolver $bands,
         private readonly CurrencyConverter $fx,
         private readonly ParameterResolver $parameters,
-        private readonly CompensationService $compensation,
+        private readonly ReviewIncreases $increases,
         private readonly CompensationAccess $access,
         private readonly AuditLogger $audit,
         private readonly OutboxWriter $outbox,
@@ -402,8 +401,7 @@ final class ReviewCycles
                 if (BigDecimal::of((string) $p->proposed_salary)->isEqualTo((string) $p->current_salary)) {
                     continue;
                 }
-                $employment = Employment::query()->whereKey($p->employment_id)->firstOrFail();
-                $compensationId = $this->compensation->applyReviewIncrease($employment, (string) $p->proposed_salary, (string) $p->currency, $date, (string) $p->id, $userId);
+                $compensationId = $this->increases->apply((string) $p->employment_id, (string) $p->proposed_salary, (string) $p->currency, $date, (string) $p->id, $userId);
                 DB::table('compensation_review_proposals')->where('id', $p->id)->update([
                     'status' => $next, 'applied_compensation_id' => $compensationId, 'applied_at' => now(), 'updated_at' => now(),
                 ]);

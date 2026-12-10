@@ -99,9 +99,10 @@ final class ProposalController
     public function reject(Request $request, string $id): JsonResponse
     {
         $userId = $this->access->userId($request);
+        $proposal = $this->find($userId, $id);
         $input = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:1000']]);
 
-        return $this->one($userId, $this->cycles->decide($this->find($userId, $id), ProposalStateMachine::REJECT, $userId, (string) $input['reason']));
+        return $this->one($userId, $this->cycles->decide($proposal, ProposalStateMachine::REJECT, $userId, (string) $input['reason']));
     }
 
     public function events(Request $request, string $id): JsonResponse

@@ -86,6 +86,27 @@ final class MasterDataAdapter implements MasterData
         ];
     }
 
+    public function salaryHistory(string $employmentId): array
+    {
+        $out = [];
+        foreach (DB::table('employment_compensations')->where('employment_id', $employmentId)->whereNull('deleted_at')->orderBy('valid_from')
+            ->get(['id', 'base_salary', 'currency', 'pay_frequency', 'salary_basis', 'change_reason', 'compensation_review_proposal_id', 'valid_from', 'valid_to']) as $r) {
+            $out[] = [
+                'id' => (string) $r->id,
+                'amount' => (string) $r->base_salary,
+                'currency' => (string) $r->currency,
+                'pay_frequency' => (string) $r->pay_frequency,
+                'salary_basis' => (string) $r->salary_basis,
+                'change_reason' => $r->change_reason === null ? null : (string) $r->change_reason,
+                'compensation_review_proposal_id' => $r->compensation_review_proposal_id === null ? null : (string) $r->compensation_review_proposal_id,
+                'valid_from' => substr((string) $r->valid_from, 0, 10),
+                'valid_to' => $r->valid_to === null ? null : substr((string) $r->valid_to, 0, 10),
+            ];
+        }
+
+        return $out;
+    }
+
     /** Quien ocupa la posición jefe a la fecha (si hay varios, el más antiguo en ella; nunca la propia persona). */
     private function occupant(string $positionId, string $self, string $asOf): ?string
     {

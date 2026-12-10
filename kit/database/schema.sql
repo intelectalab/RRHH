@@ -11668,7 +11668,7 @@ CREATE TABLE salary_bands (
   mid_amount numeric(14,2),  -- SENSIBLE
   max_amount numeric(14,2) NOT NULL,  -- SENSIBLE
   currency char(3) NOT NULL,
-  band_key uuid NOT NULL,
+  band_key uuid NOT NULL DEFAULT uuid_v7(),
   job_family_id uuid,
   country_code text,
   change_reason text,

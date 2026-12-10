@@ -988,7 +988,7 @@
   name ; job_level_id ?-> job_levels ; job_category_id ?-> job_categories ; job_profile_id ?-> job_profiles
   legal_entity_id ?-> legal_entities ; site_id ?-> sites ; min_amount money! #S ; mid_amount money #S
   max_amount money! #S ; currency cur ; check max_amount >= min_amount
-  band_key uuid! ; job_family_id ?-> job_families ; country_code ; change_reason ; created_by_user_id ?-> users
+  band_key uuid=new ; job_family_id ?-> job_families ; country_code ; change_reason ; created_by_user_id ?-> users
   check mid_amount IS NULL OR (mid_amount >= min_amount AND mid_amount <= max_amount) ; vig band_key
 @compensation_review_cycles main soft lock | Campaña de revisión salarial con presupuesto y etapas de aprobación.
   name ; fiscal_year smallint! ; legal_entity_id ?-> legal_entities ; effective_on date! ; budget_amount money #S
