@@ -94,6 +94,11 @@ return [
         'learning.course_due_soon' => ['variables' => ['course', 'due_on'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'learning.course_overdue' => ['variables' => ['course', 'employee', 'due_on'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
         'learning.certificate_expiring' => ['variables' => ['certificate', 'employee', 'date'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // ENC-3 · Invitación y recordatorio a responder (sin decir si la persona respondió ni qué); ENC-7 · RN-ENC-10:
+        // plan de acción vencido sin avance (al responsable y a RRHH).
+        'surveys.invited' => ['variables' => ['survey', 'closes_on'], 'link' => '/mi/encuestas', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'surveys.reminder' => ['variables' => ['survey', 'closes_on'], 'link' => '/mi/encuestas', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'surveys.action_plan_overdue' => ['variables' => ['plan', 'due_on'], 'link' => '/experiencia/planes-de-accion', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // TUR-6 · Turnos publicados, turno publicado cambiado o retirado (RN-TUR-05) e intercambios entre compañeros.
         'shifts.published' => ['variables' => ['from', 'to', 'days'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'shifts.changed' => ['variables' => ['date', 'shift', 'reason'], 'link' => '/mi/horario', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],

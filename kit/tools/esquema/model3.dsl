@@ -6,14 +6,24 @@
   min_responses_per_segment smallint=5 ; segment_dimensions text[] ; opens_at ; closes_at
   status enum(draft,scheduled,open,closed,archived,results_published)=draft ; recurrence enum(none,weekly,monthly,quarterly)=none
   legal_entity_id ?-> legal_entities ; created_by_user_id ?-> users
+  version smallint=1 ; previous_version_id ?-> surveys ; survey_template_id ?-> survey_templates ; template_code
+  dimensions text[] ; languages text[] ; reminder_every_days smallint ; min_participation_pct numeric(5,2)
+  delivery enum(manual,automatic)=manual ; trigger enum(none,hire_milestone,exit)=none ; trigger_day_offset smallint
+  launched_at ; closed_at ; results_published_at ; archived_at ; low_participation_note
 @survey_questions soft | Preguntas de una encuesta, con la dimensión de clima a la que aportan.
   survey_id -> surveys ; section ; text text! ; kind enum(scale,enps,single_choice,multiple_choice,text,matrix)!
   dimension ; options j ; scale_min smallint ; scale_max smallint ; is_required bool=t ; sort_order
+  question_code ; translations j ; logic j
+@survey_templates soft | Plantillas de encuesta propias de la organización con sus dimensiones y preguntas (ENC-2). Las de fábrica vienen con el producto.
+  name ; kind enum(climate,engagement,onboarding,exit,pulse,enps,custom)! ; description ; dimensions text[]
+  questions j! ; legal_entity_id ?-> legal_entities ; created_by_user_id ?-> users
 @survey_audiences | Segmentos invitados a una encuesta.
   survey_id -> surveys ; legal_entity_id ?-> legal_entities ; site_id ?-> sites ; org_unit_id ?-> org_units
   job_level_id ?-> job_levels ; include_all bool=f
 @survey_participations lock | Quién fue invitado y si ya respondió. No se enlaza con la respuesta: permite recordatorios sin romper el anonimato.
   survey_id -> surveys ; employment_id -> employments ; invited_at ; reminded_at ; has_responded
+  segment_legal_entity_id ?-> legal_entities ; segment_site_id ?-> sites ; segment_org_unit_id ?-> org_units
+  segment_job_level_id ?-> job_levels ; tenure_band ; access_code_hash ; access_code_enc ; reminders_sent smallint=0
   uniq survey_id, employment_id
 @survey_responses nots | Respuesta a una encuesta SIN vínculo con la persona (C-06): solo guarda el segmento y la fecha (sin hora). No tiene marcas de tiempo.
   survey_id -> surveys ; segment_legal_entity_id ?-> legal_entities ; segment_site_id ?-> sites
@@ -25,10 +35,11 @@
   value_text ; value_options j
 @survey_action_plans soft lock | Plan de acción derivado de los resultados, por unidad y dimensión (E-25).
   survey_id -> surveys ; org_unit_id ?-> org_units ; title ; dimension ; owner_user_id ?-> users
-  status enum(draft,active,completed,cancelled)=draft ; due_on
+  status enum(draft,active,completed,cancelled)=draft ; due_on ; description ; baseline_score numeric(6,2)
+  created_by_user_id ?-> users ; activated_at ; completed_at ; cancelled_reason ; overdue_alerted_on date
 @survey_action_items lock | Acciones de un plan con responsable y seguimiento.
   survey_action_plan_id -> survey_action_plans ; description text! ; owner_user_id ?-> users ; due_on
-  status enum(pending,in_progress,done,dropped)=pending ; progress_note
+  status enum(pending,in_progress,done,dropped)=pending ; progress_note ; hr_task_id ?-> hr_tasks ; completed_at
 
 #E REC | Reconocimientos
 @company_values soft | Valores de la empresa.

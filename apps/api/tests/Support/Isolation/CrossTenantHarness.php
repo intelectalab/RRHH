@@ -103,6 +103,7 @@ use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
 use App\Modules\Settings\Infrastructure\Models\CustomFieldDefinition;
 use App\Modules\Settings\Infrastructure\Models\TenantSetting;
+use App\Modules\Surveys\Infrastructure\Models\Survey;
 use App\Modules\Timesheets\Infrastructure\Models\Timesheet;
 use App\Modules\Vacations\Infrastructure\Models\VacationScheduleLine;
 use App\Modules\Workflow\Infrastructure\Models\AutomationRule;
@@ -132,6 +133,8 @@ final class CrossTenantHarness
 {
     /** @var array<string, class-string<Model>> Excepciones a la convención: esquema OpenAPI => modelo */
     public const MODEL_OVERRIDES = [
+        // ENC-3 · «Mis encuestas»: el formulario de una encuesta de otra organización no existe.
+        '/me/surveys/{id}' => Survey::class,
         // LMS-2 a LMS-6 · Portal de aprendizaje y certificados: solo las inscripciones y certificados propios o del alcance.
         '/me/enrollments/{id}' => Enrollment::class,
         '/me/enrollments/{id}/start' => Enrollment::class,

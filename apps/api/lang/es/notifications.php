@@ -198,6 +198,18 @@ return [
             'in_app' => ['subject' => 'Certificado por vencer: {certificate}', 'body' => 'El certificado «{certificate}» de {employee} vence el {date}.'],
             'email' => ['subject' => 'Certificado por vencer: {certificate}', 'body' => "Hola {name}:\n\nEn {organization}, el certificado «{certificate}» de {employee} vence el {date}. Se creó la inscripción para recertificar.\n\nRevísalo aquí: {link}"],
         ],
+        'surveys.invited' => [
+            'in_app' => ['subject' => 'Nueva encuesta: {survey}', 'body' => 'Te invitamos a responder la encuesta «{survey}». Cierra el {closes_on}.'],
+            'email' => ['subject' => 'Tu opinión cuenta: {survey}', 'body' => "Hola {name}:\n\nEn {organization} te invitamos a responder la encuesta «{survey}». Cierra el {closes_on}.\n\nRespóndela aquí: {link}"],
+        ],
+        'surveys.reminder' => [
+            'in_app' => ['subject' => 'Recordatorio: {survey}', 'body' => 'La encuesta «{survey}» sigue abierta hasta el {closes_on}.'],
+            'email' => ['subject' => 'Recordatorio: {survey}', 'body' => "Hola {name}:\n\nEn {organization}, la encuesta «{survey}» sigue abierta hasta el {closes_on}. Si ya respondiste, ignora este mensaje.\n\nRespóndela aquí: {link}"],
+        ],
+        'surveys.action_plan_overdue' => [
+            'in_app' => ['subject' => 'Plan de acción vencido: {plan}', 'body' => 'El plan de acción «{plan}» venció el {due_on} sin completarse.'],
+            'email' => ['subject' => 'Plan de acción vencido: {plan}', 'body' => "Hola {name}:\n\nEn {organization}, el plan de acción «{plan}» venció el {due_on} sin completarse.\n\nRevísalo aquí: {link}"],
+        ],
         'attendance.outside_geofence' => [
             'in_app' => ['subject' => 'Marca fuera de la zona: {employee}', 'body' => '{employee} marcó a las {time} fuera de la zona permitida ({distance}).'],
             'email' => ['subject' => 'Marca fuera de la zona: {employee}', 'body' => "Hola {name}:\n\nEn {organization}, {employee} marcó a las {time} fuera de la zona permitida ({distance}). La marca quedó observada.\n\nRevísala aquí: {link}"],

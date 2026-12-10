@@ -32,6 +32,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/evaluaciones', key: 'portal.nav_reviews', icon: 'checkSquare', exact: true, permission: 'performance.reviews.view', module: 'performance' },
   // CAR-1 a CAR-4: mi plan de desarrollo, mis rutas y mis nominaciones comunicadas.
   { href: '/mi/desarrollo', key: 'portal.nav_development', icon: 'user', exact: true, permission: 'careers.development_plans.view', module: 'careers' },
+  // ENC-3 · Encuestas a las que fui invitado (anónimas o no); cada una se responde una vez.
+  { href: '/mi/encuestas', key: 'portal.nav_surveys', icon: 'checkSquare', exact: true, permission: 'engagement.surveys.respond', module: 'engagement' },
   // COM-1 · COM-7: política remunerativa (acuse) y mi compensación total si la organización la publica.
   { href: '/mi/compensacion', key: 'portal.nav_compensation', icon: 'file', exact: true, permission: null, module: 'compensation' },
   // CIN-1 a CIN-4: novedades de mi segmento, comunicados por confirmar, cumpleaños y eventos.

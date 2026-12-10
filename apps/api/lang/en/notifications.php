@@ -198,6 +198,18 @@ return [
             'in_app' => ['subject' => 'Certificate expiring: {certificate}', 'body' => 'The certificate "{certificate}" for {employee} expires on {date}.'],
             'email' => ['subject' => 'Certificate expiring: {certificate}', 'body' => "Hello {name}:\n\nAt {organization}, the certificate \"{certificate}\" for {employee} expires on {date}. A recertification enrollment was created.\n\nReview it here: {link}"],
         ],
+        'surveys.invited' => [
+            'in_app' => ['subject' => 'New survey: {survey}', 'body' => 'You are invited to answer the survey "{survey}". It closes on {closes_on}.'],
+            'email' => ['subject' => 'Your opinion matters: {survey}', 'body' => "Hello {name}:\n\nAt {organization}, you are invited to answer the survey \"{survey}\". It closes on {closes_on}.\n\nAnswer it here: {link}"],
+        ],
+        'surveys.reminder' => [
+            'in_app' => ['subject' => 'Reminder: {survey}', 'body' => 'The survey "{survey}" is still open until {closes_on}.'],
+            'email' => ['subject' => 'Reminder: {survey}', 'body' => "Hello {name}:\n\nAt {organization}, the survey \"{survey}\" is still open until {closes_on}. If you already answered, ignore this message.\n\nAnswer it here: {link}"],
+        ],
+        'surveys.action_plan_overdue' => [
+            'in_app' => ['subject' => 'Action plan overdue: {plan}', 'body' => 'The action plan "{plan}" was due on {due_on} and is not complete.'],
+            'email' => ['subject' => 'Action plan overdue: {plan}', 'body' => "Hello {name}:\n\nAt {organization}, the action plan \"{plan}\" was due on {due_on} and is not complete.\n\nReview it here: {link}"],
+        ],
         'attendance.outside_geofence' => [
             'in_app' => ['subject' => 'Punch outside the area: {employee}', 'body' => '{employee} clocked in at {time} outside the allowed area ({distance}).'],
             'email' => ['subject' => 'Punch outside the area: {employee}', 'body' => "Hello {name}:\n\nAt {organization}, {employee} clocked in at {time} outside the allowed area ({distance}). The punch was flagged.\n\nReview it here: {link}"],
