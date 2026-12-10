@@ -3,7 +3,7 @@
 Estructura de compensación, bandas, campañas de revisión con presupuesto e igualdad salarial.
 
 - **Fase:** Fase 5 · Desarrollo y compensación. **Módulo comercial:** Compensaciones.
-- **Actividades:** 8 (7 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 25.
+- **Actividades:** 8 (7 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 50.
 - **Especificación:** `kit/docs/modulos/M-COM.md`.
 
 ## Prompt para una sesión nueva de Claude Code

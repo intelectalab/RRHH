@@ -7,7 +7,7 @@ Actualizado el **2026-12-09** con `python3 scripts/gen_avance.py` desde `kit/bac
 | Medida | Actividades | Hechas | En curso | Avance |
 |---|---|---|---|---|
 | Primer corte comercial (MVP) | 241 | 240 | 1 | 99,6 % |
-| Backlog completo | 512 | 333 | 1 | 65,0 % |
+| Backlog completo | 512 | 363 | 1 | 70,9 % |
 
 <!-- TABLE_START -->
 | Código | Título | Épica | Fase | Tipo | MVP | Estado | Fecha | Nota |
@@ -318,8 +318,8 @@ Actualizado el **2026-12-09** con `python3 scripts/gen_avance.py` desde `kit/bac
 | ONB-2 | Validación y alta desde el pre-onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Validación por sección y documento con observaciones; el alta usa COL-2 y emite employee.hired. |
 | ONB-3 | Diseñador de plantillas de onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Plantillas versionadas por empresa, sede, unidad y puesto con tareas por hito y responsables; tareas de cumplimiento peruanas. |
 | ONB-4 | Ejecución del proceso de onboarding | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Proceso automático al alta con tareas en Pendientes, avance ponderado, pausa y cancelación. |
-| ONB-5 | Avance y seguimiento | ONB | Fase 4 · Talento | Story | — | pendiente | — |  |
-| ONB-6 | Evaluación del periodo de prueba | ONB | Fase 4 · Talento | Story | — | pendiente | — |  |
+| ONB-5 | Avance y seguimiento | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-10 | Avance sobre tareas obligatorias, tablero de atrasados con causa, hitos 30/60/90, Mi ingreso en el portal y escalamiento de vencidas. |
+| ONB-6 | Evaluación del periodo de prueba | ONB | Fase 4 · Talento | Story | — | hecha | 2026-12-10 | Evaluación del periodo de prueba con formulario de desempeño y decisión registrada. |
 | OFF-1 | Inicio del proceso de salida | OFF | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Proceso de salida al cese con carta, sucesor y requisitos del despido. |
 | OFF-2 | Lista de verificación de salida | OFF | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Lista de verificación por plantilla de salida; no se cierra con tareas obligatorias pendientes. |
 | OFF-3 | Entrevista y encuesta de salida | OFF | Fase 4 · Talento | Story | — | hecha | 2026-12-07 | Entrevista de salida cifrada con permiso sensible y encuesta de salida si hay módulo de encuestas. |
@@ -335,38 +335,38 @@ Actualizado el **2026-12-09** con `python3 scripts/gen_avance.py` desde `kit/bac
 | OKR-2 | Resultados clave y avance | OKR | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Resultados clave con avance decimal exacto, pesos que suman 100 y cambio de meta con motivo e historial. |
 | OKR-3 | Alineación jerárquica | OKR | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Árbol de alineación jerárquica de objetivos. |
 | OKR-4 | Seguimiento periódico y tablero | OKR | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Tablero por unidad, marca de sin actualizar con recordatorio diario y tarjeta en el portal. |
-| OKR-5 | Objetivos en la evaluación de desempeño | OKR | Fase 4 · Talento | Task | — | pendiente | — |  |
+| OKR-5 | Objetivos en la evaluación de desempeño | OKR | Fase 4 · Talento | Task | — | hecha | 2026-12-10 | La sección de objetivos de la evaluación toma los objetivos aprobados del periodo con su cumplimiento y se congela al cerrar la campaña. |
 | CMP-1 | Catálogo de competencias y niveles | CMP | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Catálogo de competencias con niveles y conductas observables; archivar y restaurar. |
 | CMP-2 | Perfil de competencias por puesto | CMP | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Perfil de competencias por puesto versionado y reporte de puestos sin perfil. |
 | CMP-3 | Matriz de habilidades | CMP | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Habilidades declaradas y validadas por el jefe con vencimiento; matriz y búsqueda por nivel. |
 | CMP-4 | Brechas de competencias | CMP | Fase 4 · Talento | Story | — | hecha | 2026-12-09 | Brechas por persona y equipo con estado sin evaluar; puerto CompetencyLevels para la evaluación. |
-| FBK-1 | Reuniones 1:1 | FBK | Fase 4 · Talento | Story | — | pendiente | — |  |
-| FBK-2 | Notas privadas y seguimiento de compromisos | FBK | Fase 4 · Talento | Story | — | pendiente | — |  |
-| FBK-3 | Feedback continuo | FBK | Fase 4 · Talento | Story | — | pendiente | — |  |
-| FBK-4 | Feedback y 1:1 en la evaluación de desempeño | FBK | Fase 4 · Talento | Task | — | pendiente | — |  |
-| LMS-1 | Cursos, categorías y lecciones | LMS | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| LMS-2 | Contenidos de las lecciones | LMS | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| LMS-3 | Evaluaciones del curso | LMS | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| LMS-4 | Certificados | LMS | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| LMS-5 | Asignación de cursos | LMS | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| LMS-6 | Seguimiento del aprendizaje | LMS | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| LMS-7 | Plan anual de capacitación | LMS | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| LMS-8 | Planificado frente a ejecutado | LMS | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| CAR-1 | Planes de desarrollo individual | CAR | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| CAR-2 | Rutas de carrera | CAR | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| CAR-3 | Brechas frente al siguiente paso | CAR | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| CAR-4 | Posiciones críticas y sucesores | CAR | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| CAR-5 | Matriz de sucesión | CAR | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| CAR-6 | Matriz 9-box | CAR | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| CAR-7 | Sesión de revisión de talento | CAR | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| COM-1 | Estructura de compensación | COM | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| COM-2 | Bandas salariales | COM | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| COM-3 | Posición del trabajador en la banda | COM | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| COM-4 | Campañas de revisión salarial | COM | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| COM-5 | Control de presupuesto de la campaña | COM | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| COM-6 | Aplicación de los aumentos aprobados | COM | Fase 5 · Desarrollo y compensación | Task | — | pendiente | — |  |
-| COM-7 | Cuadro de categorías y política salarial | COM | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| COM-8 | Reporte de brecha salarial | COM | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
+| FBK-1 | Reuniones 1:1 | FBK | Fase 4 · Talento | Story | — | hecha | 2026-12-10 | Reuniones 1:1 con agenda y periodicidad. |
+| FBK-2 | Notas privadas y seguimiento de compromisos | FBK | Fase 4 · Talento | Story | — | hecha | 2026-12-10 | Notas privadas y seguimiento de compromisos de las 1:1. |
+| FBK-3 | Feedback continuo | FBK | Fase 4 · Talento | Story | — | hecha | 2026-12-10 | Feedback continuo con solicitudes y visibilidad configurable. |
+| FBK-4 | Feedback y 1:1 en la evaluación de desempeño | FBK | Fase 4 · Talento | Task | — | hecha | 2026-12-10 | Feedback y 1:1 del periodo visibles en la evaluación de desempeño. |
+| LMS-1 | Cursos, categorías y lecciones | LMS | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Cursos, categorías, proveedores y lecciones de video, PDF, texto, enlace o SCORM con archivo por URL firmada. |
+| LMS-2 | Contenidos de las lecciones | LMS | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Cursado desde el portal con reanudación y posición del video. |
+| LMS-3 | Evaluaciones del curso | LMS | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Evaluaciones con nota mínima, intentos, tiempo límite, orden aleatorio y retroalimentación. |
+| LMS-4 | Certificados | LMS | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Certificados PDF al legajo con código de verificación pública, vigencia, revocación y recertificación. |
+| LMS-5 | Asignación de cursos | LMS | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Asignación manual y por reglas (también a ingresos y cambios de puesto) con fecha límite, recordatorios y cancelación al cesar. |
+| LMS-6 | Seguimiento del aprendizaje | LMS | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Tablero de seguimiento por unidad, curso o jefe; cursos y certificados en el portal; nivel de competencia por curso. |
+| LMS-7 | Plan anual de capacitación | LMS | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Plan anual con presupuesto y partidas, sugerencias de obligatorios y brechas; no se aprueba sobre presupuesto. |
+| LMS-8 | Planificado frente a ejecutado | LMS | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Sesiones con asistencia y sustento; planificado frente a ejecutado por partida, curso y unidad. |
+| CAR-1 | Planes de desarrollo individual | CAR | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Planes de desarrollo desde las brechas con conformidad del colaborador y avance calculado. |
+| CAR-2 | Rutas de carrera | CAR | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Rutas de carrera con bifurcaciones y pasos laterales sobre perfiles de puesto. |
+| CAR-3 | Brechas frente al siguiente paso | CAR | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Brecha frente al puesto destino con acciones sugeridas. |
+| CAR-4 | Posiciones críticas y sucesores | CAR | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Posiciones críticas y sucesores con acceso confidencial y registro de lecturas. |
+| CAR-5 | Matriz de sucesión | CAR | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Matriz de sucesión exportable con posiciones sin sucesor listo. |
+| CAR-6 | Matriz 9-box | CAR | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | 9-box con desempeño publicado y potencial, explicación y historial; no cambia nada de la persona. |
+| CAR-7 | Sesión de revisión de talento | CAR | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Sesión de revisión de talento con acuerdos como tareas y foto inalterable al cerrar. |
+| COM-1 | Estructura de compensación | COM | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Compensación total con historia y registro de accesos. |
+| COM-2 | Bandas salariales | COM | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Bandas salariales versionadas con vigencia sin solapes. |
+| COM-3 | Posición del trabajador en la banda | COM | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Posición en la banda y compa-ratio calculados en el servidor con permiso de sueldo. |
+| COM-4 | Campañas de revisión salarial | COM | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Campañas de revisión salarial ME-29 con propuestas del jefe y aprobación de finanzas y dirección. |
+| COM-5 | Control de presupuesto de la campaña | COM | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Presupuesto por unidad con justificación del exceso y de lo fuera de banda. |
+| COM-6 | Aplicación de los aumentos aprobados | COM | Fase 5 · Desarrollo y compensación | Task | — | hecha | 2026-12-10 | Aplicación de aumentos cerrando la fila vigente e insertando otra; bloqueo con planilla cerrada. |
+| COM-7 | Cuadro de categorías y política salarial | COM | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Cuadro de categorías y política remunerativa versionada con comunicación y acuse (Ley 30709). |
+| COM-8 | Reporte de brecha salarial | COM | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Reporte de brecha salarial por categoría y sexo con grupos pequeños protegidos y justificación sobre el umbral. |
 | BNF-1 | Catálogo de beneficios | BNF | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
 | BNF-2 | Reglas de elegibilidad | BNF | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
 | BNF-3 | Inscripción y dependientes | BNF | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |

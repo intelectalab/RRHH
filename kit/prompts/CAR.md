@@ -3,7 +3,7 @@
 Planes de desarrollo, rutas de carrera, sucesión de posiciones críticas y matriz 9-box.
 
 - **Fase:** Fase 5 · Desarrollo y compensación. **Módulo comercial:** Carrera y sucesión.
-- **Actividades:** 7 (7 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 22.
+- **Actividades:** 7 (7 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 49.
 - **Especificación:** `kit/docs/modulos/M-CAR.md`.
 
 ## Prompt para una sesión nueva de Claude Code

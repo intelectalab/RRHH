@@ -96,15 +96,15 @@ Todas las épicas tienen especificación, tablas, operaciones de API e historias
 | 3 | [LOC](../prompts/LOC.md) · Locadores y cuarta categoría | Locadores | 3 | 1 | 0 | 31 | — | — |
 | 4 | [ATS](../prompts/ATS.md) · Reclutamiento, portal de empleos y base de talento | Reclutamiento | 9 | 0 | 0 | 52 | — | — |
 | 4 | [ENT](../prompts/ENT.md) · Entrevistas y ofertas | Reclutamiento | 6 | 0 | 0 | 39 | — | — |
-| 4 | [ONB](../prompts/ONB.md) · Pre-onboarding y onboarding | Onboarding y offboarding | 6 | 0 | 0 | 30 | — | — |
+| 4 | [ONB](../prompts/ONB.md) · Pre-onboarding y onboarding | Onboarding y offboarding | 6 | 0 | 0 | 38 | — | — |
 | 4 | [OFF](../prompts/OFF.md) · Offboarding | Onboarding y offboarding | 4 | 1 | 0 | 20 | — | — |
 | 4 | [DES](../prompts/DES.md) · Evaluación de desempeño | Desempeño y objetivos | 6 | 0 | 0 | 52 | — | — |
 | 4 | [OKR](../prompts/OKR.md) · Objetivos | Desempeño y objetivos | 4 | 1 | 0 | 23 | — | — |
 | 4 | [CMP](../prompts/CMP.md) · Competencias y habilidades | Desempeño y objetivos | 4 | 0 | 0 | 27 | — | — |
-| 4 | [FBK](../prompts/FBK.md) · Reuniones 1:1 y feedback | Desempeño y objetivos | 3 | 1 | 0 | 9 | — | — |
-| 5 | [LMS](../prompts/LMS.md) · Aprendizaje y plan anual | Aprendizaje | 8 | 0 | 0 | 18 | — | — |
-| 5 | [CAR](../prompts/CAR.md) · Desarrollo, carrera, sucesión y 9-box | Carrera y sucesión | 7 | 0 | 0 | 22 | — | — |
-| 5 | [COM](../prompts/COM.md) · Compensaciones, bandas, revisión salarial e igualdad salarial | Compensaciones | 7 | 1 | 0 | 25 | — | — |
+| 4 | [FBK](../prompts/FBK.md) · Reuniones 1:1 y feedback | Desempeño y objetivos | 3 | 1 | 0 | 18 | — | — |
+| 5 | [LMS](../prompts/LMS.md) · Aprendizaje y plan anual | Aprendizaje | 8 | 0 | 0 | 62 | — | — |
+| 5 | [CAR](../prompts/CAR.md) · Desarrollo, carrera, sucesión y 9-box | Carrera y sucesión | 7 | 0 | 0 | 49 | — | — |
+| 5 | [COM](../prompts/COM.md) · Compensaciones, bandas, revisión salarial e igualdad salarial | Compensaciones | 7 | 1 | 0 | 50 | — | — |
 | 5 | [BNF](../prompts/BNF.md) · Beneficios | Beneficios | 4 | 1 | 0 | 11 | — | — |
 | 6 | [ENC](../prompts/ENC.md) · Encuestas, clima y eNPS | Clima y encuestas | 6 | 2 | 0 | 13 | — | — |
 | 6 | [REC](../prompts/REC.md) · Reconocimientos | Clima y encuestas | 4 | 0 | 0 | 4 | — | — |

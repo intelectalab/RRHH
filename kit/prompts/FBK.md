@@ -3,7 +3,7 @@
 Reuniones individuales con agenda y compromisos, y feedback continuo integrado al desempeño.
 
 - **Fase:** Fase 4 · Talento. **Módulo comercial:** Desempeño y objetivos.
-- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 9.
+- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 18.
 - **Especificación:** `kit/docs/modulos/M-FBK.md`.
 
 ## Prompt para una sesión nueva de Claude Code

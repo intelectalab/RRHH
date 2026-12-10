@@ -3,7 +3,7 @@
 Cursos, lecciones, evaluaciones, certificados, asignaciones, seguimiento y plan anual de capacitación.
 
 - **Fase:** Fase 5 · Desarrollo y compensación. **Módulo comercial:** Aprendizaje.
-- **Actividades:** 8 (8 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 18.
+- **Actividades:** 8 (8 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 62.
 - **Especificación:** `kit/docs/modulos/M-LMS.md`.
 
 ## Prompt para una sesión nueva de Claude Code
