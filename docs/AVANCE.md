@@ -1,13 +1,13 @@
 # AVANCE — GestiaHR
 
-Actualizado el **2026-12-09** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
+Actualizado el **2026-12-10** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
 
 > **Leyenda de estado:** `pendiente` · `en_curso` · `hecha` · `bloqueada`. La columna MVP marca el primer corte comercial (`kit/backlog/ruta-mvp.md`).
 
 | Medida | Actividades | Hechas | En curso | Avance |
 |---|---|---|---|---|
 | Primer corte comercial (MVP) | 241 | 240 | 1 | 99,6 % |
-| Backlog completo | 512 | 363 | 1 | 70,9 % |
+| Backlog completo | 512 | 391 | 1 | 76,4 % |
 
 <!-- TABLE_START -->
 | Código | Título | Épica | Fase | Tipo | MVP | Estado | Fecha | Nota |
@@ -367,34 +367,34 @@ Actualizado el **2026-12-09** con `python3 scripts/gen_avance.py` desde `kit/bac
 | COM-6 | Aplicación de los aumentos aprobados | COM | Fase 5 · Desarrollo y compensación | Task | — | hecha | 2026-12-10 | Aplicación de aumentos cerrando la fila vigente e insertando otra; bloqueo con planilla cerrada. |
 | COM-7 | Cuadro de categorías y política salarial | COM | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Cuadro de categorías y política remunerativa versionada con comunicación y acuse (Ley 30709). |
 | COM-8 | Reporte de brecha salarial | COM | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-10 | Reporte de brecha salarial por categoría y sexo con grupos pequeños protegidos y justificación sobre el umbral. |
-| BNF-1 | Catálogo de beneficios | BNF | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| BNF-2 | Reglas de elegibilidad | BNF | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| BNF-3 | Inscripción y dependientes | BNF | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| BNF-4 | Mis beneficios | BNF | Fase 5 · Desarrollo y compensación | Story | — | pendiente | — |  |
-| BNF-5 | Beneficios con efecto en planilla | BNF | Fase 5 · Desarrollo y compensación | Task | — | pendiente | — |  |
-| ENC-1 | Constructor de encuestas | ENC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| ENC-2 | Tipos y plantillas de encuesta | ENC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| ENC-3 | Distribución, segmentos y recordatorios | ENC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| ENC-4 | Anonimato real con umbral mínimo | ENC | Fase 6 · Experiencia | Task | — | pendiente | — |  |
-| ENC-5 | eNPS y tendencias | ENC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| ENC-6 | Resultados de clima con mapa de calor | ENC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| ENC-7 | Planes de acción con seguimiento | ENC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| ENC-8 | Encuestas automáticas por evento | ENC | Fase 6 · Experiencia | Task | — | pendiente | — |  |
-| REC-1 | Valores e insignias | REC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| REC-2 | Reconocer a un compañero | REC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| REC-3 | Muro de reconocimientos | REC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| REC-4 | Reportes de reconocimiento | REC | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| CIN-1 | Publicaciones | CIN | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| CIN-2 | Segmentación de la audiencia | CIN | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| CIN-3 | Confirmación de lectura | CIN | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| CIN-4 | Cumpleaños, aniversarios y eventos | CIN | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| HSD-1 | Catálogo de solicitudes y formularios | HSD | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| HSD-2 | Tickets y estados | HSD | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| HSD-3 | SLA configurable | HSD | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| HSD-4 | Colas, asignación y respuestas tipo | HSD | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| HSD-5 | Base de conocimiento | HSD | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| HSD-6 | Buscador y artículos sugeridos | HSD | Fase 6 · Experiencia | Story | — | pendiente | — |  |
-| HSD-7 | Satisfacción y reportes de la mesa | HSD | Fase 6 · Experiencia | Story | — | pendiente | — |  |
+| BNF-1 | Catálogo de beneficios | BNF | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-11 | Catálogo de beneficios con planes, costo de empresa con permiso por campo y copago. |
+| BNF-2 | Reglas de elegibilidad | BNF | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-11 | Reglas de elegibilidad sobre los datos vigentes de la ficha con motivo. |
+| BNF-3 | Inscripción y dependientes | BNF | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-11 | Inscripción con dependientes registrados, aceptación del copago, ventana y eventos de vida; término al cesar. |
+| BNF-4 | Mis beneficios | BNF | Fase 5 · Desarrollo y compensación | Story | — | hecha | 2026-12-11 | Mis beneficios en el portal. |
+| BNF-5 | Beneficios con efecto en planilla | BNF | Fase 5 · Desarrollo y compensación | Task | — | hecha | 2026-12-11 | Copago y aporte llegan a planilla como novedades prorrateadas sin duplicar; reporte de costo por unidad. |
+| ENC-1 | Constructor de encuestas | ENC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Constructor con tipos de pregunta, secciones, saltos, traducciones y versión al lanzar. |
+| ENC-2 | Tipos y plantillas de encuesta | ENC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Siete plantillas de fábrica y plantillas propias. |
+| ENC-3 | Distribución, segmentos y recordatorios | ENC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Ciclo por acciones, población congelada, recordatorios, código de un solo uso para personal sin usuario. |
+| ENC-4 | Anonimato real con umbral mínimo | ENC | Fase 6 · Experiencia | Task | — | hecha | 2026-12-11 | Respuestas sin usuario, relación, IP ni hora; umbral por segmento con supresión complementaria. |
+| ENC-5 | eNPS y tendencias | ENC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | eNPS exacto con desglose y tendencia. |
+| ENC-6 | Resultados de clima con mapa de calor | ENC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Mapa de calor por unidad frente a la organización con umbral por celda. |
+| ENC-7 | Planes de acción con seguimiento | ENC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Planes de acción por dimensión con tareas y alerta de vencimiento. |
+| ENC-8 | Encuestas automáticas por evento | ENC | Fase 6 · Experiencia | Task | — | hecha | 2026-12-11 | Encuestas automáticas por hito de ingreso, salida y pulsos recurrentes. |
+| REC-1 | Valores e insignias | REC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Valores e insignias activables sin perder historial. |
+| REC-2 | Reconocer a un compañero | REC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Reconocer a compañeros con aviso al jefe; nadie se reconoce a sí mismo. |
+| REC-3 | Muro de reconocimientos | REC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Muro con visibilidad, reacciones, comentarios y moderación con motivo. |
+| REC-4 | Reportes de reconocimiento | REC | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Reporte por valor, unidad, receptores y emisores exportable. |
+| CIN-1 | Publicaciones | CIN | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Publicaciones con revisión, programación, vigencia y versiones. |
+| CIN-2 | Segmentación de la audiencia | CIN | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Segmentación resuelta en el servidor con los datos vigentes. |
+| CIN-3 | Confirmación de lectura | CIN | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Confirmación de lectura por canal, reporte exportable, recordatorio y aviso al jefe. |
+| CIN-4 | Cumpleaños, aniversarios y eventos | CIN | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Cumpleaños solo con permiso y sin año, aniversarios y eventos con cupo. |
+| HSD-1 | Catálogo de solicitudes y formularios | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Catálogo de solicitudes con cola, SLA, prioridad y formulario validado en el servidor. |
+| HSD-2 | Tickets y estados | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Estados por acciones con escalamiento y cierre automático. |
+| HSD-3 | SLA configurable | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | SLA por prioridad en horario laboral con pausa, aviso y escalamiento. |
+| HSD-4 | Colas, asignación y respuestas tipo | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Colas, asignación rotativa, respuestas predefinidas y carga por agente; confidencialidad. |
+| HSD-5 | Base de conocimiento | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Base de conocimiento sobre la ayuda de la organización. |
+| HSD-6 | Buscador y artículos sugeridos | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Buscador y artículos sugeridos según la audiencia. |
+| HSD-7 | Satisfacción y reportes de la mesa | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Valoración y reportes de cumplimiento de SLA y satisfacción sin lo confidencial. |
 | SST-1 | Accidentes, incidentes y enfermedades ocupacionales | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
 | SST-2 | Matriz de riesgos IPERC | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
 | SST-3 | Inspecciones y observaciones | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |

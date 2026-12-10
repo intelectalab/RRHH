@@ -3,7 +3,7 @@
 Reconocimientos entre compañeros ligados a valores, insignias y muro opcional.
 
 - **Fase:** Fase 6 · Experiencia. **Módulo comercial:** Clima y encuestas.
-- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 4.
+- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 20.
 - **Especificación:** `kit/docs/modulos/M-REC.md`.
 
 ## Prompt para una sesión nueva de Claude Code

@@ -3,7 +3,7 @@
 Constructor de encuestas, anonimato real, eNPS, mapa de calor y planes de acción.
 
 - **Fase:** Fase 6 · Experiencia. **Módulo comercial:** Clima y encuestas.
-- **Actividades:** 8 (6 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 13.
+- **Actividades:** 8 (6 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 36.
 - **Especificación:** `kit/docs/modulos/M-ENC.md`.
 
 ## Prompt para una sesión nueva de Claude Code

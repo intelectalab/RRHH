@@ -3,7 +3,7 @@
 Catálogo de beneficios con elegibilidad, inscripción y consulta por el colaborador.
 
 - **Fase:** Fase 5 · Desarrollo y compensación. **Módulo comercial:** Beneficios.
-- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 11.
+- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 23.
 - **Especificación:** `kit/docs/modulos/M-BNF.md`.
 
 ## Prompt para una sesión nueva de Claude Code

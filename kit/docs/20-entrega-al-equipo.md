@@ -105,11 +105,11 @@ Todas las épicas tienen especificación, tablas, operaciones de API e historias
 | 5 | [LMS](../prompts/LMS.md) · Aprendizaje y plan anual | Aprendizaje | 8 | 0 | 0 | 62 | — | — |
 | 5 | [CAR](../prompts/CAR.md) · Desarrollo, carrera, sucesión y 9-box | Carrera y sucesión | 7 | 0 | 0 | 49 | — | — |
 | 5 | [COM](../prompts/COM.md) · Compensaciones, bandas, revisión salarial e igualdad salarial | Compensaciones | 7 | 1 | 0 | 50 | — | — |
-| 5 | [BNF](../prompts/BNF.md) · Beneficios | Beneficios | 4 | 1 | 0 | 11 | — | — |
-| 6 | [ENC](../prompts/ENC.md) · Encuestas, clima y eNPS | Clima y encuestas | 6 | 2 | 0 | 13 | — | — |
-| 6 | [REC](../prompts/REC.md) · Reconocimientos | Clima y encuestas | 4 | 0 | 0 | 4 | — | — |
-| 6 | [CIN](../prompts/CIN.md) · Comunicación interna | Clima y encuestas | 4 | 0 | 0 | 7 | — | — |
-| 6 | [HSD](../prompts/HSD.md) · Mesa de ayuda y base de conocimiento | Mesa de ayuda | 7 | 0 | 0 | 0 | — | — |
+| 5 | [BNF](../prompts/BNF.md) · Beneficios | Beneficios | 4 | 1 | 0 | 23 | — | — |
+| 6 | [ENC](../prompts/ENC.md) · Encuestas, clima y eNPS | Clima y encuestas | 6 | 2 | 0 | 36 | — | — |
+| 6 | [REC](../prompts/REC.md) · Reconocimientos | Clima y encuestas | 4 | 0 | 0 | 20 | — | — |
+| 6 | [CIN](../prompts/CIN.md) · Comunicación interna | Clima y encuestas | 4 | 0 | 0 | 33 | — | — |
+| 6 | [HSD](../prompts/HSD.md) · Mesa de ayuda y base de conocimiento | Mesa de ayuda | 7 | 0 | 0 | 19 | — | — |
 | 7 | [SST](../prompts/SST.md) · Seguridad y salud en el trabajo | Seguridad y salud | 10 | 1 | 0 | 54 | — | — |
 | 7 | [DEN](../prompts/DEN.md) · Canal de denuncias y hostigamiento | Denuncias | 7 | 1 | 0 | 20 | — | — |
 | 7 | [DIS](../prompts/DIS.md) · Casos disciplinarios | Denuncias | 4 | 0 | 0 | 8 | — | — |

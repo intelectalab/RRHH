@@ -3,7 +3,7 @@
 Noticias, comunicados y eventos segmentados con confirmación de lectura.
 
 - **Fase:** Fase 6 · Experiencia. **Módulo comercial:** Clima y encuestas.
-- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 7.
+- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 33.
 - **Especificación:** `kit/docs/modulos/M-CIN.md`.
 
 ## Prompt para una sesión nueva de Claude Code
