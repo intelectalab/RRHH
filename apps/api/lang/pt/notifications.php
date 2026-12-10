@@ -238,6 +238,30 @@ return [
             'in_app' => ['subject' => 'Você tem {pending} avaliações pendentes', 'body' => 'No ciclo “{cycle}” faltam {pending} avaliações. Prazo: {due_on}.'],
             'email' => ['subject' => 'Você tem {pending} avaliações pendentes', 'body' => "Olá {name}:\n\nNa {organization}, no ciclo “{cycle}” faltam {pending} avaliações. O prazo vence em {due_on}.\n\nConclua aqui: {link}"],
         ],
+        'announcements.published' => [
+            'in_app' => ['subject' => 'Nova publicação: {title}', 'body' => 'Há uma nova publicação para você: «{title}».'],
+            'email' => ['subject' => 'Nova publicação: {title}', 'body' => "Olá {name}:\n\nEm {organization} há uma nova publicação para você: «{title}».\n\nLeia aqui: {link}"],
+        ],
+        'announcements.published_email' => [
+            'in_app' => ['subject' => 'Nova publicação: {title}', 'body' => 'Há uma nova publicação para você: «{title}».'],
+            'email' => ['subject' => 'Nova publicação: {title}', 'body' => "Olá {name}:\n\nEm {organization} há uma nova publicação para você: «{title}».\n\nLeia aqui: {link}"],
+        ],
+        'announcements.ack_required' => [
+            'in_app' => ['subject' => 'Confirme a leitura: {title}', 'body' => 'Você tem um comunicado para ler e confirmar: «{title}».'],
+            'email' => ['subject' => 'Confirme a leitura: {title}', 'body' => "Olá {name}:\n\nEm {organization} foi publicado um comunicado que você deve ler e confirmar: «{title}».\n\nConfirme aqui: {link}"],
+        ],
+        'announcements.ack_reminder' => [
+            'in_app' => ['subject' => 'Falta sua confirmação: {title}', 'body' => 'Você ainda não confirmou a leitura de «{title}».'],
+            'email' => ['subject' => 'Falta sua confirmação: {title}', 'body' => "Olá {name}:\n\nEm {organization} você ainda não confirmou a leitura do comunicado «{title}».\n\nConfirme aqui: {link}"],
+        ],
+        'announcements.ack_escalated' => [
+            'in_app' => ['subject' => '{employee} não confirmou: {title}', 'body' => '{employee} ainda não confirmou a leitura de «{title}».'],
+            'email' => ['subject' => '{employee} não confirmou: {title}', 'body' => "Olá {name}:\n\nEm {organization}, {employee} ainda não confirmou a leitura do comunicado «{title}» apesar do lembrete.\n\nVeja o acompanhamento aqui: {link}"],
+        ],
+        'announcements.event_cancelled' => [
+            'in_app' => ['subject' => 'Evento cancelado: {title}', 'body' => 'O evento «{title}» foi cancelado. Motivo: {reason}.'],
+            'email' => ['subject' => 'Evento cancelado: {title}', 'body' => "Olá {name}:\n\nEm {organization} o evento «{title}» em que você estava inscrito foi cancelado. Motivo: {reason}.\n\nMais informações: {link}"],
+        ],
         'performance.results_published' => [
             'in_app' => ['subject' => 'Seus resultados de “{cycle}” foram publicados', 'body' => 'Você já pode ver seus resultados do ciclo “{cycle}” e confirmar a ciência.'],
             'email' => ['subject' => 'Seus resultados de “{cycle}” foram publicados', 'body' => "Olá {name}:\n\nNa {organization}, seus resultados do ciclo “{cycle}” foram publicados. Revise e confirme a ciência aqui: {link}"],

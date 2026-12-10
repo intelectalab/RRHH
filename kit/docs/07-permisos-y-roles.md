@@ -1128,9 +1128,9 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `engagement.announcements.create` | Crear publicaciones dirigidas a su segmento |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `engagement.announcements.publish` | Publicar publicaciones dirigidas a su segmento |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `engagement.announcements.update` | Editar publicaciones dirigidas a su segmento |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `engagement.announcements.create_for_team` **(+)** | Publicar solo a su equipo |  |  |  |  |  | ✓ |  |  |  |  |  |
-| `engagement.announcements.view_reads` **(+)** | Ver el estado de lectura por persona |  | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |
-| `engagement.announcements.manage_events` **(+)** | Crear eventos y gestionar asistencia |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `engagement.announcements.create_for_team` | Publicar solo a su equipo |  |  |  |  |  | ✓ |  |  |  |  |  |
+| `engagement.announcements.view_reads` | Ver el estado de lectura por persona |  | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |
+| `engagement.announcements.manage_events` | Crear eventos y gestionar asistencia |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 
 #### HSD · Mesa de ayuda y base de conocimiento
 

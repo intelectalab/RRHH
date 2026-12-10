@@ -34,6 +34,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/desarrollo', key: 'portal.nav_development', icon: 'user', exact: true, permission: 'careers.development_plans.view', module: 'careers' },
   // COM-1 · COM-7: política remunerativa (acuse) y mi compensación total si la organización la publica.
   { href: '/mi/compensacion', key: 'portal.nav_compensation', icon: 'file', exact: true, permission: null, module: 'compensation' },
+  // CIN-1 a CIN-4: novedades de mi segmento, comunicados por confirmar, cumpleaños y eventos.
+  { href: '/mi/comunicaciones', key: 'portal.nav_communications', icon: 'inbox', exact: true, permission: 'engagement.announcements.view', module: 'engagement' },
   { href: '/mi/solicitudes', key: 'portal.nav_requests', icon: 'checkSquare', exact: false, permission: ['people.certificates.request', 'helpdesk.tickets.create'], module: 'core' },
   { href: '/mi/perfil', key: 'portal.nav_profile', icon: 'user', exact: true, permission: 'people.employments.view', module: 'core' },
   { href: '/pendientes', key: 'portal.nav_pending', icon: 'inbox', exact: false, permission: null, module: 'base' },

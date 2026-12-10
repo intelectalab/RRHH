@@ -53,6 +53,8 @@ const MENU: NavLink[] = [
   { href: '/personas/onboarding', key: 'shell.modules_onboarding', group: 'people', icon: 'user', module: 'onboarding', visible: (can) => can('onboarding.processes.view') || can('onboarding.templates.view') },
   { href: '/personas/constancias', key: 'shell.modules_certificates', group: 'people', icon: 'file', module: 'core', visible: (can) => can('people.certificates.issue') },
   { href: '/personas/solicitudes', key: 'shell.modules_hr_requests', group: 'people', icon: 'inbox', module: 'core', visible: (can) => can('helpdesk.tickets.update') },
+  // CIN-1 a CIN-4 · Comunicación interna: publicaciones, lecturas, cumpleaños y eventos.
+  { href: '/experiencia/comunicaciones', key: 'shell.modules_communications', group: 'people', icon: 'inbox', module: 'engagement', visible: (can) => can('engagement.announcements.create') || can('engagement.announcements.create_for_team') || can('engagement.announcements.view_reads') || can('engagement.announcements.manage_events') },
   { href: '/personas/salidas', key: 'shell.modules_offboarding', group: 'people', icon: 'user', module: 'onboarding', visible: (can) => can('onboarding.offboardings.view'), exact: true },
   { href: '/personas/salidas/plantillas', key: 'shell.modules_offboarding_templates', group: 'people', icon: 'file', module: 'onboarding', visible: (can) => can('onboarding.templates.view') },
   { href: '/calendario', key: 'shell.modules_calendar', group: 'time', icon: 'calendar', module: 'base', visible: (can) => can('time.calendar.view') },

@@ -124,6 +124,14 @@ return [
         // DES-4 · DES-6: evaluación asignada, recordatorio (RN-DES-08) y resultados publicados.
         'performance.review_assigned' => ['variables' => ['cycle', 'evaluee', 'due_on'], 'link' => '/mi/evaluaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'performance.review_reminder' => ['variables' => ['cycle', 'pending', 'due_on'], 'link' => '/mi/evaluaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // CIN-2 · CIN-3 · Publicación al segmento (solo aplicación o también correo), comunicado con lectura obligatoria,
+        // recordatorio al destinatario y aviso al jefe (RN-CIN-07). CIN-4 · Evento cancelado (a los inscritos).
+        'announcements.published' => ['variables' => ['title'], 'link' => '/mi/comunicaciones', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
+        'announcements.published_email' => ['variables' => ['title'], 'link' => '/mi/comunicaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'announcements.ack_required' => ['variables' => ['title'], 'link' => '/mi/comunicaciones', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
+        'announcements.ack_reminder' => ['variables' => ['title'], 'link' => '/mi/comunicaciones', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
+        'announcements.ack_escalated' => ['variables' => ['title', 'employee'], 'link' => '/experiencia/comunicaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'announcements.event_cancelled' => ['variables' => ['title', 'reason'], 'link' => '/mi/comunicaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
         'performance.results_published' => ['variables' => ['cycle'], 'link' => '/mi/evaluaciones', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'certificates.rejected' => ['variables' => ['certificate', 'reason'], 'link' => '/mi/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // ESS-5: solicitud a RRHH nueva o respondida (a quien la atiende) y cambio de estado (al solicitante).

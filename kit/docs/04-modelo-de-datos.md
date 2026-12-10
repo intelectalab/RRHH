@@ -20,26 +20,26 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 566 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 494 |
+| Tablas | 569 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 497 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 497 |
-| Claves foráneas | 1952 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1332 |
-| — simples `tenant_id` → `tenants(id)` | 507 |
+| Políticas RLS | 500 |
+| Claves foráneas | 1967 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1344 |
+| — simples `tenant_id` → `tenants(id)` | 510 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2715 |
-| — creados con `CREATE INDEX` | 1429 |
-| Triggers | 593 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2735 |
+| — creados con `CREATE INDEX` | 1441 |
+| Triggers | 596 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 34 |
-| Restricciones `CHECK` | 718 |
-| Restricciones `UNIQUE` | 686 |
-| Columnas | 8198 |
+| Restricciones `CHECK` | 723 |
+| Restricciones `UNIQUE` | 691 |
+| Columnas | 8252 |
 | Columnas marcadas `-- SENSIBLE` | 187 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 65 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 31 |
-| Tablas con borrado lógico (`deleted_at`) | 181 |
+| Tablas con borrado lógico (`deleted_at`) | 182 |
 | Tablas con concurrencia optimista (`lock_version`) | 277 |
 | Funciones | 32 |
 | Vistas | 1 |
@@ -105,7 +105,7 @@ Tablas por épica:
 | 5 | BNF | Beneficios | 3 |
 | 6 | ENC | Encuestas, clima y eNPS | 9 |
 | 6 | REC | Reconocimientos | 5 |
-| 6 | CIN | Comunicación interna | 5 |
+| 6 | CIN | Comunicación interna | 8 |
 | 6 | HSD | Mesa de ayuda y base de conocimiento | 5 |
 | 7 | SST | Seguridad y salud en el trabajo | 22 |
 | 7 | DEN | Canal de denuncias y hostigamiento | 10 |
@@ -1326,7 +1326,7 @@ erDiagram
 #### `people`
 
 - **Propósito:** Persona natural (C-01). No se duplica en reingresos ni entre empresas del grupo.
-- **Columnas clave:** `first_names`, `paternal_surname`, `maternal_surname`, `preferred_name`, `birth_date` (S), `sex` (S), `nationality_code`, `marital_status` (S), `personal_email` (S), `mobile_phone` (S), `anonymized_at`.
+- **Columnas clave:** `first_names`, `paternal_surname`, `maternal_surname`, `preferred_name`, `birth_date` (S), `sex` (S), `nationality_code`, `marital_status` (S), `personal_email` (S), `mobile_phone` (S), `anonymized_at`, `show_birthday`.
 - **Relaciones:** `photo_file_id` → `stored_files` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); contiene columnas sensibles (S).
 
@@ -3629,23 +3629,37 @@ erDiagram
 #### `posts`
 
 - **Propósito:** Noticias, comunicados y eventos, con segmentación y confirmación de lectura opcional.
-- **Columnas clave:** `kind`, `title`, `body`, `publish_at`, `expires_at`, `status`, `requires_read_confirmation`, `is_pinned`, `allow_comments`.
-- **Relaciones:** `cover_file_id` → `stored_files` (opcional); `author_user_id` → `users` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
+- **Columnas clave:** `kind`, `title`, `body`, `publish_at`, `expires_at`, `status`, `requires_read_confirmation`, `is_pinned`, `allow_comments`, `version`, `channels`, `attachment_file_ids`, `team_only`, `submitted_at`, `reviewed_at`, `review_comment`, `published_at`, `archived_at`, `audience_size`, `is_automatic`, `celebration_key`.
+- **Relaciones:** `cover_file_id` → `stored_files` (opcional); `author_user_id` → `users` (opcional); `previous_post_id` → `posts` (opcional); `reviewed_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `celebration_key`.
 
 #### `post_audiences`
 
-- **Propósito:** Segmentos a los que se dirige una publicación.
-- **Columnas clave:** `include_all`.
-- **Relaciones:** `post_id` → `posts`; `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional).
+- **Propósito:** Segmentos a los que se dirige una publicación (CIN-2): se resuelven con los datos vigentes al consultar.
+- **Columnas clave:** `include_all`, `include_subunits`.
+- **Relaciones:** `post_id` → `posts`; `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional); `manager_employment_id` → `employments` (opcional); `employment_id` → `employments` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 #### `post_reads`
 
-- **Propósito:** Lecturas y confirmaciones de lectura.
-- **Columnas clave:** `read_at`, `confirmed_at`.
-- **Relaciones:** `post_id` → `posts`; `user_id` → `users`.
+- **Propósito:** Lecturas y confirmaciones de lectura (solo se agregan; la confirmación guarda fecha y medio).
+- **Columnas clave:** `read_at`, `confirmed_at`, `confirmed_via`.
+- **Relaciones:** `post_id` → `posts`; `user_id` → `users`; `employment_id` → `employments` (opcional); `registered_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `post_id`, `user_id`.
+
+#### `post_ack_reminders`
+
+- **Propósito:** Recordatorios de confirmación pendiente (RN-CIN-07): primero al destinatario y luego a su jefe.
+- **Columnas clave:** `stage`, `sent_at`.
+- **Relaciones:** `post_id` → `posts`; `user_id` → `users`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `post_id`, `user_id`, `stage`.
+
+#### `celebration_templates`
+
+- **Propósito:** Plantillas editables de las publicaciones automáticas de cumpleaños y aniversarios (CIN-4).
+- **Columnas clave:** `kind`, `title_template`, `body_template`, `is_active`.
+- **Relaciones:** ninguna además de la organización.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); único: `kind`.
 
 #### `post_reactions`
 
@@ -3657,9 +3671,16 @@ erDiagram
 #### `calendar_events`
 
 - **Propósito:** Eventos del calendario de RRHH (los de vacaciones, contratos o cumpleaños se derivan de sus tablas).
-- **Columnas clave:** `title`, `kind`, `starts_at`, `ends_at`, `all_day`, `location_text`, `subject_type`, `subject_id`, `visibility`.
+- **Columnas clave:** `title`, `kind`, `starts_at`, `ends_at`, `all_day`, `location_text`, `subject_type`, `subject_id`, `visibility`, `registration_required`, `capacity`, `registration_closes_at`, `status`.
 - **Relaciones:** `post_id` → `posts` (opcional); `created_by_user_id` → `users` (opcional); `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
+
+#### `event_registrations`
+
+- **Propósito:** Inscripciones y asistencia a eventos de RRHH (CIN-4).
+- **Columnas clave:** `status`, `registered_at`, `cancelled_at`, `attendance_marked_at`.
+- **Relaciones:** `calendar_event_id` → `calendar_events`; `user_id` → `users`; `employment_id` → `employments` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `calendar_event_id`, `user_id`.
 
 
 ### HSD · Mesa de ayuda y base de conocimiento

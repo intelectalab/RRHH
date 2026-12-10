@@ -640,6 +640,21 @@
       "permissions": [
         "onboarding.processes.complete_task"
       ]
+    },
+    "engagement.communications": {
+      "module": "engagement",
+      "permissions": [
+        "engagement.announcements.create",
+        "engagement.announcements.create_for_team",
+        "engagement.announcements.view_reads",
+        "engagement.announcements.manage_events"
+      ]
+    },
+    "portal.communications": {
+      "module": "engagement",
+      "permissions": [
+        "engagement.announcements.view"
+      ]
     }
   }
 }

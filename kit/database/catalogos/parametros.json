@@ -2189,6 +2189,77 @@
       }
     },
     {
+      "codigo": "comunicaciones.roles_con_aprobacion",
+      "modulo": "engagement",
+      "nombre": "Publicaciones que requieren aprobación",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "manager"
+      ],
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "CIN-1 · RN-CIN-05: roles de sistema cuyas publicaciones no salen hasta que RRHH o comunicaciones las aprueba (pasan por «en revisión»). Política de la organización.",
+      "opciones": null
+    },
+    {
+      "codigo": "comunicaciones.plazo_confirmacion_dias",
+      "modulo": "engagement",
+      "nombre": "Plazo para confirmar la lectura (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "CIN-3 · RN-CIN-07: días desde la publicación de un comunicado con lectura obligatoria en que se recuerda al destinatario que aún no confirma. Política de la organización.",
+      "opciones": {
+        "min": 1,
+        "max": 60
+      }
+    },
+    {
+      "codigo": "comunicaciones.escalar_jefe_dias",
+      "modulo": "engagement",
+      "nombre": "Aviso al jefe por lectura pendiente (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "CIN-3 · RN-CIN-07: días después del recordatorio al destinatario en que, si sigue sin confirmar, se avisa a su jefe. Política de la organización.",
+      "opciones": {
+        "min": 1,
+        "max": 60
+      }
+    },
+    {
+      "codigo": "comunicaciones.publicar_celebraciones",
+      "modulo": "engagement",
+      "nombre": "Publicar cumpleaños y aniversarios",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "CIN-4: con «sí», cada día se publican de forma automática los cumpleaños (solo de quienes los muestran) y los aniversarios de ingreso, con las plantillas editables.",
+      "opciones": null
+    },
+    {
+      "codigo": "celebraciones.cumpleanos_visible_por_defecto",
+      "modulo": "engagement",
+      "nombre": "Cumpleaños visible por defecto",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "CIN-4 · RN-CIN-04: preferencia por defecto de quien no eligió si muestra su cumpleaños. Cada colaborador puede cambiarla desde su portal; solo se muestra el día, nunca el año ni la edad.",
+      "opciones": null
+    },
+    {
       "codigo": "encuestas.umbral_anonimato",
       "modulo": "engagement",
       "nombre": "Umbral de anonimato",

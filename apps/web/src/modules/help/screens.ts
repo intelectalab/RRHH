@@ -104,6 +104,8 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/talento/evaluaciones', key: 'performance.cycles' },
   { route: '/talento/desarrollo', key: 'talent.careers' },
   { route: '/mi/desarrollo', key: 'portal.development' },
+  { route: '/experiencia/comunicaciones', key: 'engagement.communications' },
+  { route: '/mi/comunicaciones', key: 'portal.communications' },
   { route: '/compensacion/bandas', key: 'compensation.bands' },
   { route: '/compensacion/revision', key: 'compensation.review' },
   { route: '/compensacion/igualdad', key: 'compensation.equity' },
