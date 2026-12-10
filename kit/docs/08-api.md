@@ -1855,7 +1855,7 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/announcements/{id}/read` | `engagement.announcements.view` | 6 |
 | POST | `/announcements/{id}/acknowledge` | `engagement.announcements.acknowledge` | 6 |
 | GET | `/announcements/{id}/reads` | `engagement.announcements.view_reads` | 6 |
-| POST | `/announcements/{id}/remind` | `engagement.announcements.view_reads` | 6 |
+| POST | `/announcements/{id}/remind` | `engagement.announcements.publish` | 6 |
 | POST | `/announcements/{id}/acknowledgements` | `engagement.announcements.publish` | 6 |
 | POST | `/announcement-audience/preview` | `engagement.announcements.view` | 6 |
 | GET | `/team-announcements` | `engagement.announcements.create_for_team` | 6 |

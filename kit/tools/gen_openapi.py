@@ -353,7 +353,7 @@ EXTRA = [
     ("CIN", 6, "post", "/announcements/{id}/read", "engagement.announcements.view", "CIN-3 · Marcar como leída una publicación de mi segmento (una sola vez; queda la fecha)", False),
     ("CIN", 6, "post", "/announcements/{id}/acknowledge", "engagement.announcements.acknowledge", "CIN-3 · RN-CIN-02 · Confirmar la lectura de un comunicado obligatorio de mi segmento: guarda fecha, hora y medio (via: web o mobile)", False),
     ("CIN", 6, "get", "/announcements/{id}/reads", "engagement.announcements.view_reads", "CIN-3 · Seguimiento de lectura: destinatarios con fecha de lectura, confirmación y medio, y quién falta (filter[state]=read|confirmed|pending)", False),
-    ("CIN", 6, "post", "/announcements/{id}/remind", "engagement.announcements.view_reads", "CIN-3 · Recordar a quienes aún no confirman un comunicado obligatorio publicado", False),
+    ("CIN", 6, "post", "/announcements/{id}/remind", "engagement.announcements.publish", "CIN-3 · Recordar a quienes aún no confirman un comunicado obligatorio publicado", False),
     ("CIN", 6, "post", "/announcements/{id}/acknowledgements", "engagement.announcements.publish", "CIN-3 · Registrar una confirmación hecha en kiosko o en físico con cargo (employment_id, via: kiosk o paper)", False),
     ("CIN", 6, "post", "/announcement-audience/preview", "engagement.announcements.view", "CIN-2 · Tamaño de la audiencia con los datos vigentes antes de publicar (audience_all, audience[{legal_entity_id, site_id, org_unit_id, include_subunits, job_profile_id, manager_employment_id, employment_id}])", False),
     ("CIN", 6, "get", "/team-announcements", "engagement.announcements.create_for_team", "CIN-2 · Publicaciones a mi equipo que redacté", False),

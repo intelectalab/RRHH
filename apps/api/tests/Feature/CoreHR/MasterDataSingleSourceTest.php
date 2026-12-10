@@ -22,6 +22,7 @@ const MASTER_DATA_ALLOWED = [
     'employment_assignments.manager_employment_id' => 'Fuente: jefe por relación de la asignación vigente (HIS-2).',
     'employment_compensations.base_salary' => 'Fuente: sueldo con vigencia (HIS-3).',
     'projects.manager_employment_id' => 'Responsable del proyecto, no la línea de reporte.',
+    'post_audiences.manager_employment_id' => 'CIN-2 · Criterio del segmento («el equipo de este jefe»): se resuelve contra la asignación vigente al consultar.',
     'attendance_crews.supervisor_employment_id' => 'ASI-5 · Supervisor de campo que marca a la cuadrilla, no la línea de reporte.',
     'job_offers.base_salary' => 'Oferta a un candidato antes de que exista la relación laboral.',
     'performance_cycle_participants.manager_employment_id' => 'Evaluador fijado al abrir el ciclo (fotografía de solo lectura del ciclo).',

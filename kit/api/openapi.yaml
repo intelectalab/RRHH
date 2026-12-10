@@ -3372,7 +3372,7 @@ paths:
       tags:
       - CIN
       x-phase: 6
-      x-permission: engagement.announcements.view_reads
+      x-permission: engagement.announcements.publish
       operationId: postAnnouncementsIdRemind
   /announcements/{id}/return:
     post:

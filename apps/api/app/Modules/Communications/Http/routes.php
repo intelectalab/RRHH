@@ -29,7 +29,7 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::post('/announcements/{id}/read', [AnnouncementController::class, 'read'])->middleware('permission:engagement.announcements.view');
     Route::post('/announcements/{id}/acknowledge', [AnnouncementController::class, 'acknowledge'])->middleware('permission:engagement.announcements.acknowledge');
     Route::get('/announcements/{id}/reads', [AnnouncementController::class, 'reads'])->middleware('permission:engagement.announcements.view_reads');
-    Route::post('/announcements/{id}/remind', [AnnouncementController::class, 'remind'])->middleware('permission:engagement.announcements.view_reads');
+    Route::post('/announcements/{id}/remind', [AnnouncementController::class, 'remind'])->middleware('permission:engagement.announcements.publish');
     Route::post('/announcements/{id}/acknowledgements', [AnnouncementController::class, 'registerAcknowledgement'])->middleware('permission:engagement.announcements.publish');
 
     // CIN-4 · Celebraciones (RN-CIN-04), preferencia personal y plantillas.

@@ -291,7 +291,7 @@ export function PostsAdminTab({ onError, onDone }: { onError: (e: unknown) => vo
               <h3>{t('cin.reads')}</h3>
               <p>{t('cin.reads_summary', { confirmed: reads.summary.confirmed, recipients: reads.summary.recipients, pending: reads.summary.pending })}</p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
-                {open.status === 'published' && reads.summary.pending > 0 && <button type="button" className="btn btn-sec" onClick={() => void remind(open)}>{t('cin.remind', { n: reads.summary.pending })}</button>}
+                {open.status === 'published' && reads.summary.pending > 0 && can('engagement.announcements.publish') && <button type="button" className="btn btn-sec" onClick={() => void remind(open)}>{t('cin.remind', { n: reads.summary.pending })}</button>}
                 <ExportButton resource="announcement_reads" filters={{ post_id: open.id }} onError={(m) => onError(new Error(m))} onQueued={onDone} />
               </div>
               {open.status === 'published' && can('engagement.announcements.publish') && (
