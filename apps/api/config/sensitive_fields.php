@@ -71,6 +71,9 @@ return [
         'previous_salary' => ['people.employments.salary.view', 'salary'],
     ],
     'CompensationCycle' => ['budget' => ['compensation.cycles.view', 'salary']],
+    // BNF-1 · BNF-3 · Costo del beneficio para la empresa (por persona): solo con el permiso de costo.
+    'Benefit' => ['cost_employer' => ['benefits.benefits.cost.view', 'other']],
+    'BenefitEnrollment' => ['cost_employer' => ['benefits.benefits.cost.view', 'other']],
     'CompensationProposal' => [
         'current' => ['compensation.proposals.view', 'salary'],
         'proposed' => ['compensation.proposals.view', 'salary'],

@@ -329,8 +329,21 @@ return [
         'feedback.received' => [
             'in_app' => ['subject' => 'Recibiste feedback', 'body' => '{author} te dejó feedback.'],
         ],
+        'benefit.enrollment_decided' => [
+            'in_app' => ['subject' => 'Tu inscripción a {benefit}: {decision}', 'body' => 'Tu inscripción al beneficio {benefit} fue {decision}.'],
+            'email' => ['subject' => 'Tu inscripción a {benefit}: {decision}', 'body' => "Hola {name}:\n\nTu inscripción al beneficio {benefit} fue {decision} en {organization}.\n\nMíralo aquí: {link}"],
+        ],
+        'recognition.received' => [
+            'in_app' => ['subject' => '{giver} reconoció a {recipients}', 'body' => '{giver} reconoció a {recipients} por {value}.'],
+            'email' => ['subject' => '{giver} reconoció a {recipients}', 'body' => "Hola {name}:\n\nEn {organization}, {giver} reconoció a {recipients} por {value}.\n\nMíralo aquí: {link}"],
+        ],
+        'recognition.hidden' => [
+            'in_app' => ['subject' => 'Tu reconocimiento fue ocultado', 'body' => 'RRHH ocultó tu reconocimiento del muro: «{reason}».'],
+        ],
     ],
     'subject_types' => [
+        'benefit_enrollment' => 'beneficio',
+        'recognition' => 'reconocimiento',
         'vacation_request' => 'vacaciones',
         'permission_request' => 'permiso',
         'overtime_request' => 'horas extra',

@@ -329,8 +329,21 @@ return [
         'feedback.received' => [
             'in_app' => ['subject' => 'You received feedback', 'body' => '{author} left you feedback.'],
         ],
+        'benefit.enrollment_decided' => [
+            'in_app' => ['subject' => 'Your enrollment in {benefit}: {decision}', 'body' => 'Your enrollment in the benefit {benefit} was {decision}.'],
+            'email' => ['subject' => 'Your enrollment in {benefit}: {decision}', 'body' => "Hi {name}:\n\nYour enrollment in the benefit {benefit} was {decision} at {organization}.\n\nSee it here: {link}"],
+        ],
+        'recognition.received' => [
+            'in_app' => ['subject' => '{giver} recognized {recipients}', 'body' => '{giver} recognized {recipients} for {value}.'],
+            'email' => ['subject' => '{giver} recognized {recipients}', 'body' => "Hi {name}:\n\nAt {organization}, {giver} recognized {recipients} for {value}.\n\nSee it here: {link}"],
+        ],
+        'recognition.hidden' => [
+            'in_app' => ['subject' => 'Your recognition was hidden', 'body' => 'HR hid your recognition from the wall: “{reason}”.'],
+        ],
     ],
     'subject_types' => [
+        'benefit_enrollment' => 'benefit',
+        'recognition' => 'recognition',
         'vacation_request' => 'vacation',
         'permission_request' => 'leave',
         'overtime_request' => 'overtime',

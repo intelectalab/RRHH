@@ -31,17 +31,21 @@
   status enum(pending,in_progress,done,dropped)=pending ; progress_note
 
 #E REC | Reconocimientos
-@company_values soft | Valores de la empresa.
-  name ; description ; icon ; sort_order
-@recognition_badges soft | Insignias.
-  name ; description ; icon_file_id ?-> stored_files ; points integer
-@recognitions soft | Reconocimiento entre compañeros, ligado a un valor o insignia.
-  giver_user_id -> users ; company_value_id ?-> company_values ; recognition_badge_id ?-> recognition_badges
-  message text! ; visibility enum(public,team,private)=public
+@company_values soft lock | Valores de la empresa (REC-1); se activan y desactivan sin perder el historial.
+  name ; description ; icon ; sort_order integer=0 ; status enum(active,inactive)=active
+@recognition_badges soft lock | Insignias (REC-1); cada una se asocia a un valor de la empresa.
+  company_value_id -> company_values ; name ; description ; icon ; icon_file_id ?-> stored_files ; points integer
+  status enum(active,inactive)=active
+@recognitions soft | Reconocimiento entre compañeros, ligado a un valor o insignia (REC-2). Público en el muro o privado (emisor, reconocidos y sus jefes). La moderación lo oculta con motivo, sin borrarlo (RN-REC-03).
+  giver_user_id -> users ; giver_employment_id ?-> employments ; company_value_id ?-> company_values
+  recognition_badge_id ?-> recognition_badges ; message text! ; visibility enum(public,team,private)=public
+  legal_entity_id ?-> legal_entities ; hidden_at ; hidden_by_user_id ?-> users ; hidden_reason
 @recognition_recipients | Personas reconocidas.
-  recognition_id -> recognitions ; employment_id -> employments ; uniq recognition_id, employment_id
+  recognition_id -> recognitions ; employment_id -> employments ; org_unit_id ?-> org_units ; uniq recognition_id, employment_id
 @recognition_reactions | Reacciones a un reconocimiento.
   recognition_id -> recognitions ; user_id -> users ; kind text=like ; uniq recognition_id, user_id, kind
+@recognition_comments soft | Comentarios del muro (REC-3); RRHH puede ocultarlos con motivo.
+  recognition_id -> recognitions ; user_id -> users ; body text! ; hidden_at ; hidden_by_user_id ?-> users ; hidden_reason
 
 #E CIN | Comunicación interna
 @posts main soft lock | Noticias, comunicados y eventos, con segmentación y confirmación de lectura opcional.

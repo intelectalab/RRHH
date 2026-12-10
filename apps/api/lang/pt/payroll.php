@@ -106,6 +106,7 @@ return [
         'declared' => 'O período já foi declarado: as correções vão como ajuste no período seguinte.',
     ],
     'incidents' => [
+        'benefit_without_charge' => 'A inscrição no benefício já não gera cobrança neste período.',
         'bulk_errors' => 'A carga tem :count linhas com erros; nada foi salvo.',
         'not_in_population' => 'O trabalhador não faz parte da população do período.',
         'concept_required' => 'Informe o conceito.',

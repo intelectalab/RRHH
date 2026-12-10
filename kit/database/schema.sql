@@ -12325,31 +12325,73 @@ CREATE TABLE benefits (
   tenant_id uuid NOT NULL REFERENCES tenants (id),
   code text NOT NULL,
   name text NOT NULL,
-  category text NOT NULL CHECK (category IN ('insurance','food','transport','education','discount','wellness','other')),
+  category text NOT NULL CHECK (category IN ('insurance','health_plan','food','transport','education','discount','wellness','other')),
   description text,
   provider_name text,
-  cost_employer numeric(14,2),
+  legal_entity_id uuid,
+  is_legal boolean NOT NULL DEFAULT false,
+  is_remunerative boolean NOT NULL DEFAULT false,
+  cost_employer numeric(14,2),  -- SENSIBLE
   cost_employee numeric(14,2),
   currency char(3),
   payroll_concept_id uuid,
-  requires_enrollment boolean NOT NULL DEFAULT false,
+  employer_payroll_concept_id uuid,
+  requires_enrollment boolean NOT NULL DEFAULT true,
+  requires_approval boolean NOT NULL DEFAULT false,
+  allows_dependents boolean NOT NULL DEFAULT false,
+  max_dependents smallint,
+  capacity integer,
+  show_value boolean NOT NULL DEFAULT true,
+  usage_instructions text,
   starts_on date,
   ends_on date,
-  status text NOT NULL DEFAULT 'active' CHECK (status IN ('draft','active','inactive')),
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  archived_at timestamptz,
+  archive_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_benefits_tenant_id UNIQUE (tenant_id, id),
-  CONSTRAINT fk_benefits_payroll_concept_id FOREIGN KEY (tenant_id, payroll_concept_id) REFERENCES payroll_concepts (tenant_id, id)
+  CONSTRAINT fk_benefits_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_benefits_payroll_concept_id FOREIGN KEY (tenant_id, payroll_concept_id) REFERENCES payroll_concepts (tenant_id, id),
+  CONSTRAINT fk_benefits_employer_payroll_concept_id FOREIGN KEY (tenant_id, employer_payroll_concept_id) REFERENCES payroll_concepts (tenant_id, id)
 );
-COMMENT ON TABLE benefits IS 'Catálogo de beneficios de la empresa.';
+COMMENT ON TABLE benefits IS 'Catálogo de beneficios de una empresa (BNF-1): seguro, plan de salud, alimentación, movilidad, educación, descuentos, bienestar y otros. El costo para la empresa es sensible (benefits.benefits.cost.view). Los conceptos de planilla son el del copago (descuento) y el del aporte de la empresa (BNF-5).';
 CREATE UNIQUE INDEX uq_benefits_code ON benefits (tenant_id, code) WHERE deleted_at IS NULL;
+CREATE INDEX ix_benefits_legal_entity_id ON benefits (tenant_id, legal_entity_id);
 CREATE INDEX ix_benefits_payroll_concept_id ON benefits (tenant_id, payroll_concept_id);
+CREATE INDEX ix_benefits_employer_payroll_concept_id ON benefits (tenant_id, employer_payroll_concept_id);
 ALTER TABLE benefits ENABLE ROW LEVEL SECURITY;
 ALTER TABLE benefits FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON benefits USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_benefits_touch BEFORE UPDATE ON benefits FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE benefit_plans (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  benefit_id uuid NOT NULL,
+  code text NOT NULL,
+  name text NOT NULL,
+  description text,
+  cost_employer numeric(14,2),  -- SENSIBLE
+  cost_employee numeric(14,2),
+  currency char(3),
+  sort_order smallint NOT NULL DEFAULT 0,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_benefit_plans_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_benefit_plans_benefit_id FOREIGN KEY (tenant_id, benefit_id) REFERENCES benefits (tenant_id, id)
+);
+COMMENT ON TABLE benefit_plans IS 'Planes o niveles de un beneficio con su costo (BNF-1).';
+CREATE UNIQUE INDEX uq_benefit_plans_benefit_id_code ON benefit_plans (tenant_id, benefit_id, code) WHERE deleted_at IS NULL;
+ALTER TABLE benefit_plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE benefit_plans FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON benefit_plans USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_benefit_plans_touch BEFORE UPDATE ON benefit_plans FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 CREATE TABLE benefit_eligibility_rules (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -12358,10 +12400,13 @@ CREATE TABLE benefit_eligibility_rules (
   legal_entity_id uuid,
   site_id uuid,
   org_unit_id uuid,
+  include_subunits boolean NOT NULL DEFAULT true,
+  job_profile_id uuid,
   job_level_id uuid,
   job_category_id uuid,
   min_tenure_months smallint,
   employment_kind text,
+  worker_category text,
   conditions jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
@@ -12370,14 +12415,16 @@ CREATE TABLE benefit_eligibility_rules (
   CONSTRAINT fk_benefit_eligibility_rules_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_benefit_eligibility_rules_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
   CONSTRAINT fk_benefit_eligibility_rules_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
+  CONSTRAINT fk_benefit_eligibility_rules_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
   CONSTRAINT fk_benefit_eligibility_rules_job_level_id FOREIGN KEY (tenant_id, job_level_id) REFERENCES job_levels (tenant_id, id),
   CONSTRAINT fk_benefit_eligibility_rules_job_category_id FOREIGN KEY (tenant_id, job_category_id) REFERENCES job_categories (tenant_id, id)
 );
-COMMENT ON TABLE benefit_eligibility_rules IS 'Reglas de elegibilidad de un beneficio.';
+COMMENT ON TABLE benefit_eligibility_rules IS 'Reglas de elegibilidad de un beneficio (BNF-2): cada regla es un conjunto de condiciones que deben cumplirse todas; basta una regla que se cumpla. Sin reglas, el beneficio es para todos los de su empresa.';
 CREATE INDEX ix_benefit_eligibility_rules_benefit_id ON benefit_eligibility_rules (tenant_id, benefit_id);
 CREATE INDEX ix_benefit_eligibility_rules_legal_entity_id ON benefit_eligibility_rules (tenant_id, legal_entity_id);
 CREATE INDEX ix_benefit_eligibility_rules_site_id ON benefit_eligibility_rules (tenant_id, site_id);
 CREATE INDEX ix_benefit_eligibility_rules_org_unit_id ON benefit_eligibility_rules (tenant_id, org_unit_id);
+CREATE INDEX ix_benefit_eligibility_rules_job_profile_id ON benefit_eligibility_rules (tenant_id, job_profile_id);
 CREATE INDEX ix_benefit_eligibility_rules_job_level_id ON benefit_eligibility_rules (tenant_id, job_level_id);
 CREATE INDEX ix_benefit_eligibility_rules_job_category_id ON benefit_eligibility_rules (tenant_id, job_category_id);
 ALTER TABLE benefit_eligibility_rules ENABLE ROW LEVEL SECURITY;
@@ -12385,33 +12432,95 @@ ALTER TABLE benefit_eligibility_rules FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON benefit_eligibility_rules USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_benefit_eligibility_rules_touch BEFORE UPDATE ON benefit_eligibility_rules FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+CREATE TABLE benefit_enrollment_windows (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  benefit_id uuid,
+  legal_entity_id uuid,
+  name text NOT NULL,
+  opens_on date NOT NULL,
+  closes_on date NOT NULL,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  CONSTRAINT uq_benefit_enrollment_windows_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT ck_benefit_enrollment_windows_1 CHECK (closes_on >= opens_on),
+  CONSTRAINT fk_benefit_enrollment_windows_benefit_id FOREIGN KEY (tenant_id, benefit_id) REFERENCES benefits (tenant_id, id),
+  CONSTRAINT fk_benefit_enrollment_windows_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id)
+);
+COMMENT ON TABLE benefit_enrollment_windows IS 'Ventanas de inscripción (BNF-3 · RN-BNF-03): fuera de ellas la inscripción pide excepción de RRHH, salvo evento de vida. Sin beneficio, la ventana vale para todos los de su empresa.';
+CREATE INDEX ix_benefit_enrollment_windows_benefit_id ON benefit_enrollment_windows (tenant_id, benefit_id);
+CREATE INDEX ix_benefit_enrollment_windows_legal_entity_id ON benefit_enrollment_windows (tenant_id, legal_entity_id);
+ALTER TABLE benefit_enrollment_windows ENABLE ROW LEVEL SECURITY;
+ALTER TABLE benefit_enrollment_windows FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON benefit_enrollment_windows USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_benefit_enrollment_windows_touch BEFORE UPDATE ON benefit_enrollment_windows FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
 CREATE TABLE benefit_enrollments (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
   benefit_id uuid NOT NULL,
   employment_id uuid NOT NULL,
-  status text NOT NULL DEFAULT 'eligible' CHECK (status IN ('eligible','requested','active','waived','ended')),
+  benefit_plan_id uuid,
+  status text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested','active','rejected','ended','cancelled')),
   starts_on date,
   ends_on date,
   option_code text,
   dependents_covered jsonb,  -- SENSIBLE
   workflow_instance_id uuid,
+  cost_accepted_at timestamptz,
+  cost_acceptance_text text,
+  outside_window boolean NOT NULL DEFAULT false,
+  life_event text CHECK (life_event IN ('hire','birth','marriage','other')),
+  exception_reason text,
+  requested_by_user_id uuid,
+  decided_by_user_id uuid,
+  decided_at timestamptz,
+  decision_reason text,
+  end_reason text,
+  ended_by text CHECK (ended_by IN ('manual','eligibility','termination')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_benefit_enrollments_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_benefit_enrollments_benefit_id FOREIGN KEY (tenant_id, benefit_id) REFERENCES benefits (tenant_id, id),
   CONSTRAINT fk_benefit_enrollments_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
-  CONSTRAINT fk_benefit_enrollments_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id)
+  CONSTRAINT fk_benefit_enrollments_benefit_plan_id FOREIGN KEY (tenant_id, benefit_plan_id) REFERENCES benefit_plans (tenant_id, id),
+  CONSTRAINT fk_benefit_enrollments_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
+  CONSTRAINT fk_benefit_enrollments_requested_by_user_id FOREIGN KEY (tenant_id, requested_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_benefit_enrollments_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE benefit_enrollments IS 'Beneficios de cada colaborador.';
+COMMENT ON TABLE benefit_enrollments IS 'Beneficios de cada colaborador (BNF-3): solicitud, aprobación, vigencia y fin. Al terminar cesa su concepto de planilla (RN-BNF-04).';
 CREATE INDEX ix_benefit_enrollments_benefit_id ON benefit_enrollments (tenant_id, benefit_id);
 CREATE INDEX ix_benefit_enrollments_employment_id ON benefit_enrollments (tenant_id, employment_id);
+CREATE INDEX ix_benefit_enrollments_benefit_plan_id ON benefit_enrollments (tenant_id, benefit_plan_id);
 CREATE INDEX ix_benefit_enrollments_workflow_instance_id ON benefit_enrollments (tenant_id, workflow_instance_id);
+CREATE INDEX ix_benefit_enrollments_requested_by_user_id ON benefit_enrollments (tenant_id, requested_by_user_id);
+CREATE INDEX ix_benefit_enrollments_decided_by_user_id ON benefit_enrollments (tenant_id, decided_by_user_id);
 ALTER TABLE benefit_enrollments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE benefit_enrollments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON benefit_enrollments USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_benefit_enrollments_touch BEFORE UPDATE ON benefit_enrollments FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE benefit_enrollment_dependents (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  benefit_enrollment_id uuid NOT NULL,
+  dependent_id uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_benefit_enrollment_dependents_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_benefit_enrollment_dependents_benefit_enrollment_id_4a33c3ff UNIQUE (tenant_id, benefit_enrollment_id, dependent_id),
+  CONSTRAINT fk_benefit_enrollment_dependents_benefit_enrollment_id FOREIGN KEY (tenant_id, benefit_enrollment_id) REFERENCES benefit_enrollments (tenant_id, id),
+  CONSTRAINT fk_benefit_enrollment_dependents_dependent_id FOREIGN KEY (tenant_id, dependent_id) REFERENCES dependents (tenant_id, id)
+);
+COMMENT ON TABLE benefit_enrollment_dependents IS 'Dependientes cubiertos por una inscripción, tomados de los derechohabientes registrados (RN-BNF-06).';
+CREATE INDEX ix_benefit_enrollment_dependents_dependent_id ON benefit_enrollment_dependents (tenant_id, dependent_id);
+ALTER TABLE benefit_enrollment_dependents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE benefit_enrollment_dependents FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON benefit_enrollment_dependents USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_benefit_enrollment_dependents_touch BEFORE UPDATE ON benefit_enrollment_dependents FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- ==================================================================================================
 -- FASE 6 · EXPERIENCIA
@@ -12658,57 +12767,76 @@ CREATE TABLE company_values (
   description text,
   icon text,
   sort_order integer NOT NULL DEFAULT 0,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_company_values_tenant_id UNIQUE (tenant_id, id)
 );
-COMMENT ON TABLE company_values IS 'Valores de la empresa.';
+COMMENT ON TABLE company_values IS 'Valores de la empresa (REC-1); se activan y desactivan sin perder el historial.';
 ALTER TABLE company_values ENABLE ROW LEVEL SECURITY;
 ALTER TABLE company_values FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON company_values USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
-CREATE TRIGGER trg_company_values_touch BEFORE UPDATE ON company_values FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_company_values_touch BEFORE UPDATE ON company_values FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 CREATE TABLE recognition_badges (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
+  company_value_id uuid NOT NULL,
   name text NOT NULL,
   description text,
+  icon text,
   icon_file_id uuid,
   points integer,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_recognition_badges_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_recognition_badges_company_value_id FOREIGN KEY (tenant_id, company_value_id) REFERENCES company_values (tenant_id, id),
   CONSTRAINT fk_recognition_badges_icon_file_id FOREIGN KEY (tenant_id, icon_file_id) REFERENCES stored_files (tenant_id, id)
 );
-COMMENT ON TABLE recognition_badges IS 'Insignias.';
+COMMENT ON TABLE recognition_badges IS 'Insignias (REC-1); cada una se asocia a un valor de la empresa.';
+CREATE INDEX ix_recognition_badges_company_value_id ON recognition_badges (tenant_id, company_value_id);
 CREATE INDEX ix_recognition_badges_icon_file_id ON recognition_badges (tenant_id, icon_file_id);
 ALTER TABLE recognition_badges ENABLE ROW LEVEL SECURITY;
 ALTER TABLE recognition_badges FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON recognition_badges USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
-CREATE TRIGGER trg_recognition_badges_touch BEFORE UPDATE ON recognition_badges FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_recognition_badges_touch BEFORE UPDATE ON recognition_badges FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 CREATE TABLE recognitions (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
   giver_user_id uuid NOT NULL,
+  giver_employment_id uuid,
   company_value_id uuid,
   recognition_badge_id uuid,
   message text NOT NULL,
   visibility text NOT NULL DEFAULT 'public' CHECK (visibility IN ('public','team','private')),
+  legal_entity_id uuid,
+  hidden_at timestamptz,
+  hidden_by_user_id uuid,
+  hidden_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   CONSTRAINT uq_recognitions_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_recognitions_giver_user_id FOREIGN KEY (tenant_id, giver_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_recognitions_giver_employment_id FOREIGN KEY (tenant_id, giver_employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_recognitions_company_value_id FOREIGN KEY (tenant_id, company_value_id) REFERENCES company_values (tenant_id, id),
-  CONSTRAINT fk_recognitions_recognition_badge_id FOREIGN KEY (tenant_id, recognition_badge_id) REFERENCES recognition_badges (tenant_id, id)
+  CONSTRAINT fk_recognitions_recognition_badge_id FOREIGN KEY (tenant_id, recognition_badge_id) REFERENCES recognition_badges (tenant_id, id),
+  CONSTRAINT fk_recognitions_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_recognitions_hidden_by_user_id FOREIGN KEY (tenant_id, hidden_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE recognitions IS 'Reconocimiento entre compañeros, ligado a un valor o insignia.';
+COMMENT ON TABLE recognitions IS 'Reconocimiento entre compañeros, ligado a un valor o insignia (REC-2). Público en el muro o privado (emisor, reconocidos y sus jefes). La moderación lo oculta con motivo, sin borrarlo (RN-REC-03).';
 CREATE INDEX ix_recognitions_giver_user_id ON recognitions (tenant_id, giver_user_id);
+CREATE INDEX ix_recognitions_giver_employment_id ON recognitions (tenant_id, giver_employment_id);
 CREATE INDEX ix_recognitions_company_value_id ON recognitions (tenant_id, company_value_id);
 CREATE INDEX ix_recognitions_recognition_badge_id ON recognitions (tenant_id, recognition_badge_id);
+CREATE INDEX ix_recognitions_legal_entity_id ON recognitions (tenant_id, legal_entity_id);
+CREATE INDEX ix_recognitions_hidden_by_user_id ON recognitions (tenant_id, hidden_by_user_id);
 ALTER TABLE recognitions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE recognitions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON recognitions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -12719,15 +12847,18 @@ CREATE TABLE recognition_recipients (
   tenant_id uuid NOT NULL REFERENCES tenants (id),
   recognition_id uuid NOT NULL,
   employment_id uuid NOT NULL,
+  org_unit_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_recognition_recipients_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT uq_recognition_recipients_recognition_id_employment_id UNIQUE (tenant_id, recognition_id, employment_id),
   CONSTRAINT fk_recognition_recipients_recognition_id FOREIGN KEY (tenant_id, recognition_id) REFERENCES recognitions (tenant_id, id),
-  CONSTRAINT fk_recognition_recipients_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id)
+  CONSTRAINT fk_recognition_recipients_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
+  CONSTRAINT fk_recognition_recipients_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id)
 );
 COMMENT ON TABLE recognition_recipients IS 'Personas reconocidas.';
 CREATE INDEX ix_recognition_recipients_employment_id ON recognition_recipients (tenant_id, employment_id);
+CREATE INDEX ix_recognition_recipients_org_unit_id ON recognition_recipients (tenant_id, org_unit_id);
 ALTER TABLE recognition_recipients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE recognition_recipients FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON recognition_recipients USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -12752,6 +12883,32 @@ ALTER TABLE recognition_reactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE recognition_reactions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON recognition_reactions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_recognition_reactions_touch BEFORE UPDATE ON recognition_reactions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE recognition_comments (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  recognition_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  body text NOT NULL,
+  hidden_at timestamptz,
+  hidden_by_user_id uuid,
+  hidden_reason text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  CONSTRAINT uq_recognition_comments_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_recognition_comments_recognition_id FOREIGN KEY (tenant_id, recognition_id) REFERENCES recognitions (tenant_id, id),
+  CONSTRAINT fk_recognition_comments_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_recognition_comments_hidden_by_user_id FOREIGN KEY (tenant_id, hidden_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE recognition_comments IS 'Comentarios del muro (REC-3); RRHH puede ocultarlos con motivo.';
+CREATE INDEX ix_recognition_comments_recognition_id ON recognition_comments (tenant_id, recognition_id);
+CREATE INDEX ix_recognition_comments_user_id ON recognition_comments (tenant_id, user_id);
+CREATE INDEX ix_recognition_comments_hidden_by_user_id ON recognition_comments (tenant_id, hidden_by_user_id);
+ALTER TABLE recognition_comments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE recognition_comments FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON recognition_comments USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_recognition_comments_touch BEFORE UPDATE ON recognition_comments FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- --------------------------------------------------------------------------------------------------
 -- CIN · Comunicación interna
@@ -21042,6 +21199,10 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('compensaciones.fuera_de_banda_nivel_adicional', 'compensation', 'Fuera de banda exige confirmación de dirección', 'COM-4 · RN-COM-03: una propuesta que deja el sueldo fuera de banda exige justificación y, con verdadero, la confirmación expresa de dirección al aprobar.', 'boolean', 'true'::jsonb, ARRAY['organization'], NULL),
   ('compensaciones.colaborador_ve_compensacion_total', 'compensation', 'El colaborador ve su compensación total', 'COM-1: con verdadero, el colaborador ve en su portal su compensación total con historia.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('compensaciones.dias_mes_equivalente', 'compensation', 'Días para llevar un jornal a mensual', 'COM-3 · COM-8: días por los que se multiplica un sueldo diario para compararlo con bandas o en el reporte de brecha. Convención de la organización; por validar.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 31}'::jsonb),
+  ('beneficios.inscripcion_exige_ventana', 'benefits', 'La inscripción a beneficios se pide en una ventana', 'BNF-3 · RN-BNF-03: con verdadero, una inscripción pedida fuera de una ventana activa necesita la excepción de RRHH, salvo evento de vida (ingreso, nacimiento, matrimonio).', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('beneficios.colaborador_ve_valor', 'benefits', 'El colaborador ve el valor de sus beneficios', 'BNF-4: con verdadero, el portal muestra el costo para la empresa de los beneficios que lo permiten (show_value); con falso solo muestra lo que paga el trabajador.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('reconocimientos.muro_activo', 'engagement', 'Muro de reconocimientos activo', 'REC-3 · RN-REC-04: con falso no hay muro y cada reconocimiento lo ven solo quien lo da, los reconocidos y sus jefes.', 'boolean', 'true'::jsonb, ARRAY['organization'], NULL),
+  ('reconocimientos.muro_por_empresa', 'engagement', 'Muro segmentado por empresa', 'REC-3: con verdadero, cada colaborador ve en el muro solo los reconocimientos de su empresa.', 'boolean', 'false'::jsonb, ARRAY['organization'], NULL),
   ('encuestas.umbral_anonimato', 'engagement', 'Umbral de anonimato', 'Mínimo de respuestas por segmento para mostrar resultados (C-06).', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
   ('ayuda.revision_anticipacion_dias', 'core', 'Aviso de revisión de artículos (días)', 'AYU-4 · RN-AYU-04: días antes de la fecha de revisión de un artículo de la organización en que se avisa a su responsable y el artículo pasa a «por revisar» (sigue visible).', 'integer', '7'::jsonb, ARRAY['organization'], '{"min": 0, "max": 90}'::jsonb),
   ('ia.retencion_bitacora_dias', 'core', 'Retención del contenido de la bitácora de IA (días)', 'IAR-2 · RN-IAR: días que se conserva el texto cifrado de la pregunta y la respuesta de cada uso de IA. Pasado el plazo se vacía el contenido; la fila (quién, cuándo, propósito, consumo) se conserva.', 'integer', '365'::jsonb, ARRAY['organization'], '{"min": 30, "max": 3650}'::jsonb),

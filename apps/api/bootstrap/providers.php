@@ -4,6 +4,7 @@ use App\Modules\Absences\AbsencesServiceProvider;
 use App\Modules\Ai\AiServiceProvider;
 use App\Modules\Attendance\AttendanceServiceProvider;
 use App\Modules\Audit\AuditServiceProvider;
+use App\Modules\Benefits\BenefitsServiceProvider;
 use App\Modules\Careers\CareersServiceProvider;
 use App\Modules\Certificates\CertificatesServiceProvider;
 use App\Modules\Compensation\CompensationServiceProvider;
@@ -22,6 +23,7 @@ use App\Modules\Organization\OrganizationServiceProvider;
 use App\Modules\Payroll\PayrollServiceProvider;
 use App\Modules\Performance\PerformanceServiceProvider;
 use App\Modules\Platform\PlatformServiceProvider;
+use App\Modules\Recognitions\RecognitionsServiceProvider;
 use App\Modules\Recruiting\RecruitingServiceProvider;
 use App\Modules\Reports\ReportsServiceProvider;
 use App\Modules\Scheduling\SchedulingServiceProvider;
@@ -64,4 +66,6 @@ return [
     AttendanceServiceProvider::class,
     LearningServiceProvider::class,
     CompensationServiceProvider::class,
+    BenefitsServiceProvider::class,
+    RecognitionsServiceProvider::class,
 ];

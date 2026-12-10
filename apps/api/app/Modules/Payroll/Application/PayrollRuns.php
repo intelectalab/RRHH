@@ -37,6 +37,7 @@ final class PayrollRuns
         private readonly AuditLogger $audit,
         private readonly PayrollReview $review,
         private readonly LoanDeductions $deductions,
+        private readonly BenefitIncidents $benefits,
     ) {}
 
     /**
@@ -283,6 +284,8 @@ final class PayrollRuns
             // PRE-3 · Cuotas de préstamos y adelantos del periodo como incidencias, dentro del tope (idempotente).
             if ($periodKind === 'regular') {
                 $this->deductions->prepare($employmentId, $periodId);
+                // BNF-5 · Copagos y aportes de beneficios del periodo como incidencias con su origen (idempotente).
+                $this->benefits->prepare($employmentId, $periodId);
             }
             $calc = $this->engine->calculate($employmentId, $from, $to, $periodKind, $periodId);
         } catch (Throwable $e) {

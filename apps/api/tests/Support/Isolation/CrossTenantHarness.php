@@ -12,6 +12,9 @@ use App\Modules\Attendance\Infrastructure\Models\AttendanceDevice;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceGeofence;
 use App\Modules\Attendance\Infrastructure\Models\AttendancePunch;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceUnmatchedPunch;
+use App\Modules\Benefits\Infrastructure\Models\Benefit;
+use App\Modules\Benefits\Infrastructure\Models\BenefitEnrollment;
+use App\Modules\Benefits\Infrastructure\Models\BenefitEnrollmentWindow;
 use App\Modules\Careers\Infrastructure\Models\DevelopmentPlan;
 use App\Modules\Careers\Infrastructure\Models\DevelopmentPlanAction;
 use App\Modules\Careers\Infrastructure\Models\PotentialQuestionnaire;
@@ -93,6 +96,10 @@ use App\Modules\Performance\Infrastructure\Models\FeedbackRequest;
 use App\Modules\Performance\Infrastructure\Models\GoalCycle;
 use App\Modules\Performance\Infrastructure\Models\OneOnOneItem;
 use App\Modules\Performance\Infrastructure\Models\OneOnOneMeeting;
+use App\Modules\Recognitions\Infrastructure\Models\CompanyValue;
+use App\Modules\Recognitions\Infrastructure\Models\Recognition;
+use App\Modules\Recognitions\Infrastructure\Models\RecognitionBadge;
+use App\Modules\Recognitions\Infrastructure\Models\RecognitionComment;
 use App\Modules\Recruiting\Infrastructure\Models\JobRequisition;
 use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
@@ -127,6 +134,23 @@ final class CrossTenantHarness
 {
     /** @var array<string, class-string<Model>> Excepciones a la convención: esquema OpenAPI => modelo */
     public const MODEL_OVERRIDES = [
+        // BNF · REC · Rutas propias de beneficios y reconocimientos.
+        '/benefits/{id}/restore' => Benefit::class,
+        '/benefit-enrollment-windows/{id}/archive' => BenefitEnrollmentWindow::class,
+        '/employments/{employment_id}/benefits' => Employment::class,
+        '/employments/{employment_id}/benefit-eligibility' => Employment::class,
+        '/me/benefit-enrollments/{id}/cancel' => BenefitEnrollment::class,
+        '/company-values/{id}' => CompanyValue::class,
+        '/company-values/{id}/activate' => CompanyValue::class,
+        '/company-values/{id}/deactivate' => CompanyValue::class,
+        '/recognition-badges/{id}' => RecognitionBadge::class,
+        '/recognition-badges/{id}/activate' => RecognitionBadge::class,
+        '/recognition-badges/{id}/deactivate' => RecognitionBadge::class,
+        '/recognitions/{id}/reactions' => Recognition::class,
+        '/recognitions/{id}/reactions/{kind}' => Recognition::class,
+        '/recognitions/{id}/comments' => Recognition::class,
+        '/recognition-comments/{id}/hide' => RecognitionComment::class,
+        '/employments/{employment_id}/recognitions' => Employment::class,
         // LMS-2 a LMS-6 · Portal de aprendizaje y certificados: solo las inscripciones y certificados propios o del alcance.
         '/me/enrollments/{id}' => Enrollment::class,
         '/me/enrollments/{id}/start' => Enrollment::class,

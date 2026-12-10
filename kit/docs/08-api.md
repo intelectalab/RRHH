@@ -1809,9 +1809,19 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/benefits` | `benefits.benefits.{view,create}` | 5 |
 | GET, PATCH | `/benefits/{id}` | `benefits.benefits.{view,update}` | 5 |
 | POST | `/benefits/{id}/archive` | `benefits.benefits.archive` | 5 |
+| GET, POST | `/benefit-enrollment-windows` | `benefits.benefits.{view,create}` | 5 |
+| GET, PATCH | `/benefit-enrollment-windows/{id}` | `benefits.benefits.{view,update}` | 5 |
+| POST | `/benefit-enrollment-windows/{id}/archive` | `benefits.benefits.archive` | 5 |
 | GET, POST | `/benefit-enrollments` | `benefits.enrollments.{view,create}` | 5 |
 | GET | `/benefit-enrollments/{id}` | `benefits.enrollments.view` | 5 |
 | POST | `/benefit-enrollments/{id}/{approve,reject,end}` | `benefits.enrollments.{approve,reject,end}` | 5 |
+| POST | `/benefits/{id}/restore` | `benefits.benefits.archive` | 5 |
+| GET | `/benefit-costs` | `benefits.benefits.cost.view` | 5 |
+| GET | `/employments/{employment_id}/benefit-eligibility` | `benefits.benefits.view` | 5 |
+| GET | `/employments/{employment_id}/benefits` | `benefits.enrollments.view` | 5 |
+| GET | `/me/benefits` | `benefits.enrollments.view` | 5 |
+| POST | `/me/benefit-enrollments` | `benefits.enrollments.create` | 5 |
+| POST | `/me/benefit-enrollments/{id}/cancel` | `benefits.enrollments.create` | 5 |
 
 ### Fase 6 · Experiencia
 
@@ -1836,6 +1846,22 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/recognitions` | `engagement.recognitions.{view,create}` | 6 |
 | GET | `/recognitions/{id}` | `engagement.recognitions.view` | 6 |
 | POST | `/recognitions/{id}/hide` | `engagement.recognitions.hide` | 6 |
+| GET | `/company-values` | `engagement.recognitions.view` | 6 |
+| POST | `/company-values` | `engagement.recognitions.configure` | 6 |
+| PATCH | `/company-values/{id}` | `engagement.recognitions.configure` | 6 |
+| POST | `/company-values/{id}/activate` | `engagement.recognitions.configure` | 6 |
+| POST | `/company-values/{id}/deactivate` | `engagement.recognitions.configure` | 6 |
+| GET | `/recognition-badges` | `engagement.recognitions.view` | 6 |
+| POST | `/recognition-badges` | `engagement.recognitions.configure` | 6 |
+| PATCH | `/recognition-badges/{id}` | `engagement.recognitions.configure` | 6 |
+| POST | `/recognition-badges/{id}/activate` | `engagement.recognitions.configure` | 6 |
+| POST | `/recognition-badges/{id}/deactivate` | `engagement.recognitions.configure` | 6 |
+| POST | `/recognitions/{id}/reactions` | `engagement.recognitions.view` | 6 |
+| DELETE | `/recognitions/{id}/reactions/{kind}` | `engagement.recognitions.view` | 6 |
+| POST | `/recognitions/{id}/comments` | `engagement.recognitions.create` | 6 |
+| POST | `/recognition-comments/{id}/hide` | `engagement.recognitions.hide` | 6 |
+| GET | `/employments/{employment_id}/recognitions` | `engagement.recognitions.view` | 6 |
+| GET | `/recognition-report` | `engagement.recognitions.configure` | 6 |
 
 **CIN · Comunicación interna**
 

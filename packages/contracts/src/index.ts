@@ -2655,6 +2655,79 @@ export interface paths {
         patch: operations["patchBankFileTemplatesId"];
         trace?: never;
     };
+    "/benefit-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BNF-5 · Costo mensual de beneficios por unidad a una fecha (as_of, legal_entity_id): aporte de la empresa y copago; registra el acceso al dato sensible */
+        get: operations["getBenefitCosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/benefit-enrollment-windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar BenefitEnrollmentWindow */
+        get: operations["getBenefitEnrollmentWindows"];
+        put?: never;
+        /** Crear BenefitEnrollmentWindow */
+        post: operations["postBenefitEnrollmentWindows"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/benefit-enrollment-windows/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver BenefitEnrollmentWindow */
+        get: operations["getBenefitEnrollmentWindowsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar BenefitEnrollmentWindow */
+        patch: operations["patchBenefitEnrollmentWindowsId"];
+        trace?: never;
+    };
+    "/benefit-enrollment-windows/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «archive» sobre BenefitEnrollmentWindow
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postBenefitEnrollmentWindowsIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/benefit-enrollments": {
         parameters: {
             query?: never;
@@ -2895,6 +2968,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postBenefitsIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/benefits/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** BNF-1 · Restaurar un beneficio archivado; 409 invalid_transition si está activo */
+        post: operations["postBenefitsIdRestore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3512,6 +3602,75 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postCollectiveAgreementsIdActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company-values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** REC-1 · Valores de la empresa con sus insignias (filter[status]=active|inactive|all) */
+        get: operations["getCompanyValues"];
+        put?: never;
+        /** REC-1 · Crear un valor de la empresa (name, description, icon, sort_order) */
+        post: operations["postCompanyValues"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company-values/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** REC-1 · Editar un valor de la empresa */
+        patch: operations["patchCompanyValuesId"];
+        trace?: never;
+    };
+    "/company-values/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** REC-1 · Activar un valor; 409 invalid_transition si ya está activo */
+        post: operations["postCompanyValuesIdActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company-values/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** REC-1 · Desactivar un valor sin perder el historial; 409 invalid_transition si ya está inactivo */
+        post: operations["postCompanyValuesIdDeactivate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7176,6 +7335,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employments/{employment_id}/benefit-eligibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BNF-2 · Beneficios para los que la relación laboral es elegible a una fecha (as_of), con el motivo cuando no lo es */
+        get: operations["getEmploymentsEmploymentIdBenefitEligibility"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employments/{employment_id}/benefits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BNF-3 · Inscripciones de la relación laboral (pestaña Beneficios de la ficha) */
+        get: operations["getEmploymentsEmploymentIdBenefits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employments/{employment_id}/career-gaps": {
         parameters: {
             query?: never;
@@ -7729,6 +7922,23 @@ export interface paths {
         put?: never;
         /** Un jefe propone un movimiento para su equipo (mismos datos que el registro): siempre pasa por el flujo «personnel_action» antes de aplicarse o programarse */
         post: operations["postEmploymentsEmploymentIdPersonnelActionsPropose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employments/{employment_id}/recognitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** REC-2 · Reconocimientos recibidos y dados de la relación laboral (pestaña de la ficha); se conservan aunque haya cesado */
+        get: operations["getEmploymentsEmploymentIdRecognitions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11669,6 +11879,57 @@ export interface paths {
         };
         /** ASI-2 · Marcas propias del día local, tiempo trabajado calculado por la API, siguiente tipo de marca sugerido y si la red actual está permitida */
         get: operations["getMeAttendanceToday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/benefit-enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** BNF-4 · Inscribirse a un beneficio disponible (benefit_id, benefit_plan_id, dependent_ids, accept_cost, life_event); 409 already_enrolled o capacity_full; 422 not_eligible, outside_enrollment_window o cost_acceptance_required */
+        post: operations["postMeBenefitEnrollments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/benefit-enrollments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** BNF-4 · Anular una solicitud propia pendiente; 409 invalid_transition si ya se decidió */
+        post: operations["postMeBenefitEnrollmentsIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/benefits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BNF-4 · Mis beneficios: activos, solicitudes, historial, disponibles, derechohabientes y si la ventana está abierta */
+        get: operations["getMeBenefits"];
         put?: never;
         post?: never;
         delete?: never;
@@ -21176,6 +21437,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recognition-badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** REC-1 · Insignias (filter[company_value_id], filter[status]) */
+        get: operations["getRecognitionBadges"];
+        put?: never;
+        /** REC-1 · Crear una insignia asociada a un valor activo (company_value_id, name, description, icon) */
+        post: operations["postRecognitionBadges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recognition-badges/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** REC-1 · Editar una insignia */
+        patch: operations["patchRecognitionBadgesId"];
+        trace?: never;
+    };
+    "/recognition-badges/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** REC-1 · Activar una insignia; 409 invalid_transition si ya está activa */
+        post: operations["postRecognitionBadgesIdActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recognition-badges/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** REC-1 · Desactivar una insignia sin perder el historial; 409 invalid_transition si ya está inactiva */
+        post: operations["postRecognitionBadgesIdDeactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recognition-comments/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** REC-3 · RN-REC-03 · Ocultar un comentario con motivo (reason); 409 invalid_transition si ya está oculto */
+        post: operations["postRecognitionCommentsIdHide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recognition-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** REC-4 · Reporte por valor, por unidad (incluidas las que no recibieron), receptores y emisores (from, to, filter[legal_entity_id], filter[site_id]); se exporta con el recurso recognition_report */
+        get: operations["getRecognitionReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recognitions": {
         parameters: {
             query?: never;
@@ -21211,6 +21575,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recognitions/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** REC-3 · Comentar un reconocimiento visible (body); 409 recognition_hidden si está oculto */
+        post: operations["postRecognitionsIdComments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recognitions/{id}/hide": {
         parameters: {
             query?: never;
@@ -21226,6 +21607,40 @@ export interface paths {
          */
         post: operations["postRecognitionsIdHide"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recognitions/{id}/reactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** REC-3 · Reaccionar a un reconocimiento visible (kind like|applause|heart); 409 recognition_hidden si está oculto */
+        post: operations["postRecognitionsIdReactions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recognitions/{id}/reactions/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** REC-3 · Quitar la propia reacción */
+        delete: operations["deleteRecognitionsIdReactionsKind"];
         options?: never;
         head?: never;
         patch?: never;
@@ -28689,37 +29104,101 @@ export interface components {
             /** @description Identificador opaco */
             receipt_document_id?: string | null;
         };
-        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): cost */
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): cost_employer */
         Benefit: {
             /** @description Identificador opaco */
             id: string;
+            code: string;
             name: string;
-            category: string;
-            eligibility: {
-                [key: string]: unknown;
-            };
-            cost?: components["schemas"]["Money"];
+            /** @enum {string} */
+            category: "insurance" | "health_plan" | "food" | "transport" | "education" | "discount" | "wellness" | "other";
+            description?: string | null;
+            provider_name?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            legal_entity_name?: string | null;
+            is_legal: boolean;
+            is_remunerative: boolean;
+            cost_employer?: components["schemas"]["Money"];
+            cost_employee?: components["schemas"]["Money"];
+            /** @description Identificador opaco */
+            payroll_concept_id?: string | null;
             payroll_concept_code?: string | null;
+            /** @description Identificador opaco */
+            employer_payroll_concept_id?: string | null;
+            employer_payroll_concept_code?: string | null;
+            requires_enrollment: boolean;
+            requires_approval: boolean;
+            allows_dependents: boolean;
+            max_dependents?: number | null;
+            capacity?: number | null;
+            show_value: boolean;
+            usage_instructions?: string | null;
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
             /** @enum {string} */
             status: "active" | "archived";
+            /** Format: date-time */
+            archived_at?: string | null;
+            archive_reason?: string | null;
+            plans: {
+                [key: string]: unknown;
+            }[];
+            rules: {
+                [key: string]: unknown;
+            }[];
+            enrolled_count: number;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): cost_employer */
         BenefitEnrollment: {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
             benefit_id: string;
+            benefit_name: string;
+            benefit_category: string;
+            is_legal: boolean;
+            usage_instructions?: string | null;
             /** @description Identificador opaco */
             employment_id: string;
+            employee_code?: string | null;
+            person_name?: string | null;
+            /** @description Identificador opaco */
+            benefit_plan_id?: string | null;
+            plan_name?: string | null;
+            /** @enum {string} */
+            status: "requested" | "active" | "rejected" | "ended" | "cancelled";
             /** Format: date */
             starts_on: string;
             /** Format: date */
             ends_on?: string | null;
-            /** @enum {string} */
-            status: "requested" | "active" | "rejected" | "ended";
+            cost_employee?: components["schemas"]["Money"];
+            cost_employer?: components["schemas"]["Money"];
+            /** Format: date-time */
+            cost_accepted_at?: string | null;
+            cost_acceptance_text?: string | null;
+            outside_window: boolean;
+            /** @enum {string|null} */
+            life_event?: "hire" | "birth" | "marriage" | "other" | null;
+            exception_reason?: string | null;
+            dependents: {
+                [key: string]: unknown;
+            }[];
+            /** Format: date-time */
+            decided_at?: string | null;
+            decision_reason?: string | null;
+            end_reason?: string | null;
+            /** @enum {string|null} */
+            ended_by?: "manual" | "eligibility" | "termination" | null;
+            has_payroll_effect: boolean;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -28730,19 +29209,85 @@ export interface components {
             benefit_id?: string;
             /** @description Identificador opaco */
             employment_id?: string;
+            /** @description Identificador opaco */
+            benefit_plan_id?: string | null;
             /** Format: date */
             starts_on?: string;
+            /** @enum {string|null} */
+            life_event?: "hire" | "birth" | "marriage" | "other" | null;
+            exception_reason?: string | null;
+            /** @description BNF-3 · RN-BNF-06 · Derechohabientes registrados en la ficha que se incluyen */
+            dependent_ids?: string[];
+            /** @description BNF-3 · Aceptación expresa del descuento cuando el beneficio tiene copago */
+            accept_cost?: boolean;
+        };
+        BenefitEnrollmentWindow: {
+            /** @description Identificador opaco */
+            id: string;
+            name: string;
+            /** @description Identificador opaco */
+            benefit_id?: string | null;
+            benefit_name?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
             /** Format: date */
-            ends_on?: string | null;
+            opens_on: string;
+            /** Format: date */
+            closes_on: string;
+            is_open: boolean;
+            /** @enum {string} */
+            status: "active" | "archived";
+            allowed_actions: string[];
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        BenefitEnrollmentWindowInput: {
+            name?: string;
+            /** @description Identificador opaco */
+            benefit_id?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** Format: date */
+            opens_on?: string;
+            /** Format: date */
+            closes_on?: string;
         };
         BenefitInput: {
+            code?: string;
             name?: string;
-            category?: string;
-            eligibility?: {
+            /** @enum {string} */
+            category?: "insurance" | "health_plan" | "food" | "transport" | "education" | "discount" | "wellness" | "other";
+            description?: string | null;
+            provider_name?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            is_legal?: boolean;
+            is_remunerative?: boolean;
+            cost_employer?: components["schemas"]["Money"];
+            cost_employee?: components["schemas"]["Money"];
+            /** @description Identificador opaco */
+            payroll_concept_id?: string | null;
+            /** @description Identificador opaco */
+            employer_payroll_concept_id?: string | null;
+            requires_enrollment?: boolean;
+            requires_approval?: boolean;
+            allows_dependents?: boolean;
+            max_dependents?: number | null;
+            capacity?: number | null;
+            show_value?: boolean;
+            usage_instructions?: string | null;
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+            plans?: {
                 [key: string]: unknown;
-            };
-            cost?: components["schemas"]["Money"];
-            payroll_concept_code?: string | null;
+            }[];
+            rules?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): totals */
         BenefitRun: {
@@ -33478,12 +34023,41 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
-            from_employment_id: string;
-            to_employment_ids: string[];
-            value?: string | null;
-            badge?: string | null;
+            giver_user_id: string;
+            giver_name?: string | null;
+            /** @description Identificador opaco */
+            giver_employment_id?: string | null;
+            /** @description Identificador opaco */
+            company_value_id?: string | null;
+            company_value?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description Identificador opaco */
+            recognition_badge_id?: string | null;
+            badge?: {
+                [key: string]: unknown;
+            } | null;
             message: string;
-            public: boolean;
+            /** @enum {string} */
+            visibility: "public" | "team" | "private";
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            recipients: {
+                [key: string]: unknown;
+            }[];
+            reactions: {
+                [key: string]: unknown;
+            };
+            my_reactions: string[];
+            comments: {
+                [key: string]: unknown;
+            }[];
+            /** @enum {string} */
+            status: "visible" | "hidden";
+            /** Format: date-time */
+            hidden_at?: string | null;
+            hidden_reason?: string | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -33491,12 +34065,14 @@ export interface components {
         };
         RecognitionInput: {
             /** @description Identificador opaco */
-            from_employment_id?: string;
-            to_employment_ids?: string[];
-            value?: string | null;
-            badge?: string | null;
+            company_value_id?: string | null;
+            /** @description Identificador opaco */
+            recognition_badge_id?: string | null;
             message?: string;
-            public?: boolean;
+            /** @enum {string} */
+            visibility?: "public" | "team" | "private";
+            /** @description REC-2 · Personas reconocidas (relaciones laborales vigentes); nadie se reconoce a sí mismo */
+            recipient_employment_ids?: string[];
         };
         RecruitmentPipeline: {
             /** @description Identificador opaco */
@@ -42626,6 +43202,211 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getBenefitCosts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getBenefitEnrollmentWindows: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BenefitEnrollmentWindow"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postBenefitEnrollmentWindows: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BenefitEnrollmentWindowInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BenefitEnrollmentWindow"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getBenefitEnrollmentWindowsId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BenefitEnrollmentWindow"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchBenefitEnrollmentWindowsId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versión del registro (ETag) para control de concurrencia. */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BenefitEnrollmentWindowInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BenefitEnrollmentWindow"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postBenefitEnrollmentWindowsIdArchive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BenefitEnrollmentWindow"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getBenefitEnrollments: {
         parameters: {
             query?: {
@@ -43240,6 +44021,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postBenefitsIdRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getBillingAccount: {
@@ -44749,6 +45566,164 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getCompanyValues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postCompanyValues: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchCompanyValuesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postCompanyValuesIdActivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postCompanyValuesIdDeactivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getCompensationConcepts: {
@@ -53793,6 +54768,57 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getEmploymentsEmploymentIdBenefitEligibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getEmploymentsEmploymentIdBenefits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getEmploymentsEmploymentIdCareerGaps: {
         parameters: {
             query: {
@@ -55226,6 +56252,31 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getEmploymentsEmploymentIdRecognitions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getEmploymentsEmploymentIdRegistryProfiles: {
@@ -64457,6 +65508,97 @@ export interface operations {
         };
     };
     getMeAttendanceToday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postMeBenefitEnrollments: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postMeBenefitEnrollmentsIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMeBenefits: {
         parameters: {
             query?: never;
             header?: never;
@@ -85333,6 +86475,223 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getRecognitionBadges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postRecognitionBadges: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchRecognitionBadgesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postRecognitionBadgesIdActivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postRecognitionBadgesIdDeactivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postRecognitionCommentsIdHide: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getRecognitionReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getRecognitions: {
         parameters: {
             query?: {
@@ -85442,6 +86801,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    postRecognitionsIdComments: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postRecognitionsIdHide: {
         parameters: {
             query?: never;
@@ -85476,6 +86871,68 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postRecognitionsIdReactions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteRecognitionsIdReactionsKind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getRecruitingMetrics: {

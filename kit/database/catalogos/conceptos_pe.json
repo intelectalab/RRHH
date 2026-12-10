@@ -1588,6 +1588,82 @@
       ]
     },
     {
+      "codigo": "dscto_beneficio",
+      "nombre": "Descuento por beneficio (copago del trabajador)",
+      "tipo": "deduction",
+      "metodo": "input",
+      "remunerativo": true,
+      "afectaciones": {
+        "essalud": false,
+        "pension": false,
+        "quinta": false,
+        "cts": false,
+        "gratificacion": false,
+        "vacaciones": false,
+        "utilidades": false
+      },
+      "formula": null,
+      "parametros_legales": [],
+      "codigo_plame": null,
+      "codigo_plame_verificado": false,
+      "regimenes": [
+        "pe_general",
+        "pe_micro",
+        "pe_pequena",
+        "pe_construccion",
+        "pe_agrario"
+      ],
+      "proyeccion_quinta": null,
+      "rol_monto": "accrued_and_paid",
+      "nota": "BNF-5 · Copago aceptado por el trabajador al inscribirse (RN-BNF-02). Código PLAME por validar.",
+      "formula_motor": null,
+      "condicion_motor": null,
+      "orden": null,
+      "procesos": [
+        "regular",
+        "special",
+        "settlement"
+      ]
+    },
+    {
+      "codigo": "aporte_beneficio",
+      "nombre": "Beneficio otorgado por la empresa",
+      "tipo": "earning",
+      "metodo": "input",
+      "remunerativo": false,
+      "afectaciones": {
+        "essalud": false,
+        "pension": false,
+        "quinta": false,
+        "cts": false,
+        "gratificacion": false,
+        "vacaciones": false,
+        "utilidades": false
+      },
+      "formula": null,
+      "parametros_legales": [],
+      "codigo_plame": null,
+      "codigo_plame_verificado": false,
+      "regimenes": [
+        "pe_general",
+        "pe_micro",
+        "pe_pequena",
+        "pe_construccion",
+        "pe_agrario"
+      ],
+      "proyeccion_quinta": null,
+      "rol_monto": "accrued_and_paid",
+      "nota": "BNF-5 · RN-BNF-05: por defecto no remunerativo; si el beneficio es remunerativo se usa un concepto con sus afectaciones (M-CPT). Afectaciones y código PLAME por validar.",
+      "formula_motor": null,
+      "condicion_motor": null,
+      "orden": null,
+      "procesos": [
+        "regular",
+        "special",
+        "settlement"
+      ]
+    },
+    {
       "codigo": "eps_copago",
       "nombre": "Aporte del trabajador al plan de salud",
       "tipo": "deduction",

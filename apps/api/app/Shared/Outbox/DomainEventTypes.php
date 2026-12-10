@@ -561,6 +561,18 @@ final class DomainEventTypes
 
     public const FEEDBACK_GIVEN = 'feedback.given.v1';
 
+    // BNF-3 · BNF-5 · Beneficios: inscripción activa, fin y cambio de elegibilidad (la planilla deja de generar el cargo).
+    public const BENEFIT_ENROLLED = 'benefit.enrolled.v1';
+
+    public const BENEFIT_ENDED = 'benefit.ended.v1';
+
+    public const BENEFIT_ELIGIBILITY_CHANGED = 'benefit.eligibility_changed.v1';
+
+    // REC-2 · REC-3 · Reconocimientos dados y ocultados por moderación.
+    public const RECOGNITION_GIVEN = 'recognition.given.v1';
+
+    public const RECOGNITION_HIDDEN = 'recognition.hidden.v1';
+
     // Organización
     public const COMPANY_CREATED = 'company.created.v1';
 
@@ -1181,6 +1193,11 @@ final class DomainEventTypes
         self::ONE_ON_ONE_HELD => ['version' => 1, 'required_fields' => ['meeting_id', 'series_id'], 'description' => 'Se registró una reunión 1:1 como realizada (FBK-1); el contenido no viaja en el evento'],
         self::ONE_ON_ONE_COMMITMENT_CREATED => ['version' => 1, 'required_fields' => ['item_id', 'meeting_id'], 'description' => 'Se registró un compromiso en una reunión 1:1 (FBK-1 · FBK-2); el contenido no viaja en el evento'],
         self::FEEDBACK_REQUESTED => ['version' => 1, 'required_fields' => ['feedback_request_id', 'asked_user_id'], 'description' => 'Alguien pidió feedback a otra persona (FBK-3)'],
+        self::BENEFIT_ENROLLED => ['version' => 1, 'required_fields' => ['enrollment_id', 'benefit_id', 'employment_id', 'starts_on'], 'description' => 'Inscripción a un beneficio activa (BNF-3)'],
+        self::BENEFIT_ENDED => ['version' => 1, 'required_fields' => ['enrollment_id', 'benefit_id', 'employment_id', 'ends_on', 'cause'], 'description' => 'Inscripción a un beneficio terminada a mano, por dejar de ser elegible o por cese (RN-BNF-04)'],
+        self::BENEFIT_ELIGIBILITY_CHANGED => ['version' => 1, 'required_fields' => ['employment_id', 'benefit_id', 'eligible', 'effective_on'], 'description' => 'La relación dejó de ser elegible para un beneficio por un cambio de datos (BNF-2)'],
+        self::RECOGNITION_GIVEN => ['version' => 1, 'required_fields' => ['recognition_id', 'recipient_employment_ids', 'visibility'], 'description' => 'Reconocimiento dado a una o varias personas (REC-2); el mensaje no viaja en el evento'],
+        self::RECOGNITION_HIDDEN => ['version' => 1, 'required_fields' => ['recognition_id', 'reason'], 'description' => 'Reconocimiento ocultado del muro por moderación, con motivo (RN-REC-03)'],
         self::FEEDBACK_GIVEN => ['version' => 1, 'required_fields' => ['feedback_id', 'about_employment_id', 'visibility'], 'description' => 'Se dio feedback (FBK-3); el contenido no viaja en el evento'],
         self::TENANT_STATUS_CHANGED => [
             'version' => 1,
