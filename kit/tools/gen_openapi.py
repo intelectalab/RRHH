@@ -1727,6 +1727,7 @@ QUERY = {
 INPUT_EXTRA = {
     "AnnouncementInput": {
         "event": {"type": "object", "description": "CIN-4 · Solo para kind=event (exige engagement.announcements.manage_events): starts_at, ends_at, all_day, location_text, registration_required, capacity, registration_closes_at"},
+    },
     "BenefitEnrollmentInput": {
         "dependent_ids": {"type": "array", "items": {"type": "string"}, "description": "BNF-3 · RN-BNF-06 · Derechohabientes registrados en la ficha que se incluyen"},
         "accept_cost": {"type": "boolean", "description": "BNF-3 · Aceptación expresa del descuento cuando el beneficio tiene copago"},
