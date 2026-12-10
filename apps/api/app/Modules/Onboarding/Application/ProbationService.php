@@ -6,7 +6,6 @@ use App\Modules\Onboarding\Domain\ProbationReviewStateMachine;
 use App\Modules\Onboarding\Infrastructure\Models\OnboardingProcess;
 use App\Modules\Onboarding\Infrastructure\Models\OnboardingTask;
 use App\Modules\Onboarding\Infrastructure\Models\ProbationReview;
-use App\Modules\Performance\Application\ReviewForms;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Labor\MasterData;
@@ -44,7 +43,6 @@ final class ProbationService
         private readonly Notifier $notifier,
         private readonly OutboxWriter $outbox,
         private readonly AuditLogger $audit,
-        private readonly ReviewForms $forms,
         private readonly DataScope $scope,
         private readonly ProcessService $processes,
     ) {}
@@ -190,19 +188,27 @@ final class ProbationService
         $template = DB::table('review_templates')->where('id', $templateId)->first(['name', 'rating_scale_id']);
         $scale = $template?->rating_scale_id === null ? null : DB::table('rating_scales')->where('id', $template->rating_scale_id)->first(['min_value', 'max_value']);
         $sections = [];
-        foreach ($this->forms->sectionsOf($templateId) as $s) {
-            $questions = array_values(array_filter($s['questions'], fn (array $q): bool => $q['applies_to'] === null || $q['applies_to'] === [] || in_array('manager', $q['applies_to'], true)));
-            if ($questions === [] || $s['kind'] === 'goals') {
-                continue;
+        // Formularios de evaluación de DES-2: se leen sus tablas (el módulo de desempeño no se importa, regla de límites).
+        $rows = DB::table('review_template_sections')->where('review_template_id', $templateId)->where('kind', '!=', 'goals')->orderBy('sort_order')->get();
+        $questions = DB::table('review_template_questions')->whereIn('review_template_section_id', $rows->pluck('id'))->orderBy('sort_order')->get()->groupBy('review_template_section_id');
+        foreach ($rows as $s) {
+            $list = [];
+            foreach ($questions[$s->id] ?? [] as $q) {
+                $applies = $q->applies_to === null ? [] : array_filter(explode(',', trim((string) $q->applies_to, '{}')));
+                if ($applies !== [] && ! in_array('manager', $applies, true)) {
+                    continue;
+                }
+                $list[] = ['id' => (string) $q->id, 'text' => (string) $q->text, 'kind' => (string) $q->kind, 'is_required' => (bool) $q->is_required, 'help_text' => $q->help_text];
             }
-            $sections[] = ['id' => $s['id'], 'title' => $s['title'], 'kind' => $s['kind'], 'questions' => array_map(fn (array $q): array => [
-                'id' => $q['id'], 'text' => $q['text'], 'kind' => $q['kind'], 'is_required' => $q['is_required'], 'help_text' => $q['help_text'],
-            ], $questions)];
+            if ($list !== []) {
+                $sections[] = ['id' => (string) $s->id, 'title' => (string) $s->title, 'kind' => (string) $s->kind, 'questions' => $list];
+            }
         }
 
         return ['template_id' => $templateId, 'template_name' => $template?->name,
             'scale' => $scale === null ? null : ['min_value' => (string) $scale->min_value, 'max_value' => (string) $scale->max_value,
-                'levels' => $this->forms->levelsOf((string) $template->rating_scale_id)],
+                'levels' => DB::table('rating_scale_levels')->where('rating_scale_id', $template->rating_scale_id)->orderBy('value')->get()
+                    ->map(fn (\stdClass $l): array => ['value' => (string) $l->value, 'label' => (string) $l->label, 'description' => $l->description])->values()->all()],
             'sections' => $sections];
     }
 

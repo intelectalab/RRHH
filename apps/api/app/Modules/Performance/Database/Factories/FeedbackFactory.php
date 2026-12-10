@@ -2,8 +2,8 @@
 
 namespace App\Modules\Performance\Database\Factories;
 
-use App\Modules\CoreHR\Infrastructure\Models\Employment;
-use App\Modules\Identity\Infrastructure\Models\User;
+use App\Modules\CoreHR\Database\Factories\EmploymentFactory;
+use App\Modules\Identity\Database\Factories\UserFactory;
 use App\Modules\Performance\Infrastructure\Models\Feedback;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -17,8 +17,8 @@ class FeedbackFactory extends Factory
     public function definition(): array
     {
         return [
-            'about_employment_id' => fn (): string => (string) Employment::factory()->create()->getKey(),
-            'author_user_id' => fn (): string => (string) User::factory()->create()->getKey(),
+            'about_employment_id' => fn (): string => (string) EmploymentFactory::new()->createOne()->getKey(),
+            'author_user_id' => fn (): string => (string) UserFactory::new()->createOne()->getKey(),
             'kind' => 'praise',
             'content' => 'Buen trabajo',
             'visibility' => 'recipient',

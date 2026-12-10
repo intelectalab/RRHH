@@ -2,8 +2,8 @@
 
 namespace App\Modules\Performance\Database\Factories;
 
-use App\Modules\CoreHR\Infrastructure\Models\Employment;
-use App\Modules\Identity\Infrastructure\Models\User;
+use App\Modules\CoreHR\Database\Factories\EmploymentFactory;
+use App\Modules\Identity\Database\Factories\UserFactory;
 use App\Modules\Performance\Infrastructure\Models\FeedbackRequest;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -17,9 +17,9 @@ class FeedbackRequestFactory extends Factory
     public function definition(): array
     {
         return [
-            'requester_user_id' => fn (): string => (string) User::factory()->create()->getKey(),
-            'about_employment_id' => fn (): string => (string) Employment::factory()->create()->getKey(),
-            'asked_user_id' => fn (): string => (string) User::factory()->create()->getKey(),
+            'requester_user_id' => fn (): string => (string) UserFactory::new()->createOne()->getKey(),
+            'about_employment_id' => fn (): string => (string) EmploymentFactory::new()->createOne()->getKey(),
+            'asked_user_id' => fn (): string => (string) UserFactory::new()->createOne()->getKey(),
             'question' => '¿Cómo me fue en la presentación?',
             'status' => 'pending',
         ];
