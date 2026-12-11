@@ -614,6 +614,47 @@ final class DomainEventTypes
 
     public const RECOGNITION_HIDDEN = 'recognition.hidden.v1';
 
+    // ACT-1 a ACT-6 · Activos, EPP y uniformes; GAS-1 a GAS-6 · Gastos y viáticos; lote de pago confirmado (GAS-6).
+    public const ASSET_CREATED = 'asset.created.v1';
+
+    public const ASSET_ASSIGNED = 'asset.assigned.v1';
+
+    public const ASSET_RETURNED = 'asset.returned.v1';
+
+    public const ASSET_SENT_TO_MAINTENANCE = 'asset.sent_to_maintenance.v1';
+
+    public const ASSET_AVAILABLE = 'asset.available.v1';
+
+    public const ASSET_LOST = 'asset.lost.v1';
+
+    public const ASSET_RETIRED = 'asset.retired.v1';
+
+    public const PPE_DELIVERED = 'ppe.delivered.v1';
+
+    public const PPE_EXPIRING = 'ppe.expiring.v1';
+
+    public const EXPENSE_SUBMITTED = 'expense.submitted.v1';
+
+    public const EXPENSE_OBSERVED = 'expense.observed.v1';
+
+    public const EXPENSE_APPROVED = 'expense.approved.v1';
+
+    public const EXPENSE_REJECTED = 'expense.rejected.v1';
+
+    public const EXPENSE_APPROVED_FOR_PAYROLL = 'expense.approved_for_payroll.v1';
+
+    public const EXPENSE_PAID = 'expense.paid.v1';
+
+    public const TRAVEL_ADVANCE_GRANTED = 'travel_advance.granted.v1';
+
+    public const TRAVEL_ADVANCE_OVERDUE = 'travel_advance.overdue.v1';
+
+    public const TRAVEL_ADVANCE_SETTLED = 'travel_advance.settled.v1';
+
+    public const TRAVEL_ADVANCE_CLOSED = 'travel_advance.closed.v1';
+
+    public const PAYMENT_BATCH_CONFIRMED = 'payment_batch.confirmed.v1';
+
     // Organización
     public const COMPANY_CREATED = 'company.created.v1';
 
@@ -1257,6 +1298,26 @@ final class DomainEventTypes
         self::BENEFIT_ENDED => ['version' => 1, 'required_fields' => ['enrollment_id', 'benefit_id', 'employment_id', 'ends_on', 'cause'], 'description' => 'Inscripción a un beneficio terminada a mano, por dejar de ser elegible o por cese (RN-BNF-04)'],
         self::BENEFIT_ELIGIBILITY_CHANGED => ['version' => 1, 'required_fields' => ['employment_id', 'benefit_id', 'eligible', 'effective_on'], 'description' => 'La relación dejó de ser elegible para un beneficio por un cambio de datos (BNF-2)'],
         self::RECOGNITION_GIVEN => ['version' => 1, 'required_fields' => ['recognition_id', 'recipient_employment_ids', 'visibility'], 'description' => 'Reconocimiento dado a una o varias personas (REC-2); el mensaje no viaja en el evento'],
+        self::ASSET_CREATED => ['version' => 1, 'required_fields' => ['asset_id', 'code'], 'description' => 'Activo registrado en el inventario (ACT-1)'],
+        self::ASSET_ASSIGNED => ['version' => 1, 'required_fields' => ['asset_id', 'assignment_id', 'employment_id', 'assigned_on'], 'description' => 'Activo asignado a un colaborador con acta de entrega por firmar (ACT-2, ME-34)'],
+        self::ASSET_RETURNED => ['version' => 1, 'required_fields' => ['asset_id', 'assignment_id', 'employment_id', 'returned_on', 'outcome'], 'description' => 'Activo devuelto con su estado verificado (ACT-2, ME-34)'],
+        self::ASSET_SENT_TO_MAINTENANCE => ['version' => 1, 'required_fields' => ['asset_id', 'reason'], 'description' => 'Activo enviado a mantenimiento (ME-34)'],
+        self::ASSET_AVAILABLE => ['version' => 1, 'required_fields' => ['asset_id', 'from_status'], 'description' => 'Activo disponible de nuevo tras mantenimiento o recuperación (ME-34)'],
+        self::ASSET_LOST => ['version' => 1, 'required_fields' => ['asset_id', 'reason', 'lost_on'], 'description' => 'Activo marcado como perdido con motivo (RN-ACT-05)'],
+        self::ASSET_RETIRED => ['version' => 1, 'required_fields' => ['asset_id', 'reason'], 'description' => 'Activo dado de baja con motivo; conserva su historial (RN-ACT-05)'],
+        self::PPE_DELIVERED => ['version' => 1, 'required_fields' => ['delivery_id', 'employment_id', 'delivered_on', 'items'], 'description' => 'Entrega de EPP o uniforme registrada; alimenta el registro de equipos de seguridad (ACT-5)'],
+        self::PPE_EXPIRING => ['version' => 1, 'required_fields' => ['delivery_item_id', 'employment_id', 'expires_on'], 'description' => 'EPP entregado cercano al fin de su vida útil: se crea la tarea de reposición (RN-ACT-06)'],
+        self::EXPENSE_SUBMITTED => ['version' => 1, 'required_fields' => ['report_id', 'employment_id', 'total'], 'description' => 'Informe de gastos enviado al jefe (ME-32)'],
+        self::EXPENSE_OBSERVED => ['version' => 1, 'required_fields' => ['report_id', 'employment_id', 'stage'], 'description' => 'Informe de gastos devuelto con observaciones (ME-32)'],
+        self::EXPENSE_APPROVED => ['version' => 1, 'required_fields' => ['report_id', 'employment_id', 'reimbursable', 'payment_channel'], 'description' => 'Informe aprobado por finanzas (ME-32)'],
+        self::EXPENSE_REJECTED => ['version' => 1, 'required_fields' => ['report_id', 'employment_id', 'reason'], 'description' => 'Informe de gastos rechazado (ME-32)'],
+        self::EXPENSE_APPROVED_FOR_PAYROLL => ['version' => 1, 'required_fields' => ['report_id', 'employment_id', 'amount'], 'description' => 'Reembolso aprobado para pagarse por planilla como concepto no remunerativo (RN-GAS-09)'],
+        self::EXPENSE_PAID => ['version' => 1, 'required_fields' => ['report_id', 'employment_id', 'paid_on'], 'description' => 'Informe de gastos pagado (ME-32)'],
+        self::TRAVEL_ADVANCE_GRANTED => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id', 'amount'], 'description' => 'Anticipo de viáticos entregado (ME-33)'],
+        self::TRAVEL_ADVANCE_OVERDUE => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id', 'due_on'], 'description' => 'Anticipo vencido sin rendir (RN-GAS-05)'],
+        self::TRAVEL_ADVANCE_SETTLED => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id', 'balance', 'outcome'], 'description' => 'Anticipo rendido con su saldo (ME-33, RN-GAS-06)'],
+        self::TRAVEL_ADVANCE_CLOSED => ['version' => 1, 'required_fields' => ['advance_id', 'employment_id'], 'description' => 'Rendición cerrada con la devolución o el reembolso registrados (ME-33)'],
+        self::PAYMENT_BATCH_CONFIRMED => ['version' => 1, 'required_fields' => ['batch_id', 'kind', 'paid_item_ids', 'payment_date'], 'description' => 'Lote de pago confirmado por el banco; los módulos que originan los pagos los marcan pagados (GAS-6)'],
         self::RECOGNITION_HIDDEN => ['version' => 1, 'required_fields' => ['recognition_id', 'reason'], 'description' => 'Reconocimiento ocultado del muro por moderación, con motivo (RN-REC-03)'],
         self::FEEDBACK_GIVEN => ['version' => 1, 'required_fields' => ['feedback_id', 'about_employment_id', 'visibility'], 'description' => 'Se dio feedback (FBK-3); el contenido no viaja en el evento'],
         self::TENANT_STATUS_CHANGED => [

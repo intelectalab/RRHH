@@ -1869,6 +1869,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/asset-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar AssetCategory */
+        get: operations["getAssetCategories"];
+        put?: never;
+        /** Crear AssetCategory */
+        post: operations["postAssetCategories"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/asset-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver AssetCategory */
+        get: operations["getAssetCategoriesId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar AssetCategory */
+        patch: operations["patchAssetCategoriesId"];
+        trace?: never;
+    };
     "/assets": {
         parameters: {
             query?: never;
@@ -1919,6 +1955,57 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postAssetsIdAssign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-3 · Historial del activo: asignaciones (quién, desde, hasta, estado de entrega y devolución, firmas) y cambios de estado */
+        get: operations["getAssetsIdHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/{id}/recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ACT-1 · ME-34 · Activo perdido que aparece: vuelve a disponible con motivo; 409 invalid_transition */
+        post: operations["postAssetsIdRecover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ACT-1 · ME-34 · Fin del mantenimiento: el activo vuelve a disponible; 409 invalid_transition */
+        post: operations["postAssetsIdRelease"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7621,6 +7708,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employments/{employment_id}/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-3 · Pestaña Activos de la ficha: asignados y devueltos, con el acta pendiente de firma */
+        get: operations["getEmploymentsEmploymentIdAssets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employments/{employment_id}/assignments": {
         parameters: {
             query?: never;
@@ -8423,6 +8527,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employments/{employment_id}/sizes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-6 · Tallas registradas del colaborador por escala */
+        get: operations["getEmploymentsEmploymentIdSizes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employments/{employment_id}/skills": {
         parameters: {
             query?: never;
@@ -8832,6 +8953,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/expense-accounting-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-6 · Asiento de los informes aprobados del mes (legal_entity_id, period_code AAAA-MM) por cuenta de la categoría y centro de costo, contra la cuenta por pagar al personal; se exporta con /journal-entries/{id}/export; 409 nothing_to_account */
+        post: operations["postExpenseAccountingEntries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GAS-2 · Categorías de gasto con comprobante obligatorio, viático y cuenta contable (include_archived) */
+        get: operations["getExpenseCategories"];
+        put?: never;
+        /** GAS-2 · Crear una categoría (code, name, requires_receipt, is_per_diem, accounting_account_id); 409 duplicate_code */
+        post: operations["postExpenseCategories"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GAS-2 · Ver una categoría de gasto */
+        get: operations["getExpenseCategoriesId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** GAS-2 · Actualizar una categoría de gasto; 409 duplicate_code */
+        patch: operations["patchExpenseCategoriesId"];
+        trace?: never;
+    };
+    "/expense-categories/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-2 · Archivar una categoría; 409 invalid_transition si ya está archivada */
+        post: operations["postExpenseCategoriesIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-categories/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-2 · Restaurar una categoría archivada; 409 invalid_transition si está activa */
+        post: operations["postExpenseCategoriesIdRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-payment-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GAS-6 · Lotes de reembolso de gastos (filtros status, legal_entity_id) */
+        get: operations["getExpensePaymentBatches"];
+        put?: never;
+        /** GAS-6 · Generar los lotes de reembolso de los informes aprobados por finanzas con pago por tesorería (legal_entity_id, payment_date, report_ids), por banco y moneda; 409 nothing_to_pay */
+        post: operations["postExpensePaymentBatches"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-payment-batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GAS-6 · Ver el lote de reembolso con sus abonos e informes */
+        get: operations["getExpensePaymentBatchesId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-payment-batches/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-6 · Anular el lote: sus informes quedan libres para otro lote; 409 invalid_transition */
+        post: operations["postExpensePaymentBatchesIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-payment-batches/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-6 · Confirmar el lote (external_reference, payment_date, rejected): los informes abonados pasan a pagado; idempotente con la misma referencia */
+        post: operations["postExpensePaymentBatchesIdConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-payment-batches/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GAS-6 · Descargar el archivo bancario del lote; 409 si no se generó */
+        get: operations["getExpensePaymentBatchesIdFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-payment-batches/{id}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-6 · Generar el archivo bancario del lote con los formatos configurados; 409 invalid_transition */
+        post: operations["postExpensePaymentBatchesIdGenerate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/expense-policies": {
         parameters: {
             query?: never;
@@ -8944,6 +9255,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/expense-reports/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-1 · Anular el propio informe en borrador u observado; 409 invalid_transition */
+        post: operations["postExpenseReportsIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-reports/{id}/finance-approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-3 · RN-GAS-03 · RN-GAS-09 · Aprobación de finanzas (payment_channel treasury|payroll, confirm_duplicates); 409 duplicates_unresolved, self_approval o invalid_transition */
+        post: operations["postExpenseReportsIdFinanceApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-reports/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-1 · Agregar un gasto (expense_category_id, expense_date, amount, merchant, merchant_tax_id, receipt_kind, receipt_series, receipt_number, justification, late_exception, cost_center_id); 409 si el informe ya se envió */
+        post: operations["postExpenseReportsIdItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-reports/{id}/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** GAS-1 · Quitar un gasto del informe en borrador u observado; 409 si ya se envió */
+        delete: operations["deleteExpenseReportsIdItemsItemId"];
+        options?: never;
+        head?: never;
+        /** GAS-1 · Corregir un gasto del informe en borrador u observado; 409 si ya se envió */
+        patch: operations["patchExpenseReportsIdItemsItemId"];
+        trace?: never;
+    };
+    "/expense-reports/{id}/items/{item_id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GAS-1 · Descargar el comprobante de un gasto (queda en el registro de descargas) */
+        get: operations["getExpenseReportsIdItemsItemIdReceipt"];
+        put?: never;
+        /** GAS-1 · Adjuntar la foto o el archivo del comprobante (multipart file); 409 si ya se envió */
+        post: operations["postExpenseReportsIdItemsItemIdReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/expense-reports/{id}/mark-paid": {
         parameters: {
             query?: never;
@@ -8958,6 +9356,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postExpenseReportsIdMarkPaid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expense-reports/{id}/observe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-3 · ME-32 · Devolver el informe para corrección (reason) desde el jefe o finanzas; 409 invalid_transition o self_approval */
+        post: operations["postExpenseReportsIdObserve"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12328,6 +12743,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/asset-assignments/{id}/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ACT-2 · RN-ACT-03 · Firmar el acta de entrega o devolución (kind, full_name) con firma electrónica simple y evidencia; 409 si ya se firmó */
+        post: operations["postMeAssetAssignmentsIdSign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-2 · Mis activos asignados y las actas por firmar */
+        get: operations["getMeAssets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/attendance/app-punches": {
         parameters: {
             query?: never;
@@ -13129,6 +13578,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/ppe-deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-5 · Mis entregas de EPP y las que debo firmar */
+        get: operations["getMePpeDeliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/preferences": {
         parameters: {
             query?: never;
@@ -13465,6 +13931,24 @@ export interface paths {
         put?: never;
         /** Registrar que abrí el documento (fecha, hora, IP y dispositivo) */
         post: operations["postMeSignatureRequestsIdView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sizes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-6 · Mis tallas */
+        get: operations["getMeSizes"];
+        /** ACT-6 · Registrar o cambiar mis tallas (sizes: scale, value) */
+        put: operations["putMeSizes"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -20302,6 +20786,95 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/ppe-expiring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-5 · RN-ACT-06 · EPP por vencer dentro de within_days (por defecto el parámetro activos.aviso_reposicion_epp_dias), por sede o colaborador */
+        get: operations["getPpeExpiring"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ppe-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-4 · Catálogo de EPP y uniformes (filtro kind) */
+        get: operations["getPpeItems"];
+        put?: never;
+        /** ACT-4 · Crear un elemento de EPP o uniforme (code, name, kind, size_scale, useful_life_days, standard_reference) */
+        post: operations["postPpeItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ppe-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-4 · Ver un elemento de EPP o uniforme */
+        get: operations["getPpeItemsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** ACT-4 · Actualizar un elemento de EPP o uniforme */
+        patch: operations["patchPpeItemsId"];
+        trace?: never;
+    };
+    "/ppe-requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ACT-4 · Matriz de EPP por puesto y sede (filtros job_profile_id, site_id) */
+        get: operations["getPpeRequirements"];
+        put?: never;
+        /** ACT-4 · Agregar un elemento al kit de un puesto o sede (ppe_item_id, job_profile_id o site_id, quantity, renewal_days) */
+        post: operations["postPpeRequirements"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ppe-requirements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** ACT-4 · Quitar un elemento del kit (las entregas ya hechas no cambian) */
+        delete: operations["deletePpeRequirementsId"];
+        options?: never;
+        head?: never;
+        /** ACT-4 · Cambiar cantidad o reposición de un elemento del kit */
+        patch: operations["patchPpeRequirementsId"];
         trace?: never;
     };
     "/preboarding/{token}": {
@@ -27479,6 +28052,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/travel-advances/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-4 · Monto sugerido por la política para el viaje (starts_on, ends_on, destination_zone): días, topes de viático por día y por viaje y referencia legal diaria «por validar»; no crea nada */
+        post: operations["postTravelAdvancesSimulate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/travel-advances/{id}": {
         parameters: {
             query?: never;
@@ -27516,7 +28106,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/travel-advances/{id}/mark-paid": {
+    "/travel-advances/{id}/authorize-deduction": {
         parameters: {
             query?: never;
             header?: never;
@@ -27525,11 +28115,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «mark-paid» sobre TravelAdvance
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postTravelAdvancesIdMarkPaid"];
+        /** GAS-5 · RN-GAS-06 · El trabajador autoriza descontar por planilla el saldo por devolver; 409 invalid_transition */
+        post: operations["postTravelAdvancesIdAuthorizeDeduction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/travel-advances/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-5 · ME-33 · Cerrar el anticipo rendido con el saldo resuelto (resolution returned|deducted|reimbursed|none); 409 invalid_transition, deduction_not_authorized o reimbursement_pending */
+        post: operations["postTravelAdvancesIdClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/travel-advances/{id}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** GAS-4 · ME-33 · Entregar el anticipo aprobado (paid_on): queda como saldo por rendir con su plazo; 409 invalid_transition */
+        post: operations["postTravelAdvancesIdDeliver"];
         delete?: never;
         options?: never;
         head?: never;
@@ -27556,20 +28177,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/travel-advances/{id}/settle": {
+    "/uniform-orders": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** ACT-6 · Pedido consolidado de uniformes por prenda y talla (as_of, due_by, site_id, legal_entity_id) con próxima dotación */
+        get: operations["getUniformOrders"];
         put?: never;
-        /**
-         * Acción «settle» sobre TravelAdvance
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postTravelAdvancesIdSettle"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -29905,29 +30523,97 @@ export interface components {
             /** Format: date-time */
             updated_at?: string;
         };
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): purchase_value */
         Asset: {
             /** @description Identificador opaco */
             id: string;
-            kind: string;
+            code?: string | null;
+            label?: string | null;
             name: string;
-            serial?: string | null;
             /** @description Identificador opaco */
-            employment_id?: string | null;
-            value?: components["schemas"]["Money"];
+            asset_category_id: string;
+            category_name?: string | null;
+            category_kind?: string | null;
+            serial_number?: string | null;
+            brand?: string | null;
+            model?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            site_name?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** Format: date */
+            purchased_on?: string | null;
+            purchase_value?: components["schemas"]["Money"];
+            /** Format: date */
+            warranty_until?: string | null;
+            /** Format: date */
+            license_expires_on?: string | null;
+            notes?: string | null;
+            status_reason?: string | null;
+            /** Format: date */
+            status_changed_on?: string | null;
+            current_assignment?: {
+                [key: string]: unknown;
+            } | null;
             /** @enum {string} */
             status: "available" | "assigned" | "maintenance" | "lost" | "retired";
+            allowed_actions?: string[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
-        AssetInput: {
-            kind?: string;
-            name?: string;
-            serial?: string | null;
+        AssetCategory: {
             /** @description Identificador opaco */
-            employment_id?: string | null;
-            value?: components["schemas"]["Money"];
+            id: string;
+            code: string;
+            name: string;
+            /** @enum {string} */
+            kind: "equipment" | "software_license" | "uniform" | "card" | "vehicle" | "other";
+            requires_return?: boolean | null;
+            assets_count?: number | null;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        AssetCategoryInput: {
+            code?: string;
+            name?: string;
+            /** @enum {string} */
+            kind?: "equipment" | "software_license" | "uniform" | "card" | "vehicle" | "other";
+            requires_return?: boolean | null;
+            assets_count?: number | null;
+        };
+        AssetInput: {
+            code?: string | null;
+            label?: string | null;
+            name?: string;
+            /** @description Identificador opaco */
+            asset_category_id?: string;
+            category_kind?: string | null;
+            serial_number?: string | null;
+            brand?: string | null;
+            model?: string | null;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            /** Format: date */
+            purchased_on?: string | null;
+            purchase_value?: components["schemas"]["Money"];
+            /** Format: date */
+            warranty_until?: string | null;
+            /** Format: date */
+            license_expires_on?: string | null;
+            notes?: string | null;
+            status_reason?: string | null;
+            /** Format: date */
+            status_changed_on?: string | null;
+            current_assignment?: {
+                [key: string]: unknown;
+            } | null;
         };
         Assignment: {
             /** @description Identificador opaco */
@@ -32263,15 +32949,24 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             name: string;
-            applies_to: {
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            currency: string;
+            receipt_required_above?: components["schemas"]["Money"];
+            submission_deadline_days?: number | null;
+            settlement_deadline_days?: number | null;
+            /** @enum {string|null} */
+            excess_handling?: "justify" | "cap" | null;
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_to?: string | null;
+            limits?: {
                 [key: string]: unknown;
-            };
-            limits: {
-                [key: string]: unknown;
-            };
-            categories: string[];
+            }[] | null;
             /** @enum {string} */
             status: "active" | "archived";
+            allowed_actions?: string[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -32279,47 +32974,105 @@ export interface components {
         };
         ExpensePolicyInput: {
             name?: string;
-            applies_to?: {
-                [key: string]: unknown;
-            };
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            currency?: string;
+            receipt_required_above?: components["schemas"]["Money"];
+            submission_deadline_days?: number | null;
+            settlement_deadline_days?: number | null;
+            /** @enum {string|null} */
+            excess_handling?: "justify" | "cap" | null;
+            /** Format: date */
+            valid_from?: string;
             limits?: {
                 [key: string]: unknown;
-            };
-            categories?: string[];
+            }[] | null;
         };
         ExpenseReport: {
             /** @description Identificador opaco */
             id: string;
+            number?: string | null;
+            title: string;
             /** @description Identificador opaco */
             employment_id: string;
-            title: string;
-            items: {
-                [key: string]: unknown;
-            };
-            total: components["schemas"]["Money"];
+            employee_name?: string | null;
+            currency: string;
+            total?: components["schemas"]["Money"];
+            reimbursable?: components["schemas"]["Money"];
+            /** @description Identificador opaco */
+            expense_policy_id?: string | null;
+            /** @description Identificador opaco */
+            travel_advance_id?: string | null;
+            advance?: components["schemas"]["Money"];
             /** @description Identificador opaco */
             cost_center_id?: string | null;
+            /** Format: date-time */
+            submitted_at?: string | null;
+            /** Format: date-time */
+            manager_decided_at?: string | null;
+            /** Format: date-time */
+            finance_decided_at?: string | null;
+            observation?: string | null;
+            decision_reason?: string | null;
+            /** @enum {string|null} */
+            payment_channel?: "treasury" | "payroll" | null;
+            /** Format: date */
+            paid_on?: string | null;
             /** @description Identificador opaco */
-            advance_id?: string | null;
+            payroll_payment_batch_id?: string | null;
+            /** @description Identificador opaco */
+            journal_entry_id?: string | null;
+            alerts?: {
+                [key: string]: unknown;
+            } | null;
+            items_count?: number | null;
+            items?: {
+                [key: string]: unknown;
+            }[] | null;
             /** @enum {string} */
-            status: "draft" | "submitted" | "approved" | "rejected" | "paid";
+            status: "draft" | "submitted" | "manager_approved" | "finance_approved" | "observed" | "rejected" | "paid" | "cancelled";
+            allowed_actions?: string[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         ExpenseReportInput: {
+            number?: string | null;
+            title?: string;
             /** @description Identificador opaco */
             employment_id?: string;
-            title?: string;
-            items?: {
-                [key: string]: unknown;
-            };
+            employee_name?: string | null;
+            currency?: string;
             total?: components["schemas"]["Money"];
+            reimbursable?: components["schemas"]["Money"];
+            /** @description Identificador opaco */
+            expense_policy_id?: string | null;
+            /** @description Identificador opaco */
+            travel_advance_id?: string | null;
+            advance?: components["schemas"]["Money"];
             /** @description Identificador opaco */
             cost_center_id?: string | null;
+            /** Format: date-time */
+            manager_decided_at?: string | null;
+            /** Format: date-time */
+            finance_decided_at?: string | null;
+            observation?: string | null;
+            /** @enum {string|null} */
+            payment_channel?: "treasury" | "payroll" | null;
+            /** Format: date */
+            paid_on?: string | null;
             /** @description Identificador opaco */
-            advance_id?: string | null;
+            payroll_payment_batch_id?: string | null;
+            /** @description Identificador opaco */
+            journal_entry_id?: string | null;
+            alerts?: {
+                [key: string]: unknown;
+            } | null;
+            items_count?: number | null;
+            items?: {
+                [key: string]: unknown;
+            }[] | null;
         };
         ExportJob: {
             /** @description Identificador opaco */
@@ -33715,6 +34468,9 @@ export interface components {
                 [key: string]: unknown;
             }[] | null;
             pending_assets?: number | null;
+            assets_to_return?: {
+                [key: string]: unknown;
+            }[] | null;
             direct_reports?: number | null;
             pending_approvals?: number | null;
             requirements?: {
@@ -34849,17 +35605,22 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
-            items: {
-                [key: string]: unknown;
-            };
+            person_name?: string | null;
+            employee_code?: string | null;
             /** Format: date */
             delivered_on: string;
-            /** Format: date */
-            expires_on?: string | null;
             /** @description Identificador opaco */
-            signature_request_id?: string | null;
+            site_id?: string | null;
+            items: {
+                [key: string]: unknown;
+            }[];
+            /** Format: date-time */
+            signed_at?: string | null;
+            /** @enum {string|null} */
+            signature_channel?: "web" | "mobile" | "kiosk" | null;
+            notes?: string | null;
             /** @enum {string} */
-            status: "pending_signature" | "signed" | "expired";
+            status: "draft" | "delivered" | "signed";
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -34868,15 +35629,16 @@ export interface components {
         PpeDeliveryInput: {
             /** @description Identificador opaco */
             employment_id?: string;
-            items?: {
-                [key: string]: unknown;
-            };
             /** Format: date */
             delivered_on?: string;
-            /** Format: date */
-            expires_on?: string | null;
             /** @description Identificador opaco */
-            signature_request_id?: string | null;
+            site_id?: string | null;
+            items?: {
+                [key: string]: unknown;
+            }[];
+            /** @enum {string|null} */
+            signature_channel?: "web" | "mobile" | "kiosk" | null;
+            notes?: string | null;
         };
         PrivacyIncident: {
             /** @description Identificador opaco */
@@ -37655,12 +38417,37 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
+            employee_name?: string | null;
             amount: components["schemas"]["Money"];
+            currency?: string | null;
+            /** @description Identificador opaco */
+            travel_request_id?: string | null;
             purpose: string;
+            destination: string;
+            destination_zone?: string | null;
             /** Format: date */
-            due_on: string;
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            days?: number | null;
+            suggested?: components["schemas"]["Money"];
+            /** Format: date */
+            paid_on?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            settled?: components["schemas"]["Money"];
+            balance?: components["schemas"]["Money"];
+            /** @enum {string|null} */
+            settlement_outcome?: "return_to_company" | "reimburse_employee" | "none" | null;
+            /** Format: date-time */
+            deduction_authorized_at?: string | null;
+            /** @description Identificador opaco */
+            expense_report_id?: string | null;
+            /** Format: date-time */
+            closed_at?: string | null;
             /** @enum {string} */
-            status: "requested" | "approved" | "rejected" | "paid" | "settled";
+            status: "requested" | "approved" | "rejected" | "paid" | "pending_settlement" | "overdue" | "settled" | "closed";
+            allowed_actions?: string[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -37669,8 +38456,29 @@ export interface components {
         TravelAdvanceInput: {
             /** @description Identificador opaco */
             employment_id?: string;
+            employee_name?: string | null;
             amount?: components["schemas"]["Money"];
+            currency?: string | null;
+            /** @description Identificador opaco */
+            travel_request_id?: string | null;
             purpose?: string;
+            destination?: string;
+            destination_zone?: string | null;
+            /** Format: date */
+            starts_on?: string;
+            /** Format: date */
+            ends_on?: string;
+            suggested?: components["schemas"]["Money"];
+            /** Format: date */
+            paid_on?: string | null;
+            settled?: components["schemas"]["Money"];
+            balance?: components["schemas"]["Money"];
+            /** @enum {string|null} */
+            settlement_outcome?: "return_to_company" | "reimburse_employee" | "none" | null;
+            /** Format: date-time */
+            deduction_authorized_at?: string | null;
+            /** @description Identificador opaco */
+            expense_report_id?: string | null;
         };
         Union: {
             /** @description Identificador opaco */
@@ -42758,6 +43566,152 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getAssetCategories: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssetCategory"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAssetCategories: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCategoryInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssetCategory"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAssetCategoriesId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssetCategory"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchAssetCategoriesId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versión del registro (ETag) para control de concurrencia. */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCategoryInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssetCategory"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getAssets: {
         parameters: {
             query?: {
@@ -42938,6 +43892,103 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getAssetsIdHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postAssetsIdRecover: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAssetsIdRelease: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postAssetsIdReportLost: {
@@ -56586,6 +57637,31 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getEmploymentsEmploymentIdAssets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getEmploymentsEmploymentIdAssignments: {
         parameters: {
             query?: {
@@ -58561,6 +59637,31 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getEmploymentsEmploymentIdSizes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getEmploymentsEmploymentIdSkills: {
         parameters: {
             query?: never;
@@ -59386,6 +60487,440 @@ export interface operations {
             503: components["responses"]["UpstreamUnavailable"];
         };
     };
+    postExpenseAccountingEntries: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getExpenseCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postExpenseCategories: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getExpenseCategoriesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchExpenseCategoriesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postExpenseCategoriesIdArchive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postExpenseCategoriesIdRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getExpensePaymentBatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postExpensePaymentBatches: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getExpensePaymentBatchesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postExpensePaymentBatchesIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postExpensePaymentBatchesIdConfirm: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getExpensePaymentBatchesIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "text/plain": string;
+                    "application/octet-stream": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    postExpensePaymentBatchesIdGenerate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getExpensePolicies: {
         parameters: {
             query?: {
@@ -59750,6 +61285,243 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postExpenseReportsIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postExpenseReportsIdFinanceApprove: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postExpenseReportsIdItems: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteExpenseReportsIdItemsItemId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    patchExpenseReportsIdItemsItemId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getExpenseReportsIdItemsItemIdReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/png": string;
+                    "image/jpeg": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postExpenseReportsIdItemsItemIdReceipt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postExpenseReportsIdMarkPaid: {
         parameters: {
             query?: never;
@@ -59784,6 +61556,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postExpenseReportsIdObserve: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postExpenseReportsIdReject: {
@@ -67702,6 +69510,64 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    postMeAssetAssignmentsIdSign: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMeAssets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     postMeAttendanceAppPunches: {
         parameters: {
             query?: never;
@@ -69082,6 +70948,28 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getMePpeDeliveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     patchMePreferences: {
         parameters: {
             query?: never;
@@ -69708,6 +71596,57 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMeSizes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    putMeSizes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
@@ -85059,6 +86998,253 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getPpeExpiring: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getPpeItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postPpeItems: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPpeItemsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchPpeItemsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPpeRequirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postPpeRequirements: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deletePpeRequirementsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchPpeRequirementsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getPreboardingToken: {
@@ -102472,6 +104658,38 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    postTravelAdvancesSimulate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getTravelAdvancesId: {
         parameters: {
             query?: {
@@ -102540,7 +104758,7 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    postTravelAdvancesIdMarkPaid: {
+    postTravelAdvancesIdAuthorizeDeduction: {
         parameters: {
             query?: never;
             header?: {
@@ -102554,7 +104772,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -102564,16 +104782,88 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["TravelAdvance"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postTravelAdvancesIdClose: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postTravelAdvancesIdDeliver: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postTravelAdvancesIdReject: {
@@ -102612,23 +104902,14 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    postTravelAdvancesIdSettle: {
+    getUniformOrders: {
         parameters: {
             query?: never;
-            header?: {
-                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-            };
-            path: {
-                id: string;
-            };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ActionRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Correcto */
             200: {
@@ -102636,15 +104917,11 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["TravelAdvance"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
         };
     };

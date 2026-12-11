@@ -75,6 +75,7 @@ final class OffboardingPresenter
                 ->map(fn ($d): array => ['id' => (string) $d->id, 'kind' => (string) $d->kind, 'title' => (string) $d->title, 'status' => (string) $d->status,
                     'document_id' => (string) $d->document_id, 'delivered_at' => $iso($d->delivered_at), 'signed_at' => $iso($d->signed_at)])->values()->all();
             $row['pending_assets'] = $this->processes->pendingAssets($p);
+            $row['assets_to_return'] = $this->processes->assetsToReturn($p);
             $row['direct_reports'] = $this->processes->directReports($p);
             $row['pending_approvals'] = $this->processes->pendingApprovals($p);
             $row['requirements'] = in_array($p->status, ['completed', 'cancelled'], true) ? [] : $this->processes->requirements($p, $p->status !== 'not_started');

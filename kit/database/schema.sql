@@ -14506,6 +14506,8 @@ CREATE TABLE assets (
   warranty_until date,
   license_expires_on date,
   notes text,
+  status_reason text,
+  status_changed_on date,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -14538,6 +14540,13 @@ CREATE TABLE asset_assignments (
   delivery_document_id uuid,
   return_document_id uuid,
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','returned','lost','damaged')),
+  assigned_by_user_id uuid,
+  returned_by_user_id uuid,
+  delivery_signed_at timestamptz,
+  delivery_signature jsonb,
+  return_signed_at timestamptz,
+  return_signature jsonb,
+  return_outcome text CHECK (return_outcome IN ('available','maintenance','retired')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -14546,13 +14555,17 @@ CREATE TABLE asset_assignments (
   CONSTRAINT fk_asset_assignments_asset_id FOREIGN KEY (tenant_id, asset_id) REFERENCES assets (tenant_id, id),
   CONSTRAINT fk_asset_assignments_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_asset_assignments_delivery_document_id FOREIGN KEY (tenant_id, delivery_document_id) REFERENCES documents (tenant_id, id),
-  CONSTRAINT fk_asset_assignments_return_document_id FOREIGN KEY (tenant_id, return_document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_asset_assignments_return_document_id FOREIGN KEY (tenant_id, return_document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_asset_assignments_assigned_by_user_id FOREIGN KEY (tenant_id, assigned_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_asset_assignments_returned_by_user_id FOREIGN KEY (tenant_id, returned_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE asset_assignments IS 'Asignación de un activo a un colaborador, con acta de entrega y devolución. Un activo no puede tener dos asignaciones a la vez.';
 CREATE INDEX ix_asset_assignments_asset_id ON asset_assignments (tenant_id, asset_id);
 CREATE INDEX ix_asset_assignments_employment_id ON asset_assignments (tenant_id, employment_id);
 CREATE INDEX ix_asset_assignments_delivery_document_id ON asset_assignments (tenant_id, delivery_document_id);
 CREATE INDEX ix_asset_assignments_return_document_id ON asset_assignments (tenant_id, return_document_id);
+CREATE INDEX ix_asset_assignments_assigned_by_user_id ON asset_assignments (tenant_id, assigned_by_user_id);
+CREATE INDEX ix_asset_assignments_returned_by_user_id ON asset_assignments (tenant_id, returned_by_user_id);
 ALTER TABLE asset_assignments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE asset_assignments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON asset_assignments USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -14661,6 +14674,11 @@ CREATE TABLE ppe_deliveries (
   signature_file_id uuid,
   document_id uuid,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','delivered','signed')),
+  site_id uuid,
+  signed_at timestamptz,
+  signature_channel text CHECK (signature_channel IN ('web','mobile','kiosk')),
+  signature_evidence jsonb,
+  notes text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -14669,7 +14687,8 @@ CREATE TABLE ppe_deliveries (
   CONSTRAINT fk_ppe_deliveries_delivered_by_user_id FOREIGN KEY (tenant_id, delivered_by_user_id) REFERENCES users (tenant_id, id),
   CONSTRAINT fk_ppe_deliveries_signature_request_id FOREIGN KEY (tenant_id, signature_request_id) REFERENCES signature_requests (tenant_id, id),
   CONSTRAINT fk_ppe_deliveries_signature_file_id FOREIGN KEY (tenant_id, signature_file_id) REFERENCES stored_files (tenant_id, id),
-  CONSTRAINT fk_ppe_deliveries_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_ppe_deliveries_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_ppe_deliveries_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id)
 );
 COMMENT ON TABLE ppe_deliveries IS 'Entrega de equipos firmada por el colaborador.';
 CREATE INDEX ix_ppe_deliveries_employment_id ON ppe_deliveries (tenant_id, employment_id);
@@ -14677,6 +14696,7 @@ CREATE INDEX ix_ppe_deliveries_delivered_by_user_id ON ppe_deliveries (tenant_id
 CREATE INDEX ix_ppe_deliveries_signature_request_id ON ppe_deliveries (tenant_id, signature_request_id);
 CREATE INDEX ix_ppe_deliveries_signature_file_id ON ppe_deliveries (tenant_id, signature_file_id);
 CREATE INDEX ix_ppe_deliveries_document_id ON ppe_deliveries (tenant_id, document_id);
+CREATE INDEX ix_ppe_deliveries_site_id ON ppe_deliveries (tenant_id, site_id);
 ALTER TABLE ppe_deliveries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ppe_deliveries FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON ppe_deliveries USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -14692,6 +14712,8 @@ CREATE TABLE ppe_delivery_items (
   expires_on date,
   returned_on date,
   replacement_reason text CHECK (replacement_reason IN ('initial','renewal','damage','loss')),
+  replaced_on date,
+  reminder_sent_on date,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_ppe_delivery_items_tenant_id UNIQUE (tenant_id, id),
@@ -14741,6 +14763,9 @@ CREATE TABLE expense_policies (
   receipt_required_above numeric(14,2),
   submission_deadline_days integer,
   approval_workflow_definition_id uuid,
+  excess_handling text NOT NULL DEFAULT 'justify' CHECK (excess_handling IN ('justify','cap')),
+  settlement_deadline_days integer,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
   valid_from date NOT NULL,
   valid_to date,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -14804,6 +14829,10 @@ CREATE TABLE travel_requests (
   project_id uuid,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','pending','approved','rejected','advanced','settled','cancelled')),
   workflow_instance_id uuid,
+  destination_zone text,
+  days smallint,
+  suggested_amount numeric(14,2),
+  expense_policy_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -14812,13 +14841,15 @@ CREATE TABLE travel_requests (
   CONSTRAINT fk_travel_requests_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_travel_requests_cost_center_id FOREIGN KEY (tenant_id, cost_center_id) REFERENCES cost_centers (tenant_id, id),
   CONSTRAINT fk_travel_requests_project_id FOREIGN KEY (tenant_id, project_id) REFERENCES projects (tenant_id, id),
-  CONSTRAINT fk_travel_requests_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id)
+  CONSTRAINT fk_travel_requests_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
+  CONSTRAINT fk_travel_requests_expense_policy_id FOREIGN KEY (tenant_id, expense_policy_id) REFERENCES expense_policies (tenant_id, id)
 );
 COMMENT ON TABLE travel_requests IS 'Solicitud de viaje o viáticos con anticipo.';
 CREATE INDEX ix_travel_requests_employment_id ON travel_requests (tenant_id, employment_id);
 CREATE INDEX ix_travel_requests_cost_center_id ON travel_requests (tenant_id, cost_center_id);
 CREATE INDEX ix_travel_requests_project_id ON travel_requests (tenant_id, project_id);
 CREATE INDEX ix_travel_requests_workflow_instance_id ON travel_requests (tenant_id, workflow_instance_id);
+CREATE INDEX ix_travel_requests_expense_policy_id ON travel_requests (tenant_id, expense_policy_id);
 ALTER TABLE travel_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE travel_requests FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON travel_requests USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -14836,6 +14867,17 @@ CREATE TABLE expense_advances (
   settled_amount numeric(14,2) NOT NULL DEFAULT 0,
   status text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested','paid','partially_settled','settled','deducted','approved','pending_settlement','overdue','closed','rejected')),
   payroll_incident_id uuid,
+  approved_by_user_id uuid,
+  approved_at timestamptz,
+  decision_reason text,
+  due_on date,
+  expense_report_id uuid,
+  balance numeric(14,2),
+  settlement_outcome text CHECK (settlement_outcome IN ('return_to_company','reimburse_employee','none')),
+  deduction_authorized_at timestamptz,
+  overdue_notified_at timestamptz,
+  closed_at timestamptz,
+  paid_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -14843,13 +14885,18 @@ CREATE TABLE expense_advances (
   CONSTRAINT fk_expense_advances_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_expense_advances_travel_request_id FOREIGN KEY (tenant_id, travel_request_id) REFERENCES travel_requests (tenant_id, id),
   CONSTRAINT fk_expense_advances_payroll_payment_item_id FOREIGN KEY (tenant_id, payroll_payment_item_id) REFERENCES payroll_payment_items (tenant_id, id),
-  CONSTRAINT fk_expense_advances_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id)
+  CONSTRAINT fk_expense_advances_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id),
+  CONSTRAINT fk_expense_advances_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_expense_advances_paid_by_user_id FOREIGN KEY (tenant_id, paid_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE expense_advances IS 'Anticipo entregado y su rendición; el saldo no rendido puede descontarse por planilla.';
 CREATE INDEX ix_expense_advances_employment_id ON expense_advances (tenant_id, employment_id);
 CREATE INDEX ix_expense_advances_travel_request_id ON expense_advances (tenant_id, travel_request_id);
 CREATE INDEX ix_expense_advances_payroll_payment_item_id ON expense_advances (tenant_id, payroll_payment_item_id);
 CREATE INDEX ix_expense_advances_payroll_incident_id ON expense_advances (tenant_id, payroll_incident_id);
+CREATE INDEX ix_expense_advances_approved_by_user_id ON expense_advances (tenant_id, approved_by_user_id);
+CREATE INDEX ix_expense_advances_expense_report_id ON expense_advances (tenant_id, expense_report_id);
+CREATE INDEX ix_expense_advances_paid_by_user_id ON expense_advances (tenant_id, paid_by_user_id);
 ALTER TABLE expense_advances ENABLE ROW LEVEL SECURITY;
 ALTER TABLE expense_advances FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON expense_advances USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -14872,6 +14919,16 @@ CREATE TABLE expense_reports (
   workflow_instance_id uuid,
   paid_on date,
   payroll_payment_item_id uuid,
+  legal_entity_id uuid,
+  manager_user_id uuid,
+  manager_decided_at timestamptz,
+  finance_user_id uuid,
+  finance_decided_at timestamptz,
+  observation text,
+  decision_reason text,
+  payment_channel text CHECK (payment_channel IN ('treasury','payroll')),
+  journal_entry_id uuid,
+  payroll_payment_batch_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -14882,7 +14939,12 @@ CREATE TABLE expense_reports (
   CONSTRAINT fk_expense_reports_expense_policy_id FOREIGN KEY (tenant_id, expense_policy_id) REFERENCES expense_policies (tenant_id, id),
   CONSTRAINT fk_expense_reports_cost_center_id FOREIGN KEY (tenant_id, cost_center_id) REFERENCES cost_centers (tenant_id, id),
   CONSTRAINT fk_expense_reports_workflow_instance_id FOREIGN KEY (tenant_id, workflow_instance_id) REFERENCES workflow_instances (tenant_id, id),
-  CONSTRAINT fk_expense_reports_payroll_payment_item_id FOREIGN KEY (tenant_id, payroll_payment_item_id) REFERENCES payroll_payment_items (tenant_id, id)
+  CONSTRAINT fk_expense_reports_payroll_payment_item_id FOREIGN KEY (tenant_id, payroll_payment_item_id) REFERENCES payroll_payment_items (tenant_id, id),
+  CONSTRAINT fk_expense_reports_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_expense_reports_manager_user_id FOREIGN KEY (tenant_id, manager_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_expense_reports_finance_user_id FOREIGN KEY (tenant_id, finance_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_expense_reports_journal_entry_id FOREIGN KEY (tenant_id, journal_entry_id) REFERENCES journal_entries (tenant_id, id),
+  CONSTRAINT fk_expense_reports_payroll_payment_batch_id FOREIGN KEY (tenant_id, payroll_payment_batch_id) REFERENCES payroll_payment_batches (tenant_id, id)
 );
 COMMENT ON TABLE expense_reports IS 'Rendición de gastos con su flujo colaborador → jefe → finanzas → pago.';
 CREATE UNIQUE INDEX uq_expense_reports_number ON expense_reports (tenant_id, number) WHERE deleted_at IS NULL;
@@ -14892,6 +14954,11 @@ CREATE INDEX ix_expense_reports_expense_policy_id ON expense_reports (tenant_id,
 CREATE INDEX ix_expense_reports_cost_center_id ON expense_reports (tenant_id, cost_center_id);
 CREATE INDEX ix_expense_reports_workflow_instance_id ON expense_reports (tenant_id, workflow_instance_id);
 CREATE INDEX ix_expense_reports_payroll_payment_item_id ON expense_reports (tenant_id, payroll_payment_item_id);
+CREATE INDEX ix_expense_reports_legal_entity_id ON expense_reports (tenant_id, legal_entity_id);
+CREATE INDEX ix_expense_reports_manager_user_id ON expense_reports (tenant_id, manager_user_id);
+CREATE INDEX ix_expense_reports_finance_user_id ON expense_reports (tenant_id, finance_user_id);
+CREATE INDEX ix_expense_reports_journal_entry_id ON expense_reports (tenant_id, journal_entry_id);
+CREATE INDEX ix_expense_reports_payroll_payment_batch_id ON expense_reports (tenant_id, payroll_payment_batch_id);
 ALTER TABLE expense_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE expense_reports FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON expense_reports USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -14918,6 +14985,14 @@ CREATE TABLE expense_items (
   policy_violation text,
   is_reimbursable boolean NOT NULL DEFAULT true,
   description text,
+  receipt_series text,
+  justification text,
+  policy_limit numeric(14,2),
+  excess_amount numeric(14,2),
+  reimbursable_amount numeric(14,2),
+  possible_duplicate boolean NOT NULL DEFAULT false,
+  late_exception text,
+  observation text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -17218,6 +17293,7 @@ ALTER TABLE performance_cycles ADD CONSTRAINT fk_performance_cycles_goal_cycle_i
 ALTER TABLE review_answers ADD CONSTRAINT fk_review_answers_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
 ALTER TABLE surveys ADD CONSTRAINT fk_surveys_survey_template_id FOREIGN KEY (tenant_id, survey_template_id) REFERENCES survey_templates (tenant_id, id);
 ALTER TABLE sst_committee_meetings ADD CONSTRAINT fk_sst_committee_meetings_minutes_ledger_entry_id FOREIGN KEY (tenant_id, minutes_ledger_entry_id) REFERENCES compliance_ledger_entries (tenant_id, id);
+ALTER TABLE expense_advances ADD CONSTRAINT fk_expense_advances_expense_report_id FOREIGN KEY (tenant_id, expense_report_id) REFERENCES expense_reports (tenant_id, id);
 ALTER TABLE dashboard_widgets ADD CONSTRAINT fk_dashboard_widgets_report_definition_id FOREIGN KEY (tenant_id, report_definition_id) REFERENCES report_definitions (tenant_id, id);
 ALTER TABLE ai_interactions ADD CONSTRAINT fk_ai_interactions_api_token_id FOREIGN KEY (tenant_id, api_token_id) REFERENCES api_tokens (tenant_id, id);
 
@@ -21527,6 +21603,10 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('denuncias.permitir_anonimas', 'grievances', 'Permitir denuncias anónimas', 'Acepta denuncias sin identificar al denunciante.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('gastos.dias_para_rendir', 'expenses', 'Días para rendir', 'Días para rendir un anticipo tras el viaje.', 'integer', '10'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('gastos.descontar_no_rendido', 'expenses', 'Descontar lo no rendido', 'El saldo no rendido se descuenta por planilla, con autorización del trabajador.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('gastos.bloquear_anticipos_vencidos', 'expenses', 'Bloquear anticipos con rendiciones vencidas', 'GAS-4 · RN-GAS-05: con «sí», quien tiene un anticipo vencido sin rendir no puede pedir otro hasta rendirlo. Política de la organización.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('gastos.cuenta_por_pagar_personal', 'expenses', 'Cuenta contable por pagar al personal (gastos)', 'GAS-6: código de la cuenta del haber en el asiento de reembolsos de gastos (el debe es la cuenta de cada categoría). Sin valor, el asiento queda con regla faltante. Plan contable de la organización.', 'text', 'null'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('gastos.tope_viatico_diario_referencial', 'expenses', 'Tope diario referencial de viáticos (tributario)', 'GAS-4 · Por validar: monto diario que la norma tributaria admite como gasto de viaje sustentado (se compara la sugerencia de la política y se avisa si la supera). Sin valor no se compara. No es un tope de la política interna.', 'decimal', 'null'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0}'::jsonb),
+  ('activos.aviso_reposicion_epp_dias', 'assets', 'Aviso de reposición de EPP (días antes)', 'ACT-5 · RN-ACT-06: días antes del fin de la vida útil en que se crea la tarea de reposición del EPP entregado. Política de la organización.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0, "max": 180}'::jsonb),
   ('cumplimiento.aviso_vencimiento_dias', 'compliance', 'Aviso de obligación por vencer', 'Días de anticipación del semáforo en ámbar.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('privacidad.retencion_actividad_dias', 'base', 'Conservación de la actividad de usuarios (días)', 'Días que se conserva la actividad de los usuarios (ingresos, vistas, descargas, búsquedas). No afecta la auditoría ni los logs técnicos.', 'integer', '365'::jsonb, ARRAY['organization'], NULL),
   ('privacidad.retencion_auditoria_anios', 'compliance', 'Conservación de auditoría (años)', 'Años de conservación de la auditoría de negocio.', 'integer', '5'::jsonb, ARRAY['organization'], NULL),

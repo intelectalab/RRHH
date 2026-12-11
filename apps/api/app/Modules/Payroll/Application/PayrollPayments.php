@@ -14,6 +14,8 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Files\FileService;
 use App\Shared\Files\Models\StoredFile;
 use App\Shared\Labor\PaymentAccounts;
+use App\Shared\Outbox\DomainEventTypes;
+use App\Shared\Outbox\OutboxService;
 use App\Shared\Payroll\BankFileFormat;
 use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
@@ -47,6 +49,7 @@ final class PayrollPayments
         GenericCsvBankFile $generic,
         private readonly BankFileTemplates $templates,
         private readonly ContractorPayments $contractors,
+        private readonly OutboxService $outbox,
     ) {
         $this->formats = [$generic->code() => $generic];
     }
@@ -240,6 +243,10 @@ final class PayrollPayments
             ]);
             $this->audit->record('payroll_payment_batch.confirmed', 'payroll_payment_batch', $batchId, ['status' => (string) $b->status],
                 ['status' => $next, 'external_reference' => $reference, 'rejected' => count($reasons)]);
+            // GAS-6 · Los módulos que originan pagos propios (gastos) marcan pagado lo abonado.
+            $paid = DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batchId)->where('status', 'paid')->pluck('id')->map(fn ($v): string => (string) $v)->all();
+            $this->outbox->record(DomainEventTypes::PAYMENT_BATCH_CONFIRMED, 'payroll_payment_batch', $batchId, ['batch_id' => $batchId, 'kind' => (string) $b->kind,
+                'paid_item_ids' => array_values($paid), 'payment_date' => substr((string) ($paymentDate ?? $b->payment_date ?? now()->toDateString()), 0, 10)]);
 
             return $this->show($batchId, true);
         });

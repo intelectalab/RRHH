@@ -392,8 +392,39 @@ return [
         'recognition.hidden' => [
             'in_app' => ['subject' => 'Your recognition was hidden', 'body' => 'HR hid your recognition from the wall: “{reason}”.'],
         ],
+        'asset.assigned' => [
+            'in_app' => ['subject' => 'You have an asset assigned: {asset}', 'body' => 'Sign the handover record for {asset} in My assets.'],
+            'email' => ['subject' => 'You have an asset assigned: {asset}', 'body' => "Hello {name}:\n\nSign the handover record for {asset} in My assets.\n\nSee it here: {link}"],
+        ],
+        'ppe.delivery_to_sign' => [
+            'in_app' => ['subject' => 'PPE delivery to sign', 'body' => 'Sign the protective equipment delivery of {date}.'],
+        ],
+        'expense.submitted' => [
+            'in_app' => ['subject' => 'Expense report {number} to approve', 'body' => '{employee} submitted expense report {number}.'],
+            'email' => ['subject' => 'Expense report {number} to approve', 'body' => "Hello {name}:\n\n{employee} submitted expense report {number}.\n\nSee it here: {link}"],
+        ],
+        'expense.decided' => [
+            'in_app' => ['subject' => 'Your expense report {number}: {decision}', 'body' => 'Your expense report {number} was {decision}.'],
+            'email' => ['subject' => 'Your expense report {number}: {decision}', 'body' => "Hello {name}:\n\nYour expense report {number} was {decision}.\n\nSee it here: {link}"],
+        ],
+        'advance.requested' => [
+            'in_app' => ['subject' => 'Travel advance to approve', 'body' => '{employee} requested an advance to travel to {destination}.'],
+            'email' => ['subject' => 'Travel advance to approve', 'body' => "Hello {name}:\n\n{employee} requested an advance to travel to {destination}.\n\nSee it here: {link}"],
+        ],
+        'advance.decided' => [
+            'in_app' => ['subject' => 'Your travel advance: {decision}', 'body' => 'Your travel advance was {decision}.'],
+            'email' => ['subject' => 'Your travel advance: {decision}', 'body' => "Hello {name}:\n\nYour travel advance was {decision}.\n\nSee it here: {link}"],
+        ],
+        'advance.overdue' => [
+            'in_app' => ['subject' => 'Overdue travel advance', 'body' => 'The advance of {employee} was due for settlement on {date}.'],
+            'email' => ['subject' => 'Overdue travel advance', 'body' => "Hello {name}:\n\nThe advance of {employee} was due for settlement on {date}.\n\nSee it here: {link}"],
+        ],
     ],
     'subject_types' => [
+        'asset_assignment' => 'asset',
+        'ppe_delivery' => 'PPE delivery',
+        'expense_report' => 'expense report',
+        'expense_advance' => 'travel advance',
         'benefit_enrollment' => 'benefit',
         'recognition' => 'recognition',
         'vacation_request' => 'vacation',

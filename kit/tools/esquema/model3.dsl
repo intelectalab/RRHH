@@ -284,10 +284,13 @@
   status enum(available,assigned,maintenance,lost,retired)=available ; site_id ?-> sites
   legal_entity_id ?-> legal_entities ; purchased_on ; purchase_value money ; currency cur? ; warranty_until date
   license_expires_on ; notes ; uniq code
+  status_reason ; status_changed_on date
 @asset_assignments lock | Asignación de un activo a un colaborador, con acta de entrega y devolución. Un activo no puede tener dos asignaciones a la vez.
   asset_id -> assets ; employment_id -> employments ; assigned_on date! ; expected_return_on ; returned_on
   condition_out ; condition_in ; delivery_document_id ?-> documents ; return_document_id ?-> documents
   status enum(active,returned,lost,damaged)=active
+  assigned_by_user_id ?-> users ; returned_by_user_id ?-> users ; delivery_signed_at ; delivery_signature j
+  return_signed_at ; return_signature j ; return_outcome enum(available,maintenance,retired)
   raw EXCLUDE USING gist (tenant_id WITH =, asset_id WITH =, daterange(assigned_on, returned_on, '[]') WITH &&)
 @asset_events imm | Historial inalterable del activo.
   asset_id -> assets ; event enum(created,assigned,returned,maintenance_start,maintenance_end,lost,retired,updated)!
@@ -304,9 +307,11 @@
   employment_id -> employments ; delivered_on date! ; delivered_by_user_id ?-> users
   signature_request_id ?-> signature_requests ; signature_file_id ?-> stored_files ; document_id ?-> documents
   status enum(draft,delivered,signed)=draft
+  site_id ?-> sites ; signed_at ; signature_channel enum(web,mobile,kiosk) ; signature_evidence j ; notes
 @ppe_delivery_items | Equipos entregados, con talla, vencimiento y motivo de reposición.
   ppe_delivery_id -> ppe_deliveries ; ppe_item_id -> ppe_items ; quantity smallint=1 ; size_value ; expires_on
   returned_on ; replacement_reason enum(initial,renewal,damage,loss)
+  replaced_on date ; reminder_sent_on date
 
 #E GAS | Gastos, viáticos y reembolsos
 @expense_categories soft | Categorías de gasto.
@@ -314,6 +319,7 @@
 @expense_policies soft lock | Política de gastos con vigencia (E-23).
   name ; legal_entity_id ?-> legal_entities ; currency cur ; receipt_required_above money
   submission_deadline_days integer ; approval_workflow_definition_id ?-> workflow_definitions ; vigcols
+  excess_handling enum(justify,cap)=justify ; settlement_deadline_days integer ; status enum(active,archived)=active
 @expense_policy_limits | Topes por categoría, nivel o puesto y zona de destino.
   expense_policy_id -> expense_policies ; expense_category_id -> expense_categories ; job_level_id ?-> job_levels
   job_profile_id ?-> job_profiles ; destination_zone ; limit_amount money!
@@ -323,22 +329,30 @@
   estimated_amount money ; advance_amount money ; currency cur ; cost_center_id ?-> cost_centers
   project_id ?-> projects ; status enum(draft,pending,approved,rejected,advanced,settled,cancelled)=draft
   workflow_instance_id ?-> workflow_instances
+  destination_zone ; days smallint ; suggested_amount money ; expense_policy_id ?-> expense_policies
 @expense_advances lock | Anticipo entregado y su rendición; el saldo no rendido puede descontarse por planilla.
   employment_id -> employments ; travel_request_id ?-> travel_requests ; amount money! ; currency cur ; paid_on
   payroll_payment_item_id ?-> payroll_payment_items ; settled_amount money=0
   status enum(requested,paid,partially_settled,settled,deducted,approved,pending_settlement,overdue,closed,rejected)=requested ; payroll_incident_id ?-> payroll_incidents
+  approved_by_user_id ?-> users ; approved_at ; decision_reason ; due_on date ; expense_report_id ?-> expense_reports
+  balance money ; settlement_outcome enum(return_to_company,reimburse_employee,none) ; deduction_authorized_at ; overdue_notified_at
+  closed_at ; paid_by_user_id ?-> users
 @expense_reports main soft lock | Rendición de gastos con su flujo colaborador → jefe → finanzas → pago.
   employment_id -> employments ; number text! ; title ; travel_request_id ?-> travel_requests
   expense_policy_id ?-> expense_policies ; total_amount money=0 ; reimbursable_amount money=0 ; currency cur
   cost_center_id ?-> cost_centers
   status enum(draft,submitted,manager_approved,finance_approved,rejected,paid,cancelled,observed)=draft ; submitted_at
   workflow_instance_id ?-> workflow_instances ; paid_on ; payroll_payment_item_id ?-> payroll_payment_items ; uniq number
+  legal_entity_id ?-> legal_entities ; manager_user_id ?-> users ; manager_decided_at ; finance_user_id ?-> users ; finance_decided_at
+  observation ; decision_reason ; payment_channel enum(treasury,payroll) ; journal_entry_id ?-> journal_entries ; payroll_payment_batch_id ?-> payroll_payment_batches
 @expense_items lock | Gasto con comprobante, categoría, centro de costo y control de política.
   expense_report_id -> expense_reports ; expense_category_id -> expense_categories ; expense_date date! ; merchant
   merchant_tax_id ; receipt_kind enum(invoice,receipt,ticket,affidavit,none) ; receipt_number ; amount money!
   tax_amount money ; currency cur ; exchange_rate numeric(18,8) ; amount_in_report_currency money
   receipt_file_id ?-> stored_files ; cost_center_id ?-> cost_centers ; project_id ?-> projects ; policy_violation
   is_reimbursable bool=t ; description
+  receipt_series ; justification ; policy_limit money ; excess_amount money ; reimbursable_amount money ; possible_duplicate bool=f
+  late_exception ; observation
 
 #E CUM | Cumplimiento Perú y SUNAFIL
 @compliance_obligation_templates P cat | Catálogo de obligaciones por país (comité de SST, comité de hostigamiento, política salarial, seguros, cuota, lactario, registros) con su regla de aplicabilidad.

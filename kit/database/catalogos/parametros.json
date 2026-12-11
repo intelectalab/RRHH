@@ -2551,6 +2551,63 @@
       "opciones": null
     },
     {
+      "codigo": "gastos.bloquear_anticipos_vencidos",
+      "modulo": "expenses",
+      "nombre": "Bloquear anticipos con rendiciones vencidas",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "GAS-4 · RN-GAS-05: con «sí», quien tiene un anticipo vencido sin rendir no puede pedir otro hasta rendirlo. Política de la organización.",
+      "opciones": null
+    },
+    {
+      "codigo": "gastos.cuenta_por_pagar_personal",
+      "modulo": "expenses",
+      "nombre": "Cuenta contable por pagar al personal (gastos)",
+      "tipo": "text",
+      "valor_por_defecto": null,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "GAS-6: código de la cuenta del haber en el asiento de reembolsos de gastos (el debe es la cuenta de cada categoría). Sin valor, el asiento queda con regla faltante. Plan contable de la organización.",
+      "opciones": null
+    },
+    {
+      "codigo": "gastos.tope_viatico_diario_referencial",
+      "modulo": "expenses",
+      "nombre": "Tope diario referencial de viáticos (tributario)",
+      "tipo": "decimal",
+      "valor_por_defecto": null,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "GAS-4 · Por validar: monto diario que la norma tributaria admite como gasto de viaje sustentado (se compara la sugerencia de la política y se avisa si la supera). Sin valor no se compara. No es un tope de la política interna.",
+      "opciones": {
+        "min": 0
+      }
+    },
+    {
+      "codigo": "activos.aviso_reposicion_epp_dias",
+      "modulo": "assets",
+      "nombre": "Aviso de reposición de EPP (días antes)",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "ACT-5 · RN-ACT-06: días antes del fin de la vida útil en que se crea la tarea de reposición del EPP entregado. Política de la organización.",
+      "opciones": {
+        "min": 0,
+        "max": 180
+      }
+    },
+    {
       "codigo": "cumplimiento.aviso_vencimiento_dias",
       "modulo": "compliance",
       "nombre": "Aviso de obligación por vencer",

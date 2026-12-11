@@ -94,6 +94,16 @@ return [
         // CMP-3 · Habilidad declarada por validar (al jefe) y certificación por vencer o validación por renovar (RN-CMP-06).
         'skills.validation_requested' => ['variables' => ['employee', 'skill'], 'link' => '/talento/competencias', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
         'skills.expiring' => ['variables' => ['employee', 'skill', 'date'], 'link' => '/mi/habilidades', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // ACT-2 · Activo asignado (acta por firmar) · ACT-5 · Entrega de EPP por firmar (al colaborador).
+        'asset.assigned' => ['variables' => ['asset'], 'link' => '/mi/activos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'ppe.delivery_to_sign' => ['variables' => ['date'], 'link' => '/mi/activos', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
+        // GAS-3 · Informe enviado (al jefe) y decisión sobre el informe (al colaborador).
+        'expense.submitted' => ['variables' => ['employee', 'number'], 'link' => '/nomina/gastos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'expense.decided' => ['variables' => ['number', 'decision'], 'link' => '/mi/gastos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // GAS-4 · Anticipo solicitado (al jefe) y decidido o entregado (al colaborador) · GAS-5 · RN-GAS-05 · vencido (colaborador y jefe).
+        'advance.requested' => ['variables' => ['employee', 'destination'], 'link' => '/nomina/gastos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'advance.decided' => ['variables' => ['decision'], 'link' => '/mi/gastos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'advance.overdue' => ['variables' => ['employee', 'date'], 'link' => '/mi/gastos', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
         // LMS-5 · LMS-6 · LMS-4 · Cursos asignados, por vencer y vencidos (RN-LMS-02) y certificados por vencer (RN-LMS-03).
         'learning.course_assigned' => ['variables' => ['course', 'due_on'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'learning.course_due_soon' => ['variables' => ['course', 'due_on'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
