@@ -345,6 +345,9 @@ PARAMS = [
  ('gastos.dias_para_rendir', 'expenses', 'Días para rendir', 'integer', 10, [O, E], 'Días para rendir un anticipo tras el viaje.', None),
  ('gastos.descontar_no_rendido', 'expenses', 'Descontar lo no rendido', 'boolean', False, [O, E], 'El saldo no rendido se descuenta por planilla, con autorización del trabajador.', None),
  ('cumplimiento.aviso_vencimiento_dias', 'compliance', 'Aviso de obligación por vencer', 'integer', 15, [O, E], 'Días de anticipación del semáforo en ámbar.', None),
+ ('cumplimiento.casilla_aviso_dias_habiles', 'compliance', 'Aviso previo al vencimiento de un requerimiento (días hábiles)', 'integer', 2, [O, E], 'CUM-7 · RN-CUM-08 · Días hábiles antes del vencimiento de un requerimiento de la casilla en que se alerta al responsable. Política de la organización.', {'min': 0, 'max': 30}),
+ ('cumplimiento.casilla_plazo_respuesta_dias_habiles', 'compliance', 'Plazo de respuesta por defecto de un requerimiento (días hábiles)', 'integer', 3, [O, E], 'CUM-7 · RN-CUM-15 · Plazo por defecto cuando el documento de la autoridad no fija otro; el que fija el documento prevalece. Por validar con el especialista.', {'min': 1, 'max': 60}),
+ ('sindicatos.aviso_vencimiento_convenio_dias', 'compliance', 'Aviso de vencimiento de un convenio colectivo (días)', 'integer', 60, [O, E], 'SIN-4 · Días de anticipación con que se avisa a RRHH el vencimiento de un convenio colectivo.', {'min': 1, 'max': 365}),
  ('privacidad.retencion_actividad_dias', 'base', 'Conservación de la actividad de usuarios (días)', 'integer', 365, [O], 'Días que se conserva la actividad de los usuarios (ingresos, vistas, descargas, búsquedas). No afecta la auditoría ni los logs técnicos.', None),
  ('privacidad.retencion_auditoria_anios', 'compliance', 'Conservación de auditoría (años)', 'integer', 5, [O], 'Años de conservación de la auditoría de negocio.', None),
  ('analitica.tamano_minimo_segmento', 'analytics', 'Tamaño mínimo de segmento', 'integer', 5, [O], 'No se muestran indicadores de segmentos más pequeños.', None),
@@ -499,6 +502,10 @@ lp('mayoria_edad_anios', 'Edad en que un hijo derechohabiente pasa a revisión',
  lp('discapacidad_cuota_pct', 'Cuota de empleo de personas con discapacidad', 'percent', None, False, 'Ley 29973', 'No confirmado en el texto.'),
  lp('discapacidad_cuota_minimo_trabajadores', 'Trabajadores desde los que aplica la cuota', 'count', None, False, 'Ley 29973', 'No confirmado en el texto.'),
  lp('lactario_minimo_mujeres_edad_fertil', 'Mujeres en edad fértil por centro de trabajo que obligan a lactario', 'count', None, False, 'Ley 29896', 'Umbral no verificado.'),
+ lp('lactario_edad_fertil_min_anios', 'Edad fértil: edad mínima para el indicador de lactario', 'years', None, False, 'DS 001-2016-MIMP', 'CUM-5 · Rango de edad fértil por confirmar con la norma vigente.'),
+ lp('lactario_edad_fertil_max_anios', 'Edad fértil: edad máxima para el indicador de lactario', 'years', None, False, 'DS 001-2016-MIMP', 'CUM-5 · Rango de edad fértil por confirmar con la norma vigente.'),
+ lp('rit_minimo_trabajadores', 'Trabajadores desde los que se exige reglamento interno de trabajo', 'count', None, False, 'DS 039-91-TR', 'CUM-1 · Umbral por confirmar con la norma vigente.'),
+ lp('sindical_licencia_dias_anio', 'Licencia sindical: días al año por dirigente (salvo convenio más favorable)', 'days', None, False, 'TUO LRCT (DS 010-2003-TR) art. 32', 'SIN-3 · Tope por confirmar; el convenio puede mejorarlo.'),
  # ---- T-Registro y AFPnet (docs/18 §1.3 y §3.5)
  lp('treg_alta_trabajador_dias', 'T-Registro: alta del trabajador (0 = dentro del día del ingreso)', 'days', 0, True, 'DS 018-2007-TR art. 4-A; SUNAT, Obligaciones del empleador'),
  lp('treg_modificacion_dias_habiles', 'T-Registro: modificación o actualización de datos', 'business_days', 5, True, 'DS 018-2007-TR art. 4-A; SUNAT'),
@@ -833,3 +840,38 @@ CONCEPTS_PE = [
 ]
 
 assert all(p[1] in {m[0] for m in MODULES} for p in PARAMS)
+
+
+# CUM-1 · Catálogo de obligaciones laborales del Perú (compliance_obligation_templates). La regla de aplicabilidad
+# (applicability_rule) dice cómo se evalúa: «data» con su evaluador o «evidence» (solo con evidencia cargada), y el
+# parámetro legal del umbral cuando la obligación depende del tamaño de la empresa (RN-CUM-01). Los umbrales son
+# parámetros legales con vigencia; aquí no hay números.
+OBLIGACIONES_PE = [
+    # código, nombre, base legal, periodicidad, regla, evidencia esperada, módulo
+    ('sst_committee', 'Comité o supervisor de seguridad y salud en el trabajo', 'Ley 29783 art. 29; DS 005-2012-TR art. 38-39', 'continuous',
+     {'kind': 'data', 'evaluator': 'sst_committee', 'threshold_parameter': 'sst_comite_minimo_trabajadores'}, 'Acta de instalación y mandato vigente del comité o del supervisor.', 'compliance'),
+    ('sst_regulations', 'Reglamento interno de seguridad y salud en el trabajo', 'Ley 29783 art. 34', 'continuous',
+     {'kind': 'evidence', 'threshold_parameter': 'sst_comite_minimo_trabajadores'}, 'Reglamento aprobado por el comité y entregado al personal.', 'compliance'),
+    ('sst_records', 'Registros obligatorios de seguridad y salud', 'Ley 29783 art. 28; DS 005-2012-TR art. 33', 'continuous',
+     {'kind': 'evidence'}, 'Registros de accidentes, exámenes, inspecciones, capacitaciones, equipos y auditorías al día.', 'compliance'),
+    ('harassment_committee', 'Comité de intervención o delegado frente al hostigamiento sexual', 'Ley 27942; DS 014-2019-MIMP', 'continuous',
+     {'kind': 'data', 'evaluator': 'harassment_committee'}, 'Acta de elección y conformación vigente.', 'compliance'),
+    ('salary_policy', 'Política salarial y cuadro de categorías y funciones', 'Ley 30709; DS 002-2018-TR', 'continuous',
+     {'kind': 'data', 'evaluator': 'salary_policy'}, 'Política publicada y comunicada al personal.', 'compliance'),
+    ('life_insurance', 'Seguro de vida de ley para todo trabajador', 'DLeg 688', 'continuous',
+     {'kind': 'data', 'evaluator': 'life_insurance'}, 'Póliza vigente con todos los trabajadores incluidos desde su primer día.', 'compliance'),
+    ('life_insurance_registration', 'Registro de la póliza de vida de ley ante la autoridad', 'DS 009-2020-TR', 'on_event',
+     {'kind': 'data', 'evaluator': 'life_insurance_registration', 'deadline_parameter': 'vida_ley_registro_poliza_dias'}, 'Constancia de registro de la póliza.', 'compliance'),
+    ('sctr', 'Seguro complementario de trabajo de riesgo (salud y pensión)', 'Ley 26790; DS 003-98-SA', 'continuous',
+     {'kind': 'data', 'evaluator': 'sctr'}, 'Pólizas de salud y pensión vigentes para los trabajadores de puestos o sedes de riesgo.', 'compliance'),
+    ('disability_quota', 'Cuota de empleo de personas con discapacidad', 'Ley 29973 art. 49', 'annual',
+     {'kind': 'data', 'evaluator': 'disability_quota', 'threshold_parameter': 'discapacidad_cuota_minimo_trabajadores', 'rate_parameter': 'discapacidad_cuota_pct'}, 'Personas con discapacidad registradas con consentimiento o constancia de convocatorias y ajustes.', 'compliance'),
+    ('lactation_room', 'Lactario por centro de trabajo', 'Ley 29896; DS 001-2016-MIMP', 'continuous',
+     {'kind': 'data', 'evaluator': 'lactation_room', 'threshold_parameter': 'lactario_minimo_mujeres_edad_fertil'}, 'Constancia de implementación del lactario en la sede.', 'compliance'),
+    ('t_registro', 'T-Registro al día (altas, bajas y modificaciones)', 'DS 018-2007-TR', 'continuous',
+     {'kind': 'evidence'}, 'Constancias de alta y baja presentadas dentro del plazo.', 'compliance'),
+    ('attendance_register', 'Registro de control de asistencia', 'DS 004-2006-TR', 'continuous',
+     {'kind': 'evidence'}, 'Registro de asistencia del periodo disponible para la inspección.', 'compliance'),
+    ('internal_work_regulations', 'Reglamento interno de trabajo', 'DS 039-91-TR', 'continuous',
+     {'kind': 'evidence', 'threshold_parameter': 'rit_minimo_trabajadores'}, 'Reglamento aprobado y entregado al personal.', 'compliance'),
+]

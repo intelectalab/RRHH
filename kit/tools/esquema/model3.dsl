@@ -350,9 +350,10 @@
   name ; applies boolean ; applicability_explanation
   status enum(compliant,at_risk,non_compliant,not_applicable,unknown)=unknown ; responsible_user_id ?-> users ; due_on
   last_checked_at ; next_review_on ; notes
+  obligation_key text! ; status_explanation ; evaluation_data j ; missing_data j ; status_changed_at ; uniq legal_entity_id, obligation_key
 @compliance_evidences | Evidencias que sustentan el cumplimiento de una obligación.
   compliance_obligation_id -> compliance_obligations ; document_id ?-> documents ; description text! ; period_code
-  valid_until date ; uploaded_by_user_id ?-> users
+  valid_until date ; uploaded_by_user_id ?-> users ; stored_file_id ?-> stored_files ; valid_from date
 @compliance_indicators | Indicadores calculados por empresa, sede y periodo (número de trabajadores, cuota de discapacidad, mujeres en edad fértil) con explicación.
   legal_entity_id -> legal_entities ; site_id ?-> sites ; indicator_code text! ; period_code text!
   value numeric(14,4)! ; threshold numeric(14,4) ; explanation ; computed_at ts! ; idx indicator_code, period_code
@@ -371,6 +372,7 @@
   uniq legal_entity_id, authority, notice_reference
   deposited_at ; notice_kind enum(information_requirement,appearance_summons,inspection_measure,infraction_record,charges,final_report,resolution,coercive,other)
   response_days numeric(6,2) ; response_day_kind enum(business,calendar) ; captured_by_user_id ?-> users ; content_sha256
+  response_document_id ?-> documents ; receipt_document_id ?-> documents ; answered_at ; closed_at ; close_reason
   check content_sha256 IS NULL OR content_sha256 ~ '^[0-9a-f]{64}$'
 @inspection_dossiers lock | Expediente de inspección exportable por trabajador y periodo (E-02).
   legal_entity_id -> legal_entities ; inspection_case_id ?-> inspection_cases ; title ; period_from date! ; period_to date!
@@ -455,15 +457,15 @@
   dues_percentage numeric(7,4) ; currency cur? ; status
 @union_memberships soft lock sens | Afiliación sindical con vigencia. Dato sensible: acceso por permiso de campo y registro de accesos.
   union_id -> unions ; employment_id -> employments ; is_representative ; representative_role ; dues_authorized
-  authorization_document_id ?-> documents ; vig union_id, employment_id
+  authorization_document_id ?-> documents ; vig union_id, employment_id ; end_reason
 @collective_agreements soft lock | Convenio colectivo.
   union_id -> unions ; legal_entity_id -> legal_entities ; title ; signed_on ; valid_from date! ; valid_to date
   coverage enum(members_only,all_workers)=members_only ; document_id ?-> documents
-  status enum(negotiating,active,expired)=negotiating
+  status enum(negotiating,active,expired)=negotiating ; scope_filters j ; expiry_notified_on ; continuity_decision ; continuity_note
 @collective_agreement_clauses lock | Cláusulas del convenio; las económicas se enlazan a un concepto de planilla.
   collective_agreement_id -> collective_agreements ; clause_number ; title ; description
   kind enum(economic,working_conditions,leave,other)! ; payroll_concept_id ?-> payroll_concepts ; amount money
-  currency cur? ; valid_from date ; valid_to date
+  currency cur? ; valid_from date ; valid_to date ; leave_days_per_year numeric(6,2)
 @union_leave_balances | Licencias sindicales concedidas y usadas por año.
   union_id -> unions ; employment_id -> employments ; fiscal_year smallint! ; granted_days numeric(6,2)!
   used_days numeric(6,2)=0 ; uniq union_id, employment_id, fiscal_year

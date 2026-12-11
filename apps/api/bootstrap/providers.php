@@ -25,6 +25,8 @@ use App\Modules\Payroll\PayrollServiceProvider;
 use App\Modules\Performance\PerformanceServiceProvider;
 use App\Modules\Platform\PlatformServiceProvider;
 use App\Modules\Recognitions\RecognitionsServiceProvider;
+use App\Modules\Compliance\ComplianceServiceProvider;
+use App\Modules\Unions\UnionsServiceProvider;
 use App\Modules\Recruiting\RecruitingServiceProvider;
 use App\Modules\Reports\ReportsServiceProvider;
 use App\Modules\Scheduling\SchedulingServiceProvider;
@@ -72,4 +74,6 @@ return [
     SurveysServiceProvider::class,
     BenefitsServiceProvider::class,
     RecognitionsServiceProvider::class,
+    ComplianceServiceProvider::class,
+    UnionsServiceProvider::class,
 ];

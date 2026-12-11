@@ -38,6 +38,7 @@ final class PayrollRuns
         private readonly PayrollReview $review,
         private readonly LoanDeductions $deductions,
         private readonly BenefitIncidents $benefits,
+        private readonly UnionIncidents $unions,
     ) {}
 
     /**
@@ -286,6 +287,8 @@ final class PayrollRuns
                 $this->deductions->prepare($employmentId, $periodId);
                 // BNF-5 · Copagos y aportes de beneficios del periodo como incidencias con su origen (idempotente).
                 $this->benefits->prepare($employmentId, $periodId);
+                // SIN-2 · SIN-4 · Cuota sindical autorizada y cláusulas económicas de convenio (idempotente).
+                $this->unions->prepare($employmentId, $periodId);
             }
             $calc = $this->engine->calculate($employmentId, $from, $to, $periodKind, $periodId);
         } catch (Throwable $e) {

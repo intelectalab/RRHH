@@ -609,6 +609,31 @@ final class DomainEventTypes
 
     public const BENEFIT_ELIGIBILITY_CHANGED = 'benefit.eligibility_changed.v1';
 
+    // CUM-2 · CUM-6 · CUM-7 · Cumplimiento laboral: cambio de semáforo de una obligación, obligación incumplida,
+    // expediente de inspección generado y requerimientos de la autoridad (registro y plazo por vencer).
+    public const COMPLIANCE_STATUS_CHANGED = 'compliance.status_changed.v1';
+
+    public const COMPLIANCE_OBLIGATION_OVERDUE = 'compliance.obligation_overdue.v1';
+
+    public const INSPECTION_FILE_REQUESTED = 'inspection_file.requested.v1';
+
+    public const INSPECTION_FILE_GENERATED = 'inspection_file.generated.v1';
+
+    public const AUTHORITY_REQUEST_REGISTERED = 'authority_request.registered.v1';
+
+    public const AUTHORITY_REQUEST_DUE = 'authority_request.due.v1';
+
+    // SIN-1 · SIN-4 · Relaciones sindicales: afiliación (sin identidad del sindicato fuera del módulo) y convenios.
+    public const UNION_MEMBERSHIP_STARTED = 'union.membership_started.v1';
+
+    public const UNION_MEMBERSHIP_ENDED = 'union.membership_ended.v1';
+
+    public const COLLECTIVE_AGREEMENT_REGISTERED = 'collective_agreement.registered.v1';
+
+    public const COLLECTIVE_AGREEMENT_CLAUSE_ADDED = 'collective_agreement.clause_added.v1';
+
+    public const COLLECTIVE_AGREEMENT_EXPIRING = 'collective_agreement.expiring.v1';
+
     // REC-2 · REC-3 · Reconocimientos dados y ocultados por moderación.
     public const RECOGNITION_GIVEN = 'recognition.given.v1';
 
@@ -1256,6 +1281,17 @@ final class DomainEventTypes
         self::BENEFIT_ENROLLED => ['version' => 1, 'required_fields' => ['enrollment_id', 'benefit_id', 'employment_id', 'starts_on'], 'description' => 'Inscripción a un beneficio activa (BNF-3)'],
         self::BENEFIT_ENDED => ['version' => 1, 'required_fields' => ['enrollment_id', 'benefit_id', 'employment_id', 'ends_on', 'cause'], 'description' => 'Inscripción a un beneficio terminada a mano, por dejar de ser elegible o por cese (RN-BNF-04)'],
         self::BENEFIT_ELIGIBILITY_CHANGED => ['version' => 1, 'required_fields' => ['employment_id', 'benefit_id', 'eligible', 'effective_on'], 'description' => 'La relación dejó de ser elegible para un beneficio por un cambio de datos (BNF-2)'],
+        self::COMPLIANCE_STATUS_CHANGED => ['version' => 1, 'required_fields' => ['obligation_id', 'legal_entity_id', 'from_status', 'to_status'], 'description' => 'Cambió el semáforo de una obligación laboral, con su explicación en el libro (CUM-2)'],
+        self::COMPLIANCE_OBLIGATION_OVERDUE => ['version' => 1, 'required_fields' => ['obligation_id', 'legal_entity_id'], 'description' => 'Una obligación laboral quedó incumplida (CUM-2)'],
+        self::INSPECTION_FILE_REQUESTED => ['version' => 1, 'required_fields' => ['inspection_file_id', 'requested_by_user_id'], 'description' => 'Se pidió armar un expediente de inspección; se genera en segundo plano (CUM-6)'],
+        self::INSPECTION_FILE_GENERATED => ['version' => 1, 'required_fields' => ['inspection_file_id', 'legal_entity_id', 'manifest_sha256'], 'description' => 'Expediente de inspección armado con índice y huellas (CUM-6)'],
+        self::AUTHORITY_REQUEST_REGISTERED => ['version' => 1, 'required_fields' => ['notice_id', 'legal_entity_id', 'deposited_at', 'due_on'], 'description' => 'Notificación de la casilla electrónica registrada con su plazo (CUM-7, RN-CUM-15)'],
+        self::AUTHORITY_REQUEST_DUE => ['version' => 1, 'required_fields' => ['notice_id', 'due_on'], 'description' => 'Requerimiento de la autoridad próximo a vencer (CUM-7)'],
+        self::UNION_MEMBERSHIP_STARTED => ['version' => 1, 'required_fields' => ['membership_id', 'employment_id', 'valid_from'], 'description' => 'Afiliación sindical vigente; el sindicato no viaja en el evento (SIN-1)'],
+        self::UNION_MEMBERSHIP_ENDED => ['version' => 1, 'required_fields' => ['membership_id', 'employment_id', 'valid_to'], 'description' => 'Afiliación sindical terminada; deja de descontarse la cuota (SIN-1, SIN-2)'],
+        self::COLLECTIVE_AGREEMENT_REGISTERED => ['version' => 1, 'required_fields' => ['agreement_id', 'valid_from', 'valid_to'], 'description' => 'Convenio colectivo vigente con sus cláusulas (SIN-4)'],
+        self::COLLECTIVE_AGREEMENT_CLAUSE_ADDED => ['version' => 1, 'required_fields' => ['agreement_id', 'clause_id', 'kind'], 'description' => 'Cláusula agregada a un convenio vigente (SIN-4)'],
+        self::COLLECTIVE_AGREEMENT_EXPIRING => ['version' => 1, 'required_fields' => ['agreement_id', 'valid_to'], 'description' => 'Convenio colectivo próximo a vencer; se decide su continuidad (SIN-4)'],
         self::RECOGNITION_GIVEN => ['version' => 1, 'required_fields' => ['recognition_id', 'recipient_employment_ids', 'visibility'], 'description' => 'Reconocimiento dado a una o varias personas (REC-2); el mensaje no viaja en el evento'],
         self::RECOGNITION_HIDDEN => ['version' => 1, 'required_fields' => ['recognition_id', 'reason'], 'description' => 'Reconocimiento ocultado del muro por moderación, con motivo (RN-REC-03)'],
         self::FEEDBACK_GIVEN => ['version' => 1, 'required_fields' => ['feedback_id', 'about_employment_id', 'visibility'], 'description' => 'Se dio feedback (FBK-3); el contenido no viaja en el evento'],

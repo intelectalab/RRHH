@@ -6,6 +6,30 @@
  */
 return [
     'templates' => [
+        'compliance.notice_assigned' => [
+            'in_app' => ['subject' => 'Requerimento da autoridade atribuído', 'body' => 'Você recebeu a notificação {reference} de {company}; vence em {due_on}.'],
+            'email' => ['subject' => 'Você tem um requerimento da autoridade', 'body' => "Olá {name}:\n\nVocê recebeu a notificação {reference} de {company} em {organization}. Vence em {due_on}.\n\nVeja aqui: {link}"],
+        ],
+        'compliance.notice_due' => [
+            'in_app' => ['subject' => 'Requerimento a vencer', 'body' => 'A notificação {reference} de {company} vence em {due_on}.'],
+            'email' => ['subject' => 'Um requerimento da autoridade está a vencer', 'body' => "Olá {name}:\n\nA notificação {reference} de {company} vence em {due_on}.\n\nVeja aqui: {link}"],
+        ],
+        'compliance.notice_overdue' => [
+            'in_app' => ['subject' => 'Requerimento vencido', 'body' => 'A notificação {reference} de {company} venceu em {due_on} sem resposta registrada.'],
+            'email' => ['subject' => 'Um requerimento da autoridade venceu', 'body' => "Olá {name}:\n\nA notificação {reference} de {company} venceu em {due_on} sem resposta registrada.\n\nVeja aqui: {link}"],
+        ],
+        'compliance.mailbox_unchecked' => [
+            'in_app' => ['subject' => 'Caixa eletrônica sem revisão', 'body' => 'Não foi registrada a revisão da caixa de {company} nos últimos {days} dias úteis.'],
+            'email' => ['subject' => 'Falta registrar a revisão da caixa eletrônica', 'body' => "Olá {name}:\n\nNão foi registrada a revisão diária da caixa eletrônica de {company} nos últimos {days} dias úteis.\n\nRegistre aqui: {link}"],
+        ],
+        'unions.leave_exceeded' => [
+            'in_app' => ['subject' => 'Licença sindical acima da cota', 'body' => '{employee} usou {used} dias de licença sindical em {year}; a cota é {granted}. Requer autorização.'],
+            'email' => ['subject' => 'Licença sindical acima da cota', 'body' => "Olá {name}:\n\nUm dirigente superou a cota de licença sindical de {year}. Revise e autorize o excesso.\n\nVeja aqui: {link}"],
+        ],
+        'unions.agreement_expiring' => [
+            'in_app' => ['subject' => 'Acordo coletivo a vencer', 'body' => 'O acordo «{agreement}» com {union} vence em {valid_to}. Registre a decisão de continuidade.'],
+            'email' => ['subject' => 'Um acordo coletivo está a vencer', 'body' => "Olá {name}:\n\nO acordo «{agreement}» com {union} vence em {valid_to}. Registre a decisão de continuidade.\n\nVeja aqui: {link}"],
+        ],
         'approval.pending' => [
             'in_app' => ['subject' => 'Solicitação para aprovar', 'body' => '{requester} enviou uma solicitação de {type} (nível {level}).'],
             'email' => ['subject' => 'Você tem uma solicitação para aprovar', 'body' => "Olá {name},\n\nVocê tem uma solicitação de {type} aguardando sua decisão em {organization}.\n\nVeja aqui: {link}\n\nPor segurança, o detalhe só aparece após entrar."],

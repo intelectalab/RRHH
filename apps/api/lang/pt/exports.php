@@ -2,6 +2,9 @@
 
 return [
     'columns' => [
+        'union' => 'Sindicato',
+        'period' => 'Período',
+        'amount' => 'Valor',
         'announcement' => 'Publicação',
         'version' => 'Versão',
         'employee' => 'Colaborador',
@@ -90,6 +93,7 @@ return [
     'resource_invalid' => 'Esta lista não pode ser exportada.',
     'format_invalid' => 'Escolha CSV, Excel ou PDF.',
     'resources' => [
+        'union_dues' => 'Relação de contribuições sindicais',
         'announcement_reads' => 'Acompanhamento de leitura de comunicados',
         'succession_matrix' => 'Matriz de sucessão',
         'users' => 'Usuários',

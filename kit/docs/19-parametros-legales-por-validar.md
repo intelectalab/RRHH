@@ -2,7 +2,7 @@
 
 Lista de trabajo para el especialista laboral (decisiones D-15 y D-36). Se genera con `kit/tools/esquema/gen_pendientes.py` desde `database/catalogos/parametros_legales_pe.json`; no se edita a mano.
 
-Hay **60 parámetros sin valor verificado**; **54** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
+Hay **70 parámetros sin valor verificado**; **64** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
 
 Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y la norma oficial (no una fuente secundaria). Luego se carga en `catalogos.py` con `verified=True` y se regenera.
 
@@ -17,6 +17,10 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `asignacion_familiar_edad_max_estudios` | Asignación familiar: edad máxima del hijo que cursa estudios superiores | Todos | years | Ley 25129 art. 2 | Sí | Hijos mayores de edad que cursan estudios superiores hasta los 24 años; por confirmar. Sin valor, los hijos mayores que estudian no dan asignación familiar. | |
 | `boletas_conservacion_anios` | Conservación de documentos de pago | Todos | years | DL 1310 | Sí | Citado de memoria en la investigación; validar con el texto vigente. | |
 | `contrato_modalidad_tope_acumulado_anios` | Tope acumulado de contratos a modalidad | Todos | years | DS 003-97-TR | Sí | El tope general no consta en la investigación. | |
+| `cuarta_monto_minimo_retencion` | Monto del recibo por honorarios hasta el que no se retiene cuarta categoría | Todos | amount | LIR art. 74; SUNAT, Rentas de cuarta categoría | Sí | LOC-3 · RN-LOC-02 · Moneda PEN; se retiene solo si el recibo lo supera. Por cargar y validar (referencia publicada: 1 500). | |
+| `cuarta_no_domiciliado_tasa_pct` | Retención a prestadores no domiciliados por servicios en el país (%) | Todos | percent | LIR art. 54 y 76 | Sí | LOC-3 · Sin monto mínimo ni suspensión. Por cargar y validar (referencia publicada: 30 %; convenios para evitar la doble imposición). | |
+| `cuarta_retencion_tasa_pct` | Retención de renta de cuarta categoría sobre el recibo por honorarios (%) | Todos | percent | LIR art. 71 y 74; SUNAT, Rentas de cuarta categoría | Sí | LOC-3 · RN-LOC-02 · Por cargar y validar con el especialista tributario antes del primer pago (referencia publicada: 8 %). Sin valor, el pago de recibos responde 422. | |
+| `cuarta_suspension_ingreso_anual_max` | Ingreso anual proyectado hasta el que el prestador puede pedir la suspensión de retenciones | Todos | amount | Resolución de Superintendencia anual de SUNAT | Sí | LOC-3 · Referencial: la suspensión la concede SUNAT y aquí solo se registra la constancia. Por cargar cada ejercicio. | |
 | `descanso_minimo_entre_jornadas_horas` | Descanso mínimo entre el fin de una jornada y el inicio de la siguiente | Todos | hours | DS 007-2002-TR | Sí | TUR-4 · RN-TUR-02 · No consta en la investigación; por validar. | |
 | `discapacidad_cuota_minimo_trabajadores` | Trabajadores desde los que aplica la cuota | Todos | count | Ley 29973 | Sí | No confirmado en el texto. | |
 | `discapacidad_cuota_pct` | Cuota de empleo de personas con discapacidad | Todos | percent | Ley 29973 | Sí | No confirmado en el texto. | |
@@ -27,6 +31,9 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `igv_tasa_pct` | Tasa del impuesto general a las ventas del comprobante del SaaS (%) | Todos | percent | TUO de la Ley del IGV (DS 055-99-EF) art. 17 | Sí | SAS-11: tasa total que se aplica al emitir el comprobante del SaaS a una organización peruana. Por confirmar con el contador (IGV más IPM) antes del primer cobro real; sin valor validado no se emite ningún comprobante. | |
 | `jornada_maxima_diaria_horas` | Jornada máxima diaria | Todos | hours | DS 007-2002-TR | Sí | TUR-1 · RN-TUR-01 · No consta en la investigación; por validar. | |
 | `jornada_maxima_semanal_horas` | Jornada máxima semanal | Todos | hours | DS 007-2002-TR | Sí | No consta en la investigación. | |
+| `jornada_nocturna_franja` | Franja horaria del trabajo nocturno (inicio y fin, hora local) | Todos | text | DS 007-2002-TR art. 8 | Sí | ASI-8 · RN-ASI-12 · Se espera de 22:00 a 06:00; por validar. La política de tiempo puede fijar su propia franja; sin ninguna, no se cuentan horas nocturnas y el cálculo lo advierte. | |
+| `lactario_edad_fertil_max_anios` | Edad fértil: edad máxima para el indicador de lactario | Todos | years | DS 001-2016-MIMP | Sí | CUM-5 · Rango de edad fértil por confirmar con la norma vigente. | |
+| `lactario_edad_fertil_min_anios` | Edad fértil: edad mínima para el indicador de lactario | Todos | years | DS 001-2016-MIMP | Sí | CUM-5 · Rango de edad fértil por confirmar con la norma vigente. | |
 | `lactario_minimo_mujeres_edad_fertil` | Mujeres en edad fértil por centro de trabajo que obligan a lactario | Todos | count | Ley 29896 | Sí | Umbral no verificado. | |
 | `licencia_fallecimiento_familiar_dias` | Licencia por fallecimiento de un familiar directo (días) | Todos | days | Por confirmar | Sí | Por confirmar si existe licencia general en el régimen privado o solo por convenio. | |
 | `licencia_maternidad_dias` | Licencia por maternidad (días naturales, prenatal y postnatal) | Todos | days | Ley 26644 | Sí | Por confirmar la duración vigente y las extensiones (parto múltiple, discapacidad). | |
@@ -48,8 +55,11 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `quinta_fraccionamiento_semanal` | Fraccionamiento de la retención en pagos semanales o quincenales | Todos | text | Reglamento LIR art. 40 | Sí | proporcional o ultimo_pago; por confirmar. | |
 | `quinta_previas_sin_detalle` | Tratamiento de retenciones de empleadores anteriores declaradas sin detalle mensual | Todos | text | Reglamento LIR art. 40 y 41 | Sí | total o prorrateo; criterio por confirmar. | |
 | `renuncia_preaviso_dias` | Preaviso de renuncia (días naturales) | Todos | days | DS 003-97-TR art. 18 | Sí | Se cita un preaviso de 30 días naturales que el empleador puede exonerar; no verificado. El cese solo advierte si el preaviso registrado es menor (COL-11). | |
+| `rit_minimo_trabajadores` | Trabajadores desde los que se exige reglamento interno de trabajo | Todos | count | DS 039-91-TR | Sí | CUM-1 · Umbral por confirmar con la norma vigente. | |
+| `sindical_licencia_dias_anio` | Licencia sindical: días al año por dirigente (salvo convenio más favorable) | Todos | days | TUO LRCT (DS 010-2003-TR) art. 32 | Sí | SIN-3 · Tope por confirmar; el convenio puede mejorarlo. | |
 | `sobretiempo_tasa_tramo1_pct` | Sobretasa de las dos primeras horas extra | Todos | percent | DS 007-2002-TR | Sí | No consta en la investigación. | |
 | `sobretiempo_tasa_tramo2_pct` | Sobretasa de las horas extra siguientes | Todos | percent | DS 007-2002-TR | Sí | No consta en la investigación. | |
+| `sobretiempo_tramo1_horas` | Horas extra del día que llevan la sobretasa del primer tramo | Todos | hours | DS 007-2002-TR art. 10 | Sí | BHO-2 · RN-BHO-02 · Se esperan las dos primeras horas; por validar. Sin valor, todo el sobretiempo del día se califica en el primer tramo y el cálculo lo advierte. | |
 | `sst_capacitaciones_anuales_min` | Capacitaciones mínimas al año | Todos | count | Ley 29783 art. 35 | Sí | Por confirmar. | |
 | `subsidio_reembolso_plazo_meses` | Plazo para solicitar el reembolso de un subsidio a la seguridad social | Todos | months | Ley 26790 · Acuerdo de EsSalud | Sí | Por confirmar el plazo vigente y desde cuándo se cuenta (fin del descanso). | |
 | `sunafil_actuaciones_dias_habiles` | Duración de las actuaciones inspectivas | Todos | business_days | Ley 28806 | Sí | Por confirmar. | |

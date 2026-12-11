@@ -6,6 +6,30 @@
  */
 return [
     'templates' => [
+        'compliance.notice_assigned' => [
+            'in_app' => ['subject' => 'Authority request assigned', 'body' => 'You were assigned notice {reference} for {company}; due {due_on}.'],
+            'email' => ['subject' => 'You have an authority request', 'body' => "Hi {name}:\n\nYou were assigned notice {reference} for {company} at {organization}. It is due on {due_on}.\n\nReview it here: {link}"],
+        ],
+        'compliance.notice_due' => [
+            'in_app' => ['subject' => 'Request due soon', 'body' => 'Notice {reference} for {company} is due on {due_on}.'],
+            'email' => ['subject' => 'An authority request is due soon', 'body' => "Hi {name}:\n\nNotice {reference} for {company} is due on {due_on}.\n\nReview it here: {link}"],
+        ],
+        'compliance.notice_overdue' => [
+            'in_app' => ['subject' => 'Request overdue', 'body' => 'Notice {reference} for {company} was due on {due_on} with no recorded answer.'],
+            'email' => ['subject' => 'An authority request is overdue', 'body' => "Hi {name}:\n\nNotice {reference} for {company} was due on {due_on} with no recorded answer.\n\nReview it here: {link}"],
+        ],
+        'compliance.mailbox_unchecked' => [
+            'in_app' => ['subject' => 'Electronic mailbox not checked', 'body' => 'No mailbox check was recorded for {company} in the last {days} business days.'],
+            'email' => ['subject' => 'The electronic mailbox check is missing', 'body' => "Hi {name}:\n\nNo daily electronic mailbox check was recorded for {company} in the last {days} business days.\n\nRecord it here: {link}"],
+        ],
+        'unions.leave_exceeded' => [
+            'in_app' => ['subject' => 'Union leave over the allowance', 'body' => '{employee} used {used} days of union leave in {year}; the allowance is {granted}. Authorization required.'],
+            'email' => ['subject' => 'Union leave over the allowance', 'body' => "Hi {name}:\n\nA union representative exceeded the {year} union leave allowance. Review and authorize the excess.\n\nSee it here: {link}"],
+        ],
+        'unions.agreement_expiring' => [
+            'in_app' => ['subject' => 'Collective agreement expiring', 'body' => 'The agreement “{agreement}” with {union} expires on {valid_to}. Record the continuity decision.'],
+            'email' => ['subject' => 'A collective agreement is expiring', 'body' => "Hi {name}:\n\nThe agreement “{agreement}” with {union} expires on {valid_to}. Record the continuity decision.\n\nSee it here: {link}"],
+        ],
         'approval.pending' => [
             'in_app' => ['subject' => 'Request to approve', 'body' => '{requester} sent a {type} request (level {level}).'],
             'email' => ['subject' => 'You have a request to approve', 'body' => "Hi {name},\n\nYou have a {type} request waiting for your decision at {organization}.\n\nReview it here: {link}\n\nFor security, details are only shown after signing in."],

@@ -274,6 +274,9 @@ def seeds():
     for r in C.role_matrix():
         o.append(f"INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES")
         o.append(',\n'.join(f"  ({q(r['codigo'])}, {q(g['codigo'])}, {q(g['alcance'])})" for g in r['permisos']) + ';')
+    # CUM-1 · Catálogo de obligaciones laborales del Perú.
+    o.append('INSERT INTO compliance_obligation_templates (country_code, code, name, legal_basis, frequency, applicability_rule, evidence_hint, module_code) VALUES')
+    o.append(',\n'.join(f"  ('PE', {q(c)}, {q(n)}, {q(lb)}, {q(fr)}, {q(json.dumps(r, ensure_ascii=False))}::jsonb, {q(ev)}, {q(m)})" for c, n, lb, fr, r, ev, m in C.OBLIGACIONES_PE) + ';')
     o.append('INSERT INTO parameter_definitions (code, module_code, name, description, data_type, default_value, allowed_scopes, options) VALUES')
     rows = []
     for code, mod, name, typ, dflt, scopes, desc, opts in C.PARAMS:

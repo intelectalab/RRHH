@@ -2,6 +2,9 @@
 
 return [
     'columns' => [
+        'union' => 'Union',
+        'period' => 'Period',
+        'amount' => 'Amount',
         'announcement' => 'Announcement',
         'version' => 'Version',
         'employee' => 'Employee',
@@ -90,6 +93,7 @@ return [
     'resource_invalid' => 'This list cannot be exported.',
     'format_invalid' => 'Choose CSV, Excel or PDF.',
     'resources' => [
+        'union_dues' => 'Union dues report',
         'announcement_reads' => 'Announcement read tracking',
         'succession_matrix' => 'Succession matrix',
         'users' => 'Users',
