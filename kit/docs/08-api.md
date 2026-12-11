@@ -1954,15 +1954,16 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 |---|---|---|---|
 | GET, POST | `/sst/incidents` | `sst.incidents.{view,create}` | 7 |
 | GET, PATCH | `/sst/incidents/{id}` | `sst.incidents.{view,update}` | 7 |
-| POST | `/sst/incidents/{id}/{investigate,close}` | `sst.incidents.{investigate,close}` | 7 |
-| GET, POST | `/sst/risks` | `sst.risks.{view,create}` | 7 |
-| GET, PATCH | `/sst/risks/{id}` | `sst.risks.{view,update}` | 7 |
-| POST | `/sst/risks/{id}/archive` | `sst.risks.archive` | 7 |
+| GET, POST | `/sst/risk-matrices` | `sst.risks.{view,create}` | 7 |
+| GET, PATCH | `/sst/risk-matrices/{id}` | `sst.risks.{view,update}` | 7 |
 | GET, POST | `/sst/inspections` | `sst.inspections.{view,create}` | 7 |
 | GET, PATCH | `/sst/inspections/{id}` | `sst.inspections.{view,update}` | 7 |
-| POST | `/sst/inspections/{id}/close` | `sst.inspections.close` | 7 |
+| GET, POST | `/sst/checklist-templates` | `sst.inspections.{view,create}` | 7 |
+| GET, PATCH | `/sst/checklist-templates/{id}` | `sst.inspections.{view,update}` | 7 |
 | GET, POST | `/sst/medical-exams` | `sst.medical_exams.{view,create}` | 7 |
 | GET, PATCH | `/sst/medical-exams/{id}` | `sst.medical_exams.{view,update}` | 7 |
+| GET, POST | `/sst/trainings` | `sst.inspections.{view,create}` | 7 |
+| GET, PATCH | `/sst/trainings/{id}` | `sst.inspections.{view,update}` | 7 |
 | GET, POST | `/sst/committees` | `sst.committees.{view,create}` | 7 |
 | GET, PATCH | `/sst/committees/{id}` | `sst.committees.{view,update}` | 7 |
 | GET, POST | `/sst/elections` | `sst.elections.{view,create}` | 7 |
@@ -1973,8 +1974,65 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/sst/committee-meetings/{id}/{call,record-session,record-no-quorum,draft-minutes,sign-minutes,cancel}` | `sst.committee_meetings.{call,record_session,record_no_quorum,draft_minutes,sign_minutes,cancel}` | 7 |
 | GET, POST | `/sst/corrective-actions` | `sst.corrective_actions.{view,create}` | 7 |
 | GET, PATCH | `/sst/corrective-actions/{id}` | `sst.corrective_actions.{view,update}` | 7 |
-| POST | `/sst/corrective-actions/{id}/{complete,verify}` | `sst.corrective_actions.{complete,verify}` | 7 |
 | POST | `/sst/elections/{id}/votes` | `sst.elections.vote` | 7 |
+| DELETE | `/sst/incidents/{id}` | `sst.incidents.update` | 7 |
+| POST | `/sst/incidents/{id}/classify` | `sst.incidents.update` | 7 |
+| POST | `/sst/incidents/{id}/dismiss` | `sst.incidents.update` | 7 |
+| POST | `/sst/incidents/{id}/investigate` | `sst.incidents.investigate` | 7 |
+| PATCH | `/sst/incidents/{id}/investigation` | `sst.incidents.investigate` | 7 |
+| POST | `/sst/incidents/{id}/define-measures` | `sst.incidents.investigate` | 7 |
+| POST | `/sst/incidents/{id}/close` | `sst.incidents.close` | 7 |
+| POST | `/sst/incidents/{id}/authority-notification` | `sst.incidents.update` | 7 |
+| POST | `/sst/incidents/{id}/files` | `sst.incidents.update` | 7 |
+| POST | `/me/sst-incidents` | `sst.incidents.create` | 7 |
+| POST | `/sst/corrective-actions/{id}/start` | `sst.corrective_actions.complete` | 7 |
+| POST | `/sst/corrective-actions/{id}/execute` | `sst.corrective_actions.complete` | 7 |
+| POST | `/sst/corrective-actions/{id}/evidence` | `sst.corrective_actions.complete` | 7 |
+| POST | `/sst/corrective-actions/{id}/verify` | `sst.corrective_actions.verify` | 7 |
+| POST | `/sst/corrective-actions/{id}/reject-verification` | `sst.corrective_actions.verify` | 7 |
+| POST | `/sst/corrective-actions/{id}/discard` | `sst.corrective_actions.update` | 7 |
+| GET | `/sst/iperc-methodology` | `sst.risks.view` | 7 |
+| GET | `/sst/risk-matrices/{id}/versions` | `sst.risks.view` | 7 |
+| POST | `/sst/risk-matrices/{id}/approve` | `sst.risks.update` | 7 |
+| POST | `/sst/risk-matrices/{id}/new-version` | `sst.risks.create` | 7 |
+| POST | `/sst/checklist-templates/{id}/archive` | `sst.inspections.update` | 7 |
+| POST | `/sst/inspections/{id}/complete` | `sst.inspections.close` | 7 |
+| POST | `/sst/inspections/{id}/cancel` | `sst.inspections.update` | 7 |
+| POST | `/sst/inspections/{id}/findings` | `sst.inspections.update` | 7 |
+| POST | `/sst/inspection-findings/{id}/photo` | `sst.inspections.update` | 7 |
+| POST | `/sst/inspection-findings/{id}/corrective-action` | `sst.corrective_actions.create` | 7 |
+| POST | `/sst/medical-exams/{id}/record` | `sst.medical_exams.update` | 7 |
+| POST | `/sst/medical-exams/{id}/cancel` | `sst.medical_exams.update` | 7 |
+| POST | `/sst/medical-exams/{id}/file` | `sst.medical_exams.update` | 7 |
+| GET | `/sst/medical-exams/{id}/file` | `sst.medical_exams.view` | 7 |
+| GET | `/sst/medical-fitness` | `sst.medical_exams.view_fitness` | 7 |
+| GET | `/sst/medical-fitness/expiring` | `sst.medical_exams.view_fitness` | 7 |
+| POST | `/sst/trainings/{id}/hold` | `sst.inspections.update` | 7 |
+| POST | `/sst/trainings/{id}/cancel` | `sst.inspections.update` | 7 |
+| GET | `/sst/training-record` | `sst.inspections.view` | 7 |
+| GET | `/sst/training-gaps` | `sst.inspections.view` | 7 |
+| GET | `/sst/drills` | `sst.inspections.view` | 7 |
+| POST | `/sst/drills` | `sst.inspections.create` | 7 |
+| GET | `/sst/programs` | `sst.committees.view` | 7 |
+| POST | `/sst/programs` | `sst.committees.create` | 7 |
+| GET | `/sst/programs/{id}` | `sst.committees.view` | 7 |
+| POST | `/sst/programs/{id}/approve` | `sst.committees.update` | 7 |
+| POST | `/sst/programs/{id}/activities` | `sst.committees.update` | 7 |
+| POST | `/sst/program-activities/{id}/complete` | `sst.committees.update` | 7 |
+| GET | `/sst/committee-requirement` | `sst.committees.view` | 7 |
+| POST | `/sst/committees/{id}/members` | `sst.committees.update` | 7 |
+| POST | `/sst/committee-members/{id}/declare-vacancy` | `sst.committees.update` | 7 |
+| POST | `/sst/elections/{id}/candidates` | `sst.elections.open_nominations` | 7 |
+| GET | `/me/sst-elections` | `sst.elections.vote` | 7 |
+| GET | `/sst/records` | `sst.records.export` | 7 |
+| GET | `/sst/records/download` | `sst.records.export` | 7 |
+| GET | `/sst/agent-monitorings` | `sst.inspections.view` | 7 |
+| POST | `/sst/agent-monitorings` | `sst.inspections.create` | 7 |
+| GET | `/sst/audits` | `sst.inspections.view` | 7 |
+| POST | `/sst/audits` | `sst.inspections.create` | 7 |
+| GET | `/sst/safety-equipment` | `sst.inspections.view` | 7 |
+| POST | `/sst/safety-equipment` | `sst.inspections.create` | 7 |
+| GET | `/sst/dashboard` | `sst.incidents.view` | 7 |
 
 **DEN · Denuncias y hostigamiento**
 

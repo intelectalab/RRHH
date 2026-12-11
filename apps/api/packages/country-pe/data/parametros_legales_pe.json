@@ -36,9 +36,9 @@
     }
   ],
   "totales": {
-    "parametros": 208,
+    "parametros": 210,
     "verificados": 142,
-    "sin_verificar": 66
+    "sin_verificar": 68
   },
   "parametros": [
     {
@@ -3170,6 +3170,36 @@
       "verificado": false,
       "base_legal": "Ley 29783 art. 35",
       "nota": "Por confirmar."
+    },
+    {
+      "codigo": "sst_notificacion_mortal_horas",
+      "nombre": "Notificación a la autoridad de un accidente mortal",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "hours",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 005-2012-TR art. 110",
+      "nota": "SST-1 · RN-SST-03: plazo desde el accidente. Por validar con la norma vigente."
+    },
+    {
+      "codigo": "sst_notificacion_incidente_peligroso_horas",
+      "nombre": "Notificación a la autoridad de un incidente peligroso",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "hours",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 005-2012-TR art. 110",
+      "nota": "SST-1 · RN-SST-03: plazo desde el incidente. Por validar con la norma vigente."
     },
     {
       "codigo": "sunafil_pas_descargos_dias_habiles",

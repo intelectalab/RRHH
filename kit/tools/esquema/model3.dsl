@@ -138,16 +138,22 @@
 @risk_matrices soft lock | Matriz de identificación de peligros y evaluación de riesgos por empresa, sede o unidad, versionada.
   legal_entity_id -> legal_entities ; site_id ?-> sites ; org_unit_id ?-> org_units ; title ; version integer=1
   approved_on ; approved_by_user_id ?-> users ; status enum(draft,approved,superseded)=draft
+  replaces_matrix_id ?-> risk_matrices ; superseded_at ts ; methodology_snapshot j
 @risk_matrix_items lock | Peligro, riesgo, valoración y controles por actividad o puesto.
   risk_matrix_id -> risk_matrices ; job_profile_id ?-> job_profiles ; activity text! ; hazard text! ; risk text!
   probability smallint ; severity smallint ; risk_level enum(trivial,tolerable,moderate,important,intolerable)
   existing_controls ; proposed_controls ; residual_level ; responsible_user_id ?-> users
+  risk_index integer ; required_ppe ; site_id ?-> sites
 @sst_incidents main soft lock sens | Accidente de trabajo, incidente peligroso, incidente o enfermedad ocupacional, con plazo de conservación.
   legal_entity_id -> legal_entities ; site_id ?-> sites ; number text!
   kind enum(work_accident,dangerous_incident,incident,occupational_disease)! ; severity enum(none,minor,disabling,fatal)
   occurred_at ts! ; description text! #S ; immediate_actions ; reported_by_user_id ?-> users ; reported_to_authority_at
   authority_reference ; lost_days integer ; status enum(reported,under_investigation,closed,classified,actions_in_progress,dismissed)=reported
   retention_until date ; uniq number
+  location ; affected_count integer ; classified_at ts ; discard_reason ; closing_notes ; is_anonymous_report bool=f
+  authority_due_at ts ; investigation_lead_user_id ?-> users ; client_id uuid ; uniq client_id
+@sst_incident_files | Fotos y archivos de un incidente reportado (SST-1, también desde el celular).
+  sst_incident_id -> sst_incidents ; stored_file_id -> stored_files ; caption
 @sst_incident_people sens | Personas involucradas en un incidente (lesionado, testigo); descripción de la lesión cifrada.
   sst_incident_id -> sst_incidents ; employment_id ?-> employments ; external_person_name
   role enum(injured,witness,involved)! ; injury_description_enc ; body_part ; medical_leave_days integer
@@ -158,18 +164,25 @@
 @sst_inspections soft lock | Inspecciones internas de seguridad.
   legal_entity_id -> legal_entities ; site_id ?-> sites ; kind enum(planned,unplanned,safety_equipment,emergency)!
   inspected_on date! ; inspector_user_id ?-> users ; area ; checklist j ; result_summary ; document_id ?-> documents
-  status enum(scheduled,done,cancelled)=scheduled
+  status enum(scheduled,done,cancelled)=scheduled ; sst_checklist_template_id ?-> sst_checklist_templates ; completed_at ts
+  client_id uuid ; cancel_reason ; uniq client_id
+@sst_checklist_templates soft | Plantilla de lista de verificación por tipo de inspección (SST-3).
+  name text! ; inspection_kind enum(planned,unplanned,safety_equipment,emergency)! ; items j! ; status enum(active,archived)=active
 @sst_inspection_findings lock | Hallazgos y observaciones de una inspección.
   sst_inspection_id -> sst_inspections ; description text!
   kind enum(unsafe_condition,unsafe_act,observation,nonconformity)! ; risk_level ; photo_file_id ?-> stored_files
+  client_id uuid ; corrective_action_id ?-> corrective_actions ; uniq client_id
 @corrective_actions lock | Medidas correctivas derivadas de incidentes, inspecciones, auditorías o monitoreos, con seguimiento.
   source_type text! ; source_id uuid! ; description text! ; responsible_user_id ?-> users ; due_on ; completed_on
   status enum(open,in_progress,done,verified,overdue,cancelled)=open ; verification_notes
   evidence_document_id ?-> documents ; idx source_type, source_id
+  legal_entity_id ?-> legal_entities ; evidence_file_id ?-> stored_files ; executed_at ts ; verified_at ts
+  verified_by_user_id ?-> users ; discard_reason ; hr_task_id ?-> hr_tasks ; escalated_at ts ; kind enum(corrective,preventive)=corrective
 @occupational_exams soft lock sens | Examen médico ocupacional: aptitud y restricciones; resultados cifrados y de acceso restringido.
   employment_id -> employments ; kind enum(pre_employment,periodic,exit,return_to_work,special)! ; exam_on date! ; provider
   aptitude enum(fit,fit_with_restrictions,unfit,pending) #S ; restrictions_enc ; results_file_id ?-> stored_files #S
   next_exam_on ; delivered_to_worker_at ; retention_until date
+  status enum(scheduled,done,cancelled)=done ; clinical_notes_enc #S ; reminded_at ts
 @agent_monitorings soft | Monitoreo de agentes físicos, químicos, biológicos, psicosociales y disergonómicos.
   legal_entity_id -> legal_entities ; site_id ?-> sites
   agent_kind enum(physical,chemical,biological,psychosocial,ergonomic)! ; agent text! ; measured_on date! ; result
@@ -181,11 +194,13 @@
 @sst_committee_members | Miembros del comité y a quién representan.
   sst_committee_id -> sst_committees ; employment_id -> employments ; represents enum(employer,workers)!
   role enum(president,secretary,member,alternate,supervisor)=member ; starts_on ; ends_on
+  vacancy_proposed_at ts ; vacancy_reason
 @sst_committee_meetings lock | Reuniones del comité con acta y acuerdos.
   sst_committee_id -> sst_committees ; held_on date! ; kind enum(ordinary,extraordinary)=ordinary ; agenda
   minutes_document_id ?-> documents ; agreements j
   status enum(scheduled,called,held,no_quorum,minutes_drafted,minutes_signed,cancelled)=scheduled ; called_on ; quorum_required smallint
   quorum_present smallint ; rescheduled_from_meeting_id ?-> sst_committee_meetings ; minutes_ledger_entry_id ?-> compliance_ledger_entries
+  minutes_text ; minutes_hash ; cancel_reason ; held_at ts
 @sst_committee_meeting_attendees | Asistencia por miembro a cada sesión: base del quórum y de la causal de vacancia por inasistencias.
   sst_committee_meeting_id -> sst_committee_meetings ; sst_committee_member_id -> sst_committee_members
   attendance enum(present,absent,excused,replaced_by_alternate)! ; signed_minutes_at ; uniq sst_committee_meeting_id, sst_committee_member_id
@@ -196,6 +211,7 @@
   call_published_on ; nominations_close_on ; candidates_published_on ; election_date date
   status enum(planned,notified,called,board_formed,nominations,candidates_published,voting,counted,proclaimed,installed,annulled)=planned
   minutes_document_id ?-> documents ; check headcount_at_start >= 1 AND total_members >= 1 AND worker_seats >= 1
+  stage_deadlines j ; annul_reason ; installed_on date ; votes_cast integer
   check body_kind = 'supervisor' OR total_members = worker_seats * 2
 @sst_election_participants lock | Junta electoral, candidatos y observadores de una elección. La unicidad por elección impide que un integrante de la junta sea candidato.
   sst_committee_election_id -> sst_committee_elections ; employment_id -> employments
@@ -206,6 +222,13 @@
 @sst_election_voters nots | Padrón electoral y constancia de participación. No tiene columna de preferencia: el voto es secreto.
   sst_committee_election_id -> sst_committee_elections ; employment_id -> employments ; voted_on
   uniq sst_committee_election_id, employment_id
+@sst_trainings soft lock | Capacitaciones e inducciones de SST con su asistencia; obligatorias por empresa o sede (SST-6).
+  legal_entity_id -> legal_entities ; site_id ?-> sites ; topic text! ; kind enum(induction,specific,general,emergency)!
+  mandatory bool=f ; planned_on date ; held_on date ; hours numeric(6,2) ; trainer ; course_id ?-> courses
+  sst_program_activity_id ?-> sst_program_activities ; status enum(planned,held,cancelled)=planned
+@sst_training_attendees | Asistencia y evaluación de cada trabajador en una capacitación de SST.
+  sst_training_id -> sst_trainings ; employment_id -> employments ; attended bool=f ; score numeric(5,2)
+  uniq sst_training_id, employment_id
 @sst_drills soft | Simulacros.
   legal_entity_id -> legal_entities ; site_id ?-> sites
   kind enum(earthquake,fire,evacuation,spill,first_aid,other)! ; held_on date! ; participants_count integer ; evaluation

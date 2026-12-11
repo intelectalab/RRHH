@@ -346,6 +346,34 @@ return [
             'in_app' => ['subject' => 'You are close to a plan limit', 'body' => '{metric}: {current} of {limit} ({percent}%). Check your usage before reaching the cap.'],
             'email' => ['subject' => 'Your organization is close to a plan limit', 'body' => "Hi {name},\n\nAt {organization}, {metric} is at {current} of {limit} ({percent}%). Once the cap is reached, new additions or uploads will be blocked; everything already stored keeps working.\n\nCheck your usage and how to raise it here: {link}"],
         ],
+        'sst.incident_reported' => [
+            'in_app' => ['subject' => 'New OHS report {number}', 'body' => '{kind} reported ({number}). Review and classify it.'],
+            'email' => ['subject' => 'New OHS report {number}', 'body' => "Hi {name},\n\n{kind} was reported as {number} at {organization}. Review and classify it here: {link}"],
+        ],
+        'sst.investigation_assigned' => [
+            'in_app' => ['subject' => 'You were assigned investigation {number}', 'body' => 'You are responsible for investigating incident {number}.'],
+            'email' => ['subject' => 'You were assigned investigation {number}', 'body' => "Hi {name},\n\nYou were assigned the investigation of incident {number} at {organization}. See it here: {link}"],
+        ],
+        'sst.corrective_action_overdue' => [
+            'in_app' => ['subject' => 'Corrective action overdue', 'body' => 'The action "{description}" was due on {due_on} and is not done.'],
+            'email' => ['subject' => 'Corrective action overdue', 'body' => "Hi {name},\n\nThe corrective action \"{description}\" was due on {due_on} and is not done. Review it here: {link}"],
+        ],
+        'sst.corrective_action_escalated' => [
+            'in_app' => ['subject' => 'Corrective action escalated', 'body' => 'The action "{description}" is {days} days overdue (due {due_on}).'],
+            'email' => ['subject' => 'Corrective action escalated', 'body' => "Hi {name},\n\nThe corrective action \"{description}\" is {days} days overdue since {due_on} and was escalated. Review it here: {link}"],
+        ],
+        'sst.exam_expiring' => [
+            'in_app' => ['subject' => 'Occupational medical exam expiring', 'body' => 'The exam of {employee} expires on {due_on}.'],
+            'email' => ['subject' => 'Occupational medical exam expiring', 'body' => "Hi {name},\n\nThe occupational medical exam of {employee} expires on {due_on}. Schedule it here: {link}"],
+        ],
+        'sst.meeting_called' => [
+            'in_app' => ['subject' => 'OHS committee meeting called', 'body' => '{kind} committee meeting on {date}.'],
+            'email' => ['subject' => 'OHS committee meeting called', 'body' => "Hi {name},\n\nA {kind} OHS committee meeting was called for {date}. See the agenda here: {link}"],
+        ],
+        'sst.vacancy_proposed' => [
+            'in_app' => ['subject' => 'Vacancy proposed in the OHS committee', 'body' => '{employee}: {reason}'],
+            'email' => ['subject' => 'Vacancy proposed in the OHS committee', 'body' => "Hi {name},\n\nA vacancy is proposed for {employee} in the OHS committee: {reason}. Review it here: {link}"],
+        ],
         'limits.reached' => [
             'in_app' => ['subject' => 'You reached a plan limit', 'body' => '{metric}: {current} of {limit}. New additions or uploads are blocked until you upgrade the plan or free up space.'],
             'email' => ['subject' => 'Your organization reached a plan limit', 'body' => "Hi {name},\n\nAt {organization}, {metric} reached {current} of {limit}. New additions or uploads of that kind are now blocked; everything already recorded is still available.\n\nUpgrade the plan or add an add-on here: {link}"],
@@ -394,6 +422,11 @@ return [
         ],
     ],
     'subject_types' => [
+        'sst_incident' => 'OHS incident',
+        'corrective_action' => 'corrective action',
+        'occupational_exam' => 'medical exam',
+        'sst_committee_meeting' => 'committee meeting',
+        'sst_committee' => 'OHS committee',
         'benefit_enrollment' => 'benefit',
         'recognition' => 'recognition',
         'vacation_request' => 'vacation',

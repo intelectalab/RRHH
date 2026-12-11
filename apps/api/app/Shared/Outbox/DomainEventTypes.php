@@ -609,6 +609,33 @@ final class DomainEventTypes
 
     public const BENEFIT_ELIGIBILITY_CHANGED = 'benefit.eligibility_changed.v1';
 
+    // SST-1 a SST-11 · Seguridad y salud en el trabajo.
+    public const SST_INCIDENT_REPORTED = 'sst.incident_reported.v1';
+
+    public const SST_INCIDENT_CLASSIFIED = 'sst.incident_classified.v1';
+
+    public const SST_INVESTIGATION_STARTED = 'sst.investigation_started.v1';
+
+    public const SST_INCIDENT_CLOSED = 'sst.incident_closed.v1';
+
+    public const SST_CORRECTIVE_ACTION_CREATED = 'sst.corrective_action_created.v1';
+
+    public const SST_CORRECTIVE_ACTION_EXECUTED = 'sst.corrective_action_executed.v1';
+
+    public const SST_CORRECTIVE_ACTION_VERIFIED = 'sst.corrective_action_verified.v1';
+
+    public const SST_CORRECTIVE_ACTION_OVERDUE = 'sst.corrective_action_overdue.v1';
+
+    public const SST_INSPECTION_COMPLETED = 'sst.inspection_completed.v1';
+
+    public const SST_EXAM_EXPIRING = 'sst.exam_expiring.v1';
+
+    public const SST_MINUTES_SIGNED = 'sst.minutes_signed.v1';
+
+    public const SST_ELECTION_STAGE_CHANGED = 'sst.election_stage_changed.v1';
+
+    public const SST_COMMITTEE_INSTALLED = 'sst.committee_installed.v1';
+
     // REC-2 · REC-3 · Reconocimientos dados y ocultados por moderación.
     public const RECOGNITION_GIVEN = 'recognition.given.v1';
 
@@ -1256,6 +1283,19 @@ final class DomainEventTypes
         self::BENEFIT_ENROLLED => ['version' => 1, 'required_fields' => ['enrollment_id', 'benefit_id', 'employment_id', 'starts_on'], 'description' => 'Inscripción a un beneficio activa (BNF-3)'],
         self::BENEFIT_ENDED => ['version' => 1, 'required_fields' => ['enrollment_id', 'benefit_id', 'employment_id', 'ends_on', 'cause'], 'description' => 'Inscripción a un beneficio terminada a mano, por dejar de ser elegible o por cese (RN-BNF-04)'],
         self::BENEFIT_ELIGIBILITY_CHANGED => ['version' => 1, 'required_fields' => ['employment_id', 'benefit_id', 'eligible', 'effective_on'], 'description' => 'La relación dejó de ser elegible para un beneficio por un cambio de datos (BNF-2)'],
+        self::SST_INCIDENT_REPORTED => ['version' => 1, 'required_fields' => ['incident_id', 'kind', 'legal_entity_id'], 'description' => 'Incidente, accidente o enfermedad de SST reportado (SST-1)'],
+        self::SST_INCIDENT_CLASSIFIED => ['version' => 1, 'required_fields' => ['incident_id', 'kind', 'severity'], 'description' => 'Incidente clasificado; si es mortal o peligroso abre el plazo de notificación a la autoridad (RN-SST-03)'],
+        self::SST_INVESTIGATION_STARTED => ['version' => 1, 'required_fields' => ['incident_id', 'lead_user_id'], 'description' => 'Investigación de un incidente iniciada con su responsable (SST-1)'],
+        self::SST_INCIDENT_CLOSED => ['version' => 1, 'required_fields' => ['incident_id', 'kind'], 'description' => 'Incidente cerrado con investigación y medidas verificadas (RN-SST-02)'],
+        self::SST_CORRECTIVE_ACTION_CREATED => ['version' => 1, 'required_fields' => ['corrective_action_id', 'source_type', 'responsible_user_id', 'due_on'], 'description' => 'Medida correctiva creada con responsable y plazo (SST-4)'],
+        self::SST_CORRECTIVE_ACTION_EXECUTED => ['version' => 1, 'required_fields' => ['corrective_action_id'], 'description' => 'Medida correctiva ejecutada con evidencia, pendiente de verificación (SST-4)'],
+        self::SST_CORRECTIVE_ACTION_VERIFIED => ['version' => 1, 'required_fields' => ['corrective_action_id'], 'description' => 'Medida correctiva verificada por alguien distinto del responsable (SST-4)'],
+        self::SST_CORRECTIVE_ACTION_OVERDUE => ['version' => 1, 'required_fields' => ['corrective_action_id', 'due_on'], 'description' => 'Medida correctiva vencida sin ejecutar (RN-SST-06)'],
+        self::SST_INSPECTION_COMPLETED => ['version' => 1, 'required_fields' => ['inspection_id', 'legal_entity_id', 'findings'], 'description' => 'Inspección de SST completada con sus hallazgos (SST-3)'],
+        self::SST_EXAM_EXPIRING => ['version' => 1, 'required_fields' => ['exam_id', 'employment_id', 'next_exam_on'], 'description' => 'Examen médico ocupacional por vencer dentro del aviso (RN-SST-05)'],
+        self::SST_MINUTES_SIGNED => ['version' => 1, 'required_fields' => ['meeting_id', 'committee_id', 'minutes_hash'], 'description' => 'Acta de sesión del comité firmada y sellada en el libro inalterable (RN-SST-18)'],
+        self::SST_ELECTION_STAGE_CHANGED => ['version' => 1, 'required_fields' => ['election_id', 'stage', 'action'], 'description' => 'Etapa del proceso electoral del comité de SST cumplida (SST-10, ME-46)'],
+        self::SST_COMMITTEE_INSTALLED => ['version' => 1, 'required_fields' => ['committee_id', 'election_id', 'legal_entity_id'], 'description' => 'Comité o supervisor de SST instalado tras la elección (RN-SST-20)'],
         self::RECOGNITION_GIVEN => ['version' => 1, 'required_fields' => ['recognition_id', 'recipient_employment_ids', 'visibility'], 'description' => 'Reconocimiento dado a una o varias personas (REC-2); el mensaje no viaja en el evento'],
         self::RECOGNITION_HIDDEN => ['version' => 1, 'required_fields' => ['recognition_id', 'reason'], 'description' => 'Reconocimiento ocultado del muro por moderación, con motivo (RN-REC-03)'],
         self::FEEDBACK_GIVEN => ['version' => 1, 'required_fields' => ['feedback_id', 'about_employment_id', 'visibility'], 'description' => 'Se dio feedback (FBK-3); el contenido no viaja en el evento'],

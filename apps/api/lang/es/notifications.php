@@ -346,6 +346,34 @@ return [
             'in_app' => ['subject' => 'Te acercas al límite del plan', 'body' => '{metric}: {current} de {limit} ({percent} %). Revisa el consumo antes de llegar al tope.'],
             'email' => ['subject' => 'Tu organización se acerca a un límite del plan', 'body' => "Hola {name}:\n\nEn {organization}, {metric} va en {current} de {limit} ({percent} %). Al llegar al tope no se podrán hacer nuevas altas o subidas; lo que ya existe sigue funcionando.\n\nRevisa el consumo y cómo ampliarlo aquí: {link}"],
         ],
+        'sst.incident_reported' => [
+            'in_app' => ['subject' => 'Nuevo reporte de SST {number}', 'body' => 'Se reportó {kind} ({number}). Revísalo y clasifícalo.'],
+            'email' => ['subject' => 'Nuevo reporte de SST {number}', 'body' => "Hola {name}:\n\nSe reportó {kind} con el número {number} en {organization}. Revísalo y clasifícalo aquí: {link}"],
+        ],
+        'sst.investigation_assigned' => [
+            'in_app' => ['subject' => 'Te asignaron la investigación {number}', 'body' => 'Eres responsable de investigar el incidente {number}.'],
+            'email' => ['subject' => 'Te asignaron la investigación {number}', 'body' => "Hola {name}:\n\nTe asignaron la investigación del incidente {number} en {organization}. Míralo aquí: {link}"],
+        ],
+        'sst.corrective_action_overdue' => [
+            'in_app' => ['subject' => 'Medida correctiva vencida', 'body' => 'La medida «{description}» venció el {due_on} sin ejecutarse.'],
+            'email' => ['subject' => 'Medida correctiva vencida', 'body' => "Hola {name}:\n\nLa medida correctiva «{description}» venció el {due_on} sin ejecutarse. Revísala aquí: {link}"],
+        ],
+        'sst.corrective_action_escalated' => [
+            'in_app' => ['subject' => 'Medida correctiva escalada', 'body' => 'La medida «{description}» lleva {days} días vencida (venció el {due_on}).'],
+            'email' => ['subject' => 'Medida correctiva escalada', 'body' => "Hola {name}:\n\nLa medida correctiva «{description}» lleva {days} días vencida desde el {due_on} y se escaló. Revísala aquí: {link}"],
+        ],
+        'sst.exam_expiring' => [
+            'in_app' => ['subject' => 'Examen médico ocupacional por vencer', 'body' => 'El examen de {employee} vence el {due_on}.'],
+            'email' => ['subject' => 'Examen médico ocupacional por vencer', 'body' => "Hola {name}:\n\nEl examen médico ocupacional de {employee} vence el {due_on}. Prográmalo aquí: {link}"],
+        ],
+        'sst.meeting_called' => [
+            'in_app' => ['subject' => 'Convocatoria a sesión del comité de SST', 'body' => 'Sesión {kind} del comité el {date}.'],
+            'email' => ['subject' => 'Convocatoria a sesión del comité de SST', 'body' => "Hola {name}:\n\nSe convocó a la sesión {kind} del comité de SST para el {date}. Mira la agenda aquí: {link}"],
+        ],
+        'sst.vacancy_proposed' => [
+            'in_app' => ['subject' => 'Vacancia propuesta en el comité de SST', 'body' => '{employee}: {reason}'],
+            'email' => ['subject' => 'Vacancia propuesta en el comité de SST', 'body' => "Hola {name}:\n\nSe propone la vacancia de {employee} en el comité de SST: {reason}. Revísala aquí: {link}"],
+        ],
         'limits.reached' => [
             'in_app' => ['subject' => 'Llegaste al límite del plan', 'body' => '{metric}: {current} de {limit}. Las nuevas altas o subidas quedan bloqueadas hasta ampliar el plan o liberar espacio.'],
             'email' => ['subject' => 'Tu organización llegó a un límite del plan', 'body' => "Hola {name}:\n\nEn {organization}, {metric} llegó a {current} de {limit}. Desde ahora no se pueden hacer nuevas altas o subidas de ese tipo; todo lo registrado sigue disponible.\n\nAmplía el plan o suma un complemento aquí: {link}"],
@@ -394,6 +422,11 @@ return [
         ],
     ],
     'subject_types' => [
+        'sst_incident' => 'incidente de SST',
+        'corrective_action' => 'medida correctiva',
+        'occupational_exam' => 'examen médico',
+        'sst_committee_meeting' => 'sesión del comité',
+        'sst_committee' => 'comité de SST',
         'benefit_enrollment' => 'beneficio',
         'recognition' => 'reconocimiento',
         'vacation_request' => 'vacaciones',

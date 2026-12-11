@@ -2512,6 +2512,127 @@
       "opciones": null
     },
     {
+      "codigo": "sst.iperc_niveles",
+      "modulo": "sst",
+      "nombre": "IPERC: nivel de riesgo por índice",
+      "tipo": "list",
+      "valor_por_defecto": [
+        "4:trivial",
+        "8:tolerable",
+        "16:moderate",
+        "24:important",
+        "36:intolerable"
+      ],
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "SST-2 · Metodología de la matriz IPERC: el índice es probabilidad × severidad y cada elemento «tope:nivel» asigna el nivel hasta ese tope. Valores de la tabla referencial de la RM 050-2013-TR (por validar con el especialista).",
+      "opciones": null
+    },
+    {
+      "codigo": "sst.iperc_probabilidad_max",
+      "modulo": "sst",
+      "nombre": "IPERC: índice de probabilidad máximo",
+      "tipo": "integer",
+      "valor_por_defecto": 12,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "SST-2 · Valor máximo del índice de probabilidad (suma de personas expuestas, procedimientos, capacitación y exposición en la tabla referencial). Por validar.",
+      "opciones": {
+        "min": 1,
+        "max": 100
+      }
+    },
+    {
+      "codigo": "sst.iperc_severidad_max",
+      "modulo": "sst",
+      "nombre": "IPERC: índice de severidad máximo",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "SST-2 · Valor máximo del índice de severidad. Por validar.",
+      "opciones": {
+        "min": 1,
+        "max": 100
+      }
+    },
+    {
+      "codigo": "sst.examen_periodicidad_meses",
+      "modulo": "sst",
+      "nombre": "Periodicidad del examen ocupacional (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 24,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "SST-5 · RN-SST-05: meses hasta el siguiente examen periódico cuando el examen no fija otra fecha. Por validar según el protocolo de cada puesto.",
+      "opciones": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "codigo": "sst.guardar_detalle_clinico",
+      "modulo": "sst",
+      "nombre": "Guardar detalle clínico del examen",
+      "tipo": "boolean",
+      "valor_por_defecto": false,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "SST-5: con falso (recomendado) solo se guardan la aptitud y las restricciones; el detalle clínico lo custodia el servicio médico. Con verdadero se admite una nota clínica cifrada, visible solo con sst.medical_exams.view.",
+      "opciones": null
+    },
+    {
+      "codigo": "sst.medida_escalar_dias",
+      "modulo": "sst",
+      "nombre": "Escalamiento de medidas vencidas (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "SST-4 · RN-SST-06: días después del vencimiento de una medida correctiva en que, si sigue pendiente, se avisa al jefe del responsable y a SST.",
+      "opciones": {
+        "min": 0,
+        "max": 60
+      }
+    },
+    {
+      "codigo": "sst.indice_horas_base",
+      "modulo": "sst",
+      "nombre": "Base de horas de los índices de SST",
+      "tipo": "integer",
+      "valor_por_defecto": 1000000,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "SST-9: horas-hombre de referencia de los índices de frecuencia y gravedad (registro de estadísticas de la RM 050-2013-TR). Por validar.",
+      "opciones": {
+        "min": 1
+      }
+    },
+    {
+      "codigo": "sst.indice_accidentabilidad_divisor",
+      "modulo": "sst",
+      "nombre": "Divisor del índice de accidentabilidad",
+      "tipo": "integer",
+      "valor_por_defecto": 1000,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "SST-9: el índice de accidentabilidad es el índice de frecuencia por el de gravedad entre este divisor (registro de estadísticas de la RM 050-2013-TR). Por validar.",
+      "opciones": {
+        "min": 1
+      }
+    },
+    {
       "codigo": "denuncias.permitir_anonimas",
       "modulo": "grievances",
       "nombre": "Permitir denuncias anónimas",

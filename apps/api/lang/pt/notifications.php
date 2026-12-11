@@ -346,6 +346,34 @@ return [
             'in_app' => ['subject' => 'Você está perto de um limite do plano', 'body' => '{metric}: {current} de {limit} ({percent} %). Revise o consumo antes de chegar ao limite.'],
             'email' => ['subject' => 'Sua organização está perto de um limite do plano', 'body' => "Olá {name}:\n\nEm {organization}, {metric} está em {current} de {limit} ({percent} %). Ao chegar ao limite, não será possível fazer novos cadastros ou envios; o que já existe continua funcionando.\n\nVeja o consumo e como ampliá-lo aqui: {link}"],
         ],
+        'sst.incident_reported' => [
+            'in_app' => ['subject' => 'Novo relato de SST {number}', 'body' => 'Foi relatado {kind} ({number}). Revise e classifique.'],
+            'email' => ['subject' => 'Novo relato de SST {number}', 'body' => "Olá {name}:\n\nFoi relatado {kind} com o número {number} em {organization}. Revise e classifique aqui: {link}"],
+        ],
+        'sst.investigation_assigned' => [
+            'in_app' => ['subject' => 'Você recebeu a investigação {number}', 'body' => 'Você é responsável por investigar o incidente {number}.'],
+            'email' => ['subject' => 'Você recebeu a investigação {number}', 'body' => "Olá {name}:\n\nVocê recebeu a investigação do incidente {number} em {organization}. Veja aqui: {link}"],
+        ],
+        'sst.corrective_action_overdue' => [
+            'in_app' => ['subject' => 'Medida corretiva vencida', 'body' => 'A medida «{description}» venceu em {due_on} sem ser executada.'],
+            'email' => ['subject' => 'Medida corretiva vencida', 'body' => "Olá {name}:\n\nA medida corretiva «{description}» venceu em {due_on} sem ser executada. Revise aqui: {link}"],
+        ],
+        'sst.corrective_action_escalated' => [
+            'in_app' => ['subject' => 'Medida corretiva escalada', 'body' => 'A medida «{description}» está vencida há {days} dias (venceu em {due_on}).'],
+            'email' => ['subject' => 'Medida corretiva escalada', 'body' => "Olá {name}:\n\nA medida corretiva «{description}» está vencida há {days} dias desde {due_on} e foi escalada. Revise aqui: {link}"],
+        ],
+        'sst.exam_expiring' => [
+            'in_app' => ['subject' => 'Exame médico ocupacional a vencer', 'body' => 'O exame de {employee} vence em {due_on}.'],
+            'email' => ['subject' => 'Exame médico ocupacional a vencer', 'body' => "Olá {name}:\n\nO exame médico ocupacional de {employee} vence em {due_on}. Agende aqui: {link}"],
+        ],
+        'sst.meeting_called' => [
+            'in_app' => ['subject' => 'Convocação de reunião da comissão de SST', 'body' => 'Reunião {kind} da comissão em {date}.'],
+            'email' => ['subject' => 'Convocação de reunião da comissão de SST', 'body' => "Olá {name}:\n\nFoi convocada a reunião {kind} da comissão de SST para {date}. Veja a pauta aqui: {link}"],
+        ],
+        'sst.vacancy_proposed' => [
+            'in_app' => ['subject' => 'Vacância proposta na comissão de SST', 'body' => '{employee}: {reason}'],
+            'email' => ['subject' => 'Vacância proposta na comissão de SST', 'body' => "Olá {name}:\n\nPropõe-se a vacância de {employee} na comissão de SST: {reason}. Revise aqui: {link}"],
+        ],
         'limits.reached' => [
             'in_app' => ['subject' => 'Você atingiu um limite do plano', 'body' => '{metric}: {current} de {limit}. Novos cadastros ou envios ficam bloqueados até ampliar o plano ou liberar espaço.'],
             'email' => ['subject' => 'Sua organização atingiu um limite do plano', 'body' => "Olá {name}:\n\nEm {organization}, {metric} chegou a {current} de {limit}. A partir de agora não é possível fazer novos cadastros ou envios desse tipo; tudo o que foi registrado continua disponível.\n\nAmplie o plano ou adicione um complemento aqui: {link}"],
@@ -394,6 +422,11 @@ return [
         ],
     ],
     'subject_types' => [
+        'sst_incident' => 'incidente de SST',
+        'corrective_action' => 'medida corretiva',
+        'occupational_exam' => 'exame médico',
+        'sst_committee_meeting' => 'reunião da comissão',
+        'sst_committee' => 'comissão de SST',
         'benefit_enrollment' => 'benefício',
         'recognition' => 'reconhecimento',
         'vacation_request' => 'férias',

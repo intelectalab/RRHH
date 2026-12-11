@@ -156,10 +156,13 @@ return [
         'schedule' => ['payroll.loans.view', 'salary'],
         'balance' => ['payroll.loans.view', 'salary'],
     ],
+    // SST-5 · RN-SST-04: aptitud y restricciones con el permiso de aptitud; el resultado y el detalle clínico solo
+    // con el permiso del médico ocupacional. Cada lectura queda en data_access_logs.
     'MedicalExam' => [
-        'fitness' => ['sst.medical_exams.view', 'health'],
-        'restrictions' => ['sst.medical_exams.view', 'health'],
-        'file_id' => ['sst.medical_exams.view', 'health'],
+        'aptitude' => ['sst.medical_exams.view_fitness', 'health'],
+        'restrictions' => ['sst.medical_exams.view_fitness', 'health'],
+        'results_file_id' => ['sst.medical_exams.view', 'health'],
+        'clinical_notes' => ['sst.medical_exams.view', 'health'],
     ],
     'PayrollPeriod' => ['totals' => ['payroll.results.view', 'salary']],
     // NOM-5 · Banco de pruebas: montos, sueldo del contexto y traza solo con el permiso de resultados.
@@ -274,7 +277,8 @@ return [
         'total' => ['payroll.settlements.view', 'salary'],
         'totals' => ['payroll.settlements.view', 'salary'],
     ],
-    'SstIncident' => ['medical_details' => ['people.people.health_data.view', 'health']],
+    // SST-1 · La descripción de la lesión es dato de salud (permiso del médico ocupacional).
+    'SstIncident' => ['injury_details' => ['sst.medical_exams.view', 'health']],
     'SuccessionPlan' => ['successors' => ['careers.succession_plans.view', 'other']],
     // CAR-7 · Foto de la sesión cerrada: 9-box, sucesión y planes tal como estaban.
     'TalentReview' => ['snapshot' => ['careers.talent_reviews.view', 'other']],

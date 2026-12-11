@@ -20,27 +20,27 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 578 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 506 |
+| Tablas | 582 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 510 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 509 |
-| Claves foráneas | 2016 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1384 |
-| — simples `tenant_id` → `tenants(id)` | 519 |
+| Políticas RLS | 513 |
+| Claves foráneas | 2037 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1401 |
+| — simples `tenant_id` → `tenants(id)` | 523 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2794 |
-| — creados con `CREATE INDEX` | 1479 |
-| Triggers | 605 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2822 |
+| — creados con `CREATE INDEX` | 1497 |
+| Triggers | 609 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 34 |
-| Restricciones `CHECK` | 741 |
-| Restricciones `UNIQUE` | 703 |
-| Columnas | 8440 |
-| Columnas marcadas `-- SENSIBLE` | 190 |
-| — de ellas, cifradas en la aplicación (`_enc`) | 66 |
+| Restricciones `CHECK` | 747 |
+| Restricciones `UNIQUE` | 709 |
+| Columnas | 8525 |
+| Columnas marcadas `-- SENSIBLE` | 191 |
+| — de ellas, cifradas en la aplicación (`_enc`) | 67 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 31 |
-| Tablas con borrado lógico (`deleted_at`) | 188 |
-| Tablas con concurrencia optimista (`lock_version`) | 281 |
+| Tablas con borrado lógico (`deleted_at`) | 190 |
+| Tablas con concurrencia optimista (`lock_version`) | 282 |
 | Funciones | 32 |
 | Vistas | 1 |
 | Permisos en el catálogo | 941 |
@@ -107,7 +107,7 @@ Tablas por épica:
 | 6 | REC | Reconocimientos | 6 |
 | 6 | CIN | Comunicación interna | 8 |
 | 6 | HSD | Mesa de ayuda y base de conocimiento | 9 |
-| 7 | SST | Seguridad y salud en el trabajo | 22 |
+| 7 | SST | Seguridad y salud en el trabajo | 26 |
 | 7 | DEN | Canal de denuncias y hostigamiento | 10 |
 | 7 | DIS | Casos disciplinarios | 3 |
 | 7 | ACT | Activos, EPP y uniformes | 9 |
@@ -3825,23 +3825,30 @@ erDiagram
 #### `risk_matrices`
 
 - **Propósito:** Matriz de identificación de peligros y evaluación de riesgos por empresa, sede o unidad, versionada.
-- **Columnas clave:** `title`, `version`, `approved_on`, `status`.
-- **Relaciones:** `legal_entity_id` → `legal_entities`; `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `approved_by_user_id` → `users` (opcional).
+- **Columnas clave:** `title`, `version`, `approved_on`, `status`, `superseded_at`, `methodology_snapshot`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `approved_by_user_id` → `users` (opcional); `replaces_matrix_id` → `risk_matrices` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `risk_matrix_items`
 
 - **Propósito:** Peligro, riesgo, valoración y controles por actividad o puesto.
-- **Columnas clave:** `activity`, `hazard`, `risk`, `probability`, `severity`, `risk_level`, `existing_controls`, `proposed_controls`, `residual_level`.
-- **Relaciones:** `risk_matrix_id` → `risk_matrices`; `job_profile_id` → `job_profiles` (opcional); `responsible_user_id` → `users` (opcional).
+- **Columnas clave:** `activity`, `hazard`, `risk`, `probability`, `severity`, `risk_level`, `existing_controls`, `proposed_controls`, `residual_level`, `risk_index`, `required_ppe`.
+- **Relaciones:** `risk_matrix_id` → `risk_matrices`; `job_profile_id` → `job_profiles` (opcional); `responsible_user_id` → `users` (opcional); `site_id` → `sites` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `sst_incidents`
 
 - **Propósito:** Accidente de trabajo, incidente peligroso, incidente o enfermedad ocupacional, con plazo de conservación.
-- **Columnas clave:** `number`, `kind`, `severity`, `occurred_at`, `description` (S), `immediate_actions`, `reported_to_authority_at`, `authority_reference`, `lost_days`, `status`, `retention_until`.
-- **Relaciones:** `legal_entity_id` → `legal_entities`; `site_id` → `sites` (opcional); `reported_by_user_id` → `users` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; único: `number`.
+- **Columnas clave:** `number`, `kind`, `severity`, `occurred_at`, `description` (S), `immediate_actions`, `reported_to_authority_at`, `authority_reference`, `lost_days`, `status`, `retention_until`, `location`, `affected_count`, `classified_at`, `discard_reason`, `closing_notes`, `is_anonymous_report`, `authority_due_at`, `client_id`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `site_id` → `sites` (opcional); `reported_by_user_id` → `users` (opcional); `investigation_lead_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; único: `number`; único: `client_id`.
+
+#### `sst_incident_files`
+
+- **Propósito:** Fotos y archivos de un incidente reportado (SST-1, también desde el celular).
+- **Columnas clave:** `caption`.
+- **Relaciones:** `sst_incident_id` → `sst_incidents`; `stored_file_id` → `stored_files`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 #### `sst_incident_people`
 
@@ -3860,28 +3867,35 @@ erDiagram
 #### `sst_inspections`
 
 - **Propósito:** Inspecciones internas de seguridad.
-- **Columnas clave:** `kind`, `inspected_on`, `area`, `checklist`, `result_summary`, `status`.
-- **Relaciones:** `legal_entity_id` → `legal_entities`; `site_id` → `sites` (opcional); `inspector_user_id` → `users` (opcional); `document_id` → `documents` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
+- **Columnas clave:** `kind`, `inspected_on`, `area`, `checklist`, `result_summary`, `status`, `completed_at`, `client_id`, `cancel_reason`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `site_id` → `sites` (opcional); `inspector_user_id` → `users` (opcional); `document_id` → `documents` (opcional); `sst_checklist_template_id` → `sst_checklist_templates` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `client_id`.
+
+#### `sst_checklist_templates`
+
+- **Propósito:** Plantilla de lista de verificación por tipo de inspección (SST-3).
+- **Columnas clave:** `name`, `inspection_kind`, `items`, `status`.
+- **Relaciones:** ninguna además de la organización.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
 
 #### `sst_inspection_findings`
 
 - **Propósito:** Hallazgos y observaciones de una inspección.
-- **Columnas clave:** `description`, `kind`, `risk_level`.
-- **Relaciones:** `sst_inspection_id` → `sst_inspections`; `photo_file_id` → `stored_files` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
+- **Columnas clave:** `description`, `kind`, `risk_level`, `client_id`.
+- **Relaciones:** `sst_inspection_id` → `sst_inspections`; `photo_file_id` → `stored_files` (opcional); `corrective_action_id` → `corrective_actions` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `client_id`.
 
 #### `corrective_actions`
 
 - **Propósito:** Medidas correctivas derivadas de incidentes, inspecciones, auditorías o monitoreos, con seguimiento.
-- **Columnas clave:** `source_type`, `source_id`, `description`, `due_on`, `completed_on`, `status`, `verification_notes`.
-- **Relaciones:** `responsible_user_id` → `users` (opcional); `evidence_document_id` → `documents` (opcional); `source_type` + `source_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
+- **Columnas clave:** `source_type`, `source_id`, `description`, `due_on`, `completed_on`, `status`, `verification_notes`, `executed_at`, `verified_at`, `discard_reason`, `escalated_at`, `kind`.
+- **Relaciones:** `responsible_user_id` → `users` (opcional); `evidence_document_id` → `documents` (opcional); `legal_entity_id` → `legal_entities` (opcional); `evidence_file_id` → `stored_files` (opcional); `verified_by_user_id` → `users` (opcional); `hr_task_id` → `hr_tasks` (opcional); `source_type` + `source_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `occupational_exams`
 
 - **Propósito:** Examen médico ocupacional: aptitud y restricciones; resultados cifrados y de acceso restringido.
-- **Columnas clave:** `kind`, `exam_on`, `provider`, `aptitude` (S), `restrictions_enc` (S), `next_exam_on`, `delivered_to_worker_at`, `retention_until`.
+- **Columnas clave:** `kind`, `exam_on`, `provider`, `aptitude` (S), `restrictions_enc` (S), `next_exam_on`, `delivered_to_worker_at`, `retention_until`, `status`, `clinical_notes_enc` (S), `reminded_at`.
 - **Relaciones:** `employment_id` → `employments`; `results_file_id` → `stored_files` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; columnas `_enc` cifradas en la aplicación.
 
@@ -3902,14 +3916,14 @@ erDiagram
 #### `sst_committee_members`
 
 - **Propósito:** Miembros del comité y a quién representan.
-- **Columnas clave:** `represents`, `role`, `starts_on`, `ends_on`.
+- **Columnas clave:** `represents`, `role`, `starts_on`, `ends_on`, `vacancy_proposed_at`, `vacancy_reason`.
 - **Relaciones:** `sst_committee_id` → `sst_committees`; `employment_id` → `employments`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
 #### `sst_committee_meetings`
 
 - **Propósito:** Reuniones del comité con acta y acuerdos.
-- **Columnas clave:** `held_on`, `kind`, `agenda`, `agreements`, `status`, `called_on`, `quorum_required`, `quorum_present`.
+- **Columnas clave:** `held_on`, `kind`, `agenda`, `agreements`, `status`, `called_on`, `quorum_required`, `quorum_present`, `minutes_text`, `minutes_hash`, `cancel_reason`, `held_at`.
 - **Relaciones:** `sst_committee_id` → `sst_committees`; `minutes_document_id` → `documents` (opcional); `rescheduled_from_meeting_id` → `sst_committee_meetings` (opcional); `minutes_ledger_entry_id` → `compliance_ledger_entries` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
@@ -3923,7 +3937,7 @@ erDiagram
 #### `sst_committee_elections`
 
 - **Propósito:** Proceso de elección de los representantes de los trabajadores ante el comité, subcomité o del supervisor de SST.
-- **Columnas clave:** `body_kind`, `headcount_at_start`, `total_members`, `worker_seats`, `convened_by`, `voting_mode`, `call_published_on`, `nominations_close_on`, `candidates_published_on`, `election_date`, `status`.
+- **Columnas clave:** `body_kind`, `headcount_at_start`, `total_members`, `worker_seats`, `convened_by`, `voting_mode`, `call_published_on`, `nominations_close_on`, `candidates_published_on`, `election_date`, `status`, `stage_deadlines`, `annul_reason`, `installed_on`, `votes_cast`.
 - **Relaciones:** `legal_entity_id` → `legal_entities`; `site_id` → `sites` (opcional); `outgoing_committee_id` → `sst_committees` (opcional); `resulting_committee_id` → `sst_committees` (opcional); `minutes_document_id` → `documents` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); `CHECK (headcount_at_start >= 1 AND total_members >= 1 AND worker_seats >= 1)`; `CHECK (body_kind = 'supervisor' OR total_members = worker_seats * 2)`.
 
@@ -3940,6 +3954,20 @@ erDiagram
 - **Columnas clave:** `voted_on`.
 - **Relaciones:** `sst_committee_election_id` → `sst_committee_elections`; `employment_id` → `employments`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; sin `created_at` ni `updated_at`, para no permitir correlación por hora; único: `sst_committee_election_id`, `employment_id`.
+
+#### `sst_trainings`
+
+- **Propósito:** Capacitaciones e inducciones de SST con su asistencia; obligatorias por empresa o sede (SST-6).
+- **Columnas clave:** `topic`, `kind`, `mandatory`, `planned_on`, `held_on`, `hours`, `trainer`, `status`.
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `site_id` → `sites` (opcional); `course_id` → `courses` (opcional); `sst_program_activity_id` → `sst_program_activities` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
+
+#### `sst_training_attendees`
+
+- **Propósito:** Asistencia y evaluación de cada trabajador en una capacitación de SST.
+- **Columnas clave:** `attended`, `score`.
+- **Relaciones:** `sst_training_id` → `sst_trainings`; `employment_id` → `employments`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `sst_training_id`, `employment_id`.
 
 #### `sst_drills`
 

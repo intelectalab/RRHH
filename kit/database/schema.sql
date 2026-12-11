@@ -13569,6 +13569,9 @@ CREATE TABLE risk_matrices (
   approved_on date,
   approved_by_user_id uuid,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','approved','superseded')),
+  replaces_matrix_id uuid,
+  superseded_at timestamptz,
+  methodology_snapshot jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -13577,13 +13580,15 @@ CREATE TABLE risk_matrices (
   CONSTRAINT fk_risk_matrices_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_risk_matrices_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
   CONSTRAINT fk_risk_matrices_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
-  CONSTRAINT fk_risk_matrices_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_risk_matrices_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_risk_matrices_replaces_matrix_id FOREIGN KEY (tenant_id, replaces_matrix_id) REFERENCES risk_matrices (tenant_id, id)
 );
 COMMENT ON TABLE risk_matrices IS 'Matriz de identificación de peligros y evaluación de riesgos por empresa, sede o unidad, versionada.';
 CREATE INDEX ix_risk_matrices_legal_entity_id ON risk_matrices (tenant_id, legal_entity_id);
 CREATE INDEX ix_risk_matrices_site_id ON risk_matrices (tenant_id, site_id);
 CREATE INDEX ix_risk_matrices_org_unit_id ON risk_matrices (tenant_id, org_unit_id);
 CREATE INDEX ix_risk_matrices_approved_by_user_id ON risk_matrices (tenant_id, approved_by_user_id);
+CREATE INDEX ix_risk_matrices_replaces_matrix_id ON risk_matrices (tenant_id, replaces_matrix_id);
 ALTER TABLE risk_matrices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE risk_matrices FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON risk_matrices USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -13604,18 +13609,23 @@ CREATE TABLE risk_matrix_items (
   proposed_controls text,
   residual_level text,
   responsible_user_id uuid,
+  risk_index integer,
+  required_ppe text,
+  site_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_risk_matrix_items_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_risk_matrix_items_risk_matrix_id FOREIGN KEY (tenant_id, risk_matrix_id) REFERENCES risk_matrices (tenant_id, id),
   CONSTRAINT fk_risk_matrix_items_job_profile_id FOREIGN KEY (tenant_id, job_profile_id) REFERENCES job_profiles (tenant_id, id),
-  CONSTRAINT fk_risk_matrix_items_responsible_user_id FOREIGN KEY (tenant_id, responsible_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_risk_matrix_items_responsible_user_id FOREIGN KEY (tenant_id, responsible_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_risk_matrix_items_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id)
 );
 COMMENT ON TABLE risk_matrix_items IS 'Peligro, riesgo, valoración y controles por actividad o puesto.';
 CREATE INDEX ix_risk_matrix_items_risk_matrix_id ON risk_matrix_items (tenant_id, risk_matrix_id);
 CREATE INDEX ix_risk_matrix_items_job_profile_id ON risk_matrix_items (tenant_id, job_profile_id);
 CREATE INDEX ix_risk_matrix_items_responsible_user_id ON risk_matrix_items (tenant_id, responsible_user_id);
+CREATE INDEX ix_risk_matrix_items_site_id ON risk_matrix_items (tenant_id, site_id);
 ALTER TABLE risk_matrix_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE risk_matrix_items FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON risk_matrix_items USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -13638,6 +13648,15 @@ CREATE TABLE sst_incidents (
   lost_days integer,
   status text NOT NULL DEFAULT 'reported' CHECK (status IN ('reported','under_investigation','closed','classified','actions_in_progress','dismissed')),
   retention_until date,
+  location text,
+  affected_count integer,
+  classified_at timestamptz,
+  discard_reason text,
+  closing_notes text,
+  is_anonymous_report boolean NOT NULL DEFAULT false,
+  authority_due_at timestamptz,
+  investigation_lead_user_id uuid,
+  client_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -13645,17 +13664,40 @@ CREATE TABLE sst_incidents (
   CONSTRAINT uq_sst_incidents_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_sst_incidents_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_sst_incidents_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
-  CONSTRAINT fk_sst_incidents_reported_by_user_id FOREIGN KEY (tenant_id, reported_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_sst_incidents_reported_by_user_id FOREIGN KEY (tenant_id, reported_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_sst_incidents_investigation_lead_user_id FOREIGN KEY (tenant_id, investigation_lead_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE sst_incidents IS 'Accidente de trabajo, incidente peligroso, incidente o enfermedad ocupacional, con plazo de conservación. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE UNIQUE INDEX uq_sst_incidents_number ON sst_incidents (tenant_id, number) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX uq_sst_incidents_client_id ON sst_incidents (tenant_id, client_id) WHERE deleted_at IS NULL;
 CREATE INDEX ix_sst_incidents_legal_entity_id ON sst_incidents (tenant_id, legal_entity_id);
 CREATE INDEX ix_sst_incidents_site_id ON sst_incidents (tenant_id, site_id);
 CREATE INDEX ix_sst_incidents_reported_by_user_id ON sst_incidents (tenant_id, reported_by_user_id);
+CREATE INDEX ix_sst_incidents_investigation_lead_user_id ON sst_incidents (tenant_id, investigation_lead_user_id);
 ALTER TABLE sst_incidents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sst_incidents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON sst_incidents USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_sst_incidents_touch BEFORE UPDATE ON sst_incidents FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE sst_incident_files (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  sst_incident_id uuid NOT NULL,
+  stored_file_id uuid NOT NULL,
+  caption text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_sst_incident_files_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_sst_incident_files_sst_incident_id FOREIGN KEY (tenant_id, sst_incident_id) REFERENCES sst_incidents (tenant_id, id),
+  CONSTRAINT fk_sst_incident_files_stored_file_id FOREIGN KEY (tenant_id, stored_file_id) REFERENCES stored_files (tenant_id, id)
+);
+COMMENT ON TABLE sst_incident_files IS 'Fotos y archivos de un incidente reportado (SST-1, también desde el celular).';
+CREATE INDEX ix_sst_incident_files_sst_incident_id ON sst_incident_files (tenant_id, sst_incident_id);
+CREATE INDEX ix_sst_incident_files_stored_file_id ON sst_incident_files (tenant_id, stored_file_id);
+ALTER TABLE sst_incident_files ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sst_incident_files FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON sst_incident_files USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_sst_incident_files_touch BEFORE UPDATE ON sst_incident_files FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE sst_incident_people (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -13725,6 +13767,10 @@ CREATE TABLE sst_inspections (
   result_summary text,
   document_id uuid,
   status text NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','done','cancelled')),
+  sst_checklist_template_id uuid,
+  completed_at timestamptz,
+  client_id uuid,
+  cancel_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -13736,14 +13782,34 @@ CREATE TABLE sst_inspections (
   CONSTRAINT fk_sst_inspections_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id)
 );
 COMMENT ON TABLE sst_inspections IS 'Inspecciones internas de seguridad.';
+CREATE UNIQUE INDEX uq_sst_inspections_client_id ON sst_inspections (tenant_id, client_id) WHERE deleted_at IS NULL;
 CREATE INDEX ix_sst_inspections_legal_entity_id ON sst_inspections (tenant_id, legal_entity_id);
 CREATE INDEX ix_sst_inspections_site_id ON sst_inspections (tenant_id, site_id);
 CREATE INDEX ix_sst_inspections_inspector_user_id ON sst_inspections (tenant_id, inspector_user_id);
 CREATE INDEX ix_sst_inspections_document_id ON sst_inspections (tenant_id, document_id);
+CREATE INDEX ix_sst_inspections_sst_checklist_template_id ON sst_inspections (tenant_id, sst_checklist_template_id);
 ALTER TABLE sst_inspections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sst_inspections FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON sst_inspections USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_sst_inspections_touch BEFORE UPDATE ON sst_inspections FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE sst_checklist_templates (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  name text NOT NULL,
+  inspection_kind text NOT NULL CHECK (inspection_kind IN ('planned','unplanned','safety_equipment','emergency')),
+  items jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  CONSTRAINT uq_sst_checklist_templates_tenant_id UNIQUE (tenant_id, id)
+);
+COMMENT ON TABLE sst_checklist_templates IS 'Plantilla de lista de verificación por tipo de inspección (SST-3).';
+ALTER TABLE sst_checklist_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sst_checklist_templates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON sst_checklist_templates USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_sst_checklist_templates_touch BEFORE UPDATE ON sst_checklist_templates FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE sst_inspection_findings (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -13753,16 +13819,20 @@ CREATE TABLE sst_inspection_findings (
   kind text NOT NULL CHECK (kind IN ('unsafe_condition','unsafe_act','observation','nonconformity')),
   risk_level text,
   photo_file_id uuid,
+  client_id uuid,
+  corrective_action_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_sst_inspection_findings_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_sst_inspection_findings_client_id UNIQUE (tenant_id, client_id),
   CONSTRAINT fk_sst_inspection_findings_sst_inspection_id FOREIGN KEY (tenant_id, sst_inspection_id) REFERENCES sst_inspections (tenant_id, id),
   CONSTRAINT fk_sst_inspection_findings_photo_file_id FOREIGN KEY (tenant_id, photo_file_id) REFERENCES stored_files (tenant_id, id)
 );
 COMMENT ON TABLE sst_inspection_findings IS 'Hallazgos y observaciones de una inspección.';
 CREATE INDEX ix_sst_inspection_findings_sst_inspection_id ON sst_inspection_findings (tenant_id, sst_inspection_id);
 CREATE INDEX ix_sst_inspection_findings_photo_file_id ON sst_inspection_findings (tenant_id, photo_file_id);
+CREATE INDEX ix_sst_inspection_findings_corrective_action_id ON sst_inspection_findings (tenant_id, corrective_action_id);
 ALTER TABLE sst_inspection_findings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sst_inspection_findings FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON sst_inspection_findings USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -13780,16 +13850,33 @@ CREATE TABLE corrective_actions (
   status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','done','verified','overdue','cancelled')),
   verification_notes text,
   evidence_document_id uuid,
+  legal_entity_id uuid,
+  evidence_file_id uuid,
+  executed_at timestamptz,
+  verified_at timestamptz,
+  verified_by_user_id uuid,
+  discard_reason text,
+  hr_task_id uuid,
+  escalated_at timestamptz,
+  kind text NOT NULL DEFAULT 'corrective' CHECK (kind IN ('corrective','preventive')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_corrective_actions_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_corrective_actions_responsible_user_id FOREIGN KEY (tenant_id, responsible_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_corrective_actions_evidence_document_id FOREIGN KEY (tenant_id, evidence_document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_corrective_actions_evidence_document_id FOREIGN KEY (tenant_id, evidence_document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_corrective_actions_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_corrective_actions_evidence_file_id FOREIGN KEY (tenant_id, evidence_file_id) REFERENCES stored_files (tenant_id, id),
+  CONSTRAINT fk_corrective_actions_verified_by_user_id FOREIGN KEY (tenant_id, verified_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_corrective_actions_hr_task_id FOREIGN KEY (tenant_id, hr_task_id) REFERENCES hr_tasks (tenant_id, id)
 );
 COMMENT ON TABLE corrective_actions IS 'Medidas correctivas derivadas de incidentes, inspecciones, auditorías o monitoreos, con seguimiento.';
 CREATE INDEX ix_corrective_actions_responsible_user_id ON corrective_actions (tenant_id, responsible_user_id);
 CREATE INDEX ix_corrective_actions_evidence_document_id ON corrective_actions (tenant_id, evidence_document_id);
+CREATE INDEX ix_corrective_actions_legal_entity_id ON corrective_actions (tenant_id, legal_entity_id);
+CREATE INDEX ix_corrective_actions_evidence_file_id ON corrective_actions (tenant_id, evidence_file_id);
+CREATE INDEX ix_corrective_actions_verified_by_user_id ON corrective_actions (tenant_id, verified_by_user_id);
+CREATE INDEX ix_corrective_actions_hr_task_id ON corrective_actions (tenant_id, hr_task_id);
 CREATE INDEX ix_corrective_actions_source_type_source_id ON corrective_actions (tenant_id, source_type, source_id);
 ALTER TABLE corrective_actions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE corrective_actions FORCE ROW LEVEL SECURITY;
@@ -13809,6 +13896,9 @@ CREATE TABLE occupational_exams (
   next_exam_on date,
   delivered_to_worker_at timestamptz,
   retention_until date,
+  status text NOT NULL DEFAULT 'done' CHECK (status IN ('scheduled','done','cancelled')),
+  clinical_notes_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  reminded_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -13894,6 +13984,8 @@ CREATE TABLE sst_committee_members (
   role text NOT NULL DEFAULT 'member' CHECK (role IN ('president','secretary','member','alternate','supervisor')),
   starts_on date,
   ends_on date,
+  vacancy_proposed_at timestamptz,
+  vacancy_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_sst_committee_members_tenant_id UNIQUE (tenant_id, id),
@@ -13923,6 +14015,10 @@ CREATE TABLE sst_committee_meetings (
   quorum_present smallint,
   rescheduled_from_meeting_id uuid,
   minutes_ledger_entry_id uuid,
+  minutes_text text,
+  minutes_hash text,
+  cancel_reason text,
+  held_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -13981,6 +14077,10 @@ CREATE TABLE sst_committee_elections (
   election_date date,
   status text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','notified','called','board_formed','nominations','candidates_published','voting','counted','proclaimed','installed','annulled')),
   minutes_document_id uuid,
+  stage_deadlines jsonb,
+  annul_reason text,
+  installed_on date,
+  votes_cast integer,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -14046,6 +14146,62 @@ CREATE INDEX ix_sst_election_voters_employment_id ON sst_election_voters (tenant
 ALTER TABLE sst_election_voters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sst_election_voters FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON sst_election_voters USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+
+CREATE TABLE sst_trainings (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  legal_entity_id uuid NOT NULL,
+  site_id uuid,
+  topic text NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('induction','specific','general','emergency')),
+  mandatory boolean NOT NULL DEFAULT false,
+  planned_on date,
+  held_on date,
+  hours numeric(6,2),
+  trainer text,
+  course_id uuid,
+  sst_program_activity_id uuid,
+  status text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','held','cancelled')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_sst_trainings_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_sst_trainings_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_sst_trainings_site_id FOREIGN KEY (tenant_id, site_id) REFERENCES sites (tenant_id, id),
+  CONSTRAINT fk_sst_trainings_course_id FOREIGN KEY (tenant_id, course_id) REFERENCES courses (tenant_id, id),
+  CONSTRAINT fk_sst_trainings_sst_program_activity_id FOREIGN KEY (tenant_id, sst_program_activity_id) REFERENCES sst_program_activities (tenant_id, id)
+);
+COMMENT ON TABLE sst_trainings IS 'Capacitaciones e inducciones de SST con su asistencia; obligatorias por empresa o sede (SST-6).';
+CREATE INDEX ix_sst_trainings_legal_entity_id ON sst_trainings (tenant_id, legal_entity_id);
+CREATE INDEX ix_sst_trainings_site_id ON sst_trainings (tenant_id, site_id);
+CREATE INDEX ix_sst_trainings_course_id ON sst_trainings (tenant_id, course_id);
+CREATE INDEX ix_sst_trainings_sst_program_activity_id ON sst_trainings (tenant_id, sst_program_activity_id);
+ALTER TABLE sst_trainings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sst_trainings FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON sst_trainings USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_sst_trainings_touch BEFORE UPDATE ON sst_trainings FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE sst_training_attendees (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  sst_training_id uuid NOT NULL,
+  employment_id uuid NOT NULL,
+  attended boolean NOT NULL DEFAULT false,
+  score numeric(5,2),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_sst_training_attendees_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_sst_training_attendees_sst_training_id_employment_id UNIQUE (tenant_id, sst_training_id, employment_id),
+  CONSTRAINT fk_sst_training_attendees_sst_training_id FOREIGN KEY (tenant_id, sst_training_id) REFERENCES sst_trainings (tenant_id, id),
+  CONSTRAINT fk_sst_training_attendees_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id)
+);
+COMMENT ON TABLE sst_training_attendees IS 'Asistencia y evaluación de cada trabajador en una capacitación de SST.';
+CREATE INDEX ix_sst_training_attendees_employment_id ON sst_training_attendees (tenant_id, employment_id);
+ALTER TABLE sst_training_attendees ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sst_training_attendees FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON sst_training_attendees USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_sst_training_attendees_touch BEFORE UPDATE ON sst_training_attendees FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE sst_drills (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -17217,6 +17373,8 @@ ALTER TABLE review_template_questions ADD CONSTRAINT fk_review_template_question
 ALTER TABLE performance_cycles ADD CONSTRAINT fk_performance_cycles_goal_cycle_id FOREIGN KEY (tenant_id, goal_cycle_id) REFERENCES goal_cycles (tenant_id, id);
 ALTER TABLE review_answers ADD CONSTRAINT fk_review_answers_competency_id FOREIGN KEY (tenant_id, competency_id) REFERENCES competencies (tenant_id, id);
 ALTER TABLE surveys ADD CONSTRAINT fk_surveys_survey_template_id FOREIGN KEY (tenant_id, survey_template_id) REFERENCES survey_templates (tenant_id, id);
+ALTER TABLE sst_inspections ADD CONSTRAINT fk_sst_inspections_sst_checklist_template_id FOREIGN KEY (tenant_id, sst_checklist_template_id) REFERENCES sst_checklist_templates (tenant_id, id);
+ALTER TABLE sst_inspection_findings ADD CONSTRAINT fk_sst_inspection_findings_corrective_action_id FOREIGN KEY (tenant_id, corrective_action_id) REFERENCES corrective_actions (tenant_id, id);
 ALTER TABLE sst_committee_meetings ADD CONSTRAINT fk_sst_committee_meetings_minutes_ledger_entry_id FOREIGN KEY (tenant_id, minutes_ledger_entry_id) REFERENCES compliance_ledger_entries (tenant_id, id);
 ALTER TABLE dashboard_widgets ADD CONSTRAINT fk_dashboard_widgets_report_definition_id FOREIGN KEY (tenant_id, report_definition_id) REFERENCES report_definitions (tenant_id, id);
 ALTER TABLE ai_interactions ADD CONSTRAINT fk_ai_interactions_api_token_id FOREIGN KEY (tenant_id, api_token_id) REFERENCES api_tokens (tenant_id, id);
@@ -21524,6 +21682,14 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('mesa_ayuda.aviso_sla_pct', 'helpdesk', 'Aviso de SLA por vencer (% consumido)', 'HSD-3 · RN-HSD-04: porcentaje del plazo consumido desde el cual se avisa al responsable y al supervisor de la cola, si la política de SLA no define otro.', 'integer', '80'::jsonb, ARRAY['organization'], NULL),
   ('sst.aviso_examen_dias', 'sst', 'Aviso de examen médico', 'Días de anticipación del aviso de examen ocupacional por vencer.', 'integer', '30'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('sst.aviso_epp_dias', 'sst', 'Aviso de equipo por vencer', 'Días de anticipación del aviso de vencimiento de equipo de protección.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('sst.iperc_niveles', 'sst', 'IPERC: nivel de riesgo por índice', 'SST-2 · Metodología de la matriz IPERC: el índice es probabilidad × severidad y cada elemento «tope:nivel» asigna el nivel hasta ese tope. Valores de la tabla referencial de la RM 050-2013-TR (por validar con el especialista).', 'list', '["4:trivial", "8:tolerable", "16:moderate", "24:important", "36:intolerable"]'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('sst.iperc_probabilidad_max', 'sst', 'IPERC: índice de probabilidad máximo', 'SST-2 · Valor máximo del índice de probabilidad (suma de personas expuestas, procedimientos, capacitación y exposición en la tabla referencial). Por validar.', 'integer', '12'::jsonb, ARRAY['organization'], '{"min": 1, "max": 100}'::jsonb),
+  ('sst.iperc_severidad_max', 'sst', 'IPERC: índice de severidad máximo', 'SST-2 · Valor máximo del índice de severidad. Por validar.', 'integer', '3'::jsonb, ARRAY['organization'], '{"min": 1, "max": 100}'::jsonb),
+  ('sst.examen_periodicidad_meses', 'sst', 'Periodicidad del examen ocupacional (meses)', 'SST-5 · RN-SST-05: meses hasta el siguiente examen periódico cuando el examen no fija otra fecha. Por validar según el protocolo de cada puesto.', 'integer', '24'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 120}'::jsonb),
+  ('sst.guardar_detalle_clinico', 'sst', 'Guardar detalle clínico del examen', 'SST-5: con falso (recomendado) solo se guardan la aptitud y las restricciones; el detalle clínico lo custodia el servicio médico. Con verdadero se admite una nota clínica cifrada, visible solo con sst.medical_exams.view.', 'boolean', 'false'::jsonb, ARRAY['organization'], NULL),
+  ('sst.medida_escalar_dias', 'sst', 'Escalamiento de medidas vencidas (días)', 'SST-4 · RN-SST-06: días después del vencimiento de una medida correctiva en que, si sigue pendiente, se avisa al jefe del responsable y a SST.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0, "max": 60}'::jsonb),
+  ('sst.indice_horas_base', 'sst', 'Base de horas de los índices de SST', 'SST-9: horas-hombre de referencia de los índices de frecuencia y gravedad (registro de estadísticas de la RM 050-2013-TR). Por validar.', 'integer', '1000000'::jsonb, ARRAY['organization'], '{"min": 1}'::jsonb),
+  ('sst.indice_accidentabilidad_divisor', 'sst', 'Divisor del índice de accidentabilidad', 'SST-9: el índice de accidentabilidad es el índice de frecuencia por el de gravedad entre este divisor (registro de estadísticas de la RM 050-2013-TR). Por validar.', 'integer', '1000'::jsonb, ARRAY['organization'], '{"min": 1}'::jsonb),
   ('denuncias.permitir_anonimas', 'grievances', 'Permitir denuncias anónimas', 'Acepta denuncias sin identificar al denunciante.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('gastos.dias_para_rendir', 'expenses', 'Días para rendir', 'Días para rendir un anticipo tras el viaje.', 'integer', '10'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('gastos.descontar_no_rendido', 'expenses', 'Descontar lo no rendido', 'El saldo no rendido se descuenta por planilla, con autorización del trabajador.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),

@@ -5,6 +5,7 @@ use App\Modules\Ai\AiServiceProvider;
 use App\Modules\Attendance\AttendanceServiceProvider;
 use App\Modules\Audit\AuditServiceProvider;
 use App\Modules\Benefits\BenefitsServiceProvider;
+use App\Modules\Sst\SstServiceProvider;
 use App\Modules\Careers\CareersServiceProvider;
 use App\Modules\Certificates\CertificatesServiceProvider;
 use App\Modules\Communications\CommunicationsServiceProvider;
@@ -71,5 +72,6 @@ return [
     CommunicationsServiceProvider::class,
     SurveysServiceProvider::class,
     BenefitsServiceProvider::class,
+    SstServiceProvider::class,
     RecognitionsServiceProvider::class,
 ];

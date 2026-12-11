@@ -13506,6 +13506,40 @@ export interface paths {
         patch: operations["patchMeSkillsId"];
         trace?: never;
     };
+    "/me/sst-elections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Elecciones del comité de SST en las que el colaborador puede votar */
+        get: operations["getMeSstElections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sst-incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reportar un incidente de SST desde el portal o el celular (también anónimo) */
+        post: operations["postMeSstIncidents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/succession-nominations": {
         parameters: {
             query?: never;
@@ -24783,6 +24817,95 @@ export interface paths {
         patch: operations["patchSlaPoliciesId"];
         trace?: never;
     };
+    "/sst/agent-monitorings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar monitoreos de agentes */
+        get: operations["getSstAgentMonitorings"];
+        put?: never;
+        /** Registrar un monitoreo de agentes */
+        post: operations["postSstAgentMonitorings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/audits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar auditorías del sistema de gestión de SST */
+        get: operations["getSstAudits"];
+        put?: never;
+        /** Registrar una auditoría del sistema de gestión de SST */
+        post: operations["postSstAudits"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/checklist-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar SstChecklistTemplate */
+        get: operations["getSstChecklistTemplates"];
+        put?: never;
+        /** Crear SstChecklistTemplate */
+        post: operations["postSstChecklistTemplates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/checklist-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver SstChecklistTemplate */
+        get: operations["getSstChecklistTemplatesId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar SstChecklistTemplate */
+        patch: operations["patchSstChecklistTemplatesId"];
+        trace?: never;
+    };
+    "/sst/checklist-templates/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archivar una lista de verificación */
+        post: operations["postSstChecklistTemplatesIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sst/committee-meetings": {
         parameters: {
             query?: never;
@@ -24939,6 +25062,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sst/committee-members/{id}/declare-vacancy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declarar la vacancia de un miembro con motivo */
+        post: operations["postSstCommitteeMembersIdDeclareVacancy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/committee-requirement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ¿Comité o supervisor? Según la dotación y el parámetro vigente (RN-SST-07) */
+        get: operations["getSstCommitteeRequirement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sst/committees": {
         parameters: {
             query?: never;
@@ -24973,6 +25130,23 @@ export interface paths {
         head?: never;
         /** Actualizar SstCommittee */
         patch: operations["patchSstCommitteesId"];
+        trace?: never;
+    };
+    "/sst/committees/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agregar un miembro al comité o supervisor */
+        post: operations["postSstCommitteesIdMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/sst/corrective-actions": {
@@ -25011,7 +25185,7 @@ export interface paths {
         patch: operations["patchSstCorrectiveActionsId"];
         trace?: never;
     };
-    "/sst/corrective-actions/{id}/complete": {
+    "/sst/corrective-actions/{id}/discard": {
         parameters: {
             query?: never;
             header?: never;
@@ -25020,11 +25194,76 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «complete» sobre CorrectiveAction
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postSstCorrectiveActionsIdComplete"];
+        /** Descartar una medida correctiva con motivo */
+        post: operations["postSstCorrectiveActionsIdDiscard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/corrective-actions/{id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adjuntar la evidencia de una medida correctiva */
+        post: operations["postSstCorrectiveActionsIdEvidence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/corrective-actions/{id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marcar una medida correctiva como ejecutada (con evidencia) */
+        post: operations["postSstCorrectiveActionsIdExecute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/corrective-actions/{id}/reject-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rechazar la verificación de una medida correctiva (vuelve a ejecución) */
+        post: operations["postSstCorrectiveActionsIdRejectVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/corrective-actions/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Iniciar una medida correctiva */
+        post: operations["postSstCorrectiveActionsIdStart"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25040,11 +25279,43 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «verify» sobre CorrectiveAction
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
+        /** Verificar la eficacia de una medida correctiva */
         post: operations["postSstCorrectiveActionsIdVerify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tablero de SST: índices, días sin accidentes, medidas y vencimientos */
+        get: operations["getSstDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/drills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar simulacros */
+        get: operations["getSstDrills"];
+        put?: never;
+        /** Registrar un simulacro */
+        post: operations["postSstDrills"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25120,6 +25391,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postSstElectionsIdCall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/elections/{id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inscribir un candidato (un integrante de la junta no puede postular, RN-SST-15) */
+        post: operations["postSstElectionsIdCandidates"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25332,11 +25620,46 @@ export interface paths {
         get: operations["getSstIncidentsId"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Eliminar un incidente (bloqueado mientras rige su plazo de conservación, RN-SST-01) */
+        delete: operations["deleteSstIncidentsId"];
         options?: never;
         head?: never;
         /** Actualizar SstIncident */
         patch: operations["patchSstIncidentsId"];
+        trace?: never;
+    };
+    "/sst/incidents/{id}/authority-notification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar la notificación a la autoridad de trabajo */
+        post: operations["postSstIncidentsIdAuthorityNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/incidents/{id}/classify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clasificar un incidente; si es mortal o peligroso abre el plazo de notificación a la autoridad (RN-SST-03) */
+        post: operations["postSstIncidentsIdClassify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/sst/incidents/{id}/close": {
@@ -25348,11 +25671,59 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «close» sobre SstIncident
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
+        /** Cerrar un incidente (RN-SST-02) */
         post: operations["postSstIncidentsIdClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/incidents/{id}/define-measures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Definir las medidas correctivas de un incidente investigado */
+        post: operations["postSstIncidentsIdDefineMeasures"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/incidents/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Descartar un reporte de SST con motivo */
+        post: operations["postSstIncidentsIdDismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/incidents/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adjuntar una foto o archivo a un incidente */
+        post: operations["postSstIncidentsIdFiles"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25368,11 +25739,59 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «investigate» sobre SstIncident
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
+        /** Iniciar la investigación de un incidente con su responsable */
         post: operations["postSstIncidentsIdInvestigate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/incidents/{id}/investigation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Registrar causas, método y conclusiones de la investigación */
+        patch: operations["patchSstIncidentsIdInvestigation"];
+        trace?: never;
+    };
+    "/sst/inspection-findings/{id}/corrective-action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generar la medida correctiva de un hallazgo */
+        post: operations["postSstInspectionFindingsIdCorrectiveAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/inspection-findings/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adjuntar la foto de un hallazgo */
+        post: operations["postSstInspectionFindingsIdPhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25415,7 +25834,7 @@ export interface paths {
         patch: operations["patchSstInspectionsId"];
         trace?: never;
     };
-    "/sst/inspections/{id}/close": {
+    "/sst/inspections/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -25424,11 +25843,59 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «close» sobre SstInspection
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postSstInspectionsIdClose"];
+        /** Cancelar una inspección programada */
+        post: operations["postSstInspectionsIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/inspections/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Completar una inspección con respuestas y hallazgos (idempotente por client_id) */
+        post: operations["postSstInspectionsIdComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/inspections/{id}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agregar un hallazgo a una inspección realizada */
+        post: operations["postSstInspectionsIdFindings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/iperc-methodology": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Metodología IPERC vigente (índices y niveles) */
+        get: operations["getSstIpercMethodology"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -25471,43 +25938,7 @@ export interface paths {
         patch: operations["patchSstMedicalExamsId"];
         trace?: never;
     };
-    "/sst/risks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Listar SstRisk */
-        get: operations["getSstRisks"];
-        put?: never;
-        /** Crear SstRisk */
-        post: operations["postSstRisks"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/sst/risks/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Ver SstRisk */
-        get: operations["getSstRisksId"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Actualizar SstRisk */
-        patch: operations["patchSstRisksId"];
-        trace?: never;
-    };
-    "/sst/risks/{id}/archive": {
+    "/sst/medical-exams/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -25516,11 +25947,406 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «archive» sobre SstRisk
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postSstRisksIdArchive"];
+        /** Cancelar un examen programado */
+        post: operations["postSstMedicalExamsIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/medical-exams/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Descargar el resultado de un examen (queda en el registro de accesos) */
+        get: operations["getSstMedicalExamsIdFile"];
+        put?: never;
+        /** Adjuntar el resultado de un examen (dato de salud) */
+        post: operations["postSstMedicalExamsIdFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/medical-exams/{id}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar el resultado de un examen programado */
+        post: operations["postSstMedicalExamsIdRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/medical-fitness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aptitud y restricciones de los exámenes (sin resultados ni detalle clínico) */
+        get: operations["getSstMedicalFitness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/medical-fitness/expiring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exámenes por vencer agrupados por sede (RN-SST-05) */
+        get: operations["getSstMedicalFitnessExpiring"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/program-activities/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marcar como cumplida una actividad del plan anual */
+        post: operations["postSstProgramActivitiesIdComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar planes anuales de SST con su cumplimiento */
+        get: operations["getSstPrograms"];
+        put?: never;
+        /** Crear el plan anual de SST de una empresa */
+        post: operations["postSstPrograms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver el plan anual de SST con sus actividades */
+        get: operations["getSstProgramsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/programs/{id}/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agregar una actividad al plan anual */
+        post: operations["postSstProgramsIdActivities"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/programs/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprobar el plan anual de SST */
+        post: operations["postSstProgramsIdApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Registros obligatorios de SST con su plazo de conservación */
+        get: operations["getSstRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/records/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exportar un registro obligatorio de SST por periodo (CSV, completo o simplificado) */
+        get: operations["getSstRecordsDownload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/risk-matrices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar RiskMatrix */
+        get: operations["getSstRiskMatrices"];
+        put?: never;
+        /** Crear RiskMatrix */
+        post: operations["postSstRiskMatrices"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/risk-matrices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver RiskMatrix */
+        get: operations["getSstRiskMatricesId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar RiskMatrix */
+        patch: operations["patchSstRiskMatricesId"];
+        trace?: never;
+    };
+    "/sst/risk-matrices/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprobar una matriz IPERC (reemplaza la versión aprobada anterior) */
+        post: operations["postSstRiskMatricesIdApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/risk-matrices/{id}/new-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear la siguiente versión de una matriz IPERC aprobada */
+        post: operations["postSstRiskMatricesIdNewVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/risk-matrices/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versiones de una matriz IPERC */
+        get: operations["getSstRiskMatricesIdVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/safety-equipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar equipos de seguridad o emergencia */
+        get: operations["getSstSafetyEquipment"];
+        put?: never;
+        /** Registrar un equipo de seguridad o emergencia */
+        post: operations["postSstSafetyEquipment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/training-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quién no completó una capacitación obligatoria, con su jefe */
+        get: operations["getSstTrainingGaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/training-record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Registro anual de capacitaciones de SST por trabajador */
+        get: operations["getSstTrainingRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/trainings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar SstTraining */
+        get: operations["getSstTrainings"];
+        put?: never;
+        /** Crear SstTraining */
+        post: operations["postSstTrainings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/trainings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver SstTraining */
+        get: operations["getSstTrainingsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar SstTraining */
+        patch: operations["patchSstTrainingsId"];
+        trace?: never;
+    };
+    "/sst/trainings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancelar una capacitación planificada */
+        post: operations["postSstTrainingsIdCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sst/trainings/{id}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar la realización de una capacitación con asistencia y evaluación */
+        post: operations["postSstTrainingsIdHold"];
         delete?: never;
         options?: never;
         head?: never;
@@ -31356,25 +32182,58 @@ export interface components {
         CorrectiveAction: {
             /** @description Identificador opaco */
             id: string;
-            source_type: string;
+            /** @enum {string} */
+            source_type: "sst_incident" | "sst_inspection" | "sst_audit" | "agent_monitoring" | "other";
             /** @description Identificador opaco */
             source_id: string;
+            /** @enum {string} */
+            kind: "corrective" | "preventive";
             description: string;
             /** @description Identificador opaco */
-            owner_id: string;
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            responsible_user_id?: string | null;
+            responsible_name?: string | null;
             /** Format: date */
-            due_on: string;
+            due_on?: string | null;
+            /** Format: date */
+            completed_on?: string | null;
+            /** @description Identificador opaco */
+            evidence_file_id?: string | null;
+            /** @description Identificador opaco */
+            verified_by_user_id?: string | null;
+            verification_notes?: string | null;
+            discard_reason?: string | null;
+            escalated: boolean;
+            /** @description Identificador opaco */
+            hr_task_id?: string | null;
             /** @enum {string} */
-            status: "open" | "in_progress" | "done" | "verified";
+            status: "open" | "in_progress" | "done" | "verified" | "overdue" | "cancelled";
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         CorrectiveActionInput: {
+            /** @enum {string} */
+            kind?: "corrective" | "preventive";
             description?: string;
             /** @description Identificador opaco */
-            owner_id?: string;
+            legal_entity_id?: string | null;
+            /** @description Identificador opaco */
+            responsible_user_id?: string | null;
+            /** Format: date */
+            completed_on?: string | null;
+            /** @description Identificador opaco */
+            evidence_file_id?: string | null;
+            /** @description Identificador opaco */
+            verified_by_user_id?: string | null;
+            verification_notes?: string | null;
+            discard_reason?: string | null;
+            escalated?: boolean;
+            /** @description Identificador opaco */
+            hr_task_id?: string | null;
         };
         CostCenter: {
             /** @description Identificador opaco */
@@ -33511,23 +34370,31 @@ export interface components {
             closed_on?: string | null;
             closed_reason?: string | null;
         };
-        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): fitness, restrictions, file_id */
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): aptitude, restrictions, results_file_id, clinical_notes */
         MedicalExam: {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
+            person_name?: string | null;
             /** @enum {string} */
-            kind: "pre_employment" | "periodic" | "exit";
+            kind: "pre_employment" | "periodic" | "exit" | "return_to_work" | "special";
             /** Format: date */
-            date: string;
-            /** Format: date */
-            expires_on?: string | null;
+            exam_on: string;
+            provider?: string | null;
             /** @enum {string} */
-            fitness?: "fit" | "fit_with_restrictions" | "unfit";
+            status: "scheduled" | "done" | "cancelled";
+            /** Format: date */
+            next_exam_on?: string | null;
+            /** Format: date */
+            retention_until?: string | null;
+            /** Format: date-time */
+            delivered_to_worker_at?: string | null;
+            aptitude?: string | null;
             restrictions?: string | null;
             /** @description Identificador opaco */
-            file_id?: string | null;
+            results_file_id?: string | null;
+            clinical_notes?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -33537,16 +34404,21 @@ export interface components {
             /** @description Identificador opaco */
             employment_id?: string;
             /** @enum {string} */
-            kind?: "pre_employment" | "periodic" | "exit";
+            kind?: "pre_employment" | "periodic" | "exit" | "return_to_work" | "special";
             /** Format: date */
-            date?: string;
+            exam_on?: string;
+            provider?: string | null;
             /** Format: date */
-            expires_on?: string | null;
-            /** @enum {string} */
-            fitness?: "fit" | "fit_with_restrictions" | "unfit";
+            next_exam_on?: string | null;
+            /** Format: date */
+            retention_until?: string | null;
+            /** Format: date-time */
+            delivered_to_worker_at?: string | null;
+            aptitude?: string | null;
             restrictions?: string | null;
             /** @description Identificador opaco */
-            file_id?: string | null;
+            results_file_id?: string | null;
+            clinical_notes?: string | null;
         };
         NotificationTemplate: {
             /** @description Identificador opaco */
@@ -35681,6 +36553,65 @@ export interface components {
             /** Format: date-time */
             updated_at?: string;
         };
+        RiskMatrix: {
+            /** @description Identificador opaco */
+            id: string;
+            /** @description Identificador opaco */
+            legal_entity_id: string;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            site_name?: string | null;
+            /** @description Identificador opaco */
+            org_unit_id?: string | null;
+            title: string;
+            version: number;
+            /** @description Identificador opaco */
+            replaces_matrix_id?: string | null;
+            /** Format: date */
+            approved_on?: string | null;
+            /** @description Identificador opaco */
+            approved_by_user_id?: string | null;
+            /** Format: date-time */
+            superseded_at?: string | null;
+            /** @enum {string} */
+            status: "draft" | "approved" | "superseded";
+            items_count: number;
+            allowed_actions: string[];
+            methodology?: {
+                [key: string]: unknown;
+            } | null;
+            items?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        RiskMatrixInput: {
+            /** @description Identificador opaco */
+            legal_entity_id?: string;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            /** @description Identificador opaco */
+            org_unit_id?: string | null;
+            title?: string;
+            /** @description Identificador opaco */
+            replaces_matrix_id?: string | null;
+            /** Format: date */
+            approved_on?: string | null;
+            /** @description Identificador opaco */
+            approved_by_user_id?: string | null;
+            /** Format: date-time */
+            superseded_at?: string | null;
+            items_count?: number;
+            methodology?: {
+                [key: string]: unknown;
+            } | null;
+            items?: {
+                [key: string]: unknown;
+            }[] | null;
+        };
         Role: {
             /** @description Identificador opaco */
             id: string;
@@ -36351,23 +37282,54 @@ export interface components {
             max_level?: number;
             validity_months?: number | null;
         };
+        SstChecklistTemplate: {
+            /** @description Identificador opaco */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            inspection_kind: "planned" | "unplanned" | "safety_equipment" | "emergency";
+            items: {
+                [key: string]: unknown;
+            }[];
+            /** @enum {string} */
+            status: "active" | "archived";
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        SstChecklistTemplateInput: {
+            name?: string;
+            /** @enum {string} */
+            inspection_kind?: "planned" | "unplanned" | "safety_equipment" | "emergency";
+            items?: {
+                [key: string]: unknown;
+            }[];
+        };
         SstCommittee: {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
             legal_entity_id: string;
+            /** @description Identificador opaco */
+            site_id?: string | null;
             /** @enum {string} */
-            kind: "committee" | "supervisor";
-            members: {
-                [key: string]: unknown;
-            };
+            kind: "committee" | "subcommittee" | "supervisor";
             /** Format: date */
             term_start: string;
             /** Format: date */
-            term_end: string;
-            minutes: {
+            term_end?: string | null;
+            term_expired: boolean;
+            /** @enum {string} */
+            status: "in_election" | "active" | "expired";
+            members_count: number;
+            employer_members: number;
+            worker_members: number;
+            parity_ok: boolean;
+            vacancies_proposed: number;
+            members?: {
                 [key: string]: unknown;
-            };
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -36376,15 +37338,22 @@ export interface components {
         SstCommitteeInput: {
             /** @description Identificador opaco */
             legal_entity_id?: string;
+            /** @description Identificador opaco */
+            site_id?: string | null;
             /** @enum {string} */
-            kind?: "committee" | "supervisor";
-            members?: {
-                [key: string]: unknown;
-            };
+            kind?: "committee" | "subcommittee" | "supervisor";
             /** Format: date */
             term_start?: string;
             /** Format: date */
-            term_end?: string;
+            term_end?: string | null;
+            term_expired?: boolean;
+            employer_members?: number;
+            worker_members?: number;
+            parity_ok?: boolean;
+            vacancies_proposed?: number;
+            members?: {
+                [key: string]: unknown;
+            }[] | null;
         };
         SstCommitteeMeeting: {
             /** @description Identificador opaco */
@@ -36396,18 +37365,28 @@ export interface components {
             /** @enum {string} */
             kind: "ordinary" | "extraordinary";
             agenda?: string | null;
-            attendees: {
-                [key: string]: unknown;
-            };
+            /** Format: date */
+            called_on?: string | null;
             quorum_required?: number | null;
             quorum_present?: number | null;
-            agreements?: {
-                [key: string]: unknown;
-            } | null;
             /** @description Identificador opaco */
-            minutes_document_id?: string | null;
+            rescheduled_from_meeting_id?: string | null;
+            /** @description Identificador opaco */
+            rescheduled_meeting_id?: string | null;
+            minutes_hash?: string | null;
+            /** @description Identificador opaco */
+            minutes_ledger_entry_id?: string | null;
+            cancel_reason?: string | null;
             /** @enum {string} */
             status: "scheduled" | "called" | "held" | "no_quorum" | "minutes_drafted" | "minutes_signed" | "cancelled";
+            allowed_actions: string[];
+            minutes_text?: string | null;
+            agreements?: {
+                [key: string]: unknown;
+            }[] | null;
+            attendees?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -36421,16 +37400,25 @@ export interface components {
             /** @enum {string} */
             kind?: "ordinary" | "extraordinary";
             agenda?: string | null;
-            attendees?: {
-                [key: string]: unknown;
-            };
+            /** Format: date */
+            called_on?: string | null;
             quorum_required?: number | null;
             quorum_present?: number | null;
+            /** @description Identificador opaco */
+            rescheduled_from_meeting_id?: string | null;
+            /** @description Identificador opaco */
+            rescheduled_meeting_id?: string | null;
+            minutes_hash?: string | null;
+            /** @description Identificador opaco */
+            minutes_ledger_entry_id?: string | null;
+            cancel_reason?: string | null;
+            minutes_text?: string | null;
             agreements?: {
                 [key: string]: unknown;
-            } | null;
-            /** @description Identificador opaco */
-            minutes_document_id?: string | null;
+            }[] | null;
+            attendees?: {
+                [key: string]: unknown;
+            }[] | null;
         };
         SstElection: {
             /** @description Identificador opaco */
@@ -36444,21 +37432,36 @@ export interface components {
             headcount_at_start: number;
             total_members: number;
             worker_seats: number;
-            /** @enum {string|null} */
-            convened_by?: "majority_union" | "employer" | null;
-            /** @enum {string|null} */
-            voting_mode?: "in_person" | "electronic" | null;
-            schedule: {
+            convened_by?: string | null;
+            voting_mode?: string | null;
+            /** Format: date */
+            election_date?: string | null;
+            /** Format: date */
+            nominations_close_on?: string | null;
+            stage_deadlines: {
                 [key: string]: unknown;
             };
-            board: {
-                [key: string]: unknown;
-            };
-            candidates: {
-                [key: string]: unknown;
-            };
+            /** @description Identificador opaco */
+            outgoing_committee_id?: string | null;
+            /** @description Identificador opaco */
+            resulting_committee_id?: string | null;
+            votes_cast?: number | null;
+            /** Format: date */
+            installed_on?: string | null;
+            annul_reason?: string | null;
             /** @enum {string} */
             status: "planned" | "notified" | "called" | "board_formed" | "nominations" | "candidates_published" | "voting" | "counted" | "proclaimed" | "installed" | "annulled";
+            allowed_actions: string[];
+            board?: {
+                [key: string]: unknown;
+            }[] | null;
+            candidates?: {
+                [key: string]: unknown;
+            }[] | null;
+            roll_size?: number | null;
+            ledger?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -36474,69 +37477,171 @@ export interface components {
             headcount_at_start?: number;
             total_members?: number;
             worker_seats?: number;
-            /** @enum {string|null} */
-            convened_by?: "majority_union" | "employer" | null;
-            /** @enum {string|null} */
-            voting_mode?: "in_person" | "electronic" | null;
-            schedule?: {
+            convened_by?: string | null;
+            voting_mode?: string | null;
+            /** Format: date */
+            election_date?: string | null;
+            /** Format: date */
+            nominations_close_on?: string | null;
+            stage_deadlines?: {
                 [key: string]: unknown;
             };
+            /** @description Identificador opaco */
+            outgoing_committee_id?: string | null;
+            /** @description Identificador opaco */
+            resulting_committee_id?: string | null;
+            votes_cast?: number | null;
+            /** Format: date */
+            installed_on?: string | null;
+            annul_reason?: string | null;
             board?: {
                 [key: string]: unknown;
-            };
+            }[] | null;
             candidates?: {
                 [key: string]: unknown;
-            };
+            }[] | null;
+            roll_size?: number | null;
+            ledger?: {
+                [key: string]: unknown;
+            }[] | null;
         };
-        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): medical_details */
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): injury_details */
         SstIncident: {
             /** @description Identificador opaco */
             id: string;
+            number: string;
+            /** @enum {string} */
+            kind: "work_accident" | "dangerous_incident" | "incident" | "occupational_disease";
+            severity?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id: string;
+            /** @description Identificador opaco */
+            site_id?: string | null;
+            site_name?: string | null;
             /** Format: date-time */
             occurred_at: string;
-            /** @enum {string} */
-            kind: "accident" | "incident" | "dangerous_incident" | "occupational_disease";
-            severity: string;
-            /** @description Identificador opaco */
-            site_id: string;
-            /** @description Identificador opaco */
-            employment_id?: string | null;
+            location?: string | null;
             description: string;
-            medical_details?: string | null;
+            immediate_actions?: string | null;
+            affected_count?: number | null;
+            lost_days?: number | null;
+            is_anonymous_report: boolean;
+            /** @description Identificador opaco */
+            reported_by_user_id?: string | null;
+            reported_by_name?: string | null;
+            /** Format: date-time */
+            authority_due_at?: string | null;
+            /** Format: date-time */
+            reported_to_authority_at?: string | null;
+            authority_reference?: string | null;
+            discard_reason?: string | null;
+            closing_notes?: string | null;
+            /** @description Identificador opaco */
+            investigation_lead_user_id?: string | null;
+            /** Format: date */
+            retention_until?: string | null;
+            people?: {
+                [key: string]: unknown;
+            }[] | null;
+            investigation?: {
+                [key: string]: unknown;
+            } | null;
+            corrective_actions?: {
+                [key: string]: unknown;
+            }[] | null;
+            files?: {
+                [key: string]: unknown;
+            }[] | null;
+            injury_details?: {
+                [key: string]: unknown;
+            }[] | null;
             /** @enum {string} */
-            status: "reported" | "investigating" | "closed";
+            status: "reported" | "classified" | "under_investigation" | "actions_in_progress" | "closed" | "dismissed";
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         SstIncidentInput: {
+            number?: string;
+            /** @enum {string} */
+            kind?: "work_accident" | "dangerous_incident" | "incident" | "occupational_disease";
+            severity?: string | null;
+            /** @description Identificador opaco */
+            legal_entity_id?: string;
+            /** @description Identificador opaco */
+            site_id?: string | null;
             /** Format: date-time */
             occurred_at?: string;
-            /** @enum {string} */
-            kind?: "accident" | "incident" | "dangerous_incident" | "occupational_disease";
-            severity?: string;
-            /** @description Identificador opaco */
-            site_id?: string;
-            /** @description Identificador opaco */
-            employment_id?: string | null;
+            location?: string | null;
             description?: string;
-            medical_details?: string | null;
+            immediate_actions?: string | null;
+            affected_count?: number | null;
+            lost_days?: number | null;
+            is_anonymous_report?: boolean;
+            /** @description Identificador opaco */
+            reported_by_user_id?: string | null;
+            reported_by_name?: string | null;
+            /** Format: date-time */
+            authority_due_at?: string | null;
+            /** Format: date-time */
+            reported_to_authority_at?: string | null;
+            authority_reference?: string | null;
+            discard_reason?: string | null;
+            closing_notes?: string | null;
+            /** @description Identificador opaco */
+            investigation_lead_user_id?: string | null;
+            /** Format: date */
+            retention_until?: string | null;
+            people?: {
+                [key: string]: unknown;
+            }[] | null;
+            investigation?: {
+                [key: string]: unknown;
+            } | null;
+            corrective_actions?: {
+                [key: string]: unknown;
+            }[] | null;
+            files?: {
+                [key: string]: unknown;
+            }[] | null;
+            injury_details?: {
+                [key: string]: unknown;
+            }[] | null;
         };
         SstInspection: {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
-            site_id: string;
-            /** Format: date */
-            date: string;
+            legal_entity_id: string;
             /** @description Identificador opaco */
-            inspector_id: string;
-            findings: {
-                [key: string]: unknown;
-            };
+            site_id?: string | null;
+            site_name?: string | null;
             /** @enum {string} */
-            status: "scheduled" | "done" | "closed";
+            kind: "planned" | "unplanned" | "safety_equipment" | "emergency";
+            /** Format: date */
+            inspected_on: string;
+            /** @description Identificador opaco */
+            inspector_user_id?: string | null;
+            inspector_name?: string | null;
+            area?: string | null;
+            /** @description Identificador opaco */
+            sst_checklist_template_id?: string | null;
+            result_summary?: string | null;
+            /** Format: date-time */
+            completed_at?: string | null;
+            cancel_reason?: string | null;
+            findings_count: number;
+            /** @enum {string} */
+            status: "scheduled" | "done" | "cancelled";
+            allowed_actions: string[];
+            checklist?: {
+                [key: string]: unknown;
+            }[] | null;
+            findings?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -36544,48 +37649,85 @@ export interface components {
         };
         SstInspectionInput: {
             /** @description Identificador opaco */
-            site_id?: string;
-            /** Format: date */
-            date?: string;
+            legal_entity_id?: string;
             /** @description Identificador opaco */
-            inspector_id?: string;
+            site_id?: string | null;
+            /** @enum {string} */
+            kind?: "planned" | "unplanned" | "safety_equipment" | "emergency";
+            /** Format: date */
+            inspected_on?: string;
+            /** @description Identificador opaco */
+            inspector_user_id?: string | null;
+            inspector_name?: string | null;
+            area?: string | null;
+            /** @description Identificador opaco */
+            sst_checklist_template_id?: string | null;
+            result_summary?: string | null;
+            /** Format: date-time */
+            completed_at?: string | null;
+            cancel_reason?: string | null;
+            findings_count?: number;
+            checklist?: {
+                [key: string]: unknown;
+            }[] | null;
             findings?: {
                 [key: string]: unknown;
-            };
+            }[] | null;
         };
-        SstRisk: {
+        SstTraining: {
             /** @description Identificador opaco */
             id: string;
             /** @description Identificador opaco */
-            site_id: string;
+            legal_entity_id: string;
             /** @description Identificador opaco */
-            job_profile_id?: string | null;
-            hazard: string;
-            risk: string;
-            probability: number;
-            severity: number;
-            controls: {
-                [key: string]: unknown;
-            };
+            site_id?: string | null;
+            topic: string;
             /** @enum {string} */
-            status: "active" | "archived";
+            kind: "induction" | "specific" | "general" | "emergency";
+            mandatory: boolean;
+            /** Format: date */
+            planned_on?: string | null;
+            /** Format: date */
+            held_on?: string | null;
+            hours?: string | null;
+            trainer?: string | null;
+            /** @description Identificador opaco */
+            course_id?: string | null;
+            /** @description Identificador opaco */
+            sst_program_activity_id?: string | null;
+            attended_count: number;
+            /** @enum {string} */
+            status: "planned" | "held" | "cancelled";
+            attendees?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
-        SstRiskInput: {
+        SstTrainingInput: {
             /** @description Identificador opaco */
-            site_id?: string;
+            legal_entity_id?: string;
             /** @description Identificador opaco */
-            job_profile_id?: string | null;
-            hazard?: string;
-            risk?: string;
-            probability?: number;
-            severity?: number;
-            controls?: {
+            site_id?: string | null;
+            topic?: string;
+            /** @enum {string} */
+            kind?: "induction" | "specific" | "general" | "emergency";
+            mandatory?: boolean;
+            /** Format: date */
+            planned_on?: string | null;
+            /** Format: date */
+            held_on?: string | null;
+            trainer?: string | null;
+            /** @description Identificador opaco */
+            course_id?: string | null;
+            /** @description Identificador opaco */
+            sst_program_activity_id?: string | null;
+            attended_count?: number;
+            attendees?: {
                 [key: string]: unknown;
-            };
+            }[] | null;
         };
         StatutoryFileLayout: {
             /** @description Identificador opaco */
@@ -69800,6 +70942,60 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getMeSstElections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postMeSstIncidents: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getMeSuccessionNominations: {
         parameters: {
             query?: never;
@@ -95777,6 +96973,296 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getSstAgentMonitorings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postSstAgentMonitorings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstAudits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postSstAudits: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstChecklistTemplates: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SstChecklistTemplate"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstChecklistTemplates: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SstChecklistTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SstChecklistTemplate"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstChecklistTemplatesId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SstChecklistTemplate"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchSstChecklistTemplatesId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versión del registro (ETag) para control de concurrencia. */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SstChecklistTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SstChecklistTemplate"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSstChecklistTemplatesIdArchive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getSstCommitteeMeetings: {
         parameters: {
             query?: {
@@ -96139,6 +97625,71 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postSstCommitteeMembersIdDeclareVacancy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstCommitteeRequirement: {
+        parameters: {
+            query: {
+                /** @description Empresa */
+                legal_entity_id: string;
+                /** @description Fecha de referencia (AAAA-MM-DD) */
+                as_of?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getSstCommittees: {
         parameters: {
             query?: {
@@ -96283,6 +97834,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSstCommitteesIdMembers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getSstCorrectiveActions: {
@@ -96431,7 +98018,7 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    postSstCorrectiveActionsIdComplete: {
+    postSstCorrectiveActionsIdDiscard: {
         parameters: {
             query?: never;
             header?: {
@@ -96445,7 +98032,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -96455,16 +98042,163 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CorrectiveAction"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstCorrectiveActionsIdEvidence: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstCorrectiveActionsIdExecute: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstCorrectiveActionsIdRejectVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstCorrectiveActionsIdStart: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postSstCorrectiveActionsIdVerify: {
@@ -96481,7 +98215,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -96491,16 +98225,103 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CorrectiveAction"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstDashboard: {
+        parameters: {
+            query?: {
+                /** @description Empresa */
+                legal_entity_id?: string;
+                /** @description Sede */
+                site_id?: string;
+                /** @description Desde (AAAA-MM-DD) */
+                from?: string;
+                /** @description Hasta (AAAA-MM-DD) */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getSstDrills: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postSstDrills: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getSstElections: {
@@ -96682,6 +98503,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSstElectionsIdCandidates: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postSstElectionsIdCommunicate: {
@@ -96990,8 +98847,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Correcto */
-            200: {
+            /** @description Creado */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -97003,6 +98860,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
@@ -97116,6 +98974,32 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    deleteSstIncidentsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     patchSstIncidentsId: {
         parameters: {
             query?: never;
@@ -97153,6 +99037,78 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postSstIncidentsIdAuthorityNotification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstIncidentsIdClassify: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postSstIncidentsIdClose: {
         parameters: {
             query?: never;
@@ -97167,7 +99123,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -97177,16 +99133,126 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["SstIncident"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstIncidentsIdDefineMeasures: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstIncidentsIdDismiss: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstIncidentsIdFiles: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postSstIncidentsIdInvestigate: {
@@ -97203,7 +99269,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -97213,16 +99279,123 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["SstIncident"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchSstIncidentsIdInvestigation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstInspectionFindingsIdCorrectiveAction: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstInspectionFindingsIdPhoto: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getSstInspections: {
@@ -97371,7 +99544,7 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    postSstInspectionsIdClose: {
+    postSstInspectionsIdCancel: {
         parameters: {
             query?: never;
             header?: {
@@ -97385,7 +99558,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -97395,16 +99568,110 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["SstInspection"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstInspectionsIdComplete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstInspectionsIdFindings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstIpercMethodology: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getSstMedicalExams: {
@@ -97553,7 +99820,442 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    getSstRisks: {
+    postSstMedicalExamsIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstMedicalExamsIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/png": string;
+                    "image/jpeg": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postSstMedicalExamsIdFile: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstMedicalExamsIdRecord: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstMedicalFitness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getSstMedicalFitnessExpiring: {
+        parameters: {
+            query?: {
+                /** @description Días de aviso (por defecto, el parámetro sst.aviso_examen_dias) */
+                days?: string;
+                /** @description Sede */
+                "filter[site_id]"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSstProgramActivitiesIdComplete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstPrograms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postSstPrograms: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstProgramsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postSstProgramsIdActivities: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstProgramsIdApprove: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getSstRecordsDownload: {
+        parameters: {
+            query: {
+                /** @description Registro (accidents, occupational_diseases, dangerous_incidents, medical_exams, monitorings, inspections, statistics, safety_equipment, trainings_drills, audits) */
+                code: string;
+                /** @description Desde (AAAA-MM-DD) */
+                from: string;
+                /** @description Hasta (AAAA-MM-DD) */
+                to: string;
+                /** @description Empresa */
+                legal_entity_id?: string;
+                /** @description full o simplified (MYPE) */
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getSstRiskMatrices: {
         parameters: {
             query?: {
                 page?: components["parameters"]["Page"];
@@ -97584,7 +100286,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SstRisk"][];
+                        data: components["schemas"]["RiskMatrix"][];
                         meta: components["schemas"]["PageMeta"];
                     };
                 };
@@ -97595,7 +100297,7 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
-    postSstRisks: {
+    postSstRiskMatrices: {
         parameters: {
             query?: never;
             header?: {
@@ -97607,7 +100309,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SstRiskInput"];
+                "application/json": components["schemas"]["RiskMatrixInput"];
             };
         };
         responses: {
@@ -97618,7 +100320,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SstRisk"];
+                        data: components["schemas"]["RiskMatrix"];
                     };
                 };
             };
@@ -97630,7 +100332,7 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
-    getSstRisksId: {
+    getSstRiskMatricesId: {
         parameters: {
             query?: {
                 /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
@@ -97653,7 +100355,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SstRisk"];
+                        data: components["schemas"]["RiskMatrix"];
                     };
                 };
             };
@@ -97662,7 +100364,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    patchSstRisksId: {
+    patchSstRiskMatricesId: {
         parameters: {
             query?: never;
             header?: {
@@ -97676,7 +100378,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SstRiskInput"];
+                "application/json": components["schemas"]["RiskMatrixInput"];
             };
         };
         responses: {
@@ -97687,7 +100389,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SstRisk"];
+                        data: components["schemas"]["RiskMatrix"];
                     };
                 };
             };
@@ -97699,7 +100401,7 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    postSstRisksIdArchive: {
+    postSstRiskMatricesIdApprove: {
         parameters: {
             query?: never;
             header?: {
@@ -97713,7 +100415,320 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstRiskMatricesIdNewVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstRiskMatricesIdVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getSstSafetyEquipment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postSstSafetyEquipment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstTrainingGaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getSstTrainingRecord: {
+        parameters: {
+            query?: {
+                /** @description Año */
+                year?: string;
+                /** @description Relación laboral */
+                "filter[employment_id]"?: string;
+                /** @description Empresa */
+                "filter[legal_entity_id]"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getSstTrainings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SstTraining"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstTrainings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SstTrainingInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SstTraining"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSstTrainingsId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SstTraining"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchSstTrainingsId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versión del registro (ETag) para control de concurrencia. */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SstTrainingInput"];
             };
         };
         responses: {
@@ -97724,15 +100739,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SstRisk"];
+                        data: components["schemas"]["SstTraining"];
                     };
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSstTrainingsIdCancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSstTrainingsIdHold: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getStatutoryFileLayouts: {

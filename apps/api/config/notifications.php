@@ -153,6 +153,14 @@ return [
         'tickets.sla_breached' => ['variables' => ['number', 'subject', 'due_at', 'queue'], 'link' => '/personas/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
         'tickets.auto_closed' => ['variables' => ['number', 'subject'], 'link' => '/mi/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'tickets.satisfaction' => ['variables' => ['number', 'subject'], 'link' => '/mi/solicitudes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // SST-1 · SST-4 · SST-5 · SST-11: incidentes reportados, investigación asignada, medidas vencidas o escaladas, exámenes por vencer, sesiones convocadas y vacancias propuestas.
+        'sst.incident_reported' => ['variables' => ['number', 'kind'], 'link' => '/sst/incidentes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
+        'sst.investigation_assigned' => ['variables' => ['number'], 'link' => '/sst/incidentes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'sst.corrective_action_overdue' => ['variables' => ['description', 'due_on'], 'link' => '/sst/medidas', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
+        'sst.corrective_action_escalated' => ['variables' => ['description', 'due_on', 'days'], 'link' => '/sst/medidas', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
+        'sst.exam_expiring' => ['variables' => ['employee', 'due_on'], 'link' => '/sst/examenes', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'sst.meeting_called' => ['variables' => ['date', 'kind'], 'link' => '/sst/comite', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'sst.vacancy_proposed' => ['variables' => ['employee', 'reason'], 'link' => '/sst/comite', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'limits.reached' => ['variables' => ['metric', 'current', 'limit', 'percent'], 'link' => '/configuracion/consumo', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
     ],
 
