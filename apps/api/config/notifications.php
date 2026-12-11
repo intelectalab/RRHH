@@ -101,6 +101,17 @@ return [
         'learning.certificate_expiring' => ['variables' => ['certificate', 'employee', 'date'], 'link' => '/mi/cursos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         // ENC-3 · Invitación y recordatorio a responder (sin decir si la persona respondió ni qué); ENC-7 · RN-ENC-10:
         // plan de acción vencido sin avance (al responsable y a RRHH).
+        // DEN · DIS · Avisos sin contenido del caso: solo su número (RN-DEN-03); los de denuncias, solo a asignados y receptores.
+        'grievances.assigned' => ['variables' => ['case'], 'link' => '/cumplimiento/denuncias', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
+        'grievances.deadline_due' => ['variables' => ['case', 'deadline', 'due_on'], 'link' => '/cumplimiento/denuncias', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
+        'grievances.deadline_overdue' => ['variables' => ['case', 'deadline', 'due_on'], 'link' => '/cumplimiento/denuncias', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => true],
+        'grievances.pending_admission' => ['variables' => ['count'], 'link' => '/cumplimiento/denuncias', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'grievances.reporter_message' => ['variables' => ['case'], 'link' => '/cumplimiento/denuncias', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'discipline.charge_notified' => ['variables' => ['case', 'due_on'], 'link' => '/mi/descargos', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
+        'discipline.defense_reminder' => ['variables' => ['case', 'due_on'], 'link' => '/mi/descargos', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
+        'discipline.defense_received' => ['variables' => ['case'], 'link' => '/cumplimiento/disciplina', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'discipline.measure_notified' => ['variables' => ['case'], 'link' => '/mi/descargos', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'discipline.reported' => ['variables' => ['case'], 'link' => '/cumplimiento/disciplina', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'surveys.invited' => ['variables' => ['survey', 'closes_on'], 'link' => '/mi/encuestas', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'surveys.reminder' => ['variables' => ['survey', 'closes_on'], 'link' => '/mi/encuestas', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'surveys.action_plan_overdue' => ['variables' => ['plan', 'due_on'], 'link' => '/experiencia/planes-de-accion', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],

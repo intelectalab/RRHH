@@ -1208,12 +1208,12 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `grievances.cases.refer_to_committee` **(S)** | Trasladar al comité denuncias |  |  |  |  |  |  |  |  |  | ○ |  |
 | `grievances.cases.resolve` **(S)** | Resolver denuncias |  |  |  |  |  |  |  |  |  | ✓ |  |
 | `grievances.cases.start_investigation` **(S)** | Iniciar la investigación de denuncias |  |  |  |  |  |  |  |  |  | ○ |  |
-| `grievances.cases.investigate` **(S)** **(+)** | Registrar actuaciones, medidas y conclusiones |  |  |  |  |  |  |  |  |  | ○ |  |
+| `grievances.cases.investigate` **(S)** | Registrar actuaciones, medidas y conclusiones |  |  |  |  |  |  |  |  |  | ○ |  |
 | `grievances.harassment_committees.view` | Ver comités de intervención frente al hostigamiento sexual y delegados |  | ✓ | ✓ |  |  |  |  | ✓ |  | ✓ |  |
 | `grievances.harassment_committees.create` | Crear comités de intervención frente al hostigamiento sexual y delegados |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `grievances.harassment_committees.update` | Editar comités de intervención frente al hostigamiento sexual y delegados |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `grievances.statistics.view` **(+)** | Ver estadísticas agregadas sin datos identificables |  | ✓ | ✓ |  |  |  |  | ✓ |  | ✓ |  |
-| `grievances.settings.update` **(+)** | Configurar categorías e investigadores |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `grievances.statistics.view` | Ver estadísticas agregadas sin datos identificables |  | ✓ | ✓ |  |  |  |  | ✓ |  | ✓ |  |
+| `grievances.settings.update` | Configurar categorías e investigadores |  | ✓ |  |  |  |  |  |  |  |  |  |
 | `grievances.settings.manage_committee` **(+)** | Administrar el comité de intervención y su vigencia |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `grievances.cases.identity.view` **(S)** **(+)** | Ver la identidad del denunciante identificado y de las personas mencionadas |  |  |  |  |  |  |  |  |  | ○ |  |
 
@@ -1228,8 +1228,8 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `discipline.cases.record_statement` **(S)** | Registrar descargos en casos disciplinarios |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `discipline.cases.resolve` **(S)** | Resolver casos disciplinarios |  | ✓ |  |  |  |  |  |  |  |  |  |
 | `discipline.cases.update` **(S)** | Editar casos disciplinarios |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `discipline.cases.report` **(S)** **(+)** | Reportar hechos de su equipo a RRHH |  |  |  |  |  | ✓ |  |  |  |  |  |
-| `discipline.cases.submit_defense` **(S)** **(+)** | Presentar descargos en un caso propio |  |  |  |  |  | ○ | ○ |  |  |  |  |
+| `discipline.cases.report` **(S)** | Reportar hechos de su equipo a RRHH |  |  |  |  |  | ✓ |  |  |  |  |  |
+| `discipline.cases.submit_defense` **(S)** | Presentar descargos en un caso propio |  |  |  |  |  | ○ | ○ |  |  |  |  |
 
 #### ACT · Activos, EPP y uniformes
 

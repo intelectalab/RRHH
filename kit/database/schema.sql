@@ -14188,6 +14188,7 @@ CREATE TABLE complaint_channels (
   categories jsonb,
   intro_text text,
   is_active boolean NOT NULL DEFAULT true,
+  receiver_user_ids jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -14227,6 +14228,14 @@ CREATE TABLE complaints (
   procedure_stage text CHECK (procedure_stage IN ('received','referred_to_committee','investigating','report_issued','decided','closed')),
   started_ex_officio boolean NOT NULL DEFAULT false,
   ledger_chain_key text,
+  received_by_third_party boolean NOT NULL DEFAULT false,
+  report_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  report_on date,
+  decided_on date,
+  decision_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  closed_on date,
+  dismissal_reason_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  outcome text CHECK (outcome IN ('substantiated','partially_substantiated','unsubstantiated','redirected')),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_complaints_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT uq_complaints_tracking_code_hash UNIQUE (tenant_id, tracking_code_hash),
@@ -14242,6 +14251,24 @@ ALTER TABLE complaints ENABLE ROW LEVEL SECURITY;
 ALTER TABLE complaints FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON complaints USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_complaints_touch BEFORE UPDATE ON complaints FOR EACH ROW EXECUTE FUNCTION bump_lock_version();
+
+CREATE TABLE complaint_involved_people (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  complaint_id uuid NOT NULL,
+  employment_id uuid NOT NULL,
+  role text NOT NULL CHECK (role IN ('accused','witness','affected','other')),
+  note_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  CONSTRAINT uq_complaint_involved_people_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_complaint_involved_people_complaint_id_employment_id UNIQUE (tenant_id, complaint_id, employment_id),
+  CONSTRAINT fk_complaint_involved_people_complaint_id FOREIGN KEY (tenant_id, complaint_id) REFERENCES complaints (tenant_id, id),
+  CONSTRAINT fk_complaint_involved_people_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id)
+);
+COMMENT ON TABLE complaint_involved_people IS 'Personas mencionadas en la denuncia (denunciado, testigo, afectado) identificadas por los investigadores: no pueden ser asignadas ni ver el caso (RN-DEN-04). -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
+CREATE INDEX ix_complaint_involved_people_employment_id ON complaint_involved_people (tenant_id, employment_id);
+ALTER TABLE complaint_involved_people ENABLE ROW LEVEL SECURITY;
+ALTER TABLE complaint_involved_people FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON complaint_involved_people USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 
 CREATE TABLE complaint_identities (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -14376,6 +14403,29 @@ CREATE TRIGGER trg_complaint_protection_measures_touch BEFORE UPDATE ON complain
 -- DIS · Casos disciplinarios
 -- --------------------------------------------------------------------------------------------------
 
+CREATE TABLE disciplinary_fault_types (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  code text NOT NULL,
+  name text NOT NULL,
+  severity text NOT NULL CHECK (severity IN ('minor','serious','very_serious')),
+  internal_rule_reference text NOT NULL,
+  description text,
+  defense_days smallint,
+  is_active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_disciplinary_fault_types_tenant_id UNIQUE (tenant_id, id)
+);
+COMMENT ON TABLE disciplinary_fault_types IS 'Tipos de falta del reglamento interno, con la norma interna que se infringe y su plazo de descargos (DIS-1, RN-DIS-02).';
+CREATE UNIQUE INDEX uq_disciplinary_fault_types_code ON disciplinary_fault_types (tenant_id, code) WHERE deleted_at IS NULL;
+ALTER TABLE disciplinary_fault_types ENABLE ROW LEVEL SECURITY;
+ALTER TABLE disciplinary_fault_types FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON disciplinary_fault_types USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_disciplinary_fault_types_touch BEFORE UPDATE ON disciplinary_fault_types FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
 CREATE TABLE disciplinary_cases (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
@@ -14389,18 +14439,53 @@ CREATE TABLE disciplinary_cases (
   owner_user_id uuid,
   defense_due_on date,
   closed_on date,
+  disciplinary_fault_type_id uuid,
+  incident_on date,
+  internal_rule_reference text,
+  origin text NOT NULL DEFAULT 'hr' CHECK (origin IN ('hr','manager_report','grievance')),
+  reported_by_user_id uuid,
+  source_conclusion_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  charge_notified_on date,
+  charge_notification_method text CHECK (charge_notification_method IN ('e_signature','physical_receipt')),
+  charge_document_id uuid,
+  charge_receipt_file_id uuid,
+  charge_signature_request_id uuid,
+  defense_reminder_sent_on date,
+  defense_submitted_on date,
+  defense_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  defense_file_id uuid,
+  defense_submitted_by text CHECK (defense_submitted_by IN ('employee','hr','none')),
+  decided_on date,
+  decided_by_user_id uuid,
+  decision_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  archive_reason_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  measure_notified_on date,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_disciplinary_cases_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_disciplinary_cases_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
-  CONSTRAINT fk_disciplinary_cases_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_disciplinary_cases_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_disciplinary_cases_disciplinary_fault_type_id FOREIGN KEY (tenant_id, disciplinary_fault_type_id) REFERENCES disciplinary_fault_types (tenant_id, id),
+  CONSTRAINT fk_disciplinary_cases_reported_by_user_id FOREIGN KEY (tenant_id, reported_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_disciplinary_cases_charge_document_id FOREIGN KEY (tenant_id, charge_document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_disciplinary_cases_charge_receipt_file_id FOREIGN KEY (tenant_id, charge_receipt_file_id) REFERENCES stored_files (tenant_id, id),
+  CONSTRAINT fk_disciplinary_cases_charge_signature_request_id FOREIGN KEY (tenant_id, charge_signature_request_id) REFERENCES signature_requests (tenant_id, id),
+  CONSTRAINT fk_disciplinary_cases_defense_file_id FOREIGN KEY (tenant_id, defense_file_id) REFERENCES stored_files (tenant_id, id),
+  CONSTRAINT fk_disciplinary_cases_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE disciplinary_cases IS 'Caso disciplinario; información altamente confidencial, cifrada. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE UNIQUE INDEX uq_disciplinary_cases_number ON disciplinary_cases (tenant_id, number) WHERE deleted_at IS NULL;
 CREATE INDEX ix_disciplinary_cases_employment_id ON disciplinary_cases (tenant_id, employment_id);
 CREATE INDEX ix_disciplinary_cases_owner_user_id ON disciplinary_cases (tenant_id, owner_user_id);
+CREATE INDEX ix_disciplinary_cases_disciplinary_fault_type_id ON disciplinary_cases (tenant_id, disciplinary_fault_type_id);
+CREATE INDEX ix_disciplinary_cases_reported_by_user_id ON disciplinary_cases (tenant_id, reported_by_user_id);
+CREATE INDEX ix_disciplinary_cases_charge_document_id ON disciplinary_cases (tenant_id, charge_document_id);
+CREATE INDEX ix_disciplinary_cases_charge_receipt_file_id ON disciplinary_cases (tenant_id, charge_receipt_file_id);
+CREATE INDEX ix_disciplinary_cases_charge_signature_request_id ON disciplinary_cases (tenant_id, charge_signature_request_id);
+CREATE INDEX ix_disciplinary_cases_defense_file_id ON disciplinary_cases (tenant_id, defense_file_id);
+CREATE INDEX ix_disciplinary_cases_decided_by_user_id ON disciplinary_cases (tenant_id, decided_by_user_id);
 ALTER TABLE disciplinary_cases ENABLE ROW LEVEL SECURITY;
 ALTER TABLE disciplinary_cases FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON disciplinary_cases USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -14444,6 +14529,8 @@ CREATE TABLE disciplinary_sanctions (
   decided_by_user_id uuid NOT NULL,
   payroll_incident_id uuid,
   expires_on date,
+  absence_request_id uuid,
+  notified_on date,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -14452,7 +14539,8 @@ CREATE TABLE disciplinary_sanctions (
   CONSTRAINT fk_disciplinary_sanctions_employment_id FOREIGN KEY (tenant_id, employment_id) REFERENCES employments (tenant_id, id),
   CONSTRAINT fk_disciplinary_sanctions_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
   CONSTRAINT fk_disciplinary_sanctions_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_disciplinary_sanctions_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id)
+  CONSTRAINT fk_disciplinary_sanctions_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id),
+  CONSTRAINT fk_disciplinary_sanctions_absence_request_id FOREIGN KEY (tenant_id, absence_request_id) REFERENCES absence_requests (tenant_id, id)
 );
 COMMENT ON TABLE disciplinary_sanctions IS 'Medida disciplinaria aplicada; siempre decidida por una persona identificada (regla 9). -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE INDEX ix_disciplinary_sanctions_disciplinary_case_id ON disciplinary_sanctions (tenant_id, disciplinary_case_id);
@@ -14460,6 +14548,7 @@ CREATE INDEX ix_disciplinary_sanctions_employment_id ON disciplinary_sanctions (
 CREATE INDEX ix_disciplinary_sanctions_document_id ON disciplinary_sanctions (tenant_id, document_id);
 CREATE INDEX ix_disciplinary_sanctions_decided_by_user_id ON disciplinary_sanctions (tenant_id, decided_by_user_id);
 CREATE INDEX ix_disciplinary_sanctions_payroll_incident_id ON disciplinary_sanctions (tenant_id, payroll_incident_id);
+CREATE INDEX ix_disciplinary_sanctions_absence_request_id ON disciplinary_sanctions (tenant_id, absence_request_id);
 ALTER TABLE disciplinary_sanctions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE disciplinary_sanctions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON disciplinary_sanctions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -15321,6 +15410,7 @@ CREATE TABLE authority_communications (
   receipt_reference text,
   receipt_document_id uuid,
   contains_identity boolean NOT NULL DEFAULT false,
+  receipt_file_id uuid,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','acknowledged','overdue','not_required')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
@@ -15328,11 +15418,13 @@ CREATE TABLE authority_communications (
   CONSTRAINT uq_authority_communications_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT uq_authority_communications_subject_type_subject_id_kind UNIQUE (tenant_id, subject_type, subject_id, kind),
   CONSTRAINT fk_authority_communications_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
-  CONSTRAINT fk_authority_communications_receipt_document_id FOREIGN KEY (tenant_id, receipt_document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_authority_communications_receipt_document_id FOREIGN KEY (tenant_id, receipt_document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_authority_communications_receipt_file_id FOREIGN KEY (tenant_id, receipt_file_id) REFERENCES stored_files (tenant_id, id)
 );
 COMMENT ON TABLE authority_communications IS 'Comunicaciones obligatorias a la autoridad (MTPE, SUNAFIL) con su plazo, cargo de presentación y estado.';
 CREATE INDEX ix_authority_communications_legal_entity_id ON authority_communications (tenant_id, legal_entity_id);
 CREATE INDEX ix_authority_communications_receipt_document_id ON authority_communications (tenant_id, receipt_document_id);
+CREATE INDEX ix_authority_communications_receipt_file_id ON authority_communications (tenant_id, receipt_file_id);
 ALTER TABLE authority_communications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE authority_communications FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON authority_communications USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -21525,6 +21617,15 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('sst.aviso_examen_dias', 'sst', 'Aviso de examen médico', 'Días de anticipación del aviso de examen ocupacional por vencer.', 'integer', '30'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('sst.aviso_epp_dias', 'sst', 'Aviso de equipo por vencer', 'Días de anticipación del aviso de vencimiento de equipo de protección.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('denuncias.permitir_anonimas', 'grievances', 'Permitir denuncias anónimas', 'Acepta denuncias sin identificar al denunciante.', 'boolean', 'true'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('denuncias.alerta_dias_antes', 'grievances', 'Alerta de plazo por vencer en denuncias (días)', 'DEN-6 · RN-DEN-07: días antes del vencimiento de cada plazo del procedimiento en que se alerta a los asignados al caso. Política de la organización.', 'integer', '1'::jsonb, ARRAY['organization'], '{"min": 0, "max": 10}'::jsonb),
+  ('denuncias.estadistica_minimo_casos', 'grievances', 'Mínimo de casos para mostrar una categoría en las estadísticas', 'DEN · RN-DEN-11: las categorías con menos casos se agrupan en «otras» para no identificar a nadie.', 'integer', '3'::jsonb, ARRAY['organization'], '{"min": 2, "max": 20}'::jsonb),
+  ('hostigamiento.capacitacion_vigencia_meses', 'grievances', 'Vigencia de la capacitación de prevención (meses)', 'DEN-7 · RN-DEN-17: meses durante los que una capacitación de prevención completada se considera al día (capacitación anual). Por validar con el especialista.', 'integer', '12'::jsonb, ARRAY['organization'], '{"min": 1, "max": 36}'::jsonb),
+  ('hostigamiento.capacitacion_ingreso_dias', 'grievances', 'Plazo para la capacitación de prevención al ingreso (días)', 'DEN-7 · RN-DEN-17: días desde el ingreso en que el colaborador nuevo debe completar la capacitación de prevención. Política de la organización, por validar.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 1, "max": 180}'::jsonb),
+  ('disciplina.aviso_descargos_dias_antes', 'grievances', 'Aviso de plazo de descargos por vencer (días)', 'DIS-2: días antes del vencimiento del plazo de descargos en que se avisa al trabajador y a quien conduce el caso.', 'integer', '1'::jsonb, ARRAY['organization'], '{"min": 0, "max": 10}'::jsonb),
+  ('disciplina.vigencia_amonestacion_verbal_meses', 'grievances', 'Vigencia como antecedente de la amonestación verbal (meses)', 'DIS-4 · RN-DIS-07: meses en que la medida cuenta para reincidencia; luego queda histórica. Política de la organización, por validar.', 'integer', '6'::jsonb, ARRAY['organization'], '{"min": 1, "max": 120}'::jsonb),
+  ('disciplina.vigencia_amonestacion_escrita_meses', 'grievances', 'Vigencia como antecedente de la amonestación escrita (meses)', 'DIS-4 · RN-DIS-07: meses en que la medida cuenta para reincidencia; luego queda histórica. Política de la organización, por validar.', 'integer', '12'::jsonb, ARRAY['organization'], '{"min": 1, "max": 120}'::jsonb),
+  ('disciplina.vigencia_suspension_meses', 'grievances', 'Vigencia como antecedente de la suspensión (meses)', 'DIS-4 · RN-DIS-07: meses en que la medida cuenta para reincidencia; luego queda histórica. Política de la organización, por validar.', 'integer', '24'::jsonb, ARRAY['organization'], '{"min": 1, "max": 120}'::jsonb),
+  ('disciplina.vigencia_otra_medida_meses', 'grievances', 'Vigencia como antecedente de otras medidas (meses)', 'DIS-4 · RN-DIS-07: meses en que una medida de otro tipo cuenta para reincidencia. Política de la organización, por validar.', 'integer', '12'::jsonb, ARRAY['organization'], '{"min": 1, "max": 120}'::jsonb),
   ('gastos.dias_para_rendir', 'expenses', 'Días para rendir', 'Días para rendir un anticipo tras el viaje.', 'integer', '10'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('gastos.descontar_no_rendido', 'expenses', 'Descontar lo no rendido', 'El saldo no rendido se descuenta por planilla, con autorización del trabajador.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('cumplimiento.aviso_vencimiento_dias', 'compliance', 'Aviso de obligación por vencer', 'Días de anticipación del semáforo en ámbar.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], NULL),

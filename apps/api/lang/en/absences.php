@@ -7,6 +7,7 @@ return [
         'archived' => 'The absence type is archived and can no longer be changed.',
     ],
     'requests' => [
+        'suspension_type_missing' => 'The organization has no active suspension absence type to record the measure.',
         'only_draft' => 'Only a draft absence can be edited.',
         'type_unknown' => 'The absence type does not exist.',
         'type_archived' => 'The absence type is archived and no longer accepts requests.',

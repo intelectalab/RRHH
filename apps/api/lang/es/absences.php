@@ -7,6 +7,7 @@ return [
         'archived' => 'El tipo de ausencia está archivado y ya no se modifica.',
     ],
     'requests' => [
+        'suspension_type_missing' => 'La organización no tiene un tipo de ausencia de suspensión activo para registrar la medida.',
         'only_draft' => 'Solo se edita una ausencia en borrador.',
         'type_unknown' => 'El tipo de ausencia no existe.',
         'type_archived' => 'El tipo de ausencia está archivado y ya no admite solicitudes.',

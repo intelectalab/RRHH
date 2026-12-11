@@ -36,9 +36,9 @@
     }
   ],
   "totales": {
-    "parametros": 208,
+    "parametros": 212,
     "verificados": 142,
-    "sin_verificar": 66
+    "sin_verificar": 70
   },
   "parametros": [
     {
@@ -1430,6 +1430,36 @@
       "nota": "Comparación mayor o igual; con menos, supervisor. Fuente secundaria."
     },
     {
+      "codigo": "disciplina_descargos_falta_grave_dias",
+      "nombre": "Plazo mínimo de descargos ante una falta grave (días naturales)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "days",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "TUO DL 728 (DS 003-97-TR) art. 31",
+      "nota": "DIS-2 · RN-DIS-02: el empleador otorga un plazo razonable no menor de seis días naturales para los descargos antes del despido por falta grave. Por validar con el especialista."
+    },
+    {
+      "codigo": "disciplina_descargos_falta_leve_dias",
+      "nombre": "Plazo de descargos ante una falta leve (días naturales)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "days",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "Reglamento interno de trabajo",
+      "nota": "DIS-2 · RN-DIS-02: la norma no fija un plazo para faltas leves; lo define el reglamento interno o el tipo de falta. Por confirmar."
+    },
+    {
       "codigo": "hostigamiento_comite_minimo_trabajadores",
       "nombre": "Trabajadores por centro de trabajo desde los que se exige comité de intervención (20 o más)",
       "pais": "PE",
@@ -1443,6 +1473,36 @@
       "verificado": true,
       "base_legal": "DS 014-2019-MIMP art. 27.1",
       "nota": "Con menos, delegado."
+    },
+    {
+      "codigo": "hostigamiento_comite_representantes_empleador",
+      "nombre": "Comité de intervención: representantes del empleador (uno de ellos de Recursos Humanos)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "count",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 014-2019-MIMP art. 27.1",
+      "nota": "DEN-7 · RN-DEN-08: con paridad de género entre todos los miembros. Por validar con el especialista."
+    },
+    {
+      "codigo": "hostigamiento_comite_representantes_trabajadores",
+      "nombre": "Comité de intervención: representantes de los trabajadores",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "count",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 014-2019-MIMP art. 27.1",
+      "nota": "DEN-7 · RN-DEN-08: elegidos por los trabajadores. Por validar con el especialista."
     },
     {
       "codigo": "host_atencion_dias_habiles",

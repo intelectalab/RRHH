@@ -12,6 +12,7 @@ use App\Modules\Compensation\CompensationServiceProvider;
 use App\Modules\Contracts\ContractsServiceProvider;
 use App\Modules\CoreHR\CoreHRServiceProvider;
 use App\Modules\Documents\DocumentsServiceProvider;
+use App\Modules\Grievances\GrievancesServiceProvider;
 use App\Modules\HelpCenter\HelpCenterServiceProvider;
 use App\Modules\Helpdesk\HelpdeskServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
@@ -70,6 +71,7 @@ return [
     CompensationServiceProvider::class,
     CommunicationsServiceProvider::class,
     SurveysServiceProvider::class,
+    GrievancesServiceProvider::class,
     BenefitsServiceProvider::class,
     RecognitionsServiceProvider::class,
 ];

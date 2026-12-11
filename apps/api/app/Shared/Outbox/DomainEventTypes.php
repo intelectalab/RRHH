@@ -87,6 +87,19 @@ final class DomainEventTypes
 
     public const SURVEY_CLOSED = 'survey.closed.v1';
 
+    /** DEN-8 · Comunicación a la autoridad de trabajo preparada con su plazo (sin identidades). */
+    public const GRIEVANCE_AUTHORITY_COMMUNICATION_PREPARED = 'grievance.authority_communication_prepared.v1';
+
+    /** DEN-8 · Comunicación a la autoridad presentada con su cargo. */
+    public const GRIEVANCE_AUTHORITY_COMMUNICATION_FILED = 'grievance.authority_communication_filed.v1';
+
+    /** DIS-3 · Medida disciplinaria notificada al trabajador. */
+    public const DISCIPLINARY_MEASURE_NOTIFIED = 'discipline.measure_notified.v1';
+
+    /** DIS-3 · RN-DIS-06 · Despido decidido y notificado: la salida se inicia con ese motivo. */
+    public const DISCIPLINARY_DISMISSAL_DECIDED = 'discipline.dismissal_decided.v1';
+
+
     public const SURVEY_RESULTS_PUBLISHED = 'survey.results_published.v1';
 
     public const SURVEY_ARCHIVED = 'survey.archived.v1';
@@ -794,6 +807,10 @@ final class DomainEventTypes
         self::SURVEY_SCHEDULED => ['version' => 1, 'required_fields' => ['survey_id', 'opens_at'], 'description' => 'Encuesta programada para abrirse en una fecha (ME-30)'],
         self::SURVEY_LAUNCHED => ['version' => 1, 'required_fields' => ['survey_id', 'kind', 'is_anonymous', 'invited'], 'description' => 'Encuesta abierta: población fijada e invitaciones enviadas (ENC-3)'],
         self::SURVEY_RESPONSE_SUBMITTED => ['version' => 1, 'required_fields' => ['survey_id', 'is_anonymous'], 'description' => 'Se recibió una respuesta; si la encuesta es anónima no lleva persona, respuesta ni hora útil para cruzarlas (RN-ENC-01)'],
+        self::GRIEVANCE_AUTHORITY_COMMUNICATION_PREPARED => ['version' => 1, 'required_fields' => ['communication_id', 'kind', 'legal_entity_id'], 'description' => 'Comunicación a la autoridad de trabajo pendiente, con su vencimiento (DEN-8)'],
+        self::GRIEVANCE_AUTHORITY_COMMUNICATION_FILED => ['version' => 1, 'required_fields' => ['communication_id', 'kind', 'sent_on'], 'description' => 'Comunicación a la autoridad presentada con su cargo (DEN-8)'],
+        self::DISCIPLINARY_MEASURE_NOTIFIED => ['version' => 1, 'required_fields' => ['case_id', 'employment_id', 'kind', 'effective_on'], 'description' => 'Medida disciplinaria notificada (DIS-3)'],
+        self::DISCIPLINARY_DISMISSAL_DECIDED => ['version' => 1, 'required_fields' => ['case_id', 'employment_id', 'effective_on'], 'description' => 'Despido disciplinario notificado; la salida se inicia con ese motivo (RN-DIS-06)'],
         self::SURVEY_CLOSED => ['version' => 1, 'required_fields' => ['survey_id', 'invited', 'responses'], 'description' => 'Encuesta cerrada; los resultados se calculan con el umbral de anonimato (ENC-4)'],
         self::SURVEY_RESULTS_PUBLISHED => ['version' => 1, 'required_fields' => ['survey_id', 'participation_pct'], 'description' => 'Resultados publicados a los jefes en su alcance (ME-30)'],
         self::SURVEY_ARCHIVED => ['version' => 1, 'required_fields' => ['survey_id'], 'description' => 'Encuesta archivada; se conservan sus agregados'],

@@ -198,6 +198,46 @@ return [
             'in_app' => ['subject' => 'Certificate expiring: {certificate}', 'body' => 'The certificate "{certificate}" for {employee} expires on {date}.'],
             'email' => ['subject' => 'Certificate expiring: {certificate}', 'body' => "Hello {name}:\n\nAt {organization}, the certificate \"{certificate}\" for {employee} expires on {date}. A recertification enrollment was created.\n\nReview it here: {link}"],
         ],
+        'grievances.assigned' => [
+            'in_app' => ['subject' => 'Case assigned: {case}', 'body' => 'You were assigned case {case}. Review it in the complaints channel.'],
+            'email' => ['subject' => 'Case assigned: {case}', 'body' => "Hello {name}:\n\nAt {organization}: You were assigned case {case}. Review it in the complaints channel.\n\nReview it here: {link}"],
+        ],
+        'grievances.deadline_due' => [
+            'in_app' => ['subject' => 'Deadline approaching: {case}', 'body' => 'The «{deadline}» deadline of case {case} is due on {due_on}.'],
+            'email' => ['subject' => 'Deadline approaching: {case}', 'body' => "Hello {name}:\n\nAt {organization}: The «{deadline}» deadline of case {case} is due on {due_on}.\n\nReview it here: {link}"],
+        ],
+        'grievances.deadline_overdue' => [
+            'in_app' => ['subject' => 'Deadline missed: {case}', 'body' => 'The «{deadline}» deadline of case {case} passed on {due_on} without action.'],
+            'email' => ['subject' => 'Deadline missed: {case}', 'body' => "Hello {name}:\n\nAt {organization}: The «{deadline}» deadline of case {case} passed on {due_on} without action.\n\nReview it here: {link}"],
+        ],
+        'grievances.pending_admission' => [
+            'in_app' => ['subject' => 'Complaints to admit: {count}', 'body' => 'There are {count} received complaints awaiting admission.'],
+            'email' => ['subject' => 'Complaints to admit: {count}', 'body' => "Hello {name}:\n\nAt {organization}: There are {count} received complaints awaiting admission.\n\nReview it here: {link}"],
+        ],
+        'grievances.reporter_message' => [
+            'in_app' => ['subject' => 'New message in {case}', 'body' => 'The reporter wrote in case {case}.'],
+            'email' => ['subject' => 'New message in {case}', 'body' => "Hello {name}:\n\nAt {organization}: The reporter wrote in case {case}.\n\nReview it here: {link}"],
+        ],
+        'discipline.charge_notified' => [
+            'in_app' => ['subject' => 'Charges notified {case}', 'body' => 'You were notified of charges. You can submit your defense until {due_on}.'],
+            'email' => ['subject' => 'Charges notified {case}', 'body' => "Hello {name}:\n\nAt {organization}: You were notified of charges. You can submit your defense until {due_on}.\n\nReview it here: {link}"],
+        ],
+        'discipline.defense_reminder' => [
+            'in_app' => ['subject' => 'Defense due soon: {case}', 'body' => 'The defense period of case {case} ends on {due_on}.'],
+            'email' => ['subject' => 'Defense due soon: {case}', 'body' => "Hello {name}:\n\nAt {organization}: The defense period of case {case} ends on {due_on}.\n\nReview it here: {link}"],
+        ],
+        'discipline.defense_received' => [
+            'in_app' => ['subject' => 'Defense received: {case}', 'body' => 'The defense for case {case} was received.'],
+            'email' => ['subject' => 'Defense received: {case}', 'body' => "Hello {name}:\n\nAt {organization}: The defense for case {case} was received.\n\nReview it here: {link}"],
+        ],
+        'discipline.measure_notified' => [
+            'in_app' => ['subject' => 'Measure notified: {case}', 'body' => 'The measure of case {case} was notified.'],
+            'email' => ['subject' => 'Measure notified: {case}', 'body' => "Hello {name}:\n\nAt {organization}: The measure of case {case} was notified.\n\nReview it here: {link}"],
+        ],
+        'discipline.reported' => [
+            'in_app' => ['subject' => 'Incident reported: {case}', 'body' => 'A manager reported an incident; case {case} was opened.'],
+            'email' => ['subject' => 'Incident reported: {case}', 'body' => "Hello {name}:\n\nAt {organization}: A manager reported an incident; case {case} was opened.\n\nReview it here: {link}"],
+        ],
         'surveys.invited' => [
             'in_app' => ['subject' => 'New survey: {survey}', 'body' => 'You are invited to answer the survey "{survey}". It closes on {closes_on}.'],
             'email' => ['subject' => 'Your opinion matters: {survey}', 'body' => "Hello {name}:\n\nAt {organization}, you are invited to answer the survey \"{survey}\". It closes on {closes_on}.\n\nAnswer it here: {link}"],

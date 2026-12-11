@@ -55,6 +55,9 @@ use App\Modules\Identity\Infrastructure\Models\SupportAccessGrant;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Imports\Infrastructure\Models\SetupChecklistItem;
 use App\Modules\Imports\Infrastructure\Models\TenantCountryPack;
+use App\Modules\Grievances\Infrastructure\Models\ComplaintChannel;
+use App\Modules\Grievances\Infrastructure\Models\DisciplinaryCase;
+use App\Modules\Grievances\Infrastructure\Models\DisciplinaryFaultType;
 use App\Modules\Learning\Infrastructure\Models\Certificate;
 use App\Modules\Learning\Infrastructure\Models\Course;
 use App\Modules\Learning\Infrastructure\Models\Enrollment;
@@ -515,6 +518,12 @@ final class CrossTenantHarness
         '/team-announcements/{id}' => Announcement::class,
         // DES-6 · Pestaña de desempeño de la ficha.
         '/employments/{employment_id}/performance-results' => Employment::class,
+        // DEN-1 · DIS-1 · DIS-2 · Canales, tipos de falta y descargos propios (rutas propias sin GET del ítem).
+        '/complaint-channels/{id}' => ComplaintChannel::class,
+        '/complaint-channels/{id}/complaints' => ComplaintChannel::class,
+        '/disciplinary-fault-types/{id}' => DisciplinaryFaultType::class,
+        '/me/disciplinary-cases/{id}/defense' => DisciplinaryCase::class,
+        '/employments/{employment_id}/disciplinary-history' => Employment::class,
     ];
 
     /**

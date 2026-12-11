@@ -198,6 +198,46 @@ return [
             'in_app' => ['subject' => 'Certificado a vencer: {certificate}', 'body' => 'O certificado «{certificate}» de {employee} vence em {date}.'],
             'email' => ['subject' => 'Certificado a vencer: {certificate}', 'body' => "Olá {name}:\n\nNa {organization}, o certificado «{certificate}» de {employee} vence em {date}. A inscrição de recertificação foi criada.\n\nVeja aqui: {link}"],
         ],
+        'grievances.assigned' => [
+            'in_app' => ['subject' => 'Caso designado: {case}', 'body' => 'Você foi designado ao caso {case}. Revise-o no canal de denúncias.'],
+            'email' => ['subject' => 'Caso designado: {case}', 'body' => "Olá {name}:\n\nEm {organization}: Você foi designado ao caso {case}. Revise-o no canal de denúncias.\n\nVeja aqui: {link}"],
+        ],
+        'grievances.deadline_due' => [
+            'in_app' => ['subject' => 'Prazo a vencer: {case}', 'body' => 'O prazo «{deadline}» do caso {case} vence em {due_on}.'],
+            'email' => ['subject' => 'Prazo a vencer: {case}', 'body' => "Olá {name}:\n\nEm {organization}: O prazo «{deadline}» do caso {case} vence em {due_on}.\n\nVeja aqui: {link}"],
+        ],
+        'grievances.deadline_overdue' => [
+            'in_app' => ['subject' => 'Prazo vencido: {case}', 'body' => 'O prazo «{deadline}» do caso {case} venceu em {due_on} sem o ato.'],
+            'email' => ['subject' => 'Prazo vencido: {case}', 'body' => "Olá {name}:\n\nEm {organization}: O prazo «{deadline}» do caso {case} venceu em {due_on} sem o ato.\n\nVeja aqui: {link}"],
+        ],
+        'grievances.pending_admission' => [
+            'in_app' => ['subject' => 'Denúncias a admitir: {count}', 'body' => 'Há {count} denúncias recebidas aguardando admissão.'],
+            'email' => ['subject' => 'Denúncias a admitir: {count}', 'body' => "Olá {name}:\n\nEm {organization}: Há {count} denúncias recebidas aguardando admissão.\n\nVeja aqui: {link}"],
+        ],
+        'grievances.reporter_message' => [
+            'in_app' => ['subject' => 'Nova mensagem em {case}', 'body' => 'O denunciante escreveu no caso {case}.'],
+            'email' => ['subject' => 'Nova mensagem em {case}', 'body' => "Olá {name}:\n\nEm {organization}: O denunciante escreveu no caso {case}.\n\nVeja aqui: {link}"],
+        ],
+        'discipline.charge_notified' => [
+            'in_app' => ['subject' => 'Imputação {case}', 'body' => 'Você foi notificado de uma imputação. Pode apresentar defesa até {due_on}.'],
+            'email' => ['subject' => 'Imputação {case}', 'body' => "Olá {name}:\n\nEm {organization}: Você foi notificado de uma imputação. Pode apresentar defesa até {due_on}.\n\nVeja aqui: {link}"],
+        ],
+        'discipline.defense_reminder' => [
+            'in_app' => ['subject' => 'Defesa a vencer: {case}', 'body' => 'O prazo de defesa do caso {case} vence em {due_on}.'],
+            'email' => ['subject' => 'Defesa a vencer: {case}', 'body' => "Olá {name}:\n\nEm {organization}: O prazo de defesa do caso {case} vence em {due_on}.\n\nVeja aqui: {link}"],
+        ],
+        'discipline.defense_received' => [
+            'in_app' => ['subject' => 'Defesa recebida: {case}', 'body' => 'A defesa do caso {case} foi recebida.'],
+            'email' => ['subject' => 'Defesa recebida: {case}', 'body' => "Olá {name}:\n\nEm {organization}: A defesa do caso {case} foi recebida.\n\nVeja aqui: {link}"],
+        ],
+        'discipline.measure_notified' => [
+            'in_app' => ['subject' => 'Medida comunicada: {case}', 'body' => 'A medida do caso {case} foi comunicada.'],
+            'email' => ['subject' => 'Medida comunicada: {case}', 'body' => "Olá {name}:\n\nEm {organization}: A medida do caso {case} foi comunicada.\n\nVeja aqui: {link}"],
+        ],
+        'discipline.reported' => [
+            'in_app' => ['subject' => 'Fato reportado: {case}', 'body' => 'Um gestor reportou um fato; o caso {case} foi aberto.'],
+            'email' => ['subject' => 'Fato reportado: {case}', 'body' => "Olá {name}:\n\nEm {organization}: Um gestor reportou um fato; o caso {case} foi aberto.\n\nVeja aqui: {link}"],
+        ],
         'surveys.invited' => [
             'in_app' => ['subject' => 'Nova pesquisa: {survey}', 'body' => 'Convidamos você a responder a pesquisa «{survey}». Fecha em {closes_on}.'],
             'email' => ['subject' => 'Sua opinião conta: {survey}', 'body' => "Olá {name}:\n\nNa {organization}, convidamos você a responder a pesquisa «{survey}». Fecha em {closes_on}.\n\nResponda aqui: {link}"],

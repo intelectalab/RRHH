@@ -198,6 +198,46 @@ return [
             'in_app' => ['subject' => 'Certificado por vencer: {certificate}', 'body' => 'El certificado «{certificate}» de {employee} vence el {date}.'],
             'email' => ['subject' => 'Certificado por vencer: {certificate}', 'body' => "Hola {name}:\n\nEn {organization}, el certificado «{certificate}» de {employee} vence el {date}. Se creó la inscripción para recertificar.\n\nRevísalo aquí: {link}"],
         ],
+        'grievances.assigned' => [
+            'in_app' => ['subject' => 'Caso asignado: {case}', 'body' => 'Te asignaron el caso {case}. Revísalo en el canal de denuncias.'],
+            'email' => ['subject' => 'Caso asignado: {case}', 'body' => "Hola {name}:\n\nEn {organization}: Te asignaron el caso {case}. Revísalo en el canal de denuncias.\n\nRevísalo aquí: {link}"],
+        ],
+        'grievances.deadline_due' => [
+            'in_app' => ['subject' => 'Plazo por vencer: {case}', 'body' => 'El plazo «{deadline}» del caso {case} vence el {due_on}.'],
+            'email' => ['subject' => 'Plazo por vencer: {case}', 'body' => "Hola {name}:\n\nEn {organization}: El plazo «{deadline}» del caso {case} vence el {due_on}.\n\nRevísalo aquí: {link}"],
+        ],
+        'grievances.deadline_overdue' => [
+            'in_app' => ['subject' => 'Plazo vencido: {case}', 'body' => 'El plazo «{deadline}» del caso {case} venció el {due_on} sin su acto.'],
+            'email' => ['subject' => 'Plazo vencido: {case}', 'body' => "Hola {name}:\n\nEn {organization}: El plazo «{deadline}» del caso {case} venció el {due_on} sin su acto.\n\nRevísalo aquí: {link}"],
+        ],
+        'grievances.pending_admission' => [
+            'in_app' => ['subject' => 'Denuncias por admitir: {count}', 'body' => 'Hay {count} denuncias recibidas esperando admisión.'],
+            'email' => ['subject' => 'Denuncias por admitir: {count}', 'body' => "Hola {name}:\n\nEn {organization}: Hay {count} denuncias recibidas esperando admisión.\n\nRevísalo aquí: {link}"],
+        ],
+        'grievances.reporter_message' => [
+            'in_app' => ['subject' => 'Mensaje nuevo en {case}', 'body' => 'El denunciante escribió en el caso {case}.'],
+            'email' => ['subject' => 'Mensaje nuevo en {case}', 'body' => "Hola {name}:\n\nEn {organization}: El denunciante escribió en el caso {case}.\n\nRevísalo aquí: {link}"],
+        ],
+        'discipline.charge_notified' => [
+            'in_app' => ['subject' => 'Imputación de cargos {case}', 'body' => 'Se te notificó una imputación. Puedes presentar descargos hasta el {due_on}.'],
+            'email' => ['subject' => 'Imputación de cargos {case}', 'body' => "Hola {name}:\n\nEn {organization}: Se te notificó una imputación. Puedes presentar descargos hasta el {due_on}.\n\nRevísalo aquí: {link}"],
+        ],
+        'discipline.defense_reminder' => [
+            'in_app' => ['subject' => 'Descargos por vencer: {case}', 'body' => 'El plazo de descargos del caso {case} vence el {due_on}.'],
+            'email' => ['subject' => 'Descargos por vencer: {case}', 'body' => "Hola {name}:\n\nEn {organization}: El plazo de descargos del caso {case} vence el {due_on}.\n\nRevísalo aquí: {link}"],
+        ],
+        'discipline.defense_received' => [
+            'in_app' => ['subject' => 'Descargos recibidos: {case}', 'body' => 'Se recibieron los descargos del caso {case}.'],
+            'email' => ['subject' => 'Descargos recibidos: {case}', 'body' => "Hola {name}:\n\nEn {organization}: Se recibieron los descargos del caso {case}.\n\nRevísalo aquí: {link}"],
+        ],
+        'discipline.measure_notified' => [
+            'in_app' => ['subject' => 'Medida comunicada: {case}', 'body' => 'Se comunicó la medida del caso {case}.'],
+            'email' => ['subject' => 'Medida comunicada: {case}', 'body' => "Hola {name}:\n\nEn {organization}: Se comunicó la medida del caso {case}.\n\nRevísalo aquí: {link}"],
+        ],
+        'discipline.reported' => [
+            'in_app' => ['subject' => 'Hecho reportado: {case}', 'body' => 'Un jefe reportó un hecho; se abrió el caso {case}.'],
+            'email' => ['subject' => 'Hecho reportado: {case}', 'body' => "Hola {name}:\n\nEn {organization}: Un jefe reportó un hecho; se abrió el caso {case}.\n\nRevísalo aquí: {link}"],
+        ],
         'surveys.invited' => [
             'in_app' => ['subject' => 'Nueva encuesta: {survey}', 'body' => 'Te invitamos a responder la encuesta «{survey}». Cierra el {closes_on}.'],
             'email' => ['subject' => 'Tu opinión cuenta: {survey}', 'body' => "Hola {name}:\n\nEn {organization} te invitamos a responder la encuesta «{survey}». Cierra el {closes_on}.\n\nRespóndela aquí: {link}"],

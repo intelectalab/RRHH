@@ -2525,6 +2525,141 @@
       "opciones": null
     },
     {
+      "codigo": "denuncias.alerta_dias_antes",
+      "modulo": "grievances",
+      "nombre": "Alerta de plazo por vencer en denuncias (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 1,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DEN-6 · RN-DEN-07: días antes del vencimiento de cada plazo del procedimiento en que se alerta a los asignados al caso. Política de la organización.",
+      "opciones": {
+        "min": 0,
+        "max": 10
+      }
+    },
+    {
+      "codigo": "denuncias.estadistica_minimo_casos",
+      "modulo": "grievances",
+      "nombre": "Mínimo de casos para mostrar una categoría en las estadísticas",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DEN · RN-DEN-11: las categorías con menos casos se agrupan en «otras» para no identificar a nadie.",
+      "opciones": {
+        "min": 2,
+        "max": 20
+      }
+    },
+    {
+      "codigo": "hostigamiento.capacitacion_vigencia_meses",
+      "modulo": "grievances",
+      "nombre": "Vigencia de la capacitación de prevención (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 12,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DEN-7 · RN-DEN-17: meses durante los que una capacitación de prevención completada se considera al día (capacitación anual). Por validar con el especialista.",
+      "opciones": {
+        "min": 1,
+        "max": 36
+      }
+    },
+    {
+      "codigo": "hostigamiento.capacitacion_ingreso_dias",
+      "modulo": "grievances",
+      "nombre": "Plazo para la capacitación de prevención al ingreso (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DEN-7 · RN-DEN-17: días desde el ingreso en que el colaborador nuevo debe completar la capacitación de prevención. Política de la organización, por validar.",
+      "opciones": {
+        "min": 1,
+        "max": 180
+      }
+    },
+    {
+      "codigo": "disciplina.aviso_descargos_dias_antes",
+      "modulo": "grievances",
+      "nombre": "Aviso de plazo de descargos por vencer (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 1,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DIS-2: días antes del vencimiento del plazo de descargos en que se avisa al trabajador y a quien conduce el caso.",
+      "opciones": {
+        "min": 0,
+        "max": 10
+      }
+    },
+    {
+      "codigo": "disciplina.vigencia_amonestacion_verbal_meses",
+      "modulo": "grievances",
+      "nombre": "Vigencia como antecedente de la amonestación verbal (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 6,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DIS-4 · RN-DIS-07: meses en que la medida cuenta para reincidencia; luego queda histórica. Política de la organización, por validar.",
+      "opciones": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "codigo": "disciplina.vigencia_amonestacion_escrita_meses",
+      "modulo": "grievances",
+      "nombre": "Vigencia como antecedente de la amonestación escrita (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 12,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DIS-4 · RN-DIS-07: meses en que la medida cuenta para reincidencia; luego queda histórica. Política de la organización, por validar.",
+      "opciones": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "codigo": "disciplina.vigencia_suspension_meses",
+      "modulo": "grievances",
+      "nombre": "Vigencia como antecedente de la suspensión (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 24,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DIS-4 · RN-DIS-07: meses en que la medida cuenta para reincidencia; luego queda histórica. Política de la organización, por validar.",
+      "opciones": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "codigo": "disciplina.vigencia_otra_medida_meses",
+      "modulo": "grievances",
+      "nombre": "Vigencia como antecedente de otras medidas (meses)",
+      "tipo": "integer",
+      "valor_por_defecto": 12,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "DIS-4 · RN-DIS-07: meses en que una medida de otro tipo cuenta para reincidencia. Política de la organización, por validar.",
+      "opciones": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
       "codigo": "gastos.dias_para_rendir",
       "modulo": "expenses",
       "nombre": "Días para rendir",
