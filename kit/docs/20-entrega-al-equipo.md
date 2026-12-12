@@ -110,14 +110,14 @@ Todas las épicas tienen especificación, tablas, operaciones de API e historias
 | 6 | [REC](../prompts/REC.md) · Reconocimientos | Clima y encuestas | 4 | 0 | 0 | 20 | — | — |
 | 6 | [CIN](../prompts/CIN.md) · Comunicación interna | Clima y encuestas | 4 | 0 | 0 | 33 | — | — |
 | 6 | [HSD](../prompts/HSD.md) · Mesa de ayuda y base de conocimiento | Mesa de ayuda | 7 | 0 | 0 | 19 | — | — |
-| 7 | [SST](../prompts/SST.md) · Seguridad y salud en el trabajo | Seguridad y salud | 10 | 1 | 0 | 54 | — | — |
-| 7 | [DEN](../prompts/DEN.md) · Canal de denuncias y hostigamiento | Denuncias | 7 | 1 | 0 | 20 | — | — |
-| 7 | [DIS](../prompts/DIS.md) · Casos disciplinarios | Denuncias | 4 | 0 | 0 | 8 | — | — |
-| 7 | [ACT](../prompts/ACT.md) · Activos, EPP y uniformes | Activos y EPP | 6 | 0 | 0 | 13 | — | — |
-| 7 | [GAS](../prompts/GAS.md) · Gastos, viáticos y reembolsos | Gastos y viáticos | 6 | 0 | 0 | 20 | — | — |
-| 7 | [CUM](../prompts/CUM.md) · Cumplimiento Perú y SUNAFIL | Cumplimiento Perú | 7 | 2 | 1 | 31 | — | — |
+| 7 | [SST](../prompts/SST.md) · Seguridad y salud en el trabajo | Seguridad y salud | 10 | 1 | 0 | 114 | — | — |
+| 7 | [DEN](../prompts/DEN.md) · Canal de denuncias y hostigamiento | Denuncias | 7 | 1 | 0 | 37 | — | — |
+| 7 | [DIS](../prompts/DIS.md) · Casos disciplinarios | Denuncias | 4 | 0 | 0 | 18 | — | — |
+| 7 | [ACT](../prompts/ACT.md) · Activos, EPP y uniformes | Activos y EPP | 6 | 0 | 0 | 37 | — | — |
+| 7 | [GAS](../prompts/GAS.md) · Gastos, viáticos y reembolsos | Gastos y viáticos | 6 | 0 | 0 | 44 | — | — |
+| 7 | [CUM](../prompts/CUM.md) · Cumplimiento Perú y SUNAFIL | Cumplimiento Perú | 7 | 2 | 1 | 39 | — | — |
 | 7 | [PRI](../prompts/PRI.md) · Privacidad y retención | Cumplimiento Perú | 6 | 1 | 0 | 22 | — | — |
-| 7 | [SIN](../prompts/SIN.md) · Sindicatos y convenios | Cumplimiento Perú | 3 | 1 | 0 | 14 | — | — |
+| 7 | [SIN](../prompts/SIN.md) · Sindicatos y convenios | Cumplimiento Perú | 3 | 1 | 0 | 16 | — | — |
 | 8 | [ANA](../prompts/ANA.md) · People analytics y tableros | Analítica y reportes | 4 | 2 | 0 | 7 | — | — |
 | 8 | [RPT](../prompts/RPT.md) · Reportes y constructor | Analítica y reportes | 4 | 1 | 0 | 10 | — | — |
 | 8 | [ALE](../prompts/ALE.md) · Alertas explicadas | Analítica y reportes | 3 | 1 | 0 | 12 | — | — |
@@ -159,7 +159,7 @@ El MVP puede empezar con todas: se aplica la recomendación detrás de un parám
 
 ## 8. Lo que aporta el negocio
 
-- **Parámetros legales:** 60 sin valor verificado, 54 de ellos del MVP (`kit/docs/19`). Los valida el especialista laboral y se cargan en `kit/tools/esquema/catalogos.py`.
+- **Parámetros legales:** 70 sin valor verificado, 64 de ellos del MVP (`kit/docs/19`). Los valida el especialista laboral y se cargan en `kit/tools/esquema/catalogos.py`.
 - **Textos legales:** revisión del abogado de lo marcado [validar] y datos de la empresa marcados [por definir] (`kit/tools/sitio/legales.py`).
 - **Precios definitivos**, razón social, RUC, dominio `gestiahr.com` y registro de la marca.
 - **Clientes, logos y testimonios reales**, con su permiso.

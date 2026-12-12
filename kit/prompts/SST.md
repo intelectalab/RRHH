@@ -3,7 +3,7 @@
 Accidentes, riesgos, inspecciones, salud ocupacional, comité y registros obligatorios.
 
 - **Fase:** Fase 7 · Operación y cumplimiento. **Módulo comercial:** Seguridad y salud.
-- **Actividades:** 11 (10 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 54.
+- **Actividades:** 11 (10 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 114.
 - **Especificación:** `kit/docs/modulos/M-SST.md`.
 
 ## Prompt para una sesión nueva de Claude Code

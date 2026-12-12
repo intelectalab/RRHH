@@ -3,7 +3,7 @@
 Afiliación sindical, cuota, licencias sindicales y cláusulas de convenio como conceptos.
 
 - **Fase:** Fase 7 · Operación y cumplimiento. **Módulo comercial:** Cumplimiento Perú.
-- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 14.
+- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 16.
 - **Especificación:** `kit/docs/modulos/M-SIN.md`.
 
 ## Prompt para una sesión nueva de Claude Code

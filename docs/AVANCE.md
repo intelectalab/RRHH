@@ -1,13 +1,13 @@
 # AVANCE — GestiaHR
 
-Actualizado el **2026-12-10** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
+Actualizado el **2026-12-11** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
 
 > **Leyenda de estado:** `pendiente` · `en_curso` · `hecha` · `bloqueada`. La columna MVP marca el primer corte comercial (`kit/backlog/ruta-mvp.md`).
 
 | Medida | Actividades | Hechas | En curso | Avance |
 |---|---|---|---|---|
 | Primer corte comercial (MVP) | 241 | 240 | 1 | 99,6 % |
-| Backlog completo | 512 | 391 | 1 | 76,4 % |
+| Backlog completo | 512 | 438 | 1 | 85,5 % |
 
 <!-- TABLE_START -->
 | Código | Título | Épica | Fase | Tipo | MVP | Estado | Fecha | Nota |
@@ -395,49 +395,49 @@ Actualizado el **2026-12-10** con `python3 scripts/gen_avance.py` desde `kit/bac
 | HSD-5 | Base de conocimiento | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Base de conocimiento sobre la ayuda de la organización. |
 | HSD-6 | Buscador y artículos sugeridos | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Buscador y artículos sugeridos según la audiencia. |
 | HSD-7 | Satisfacción y reportes de la mesa | HSD | Fase 6 · Experiencia | Story | — | hecha | 2026-12-11 | Valoración y reportes de cumplimiento de SLA y satisfacción sin lo confidencial. |
-| SST-1 | Accidentes, incidentes y enfermedades ocupacionales | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SST-2 | Matriz de riesgos IPERC | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SST-3 | Inspecciones y observaciones | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SST-4 | Medidas correctivas | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SST-5 | Exámenes médicos ocupacionales | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SST-6 | Capacitaciones y simulacros de SST | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SST-7 | Comité o supervisor de SST | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SST-8 | Registros obligatorios y plazos de conservación | SST | Fase 7 · Operación y cumplimiento | Task | — | pendiente | — |  |
-| SST-9 | Tablero y estadísticas de SST | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SST-10 | Proceso electoral del comité de SST | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SST-11 | Sesiones, quórum y libro de actas | SST | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DEN-1 | Canal público de denuncias | DEN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DEN-2 | Anonimato sin rastro técnico | DEN | Fase 7 · Operación y cumplimiento | Task | — | pendiente | — |  |
-| DEN-3 | Código de seguimiento y comunicación con el denunciante | DEN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DEN-4 | Gestión del caso | DEN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DEN-5 | Investigadores y acceso restringido | DEN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DEN-6 | Procedimiento de hostigamiento sexual | DEN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DEN-7 | Comité de intervención y capacitación obligatoria | DEN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DEN-8 | Comunicaciones a la autoridad y expediente del procedimiento | DEN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DIS-1 | Registro del caso disciplinario | DIS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DIS-2 | Imputación y descargos | DIS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DIS-3 | Medidas disciplinarias | DIS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| DIS-4 | Seguimiento e historial disciplinario | DIS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| ACT-1 | Inventario de activos | ACT | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| ACT-2 | Asignación y devolución con acta firmada | ACT | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| ACT-3 | Historial y activos en ingresos y salidas | ACT | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| ACT-4 | Matriz de EPP por puesto | ACT | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| ACT-5 | Entrega de EPP con firma y vencimientos | ACT | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| ACT-6 | Uniformes y tallas | ACT | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| GAS-1 | Registro de gastos | GAS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| GAS-2 | Categorías y políticas por puesto | GAS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| GAS-3 | Aprobación de gastos | GAS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| GAS-4 | Solicitud de viáticos y anticipo | GAS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| GAS-5 | Rendición de viáticos | GAS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| GAS-6 | Reembolso y contabilización | GAS | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| CUM-1 | Catálogo de obligaciones laborales | CUM | Fase 7 · Operación y cumplimiento | Task | — | pendiente | — |  |
-| CUM-2 | Tablero de cumplimiento con semáforo | CUM | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| CUM-3 | Responsables, evidencias y calendario | CUM | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| CUM-4 | Pólizas de Vida Ley y SCTR | CUM | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| CUM-5 | Cuota de discapacidad y lactario | CUM | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| CUM-6 | Expediente de inspección SUNAFIL | CUM | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| CUM-7 | Bandeja de casilla electrónica | CUM | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| CUM-8 | Libro inalterable de cumplimiento encadenado por huella | CUM | Fase 7 · Operación y cumplimiento | Task | — | pendiente | — |  |
+| SST-1 | Accidentes, incidentes y enfermedades ocupacionales | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Accidentes, incidentes y enfermedades ocupacionales con investigación y archivos. |
+| SST-2 | Matriz de riesgos IPERC | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Matriz IPERC con evaluación de riesgos y controles. |
+| SST-3 | Inspecciones y observaciones | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Inspecciones y observaciones con hallazgos. |
+| SST-4 | Medidas correctivas | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Medidas correctivas con responsable, plazo y verificación. |
+| SST-5 | Exámenes médicos ocupacionales | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Exámenes médicos ocupacionales con datos de salud protegidos por permiso y registro de accesos. |
+| SST-6 | Capacitaciones y simulacros de SST | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Capacitaciones y simulacros de SST con asistencia. |
+| SST-7 | Comité o supervisor de SST | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Comité o supervisor de SST según el número de trabajadores (parámetro). |
+| SST-8 | Registros obligatorios y plazos de conservación | SST | Fase 7 · Operación y cumplimiento | Task | — | hecha | 2026-12-12 | Registros obligatorios y plan anual de SST. |
+| SST-9 | Tablero y estadísticas de SST | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Tablero e indicadores estadísticos de SST. |
+| SST-10 | Proceso electoral del comité de SST | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Proceso electoral del comité con candidatos, votación y acta. |
+| SST-11 | Sesiones, quórum y libro de actas | SST | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Sesiones con quórum, reprogramación y libro de actas; control mensual en el tablero de cumplimiento. |
+| DEN-1 | Canal público de denuncias | DEN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Canal público de denuncias por organización. |
+| DEN-2 | Anonimato sin rastro técnico | DEN | Fase 7 · Operación y cumplimiento | Task | — | hecha | 2026-12-12 | Denuncia anónima sin usuario, relación laboral ni IP. |
+| DEN-3 | Código de seguimiento y comunicación con el denunciante | DEN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Código de seguimiento y comunicación anónima con el denunciante. |
+| DEN-4 | Gestión del caso | DEN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Gestión del caso con estados por acciones y actos correlativos. |
+| DEN-5 | Investigadores y acceso restringido | DEN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Investigadores con acceso restringido y registro de accesos. |
+| DEN-6 | Procedimiento de hostigamiento sexual | DEN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Procedimiento de hostigamiento sexual con plazos como parámetros. |
+| DEN-7 | Comité de intervención y capacitación obligatoria | DEN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Comité de intervención y medidas de protección. |
+| DEN-8 | Comunicaciones a la autoridad y expediente del procedimiento | DEN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Comunicaciones a la autoridad por puerto y outbox. |
+| DIS-1 | Registro del caso disciplinario | DIS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Registro del caso disciplinario. |
+| DIS-2 | Imputación y descargos | DIS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Imputación de cargos y descargos del trabajador desde su portal. |
+| DIS-3 | Medidas disciplinarias | DIS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Medidas disciplinarias decididas por personas, nunca por la IA. |
+| DIS-4 | Seguimiento e historial disciplinario | DIS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Seguimiento e historial disciplinario. |
+| ACT-1 | Inventario de activos | ACT | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Inventario de activos con ciclo de estados por acciones. |
+| ACT-2 | Asignación y devolución con acta firmada | ACT | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Asignación y devolución con acta firmada. |
+| ACT-3 | Historial y activos en ingresos y salidas | ACT | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Historial del activo y devolución en el proceso de salida. |
+| ACT-4 | Matriz de EPP por puesto | ACT | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Matriz de EPP por puesto o sede con tarea de entrega al ingreso. |
+| ACT-5 | Entrega de EPP con firma y vencimientos | ACT | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Entrega de EPP con firma, vencimiento y reposición. |
+| ACT-6 | Uniformes y tallas | ACT | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Tallas y pedido consolidado de uniformes. |
+| GAS-1 | Registro de gastos | GAS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Gastos con comprobante, conversión de moneda y detección de duplicados. |
+| GAS-2 | Categorías y políticas por puesto | GAS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Categorías y políticas con topes y vigencia. |
+| GAS-3 | Aprobación de gastos | GAS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Aprobación jefe y finanzas; nadie aprueba lo propio. |
+| GAS-4 | Solicitud de viáticos y anticipo | GAS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Viáticos y anticipos con monto sugerido por política. |
+| GAS-5 | Rendición de viáticos | GAS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Rendición con saldo, descuento autorizado y bloqueo por anticipos vencidos. |
+| GAS-6 | Reembolso y contabilización | GAS | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Reembolso por lote de pagos y asiento contable. |
+| CUM-1 | Catálogo de obligaciones laborales | CUM | Fase 7 · Operación y cumplimiento | Task | — | hecha | 2026-12-12 | Catálogo de obligaciones laborales peruanas con base legal y aplicabilidad. |
+| CUM-2 | Tablero de cumplimiento con semáforo | CUM | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Tablero de cumplimiento con semáforo explicado y libro de cambios. |
+| CUM-3 | Responsables, evidencias y calendario | CUM | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Responsables, evidencias con vigencia y vencimientos en el calendario. |
+| CUM-4 | Pólizas de Vida Ley y SCTR | CUM | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Control de Vida Ley y SCTR. |
+| CUM-5 | Cuota de discapacidad y lactario | CUM | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Cuota de discapacidad y lactario como indicadores agregados. |
+| CUM-6 | Expediente de inspección SUNAFIL | CUM | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Expediente de inspección SUNAFIL con índice y huellas. |
+| CUM-7 | Bandeja de casilla electrónica | CUM | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Casilla electrónica con plazos en días hábiles, alertas y proveedor por puerto. |
+| CUM-8 | Libro inalterable de cumplimiento encadenado por huella | CUM | Fase 7 · Operación y cumplimiento | Task | — | hecha | 2026-12-12 | Libro inalterable de cumplimiento con cadena de huellas y sello diario. |
 | CUM-9 | Tablero mínimo de obligaciones de planilla | CUM | Fase 7 · Operación y cumplimiento | Story | sí | hecha | 2026-11-20 | Tablero de obligaciones de planilla con vencimientos por parámetro, responsable, evidencia y avisos; Nómina → Obligaciones. |
 | PRI-1 | Consentimientos y finalidades | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
 | PRI-2 | Solicitudes de derechos del titular | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
@@ -446,10 +446,10 @@ Actualizado el **2026-12-10** con `python3 scripts/gen_avance.py` desde `kit/bac
 | PRI-5 | Evaluación de impacto | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
 | PRI-6 | Políticas de retención, anonimización y eliminación | PRI | Fase 7 · Operación y cumplimiento | Task | — | pendiente | — |  |
 | PRI-7 | Registro de accesos y descargas de datos personales | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SIN-1 | Sindicatos y afiliación | SIN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SIN-2 | Cuota sindical en planilla | SIN | Fase 7 · Operación y cumplimiento | Task | — | pendiente | — |  |
-| SIN-3 | Licencias sindicales | SIN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| SIN-4 | Convenios colectivos y cláusulas | SIN | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
+| SIN-1 | Sindicatos y afiliación | SIN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Sindicatos y afiliación sensible con registro de accesos. |
+| SIN-2 | Cuota sindical en planilla | SIN | Fase 7 · Operación y cumplimiento | Task | — | hecha | 2026-12-12 | Cuota sindical en planilla con autorización firmada. |
+| SIN-3 | Licencias sindicales | SIN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Licencias sindicales con tope anual. |
+| SIN-4 | Convenios colectivos y cláusulas | SIN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Convenios colectivos y cláusulas con alcance y vigencia. |
 | ANA-1 | Capa de datos analítica | ANA | Fase 8 · Inteligencia | Task | — | pendiente | — |  |
 | ANA-2 | Catálogo de indicadores | ANA | Fase 8 · Inteligencia | Task | — | pendiente | — |  |
 | ANA-3 | Tablero ejecutivo | ANA | Fase 8 · Inteligencia | Story | — | pendiente | — |  |

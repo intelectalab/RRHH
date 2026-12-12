@@ -3,7 +3,7 @@
 Procedimientos disciplinarios confidenciales con descargos, medidas y seguimiento.
 
 - **Fase:** Fase 7 · Operación y cumplimiento. **Módulo comercial:** Denuncias.
-- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 8.
+- **Actividades:** 4 (4 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 18.
 - **Especificación:** `kit/docs/modulos/M-DIS.md`.
 
 ## Prompt para una sesión nueva de Claude Code

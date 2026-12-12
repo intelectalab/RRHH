@@ -3,7 +3,7 @@
 Registro de gastos con comprobante, políticas por puesto, viáticos, rendiciones y reembolso.
 
 - **Fase:** Fase 7 · Operación y cumplimiento. **Módulo comercial:** Gastos y viáticos.
-- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 20.
+- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 44.
 - **Especificación:** `kit/docs/modulos/M-GAS.md`.
 
 ## Prompt para una sesión nueva de Claude Code

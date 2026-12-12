@@ -3,7 +3,7 @@
 Canal confidencial independiente, anonimato real, investigación restringida y procedimiento de hostigamiento sexual.
 
 - **Fase:** Fase 7 · Operación y cumplimiento. **Módulo comercial:** Denuncias.
-- **Actividades:** 8 (7 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 20.
+- **Actividades:** 8 (7 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 37.
 - **Especificación:** `kit/docs/modulos/M-DEN.md`.
 
 ## Prompt para una sesión nueva de Claude Code

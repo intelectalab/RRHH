@@ -3,7 +3,7 @@
 Inventario y asignación de activos, y entrega de equipos de protección y uniformes con firma.
 
 - **Fase:** Fase 7 · Operación y cumplimiento. **Módulo comercial:** Activos y EPP.
-- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 13.
+- **Actividades:** 6 (6 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 37.
 - **Especificación:** `kit/docs/modulos/M-ACT.md`.
 
 ## Prompt para una sesión nueva de Claude Code
