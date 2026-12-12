@@ -101,7 +101,7 @@ export function InspectionScreen() {
             <p className="muted">{t('cum.ledger_note')}</p>
             <button type="button" className="btn btn-secondary" onClick={() => void runVerify()}>{t('cum.verify')}</button>
             {verify && (
-              <Notice tone={verify.valid ? 'success' : 'error'}>
+              <Notice tone={verify.valid ? 'ok' : 'error'}>
                 {verify.valid ? t('cum.ledger_ok', { count: String(verify.chains.length) })
                   : verify.chains.filter((c) => !c.valid).map((c) => t('cum.ledger_broken', { chain: c.chain_key, seq: String(c.broken_seq ?? ''), reason: c.reason ?? '' })).join(' · ')}
               </Notice>

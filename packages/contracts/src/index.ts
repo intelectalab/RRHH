@@ -4648,6 +4648,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/compliance/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CUM-1 · CUM-2 · Reevalúa las obligaciones de una empresa (o de todas las del alcance) con los datos y parámetros vigentes */
+        post: operations["postComplianceEvaluations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/compliance/evidence-exports": {
         parameters: {
             query?: never;
@@ -4675,6 +4692,40 @@ export interface paths {
         };
         /** Ver EvidenceExport */
         get: operations["getComplianceEvidenceExportsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compliance/evidence-exports/{id}/download-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CUM-8 · Enlace temporal del paquete de evidencia (manifiesto, verificador y sello) */
+        get: operations["getComplianceEvidenceExportsIdDownloadLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compliance/indicators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CUM-5 · Indicadores de cumplimiento (cuota de discapacidad, mujeres en edad fértil) con su explicación */
+        get: operations["getComplianceIndicators"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4718,6 +4769,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/compliance/inspection-files/{id}/download-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CUM-6 · Enlace temporal del paquete del expediente (índice, piezas y huellas) */
+        get: operations["getComplianceInspectionFilesIdDownloadLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/compliance/ledger-entries": {
         parameters: {
             query?: never;
@@ -4752,6 +4820,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/compliance/ledger/anchors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CUM-8 · Ancla las cabezas de cadena del libro con sello de tiempo (adaptador) */
+        post: operations["postComplianceLedgerAnchors"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/compliance/ledger/verify": {
         parameters: {
             query?: never;
@@ -4776,10 +4861,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** CUM-7 · Última revisión registrada de la casilla electrónica por empresa (RN-CUM-16) */
+        get: operations["getComplianceMailboxChecks"];
         put?: never;
         /** Registrar la revisión diaria de la casilla electrónica */
         post: operations["postComplianceMailboxChecks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compliance/obligation-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CUM-1 · Catálogo de obligaciones laborales del país con base legal, frecuencia y regla de aplicabilidad */
+        get: operations["getComplianceObligationTemplates"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4951,6 +5054,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postComplianceSunafilNoticesIdClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compliance/sunafil-notices/{id}/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CUM-7 · ME-45 · Pasa el requerimiento a «en preparación» */
+        post: operations["postComplianceSunafilNoticesIdPrepare"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11910,6 +12030,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postLegalEntitiesIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legal-entities/{id}/insurance-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CUM-4 · Trabajadores sin Vida Ley o sin SCTR (salud y pensión) y pólizas por vencer de una empresa */
+        get: operations["getLegalEntitiesIdInsuranceGaps"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -27668,6 +27805,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/unions/{id}/dues-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** SIN-2 · Relación de aportes sindicales de un periodo (cuota descontada por trabajador) */
+        get: operations["getUnionsIdDuesReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/unions/{id}/leave-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** SIN-3 · Cupo de licencia sindical por dirigente y año (parámetro legal mejorado por convenio) */
+        get: operations["getUnionsIdLeaveBalances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/usage": {
         parameters: {
             query?: never;
@@ -30542,15 +30713,34 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             union_id: string;
+            union_name: string;
+            /** @description Identificador opaco */
+            legal_entity_id: string;
+            title: string;
+            /** Format: date */
+            signed_on?: string | null;
             /** Format: date */
             valid_from: string;
             /** Format: date */
-            valid_to: string;
-            clauses: {
-                [key: string]: unknown;
-            };
+            valid_to?: string | null;
             /** @enum {string} */
-            status: "draft" | "active" | "expired";
+            coverage: "members_only" | "all_workers";
+            scope_filters?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description Identificador opaco */
+            document_id?: string | null;
+            /** @enum {string} */
+            status: "negotiating" | "active" | "expired";
+            /** Format: date */
+            expiry_notified_on?: string | null;
+            /** @enum {string|null} */
+            continuity_decision?: "new_agreement" | "extended_by_agreement" | "ended" | null;
+            continuity_note?: string | null;
+            allowed_actions: string[];
+            clauses?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -30559,11 +30749,25 @@ export interface components {
         CollectiveAgreementInput: {
             /** @description Identificador opaco */
             union_id?: string;
+            title?: string;
+            /** Format: date */
+            signed_on?: string | null;
             /** Format: date */
             valid_from?: string;
+            /** @enum {string} */
+            coverage?: "members_only" | "all_workers";
+            scope_filters?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description Identificador opaco */
+            document_id?: string | null;
+            /** @enum {string|null} */
+            continuity_decision?: "new_agreement" | "extended_by_agreement" | "ended" | null;
+            continuity_note?: string | null;
+            /** @description SIN-4 · Cláusulas nuevas: clause_number, title, description, kind (economic|working_conditions|leave|other), payroll_concept_id y amount {amount, currency} para las económicas, leave_days_per_year para las de licencia, valid_from, valid_to */
             clauses?: {
                 [key: string]: unknown;
-            };
+            }[];
         };
         CompanyEvent: {
             /** @description Identificador opaco */
@@ -30855,11 +31059,12 @@ export interface components {
             actor_kind: "user" | "system" | "anonymous_reporter" | "committee";
             /** @description Identificador opaco */
             actor_user_id?: string | null;
-            signer_role?: string | null;
+            actor_name?: string | null;
             /** Format: date-time */
             occurred_at: string;
             /** Format: date-time */
             recorded_at: string;
+            timestamp_authority?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -30870,16 +31075,42 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             legal_entity_id: string;
-            key: string;
-            applies: boolean;
-            reason: string;
+            legal_entity_name: string;
             /** @description Identificador opaco */
-            owner_id?: string | null;
+            site_id?: string | null;
+            template_code?: string | null;
+            obligation_key: string;
+            name: string;
+            legal_basis?: string | null;
+            frequency?: string | null;
+            evidence_hint?: string | null;
+            applies?: boolean | null;
+            applicability_explanation?: string | null;
+            /** @enum {string} */
+            status: "compliant" | "at_risk" | "non_compliant" | "not_applicable" | "unknown";
+            status_explanation?: string | null;
+            evaluation_data?: {
+                [key: string]: unknown;
+            } | null;
+            missing_data?: string[] | null;
+            /** @description Identificador opaco */
+            responsible_user_id?: string | null;
+            responsible_name?: string | null;
             /** Format: date */
             due_on?: string | null;
-            evidence_file_ids: string[];
-            /** @enum {string} */
-            status: "ok" | "at_risk" | "overdue" | "not_applicable";
+            /** Format: date */
+            next_review_on?: string | null;
+            notes?: string | null;
+            /** Format: date-time */
+            last_checked_at?: string | null;
+            /** Format: date-time */
+            status_changed_at?: string | null;
+            evidences?: {
+                [key: string]: unknown;
+            }[] | null;
+            history?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -30887,13 +31118,10 @@ export interface components {
         };
         ComplianceObligationInput: {
             /** @description Identificador opaco */
-            legal_entity_id?: string;
-            key?: string;
-            applies?: boolean;
-            reason?: string;
-            /** @description Identificador opaco */
-            owner_id?: string | null;
-            evidence_file_ids?: string[];
+            responsible_user_id?: string | null;
+            /** Format: date */
+            next_review_on?: string | null;
+            notes?: string | null;
         };
         Consent: {
             /** @description Identificador opaco */
@@ -32200,42 +32428,35 @@ export interface components {
         EvidenceExport: {
             /** @description Identificador opaco */
             id: string;
-            subject_type: string;
+            /** @enum {string} */
+            subject_type: "obligation" | "mailbox_notice" | "inspection_file";
             /** @description Identificador opaco */
             subject_id: string;
             purpose: string;
-            includes_identity: boolean;
-            manifest: {
-                [key: string]: unknown;
-            };
+            /** @description Identificador opaco */
+            requested_by_user_id: string;
+            requested_by_name?: string | null;
             manifest_sha256: string;
-            chain_heads: {
-                [key: string]: unknown;
-            };
             /** @description Identificador opaco */
             package_file_id?: string | null;
             package_sha256?: string | null;
+            chain_key?: string | null;
+            entries: number;
+            includes_content: boolean;
+            chain_heads: {
+                [key: string]: unknown;
+            };
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         EvidenceExportInput: {
-            subject_type?: string;
+            /** @enum {string} */
+            subject_type?: "obligation" | "mailbox_notice" | "inspection_file";
             /** @description Identificador opaco */
             subject_id?: string;
             purpose?: string;
-            includes_identity?: boolean;
-            manifest?: {
-                [key: string]: unknown;
-            };
-            manifest_sha256?: string;
-            chain_heads?: {
-                [key: string]: unknown;
-            };
-            /** @description Identificador opaco */
-            package_file_id?: string | null;
-            package_sha256?: string | null;
         };
         ExchangeRate: {
             /** @description Identificador opaco */
@@ -33024,28 +33245,42 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             legal_entity_id: string;
-            employment_ids: string[];
+            legal_entity_name: string;
+            title: string;
+            /** Format: date */
             period_from: string;
+            /** Format: date */
             period_to: string;
-            sections: string[];
-            /** @description Identificador opaco */
-            file_id?: string | null;
             /** @enum {string} */
-            status: "queued" | "building" | "ready" | "failed";
+            status: "building" | "ready" | "exported" | "failed";
+            employment_ids: string[];
+            withheld_sections: string[];
+            items_count: number;
+            missing_count: number;
+            manifest_sha256?: string | null;
+            package_sha256?: string | null;
+            /** @description Identificador opaco */
+            generated_by_user_id?: string | null;
+            generated_by_name?: string | null;
+            /** Format: date-time */
+            generated_at?: string | null;
+            items?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         InspectionFileInput: {
-            /** @description Identificador opaco */
-            legal_entity_id?: string;
-            employment_ids?: string[];
+            title?: string;
+            /** Format: date */
             period_from?: string;
+            /** Format: date */
             period_to?: string;
-            sections?: string[];
-            /** @description Identificador opaco */
-            file_id?: string | null;
+            employment_ids?: string[];
+            /** @description CUM-6 · Caso de inspección al que pertenece (opcional) */
+            inspection_case_id?: string;
         };
         IntegrationConnection: {
             /** @description Identificador opaco */
@@ -36754,16 +36989,41 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             legal_entity_id: string;
-            reference: string;
+            legal_entity_name: string;
+            /** @enum {string} */
+            authority: "sunafil" | "mtpe" | "sunat" | "other";
+            notice_reference: string;
+            notice_kind?: string | null;
+            subject?: string | null;
+            /** Format: date-time */
+            deposited_at?: string | null;
             /** Format: date */
             received_on: string;
             /** Format: date */
-            due_on: string;
+            effective_on?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            business_days_left?: number | null;
+            response_days?: number | null;
+            /** @enum {string|null} */
+            response_day_kind?: "business" | "calendar" | null;
             /** @description Identificador opaco */
-            owner_id?: string | null;
-            summary: string;
+            responsible_user_id?: string | null;
+            responsible_name?: string | null;
+            /** @description Identificador opaco */
+            document_id?: string | null;
+            /** @description Identificador opaco */
+            response_document_id?: string | null;
+            /** @description Identificador opaco */
+            receipt_document_id?: string | null;
+            /** Format: date-time */
+            answered_at?: string | null;
+            /** Format: date-time */
+            closed_at?: string | null;
+            close_reason?: string | null;
             /** @enum {string} */
-            status: "new" | "assigned" | "answered" | "closed";
+            status: "new" | "assigned" | "in_preparation" | "answered" | "overdue" | "archived";
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -36772,12 +37032,22 @@ export interface components {
         SunafilNoticeInput: {
             /** @description Identificador opaco */
             legal_entity_id?: string;
-            reference?: string;
-            /** Format: date */
-            received_on?: string;
+            /** @enum {string} */
+            authority?: "sunafil" | "mtpe" | "sunat" | "other";
+            notice_reference?: string;
+            notice_kind?: string | null;
+            subject?: string | null;
+            /** Format: date-time */
+            deposited_at?: string | null;
+            response_days?: number | null;
+            /** @enum {string|null} */
+            response_day_kind?: "business" | "calendar" | null;
             /** @description Identificador opaco */
-            owner_id?: string | null;
-            summary?: string;
+            responsible_user_id?: string | null;
+            /** @description Identificador opaco */
+            document_id?: string | null;
+            /** @description CUM-7 · Texto de la notificación (solo se guarda su huella SHA-256) */
+            content?: string;
         };
         SupportSession: {
             /** @description Identificador opaco */
@@ -37675,24 +37945,45 @@ export interface components {
         Union: {
             /** @description Identificador opaco */
             id: string;
-            name: string;
             /** @description Identificador opaco */
             legal_entity_id: string;
-            registration?: string | null;
-            dues_concept_code?: string | null;
+            legal_entity_name: string;
+            name: string;
+            registry_number?: string | null;
             /** @enum {string} */
-            status: "active" | "archived";
+            kind: "company" | "industry" | "federation";
+            /** @enum {string} */
+            dues_calculation: "fixed" | "percentage";
+            dues_amount?: components["schemas"]["Money"];
+            dues_percentage?: string | null;
+            /** @description Identificador opaco */
+            dues_concept_id?: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            allowed_actions: string[];
+            agreements?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         UnionInput: {
-            name?: string;
             /** @description Identificador opaco */
             legal_entity_id?: string;
-            registration?: string | null;
-            dues_concept_code?: string | null;
+            name?: string;
+            registry_number?: string | null;
+            /** @enum {string} */
+            kind?: "company" | "industry" | "federation";
+            /** @enum {string} */
+            dues_calculation?: "fixed" | "percentage";
+            dues_amount?: components["schemas"]["Money"];
+            dues_percentage?: string | null;
+            /** @description Identificador opaco */
+            dues_concept_id?: string | null;
+            /** @description SIN-1 · Moneda de la cuota fija (ISO 4217) */
+            currency?: string;
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): union_id, employment_id */
         UnionMembership: {
@@ -37700,13 +37991,25 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             union_id?: string;
+            union_name: string;
             /** @description Identificador opaco */
             employment_id?: string;
+            /** @description Identificador opaco */
+            person_id: string;
+            employee_code?: string | null;
+            employee_name: string;
+            is_representative: boolean;
+            representative_role?: string | null;
+            dues_authorized: boolean;
+            /** @description Identificador opaco */
+            authorization_document_id?: string | null;
             /** Format: date */
             valid_from: string;
             /** Format: date */
             valid_to?: string | null;
-            role?: string | null;
+            end_reason?: string | null;
+            /** @enum {string} */
+            state: "current" | "future" | "ended";
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -37717,9 +38020,19 @@ export interface components {
             union_id?: string;
             /** @description Identificador opaco */
             employment_id?: string;
+            is_representative?: boolean;
+            representative_role?: string | null;
+            dues_authorized?: boolean;
+            /** @description Identificador opaco */
+            authorization_document_id?: string | null;
             /** Format: date */
             valid_from?: string;
-            role?: string | null;
+            end_reason?: string | null;
+            /**
+             * Format: date
+             * @description SIN-1 · Fecha desde la que rige el cambio (cierra la fila vigente e inserta otra)
+             */
+            effective_on?: string;
         };
         User: {
             /** @description Identificador opaco */
@@ -49109,6 +49422,39 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    postComplianceEvaluations: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getComplianceEvidenceExports: {
         parameters: {
             query?: {
@@ -49216,6 +49562,57 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getComplianceEvidenceExportsIdDownloadLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getComplianceIndicators: {
+        parameters: {
+            query?: {
+                /** @description Empresa */
+                legal_entity_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getComplianceInspectionFiles: {
@@ -49327,6 +49724,32 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getComplianceInspectionFilesIdDownloadLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     getComplianceLedgerEntries: {
         parameters: {
             query?: {
@@ -49401,6 +49824,38 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    postComplianceLedgerAnchors: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postComplianceLedgerVerify: {
         parameters: {
             query?: never;
@@ -49433,6 +49888,32 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getComplianceMailboxChecks: {
+        parameters: {
+            query?: {
+                /** @description Empresa */
+                legal_entity_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     postComplianceMailboxChecks: {
         parameters: {
             query?: never;
@@ -49463,6 +49944,28 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getComplianceObligationTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getComplianceObligations: {
@@ -49900,6 +50403,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postComplianceSunafilNoticesIdPrepare: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getConstructionAssignments: {
@@ -66735,6 +67274,31 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getLegalEntitiesIdInsuranceGaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     postLegalEntitiesIdLaborRegimeChange: {
@@ -102974,6 +103538,64 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getUnionsIdDuesReport: {
+        parameters: {
+            query: {
+                /** @description Periodo AAAA-MM */
+                period: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getUnionsIdLeaveBalances: {
+        parameters: {
+            query?: {
+                /** @description Año (AAAA); por defecto el actual */
+                year?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getUsage: {

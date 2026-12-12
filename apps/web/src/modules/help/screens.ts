@@ -119,6 +119,10 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/mi/compensacion', key: 'portal.compensation' },
   { route: '/mi/perfil', key: 'portal.profile' },
   { route: '/mi/solicitudes', key: 'portal.requests' },
+  { route: '/cumplimiento', key: 'compliance.board' },
+  { route: '/cumplimiento/casilla', key: 'compliance.mailbox' },
+  { route: '/cumplimiento/expedientes', key: 'compliance.inspections' },
+  { route: '/relaciones-laborales', key: 'unions' },
 ]
 
 /** Clave de ayuda de la pantalla abierta, o null si la ruta no tiene ayuda propia. */
