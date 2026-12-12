@@ -102,7 +102,7 @@ final class ComplaintCases
         $this->access->logAccess($id, $userId, 'messages', $this->today($c));
         DB::table('complaint_messages')->where('complaint_id', $id)->where('author_kind', 'reporter')->where('read_by_counterpart', false)->update(['read_by_counterpart' => true]);
 
-        return array_values(DB::table('complaint_messages')->where('complaint_id', $id)->orderBy('sent_on')->orderBy('id')->get()
+        return array_values(DB::table('complaint_messages')->where('complaint_id', $id)->orderBy('seq')->get()
             ->map(fn (stdClass $m): array => ['id' => (string) $m->id, 'author' => (string) $m->author_kind, 'investigator_user_id' => $m->investigator_user_id,
                 'body' => FieldCipher::decrypt((string) $m->body_enc), 'sent_on' => (string) $m->sent_on,
                 'attachments' => $this->attachments($id, (string) $m->id)])->all());
@@ -361,7 +361,7 @@ final class ComplaintCases
         }
         $today = $this->today($c);
         $messageId = (string) Str::uuid();
-        DB::table('complaint_messages')->insert(['id' => $messageId, 'tenant_id' => $c->tenant_id, 'complaint_id' => $c->id, 'author_kind' => 'investigator',
+        DB::table('complaint_messages')->insert(['id' => $messageId, 'tenant_id' => $c->tenant_id, 'complaint_id' => $c->id, 'seq' => CaseSequence::next('complaint_messages', (string) $c->id), 'author_kind' => 'investigator',
             'investigator_user_id' => $userId, 'body_enc' => FieldCipher::encrypt($body), 'sent_on' => $today]);
 
         return ['id' => $messageId, 'sent_on' => $today];
@@ -625,7 +625,7 @@ final class ComplaintCases
             $this->move($c, ComplaintStateMachine::RESOLVE, ['resolution_enc' => FieldCipher::encrypt($resolution), 'resolved_on' => $today, 'outcome' => $outcome]);
             $this->event($c, 'resolution', $userId, $today, ['outcome' => $outcome, 'measures' => $measures]);
             // RN-DEN-10 · Comunicación a las partes: el denunciante la lee con su código.
-            DB::table('complaint_messages')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $c->tenant_id, 'complaint_id' => $c->id, 'author_kind' => 'system',
+            DB::table('complaint_messages')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $c->tenant_id, 'complaint_id' => $c->id, 'seq' => CaseSequence::next('complaint_messages', (string) $c->id), 'author_kind' => 'system',
                 'body_enc' => FieldCipher::encrypt($resolution), 'sent_on' => $today]);
             $this->event($c, 'notified', $userId, $today, ['to' => 'reporter']);
         });
@@ -769,7 +769,8 @@ final class ComplaintCases
             'procedure_stage' => $c->procedure_stage, 'harassment_committee_id' => $c->harassment_committee_id,
             'received_on' => (string) $c->received_on, 'admitted_on' => $c->admitted_on, 'report_on' => $c->report_on, 'decided_on' => $c->decided_on,
             'resolved_on' => $c->resolved_on, 'closed_on' => $c->closed_on, 'outcome' => $c->outcome,
-            'investigators' => DB::table('complaint_assignments')->where('complaint_id', $c->id)->whereNull('revoked_at')->count(),
+            'investigators' => array_values(DB::table('complaint_assignments')->where('complaint_id', $c->id)->whereNull('revoked_at')->get(['user_id', 'role'])
+                ->map(fn (stdClass $a): array => ['user_id' => (string) $a->user_id, 'role' => (string) $a->role, 'active' => true])->all()),
             'deadlines' => $this->deadlines->forComplaint((string) $c->id, $today),
             'authority_communications' => $this->communications((string) $c->id),
             'unread_messages' => DB::table('complaint_messages')->where('complaint_id', $c->id)->where('author_kind', 'reporter')->where('read_by_counterpart', false)->count(),
@@ -813,7 +814,7 @@ final class ComplaintCases
                     'issued_on' => (string) $m->issued_on, 'implemented_on' => $m->implemented_on, 'status' => (string) $m->status,
                     'detail' => $m->detail_enc === null ? null : FieldCipher::decrypt((string) $m->detail_enc)])->values()->all(),
             'events' => DB::table('complaint_events as ev')->leftJoin('users as u', 'u.id', '=', 'ev.actor_user_id')->where('ev.complaint_id', $id)->where('ev.event', '!=', 'accessed')
-                ->orderBy('ev.occurred_on')->orderBy('ev.id')->get(['ev.event', 'ev.occurred_on', 'ev.detail_enc', 'u.display_name'])
+                ->orderBy('ev.seq')->get(['ev.event', 'ev.occurred_on', 'ev.detail_enc', 'u.display_name'])
                 ->map(fn (stdClass $e): array => ['event' => (string) $e->event, 'on' => (string) $e->occurred_on, 'by' => $e->display_name,
                     'detail' => $e->detail_enc === null ? null : json_decode(FieldCipher::decrypt((string) $e->detail_enc), true)])->values()->all(),
             'attachments' => $this->attachments($id, null),
@@ -968,7 +969,7 @@ final class ComplaintCases
      */
     private function event(stdClass $c, string $event, ?string $userId, string $on, array $detail): void
     {
-        DB::table('complaint_events')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $c->tenant_id, 'complaint_id' => $c->id, 'event' => $event,
+        DB::table('complaint_events')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $c->tenant_id, 'complaint_id' => $c->id, 'seq' => CaseSequence::next('complaint_events', (string) $c->id), 'event' => $event,
             'actor_user_id' => $userId, 'detail_enc' => $detail === [] ? null : FieldCipher::encrypt((string) json_encode($detail, JSON_THROW_ON_ERROR)), 'occurred_on' => $on]);
     }
 

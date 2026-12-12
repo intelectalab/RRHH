@@ -27,6 +27,9 @@ return new class extends Migration
         DB::unprepared(<<<'SQL'
             ALTER TABLE complaint_channels ADD COLUMN IF NOT EXISTS receiver_user_ids jsonb;
 
+            -- Orden dentro del día (mensajes y bitácora solo guardan la fecha, RN-DEN-01).
+            ALTER TABLE complaint_messages ADD COLUMN IF NOT EXISTS seq integer NOT NULL DEFAULT 0;
+            ALTER TABLE complaint_events ADD COLUMN IF NOT EXISTS seq integer NOT NULL DEFAULT 0;
             ALTER TABLE complaints ADD COLUMN IF NOT EXISTS received_by_third_party boolean NOT NULL DEFAULT false;
             ALTER TABLE complaints ADD COLUMN IF NOT EXISTS report_enc text;
             ALTER TABLE complaints ADD COLUMN IF NOT EXISTS report_on date;

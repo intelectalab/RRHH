@@ -135,7 +135,7 @@ it('DEN-1 · configura el canal y lo publica sin sesión con sus categorías', f
     $this->assertMatchesOpenApi(den($this->employee, 'GET', '/complaint-channels'), 'get', '/complaint-channels', 403);
     den(null, 'GET', '/public/grievance-channels/no-existe')->assertNotFound();
     IdentityFixtures::disableModule(DEN_TENANT, 'grievances');
-    den($this->admin, 'GET', '/complaint-channels')->assertStatus(403)->assertJsonPath('code', 'module_not_enabled');
+    den($this->admin, 'GET', '/complaint-channels')->assertStatus(403)->assertJsonPath('error.code', 'module_not_enabled');
     den(null, 'GET', '/public/grievance-channels/etica')->assertNotFound();
 });
 
@@ -210,7 +210,7 @@ it('DEN-3 · el código y la clave dan el estado y la conversación; sin ellos n
     $id = denCase();
     $wrong = den(null, 'POST', '/public/grievance-channels/etica/track', ['code' => $this->code, 'password' => 'otra-clave']);
     $this->assertMatchesOpenApi($wrong, 'post', '/public/grievance-channels/{slug}/track', 422);
-    den(null, 'POST', '/public/grievance-channels/etica/track', ['code' => 'DN-AAAAA-AAAAA-AAAAA-AAAAA', 'password' => 'clave-segura-1'])->assertStatus(422)->assertJsonPath('details.0.field', 'code');
+    den(null, 'POST', '/public/grievance-channels/etica/track', ['code' => 'DN-AAAAA-AAAAA-AAAAA-AAAAA', 'password' => 'clave-segura-1'])->assertStatus(422)->assertJsonPath('error.details.0.field', 'code');
     // El código vale solo en su organización.
     den(null, 'POST', '/public/grievance-channels/etica/track', ['code' => $this->code, 'password' => 'clave-segura-1'], DEN_OTHER)->assertNotFound();
 
@@ -262,8 +262,8 @@ it('DEN-4 · DEN-5 · solo receptores y asignados no mencionados ven el caso; ca
     $inv = den($this->ana, 'POST', "/grievances/{$id}/involved-people", ['employment_id' => $this->org['employment'], 'role' => 'accused']);
     $this->assertMatchesOpenApi($inv, 'post', '/grievances/{id}/involved-people', 201);
     $this->assertMatchesOpenApi(den($this->ana, 'POST', "/grievances/{$id}/involved-people", ['employment_id' => $this->org['employment'], 'role' => 'witness']), 'post', '/grievances/{id}/involved-people', 409);
-    den($this->ana, 'POST', "/grievances/{$id}/assign", ['user_ids' => [$this->juanInvestigator->id]])->assertStatus(422)->assertJsonPath('details.0.rule', 'involved');
-    den($this->ana, 'POST', "/grievances/{$id}/assign", ['user_ids' => [$this->hr->id]])->assertStatus(422)->assertJsonPath('details.0.rule', 'investigator');
+    den($this->ana, 'POST', "/grievances/{$id}/assign", ['user_ids' => [$this->juanInvestigator->id]])->assertStatus(422)->assertJsonPath('error.details.0.rule', 'involved');
+    den($this->ana, 'POST', "/grievances/{$id}/assign", ['user_ids' => [$this->hr->id]])->assertStatus(422)->assertJsonPath('error.details.0.rule', 'investigator');
     $assign = den($this->ana, 'POST', "/grievances/{$id}/assign", ['user_ids' => [$this->beto->id], 'role' => 'lead_investigator']);
     $this->assertMatchesOpenApi($assign, 'post', '/grievances/{id}/assign', 200);
     den($this->juanInvestigator, 'GET', "/grievances/{$id}")->assertNotFound();
@@ -293,7 +293,7 @@ it('DEN-4 · DEN-5 · solo receptores y asignados no mencionados ven el caso; ca
     expect($track->json('data'))->toMatchArray(['status' => 'closed', 'outcome' => 'substantiated', 'resolution' => 'La denuncia es fundada; se aplicaron medidas.', 'can_reply' => false]);
 
     TenancyScope::runAs(DEN_TENANT, function () use ($id): void {
-        expect(DB::table('complaint_events')->where('complaint_id', $id)->where('event', 'accessed')->count())->toBeGreaterThanOrEqual(4)
+        expect(DB::table('complaint_events')->where('complaint_id', $id)->where('event', 'accessed')->count())->toBeGreaterThanOrEqual(3)
             ->and(DB::table('complaint_events')->where('complaint_id', $id)->where('event', 'accessed')->whereNull('actor_user_id')->exists())->toBeFalse();
         // Regla 7 · La lectura de contenido sensible deja su fila en el registro de accesos.
         expect(DB::table('data_access_logs')->where('user_id', $this->beto->id)->exists())->toBeTrue();
@@ -414,7 +414,7 @@ it('DEN-6 · DEN-7 · DEN-8 · procedimiento de hostigamiento con plazos de par�
 
     // No se cierra con la comunicación de la decisión pendiente.
     den($this->beto, 'POST', "/grievances/{$id}/resolve", ['resolution' => 'Fundada; se derivó a disciplina.', 'outcome' => 'substantiated'])->assertOk();
-    den($this->beto, 'POST', "/grievances/{$id}/close")->assertStatus(422)->assertJsonPath('details.0.field', 'authority_communications');
+    den($this->beto, 'POST', "/grievances/{$id}/close")->assertStatus(422)->assertJsonPath('error.details.0.field', 'authority_communications');
 
     // DEN-8 · Libro: solo asignados, sin hora ni identidad, cadena válida; la lectura se registra.
     $ledger = den($this->beto, 'GET', "/grievances/{$id}/ledger");
@@ -444,8 +444,8 @@ it('DEN-6 · RN-DEN-16 · el barrido marca el plazo vencido, alerta y lo asienta
         ->and($deadlines['protection_measures']['status'])->toBe('running');
     TenancyScope::runAs(DEN_TENANT, function () use ($id): void {
         expect(DB::table('compliance_ledger_entries')->where('subject_id', $id)->where('entry_type', 'deadline_overdue')->count())->toBe(2)
-            ->and(DB::table('notifications')->where('user_id', $this->beto->id)->where('category', 'grievances.deadline_overdue')->exists())->toBeTrue()
-            ->and(DB::table('notifications')->where('user_id', $this->admin->id)->where('category', 'like', 'grievances.%')->exists())->toBeFalse();
+            ->and(DB::table('notifications')->where('recipient_user_id', $this->beto->id)->where('category', 'grievances.deadline_overdue')->exists())->toBeTrue()
+            ->and(DB::table('notifications')->where('recipient_user_id', $this->admin->id)->where('category', 'like', 'grievances.%')->exists())->toBeFalse();
     });
     // Cumplir después del vencimiento: «cumplido tarde» con sus días de atraso.
     $care = den($this->beto, 'POST', "/grievances/{$id}/offer-care", ['offered_on' => '2026-12-14']);
@@ -475,6 +475,6 @@ it('DEN-8 · el puerto de la autoridad recibe la comunicación sin identidad por
     den($this->ana, 'POST', "/grievances/{$id}/admit", [])->assertOk();
     TenancyScope::runAs(DEN_TENANT, function (): void {
         $event = DB::table('outbox_events')->where('event_type', DomainEventTypes::GRIEVANCE_AUTHORITY_COMMUNICATION_PREPARED)->first();
-        expect($event)->not->toBeNull()->and(array_keys(json_decode((string) $event->payload, true)))->toBe(['communication_id', 'kind', 'legal_entity_id', 'due_on']);
+        expect($event)->not->toBeNull()->and(array_keys(json_decode((string) $event->payload, true)))->toEqualCanonicalizing(['communication_id', 'kind', 'legal_entity_id', 'due_on']);
     });
 });

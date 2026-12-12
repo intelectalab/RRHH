@@ -14296,6 +14296,7 @@ CREATE TABLE complaint_messages (
   body_enc text NOT NULL,  -- SENSIBLE (cifrado en la aplicación)
   sent_on date NOT NULL,
   read_by_counterpart boolean NOT NULL DEFAULT false,
+  seq integer NOT NULL DEFAULT 0,
   CONSTRAINT uq_complaint_messages_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT ck_complaint_messages_1 CHECK (author_kind <> 'reporter' OR investigator_user_id IS NULL),
   CONSTRAINT fk_complaint_messages_complaint_id FOREIGN KEY (tenant_id, complaint_id) REFERENCES complaints (tenant_id, id),
@@ -14360,6 +14361,7 @@ CREATE TABLE complaint_events (
   actor_user_id uuid,
   detail_enc text,  -- SENSIBLE (cifrado en la aplicación)
   occurred_on date NOT NULL,
+  seq integer NOT NULL DEFAULT 0,
   CONSTRAINT uq_complaint_events_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_complaint_events_complaint_id FOREIGN KEY (tenant_id, complaint_id) REFERENCES complaints (tenant_id, id),
   CONSTRAINT fk_complaint_events_actor_user_id FOREIGN KEY (tenant_id, actor_user_id) REFERENCES users (tenant_id, id)

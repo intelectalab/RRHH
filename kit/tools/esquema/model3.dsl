@@ -247,7 +247,7 @@
   consent_to_disclose bool=f ; uniq complaint_id
 @complaint_messages sens nots | Mensajes entre el denunciante (por código de seguimiento) y los investigadores; cifrados y solo con fecha.
   complaint_id -> complaints ; author_kind enum(reporter,investigator,system)! ; investigator_user_id ?-> users
-  body_enc text! ; sent_on date! ; read_by_counterpart bool=f
+  body_enc text! ; sent_on date! ; read_by_counterpart bool=f ; seq integer=0
   check author_kind <> 'reporter' OR investigator_user_id IS NULL
 @complaint_attachments sens nots | Evidencia adjunta; los metadatos del archivo se eliminan antes de guardar.
   complaint_id -> complaints ; complaint_message_id ?-> complaint_messages ; stored_file_id -> stored_files
@@ -258,7 +258,7 @@
 @complaint_events imm sens nots | Trazabilidad inalterable del caso (admisión, asignación, medidas, resolución, accesos) sin datos del denunciante.
   complaint_id -> complaints
   event enum(received,admitted,assigned,status_changed,measure_issued,hearing,report_issued,resolution,notified,closed,accessed)!
-  actor_user_id ?-> users ; detail_enc ; occurred_on date!
+  actor_user_id ?-> users ; detail_enc ; occurred_on date! ; seq integer=0
 @complaint_protection_measures lock sens | Medidas de protección a la persona afectada, con plazo de dictado e implementación (E-15).
   complaint_id -> complaints
   measure enum(rotation,suspension_of_accused,restraining,remote_work,psychological_support,other)!

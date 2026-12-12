@@ -84,7 +84,7 @@ final class PublicChannel
     {
         $channel = $this->channel($slug);
         $c = $this->authenticate($channel, $code, $password);
-        $messages = DB::table('complaint_messages')->where('complaint_id', $c->id)->orderBy('sent_on')->orderBy('id')->get();
+        $messages = DB::table('complaint_messages')->where('complaint_id', $c->id)->orderBy('seq')->get();
         DB::table('complaint_messages')->where('complaint_id', $c->id)->where('author_kind', '!=', 'reporter')->where('read_by_counterpart', false)->update(['read_by_counterpart' => true]);
         $finished = in_array($c->status, ['resolved', 'closed', 'dismissed'], true);
 
@@ -123,7 +123,7 @@ final class PublicChannel
 
         DB::transaction(function () use ($c, $text, $uploads, $today): void {
             $messageId = (string) Str::uuid();
-            DB::table('complaint_messages')->insert(['id' => $messageId, 'tenant_id' => $c->tenant_id, 'complaint_id' => $c->id, 'author_kind' => 'reporter',
+            DB::table('complaint_messages')->insert(['id' => $messageId, 'tenant_id' => $c->tenant_id, 'complaint_id' => $c->id, 'seq' => CaseSequence::next('complaint_messages', (string) $c->id), 'author_kind' => 'reporter',
                 'body_enc' => FieldCipher::encrypt($text ?? ''), 'sent_on' => $today]);
             $this->storeAttachments((string) $c->tenant_id, (string) $c->id, $messageId, $uploads);
         });
@@ -184,7 +184,7 @@ final class PublicChannel
                     'reporter_contact_enc' => ($ct = Errors::text($input['reporter_contact'] ?? null, 300)) === null ? null : FieldCipher::encrypt($ct),
                     'consent_to_disclose' => filter_var($input['consent_to_disclose'] ?? false, FILTER_VALIDATE_BOOLEAN)]);
             }
-            DB::table('complaint_events')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $tenant, 'complaint_id' => $id, 'event' => 'received', 'occurred_on' => $today]);
+            DB::table('complaint_events')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $tenant, 'complaint_id' => $id, 'seq' => 1, 'event' => 'received', 'occurred_on' => $today]);
             $this->storeAttachments($tenant, $id, null, $uploads);
             if ($category === 'sexual_harassment') {
                 app(CaseLedger::class)->append($id, 'received', $today, ['channel' => $byThirdParty ? 'third_party' : 'public_channel', 'anonymous' => $anonymous], $byThirdParty ? 'committee' : 'anonymous_reporter');

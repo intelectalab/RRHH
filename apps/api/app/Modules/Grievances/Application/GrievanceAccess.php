@@ -76,7 +76,7 @@ final class GrievanceAccess
     {
         DB::table('complaint_events')->insert([
             'id' => (string) Str::uuid(), 'tenant_id' => DB::table('complaints')->where('id', $complaintId)->value('tenant_id'),
-            'complaint_id' => $complaintId, 'event' => 'accessed', 'actor_user_id' => $userId,
+            'complaint_id' => $complaintId, 'seq' => CaseSequence::next('complaint_events', $complaintId), 'event' => 'accessed', 'actor_user_id' => $userId,
             'detail_enc' => FieldCipher::encrypt($what), 'occurred_on' => $today,
         ]);
     }

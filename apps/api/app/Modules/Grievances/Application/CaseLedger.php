@@ -15,55 +15,45 @@ final class CaseLedger
 {
     public const SUBJECT = 'complaint';
 
-    private const GENESIS = '0000000000000000000000000000000000000000000000000000000000000000';
-
     /**
      * @param  array<string, mixed>  $payload  sin identidades: códigos, fechas y referencias del caso
      */
     public function append(string $complaintId, string $entryType, string $onDate, array $payload, string $actorKind = 'committee'): string
     {
-        $chain = self::chain($complaintId);
-        $last = DB::table('compliance_ledger_entries')->where('chain_key', $chain)->orderByDesc('seq')->lockForUpdate()->first(['seq', 'entry_hash']);
-        $seq = $last === null ? 1 : (int) $last->seq + 1;
-        $prev = $last === null ? self::GENESIS : (string) $last->entry_hash;
-        $body = ['act' => $entryType, 'date' => $onDate] + $payload;
-        $canonical = self::canonical($body);
-        $payloadHash = hash('sha256', $canonical);
-        $entryHash = hash('sha256', $chain.'|'.$seq.'|'.$entryType.'|'.$prev.'|'.$payloadHash);
-        $day = $onDate.' 00:00:00+00';
+        $canonical = self::canonical(['act' => $entryType, 'date' => $onDate] + $payload);
+        $placeholder = str_repeat('0', 64);
 
+        // La secuencia, la huella anterior, las huellas y el truncado al día los fija el disparador compliance_ledger_chain()
+        // en la base (con su propio candado por cadena); aquí van valores provisionales que el disparador reemplaza.
         return (string) DB::table('compliance_ledger_entries')->insertGetId([
             // UUID aleatorio (v4): el v7 por defecto llevaría la hora del registro en el identificador.
             'id' => (string) Str::uuid(),
             'tenant_id' => DB::table('complaints')->where('id', $complaintId)->value('tenant_id'),
-            'chain_key' => $chain, 'seq' => $seq, 'entry_type' => $entryType, 'subject_type' => self::SUBJECT, 'subject_id' => $complaintId,
-            'payload' => $canonical, 'payload_canonical' => $canonical, 'payload_hash' => $payloadHash, 'prev_hash' => $prev, 'entry_hash' => $entryHash,
-            'actor_kind' => $actorKind, 'occurred_at' => $day, 'recorded_at' => $day,
+            'chain_key' => self::chain($complaintId), 'seq' => 1, 'entry_type' => $entryType, 'subject_type' => self::SUBJECT, 'subject_id' => $complaintId,
+            'payload' => $canonical, 'payload_canonical' => $canonical, 'payload_hash' => $placeholder, 'prev_hash' => $placeholder, 'entry_hash' => $placeholder,
+            'actor_kind' => $actorKind, 'occurred_at' => $onDate.' 00:00:00+00',
         ]);
     }
 
     /**
-     * Asientos del caso con la verificación de la cadena.
+     * Asientos del caso con la verificación de la cadena (verify_compliance_chain de la base).
      *
      * @return array{entries: list<array<string, mixed>>, chain_valid: bool}
      */
     public function read(string $complaintId): array
     {
-        $rows = DB::table('compliance_ledger_entries')->where('chain_key', self::chain($complaintId))->orderBy('seq')->get();
-        $prev = self::GENESIS;
-        $valid = true;
+        $chain = self::chain($complaintId);
+        $tenant = (string) DB::table('complaints')->where('id', $complaintId)->value('tenant_id');
+        $broken = DB::selectOne('SELECT broken_seq FROM verify_compliance_chain(?, ?) LIMIT 1', [$tenant, $chain]);
+        $firstBroken = $broken === null ? null : (int) $broken->broken_seq;
         $entries = [];
-        foreach ($rows as $r) {
-            $payloadHash = hash('sha256', (string) $r->payload_canonical);
-            $expected = hash('sha256', $r->chain_key.'|'.$r->seq.'|'.$r->entry_type.'|'.$prev.'|'.$payloadHash);
-            $ok = $payloadHash === $r->payload_hash && $r->prev_hash === $prev && $expected === $r->entry_hash;
-            $valid = $valid && $ok;
-            $prev = (string) $r->entry_hash;
+        foreach (DB::table('compliance_ledger_entries')->where('chain_key', $chain)->orderBy('seq')->get() as $r) {
             $entries[] = ['seq' => (int) $r->seq, 'act' => (string) $r->entry_type, 'date' => substr((string) $r->occurred_at, 0, 10),
-                'payload' => json_decode((string) $r->payload_canonical, true), 'entry_hash' => (string) $r->entry_hash, 'prev_hash' => (string) $r->prev_hash, 'verified' => $ok];
+                'payload' => json_decode((string) $r->payload_canonical, true), 'entry_hash' => (string) $r->entry_hash, 'prev_hash' => (string) $r->prev_hash,
+                'verified' => $firstBroken === null || (int) $r->seq < $firstBroken];
         }
 
-        return ['entries' => $entries, 'chain_valid' => $valid];
+        return ['entries' => $entries, 'chain_valid' => $firstBroken === null];
     }
 
     public static function chain(string $complaintId): string

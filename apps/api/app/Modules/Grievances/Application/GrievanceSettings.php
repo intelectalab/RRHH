@@ -121,7 +121,7 @@ final class GrievanceSettings
             $q->whereBetween('received_on', ["{$year}-01-01", "{$year}-12-31"]);
         }
         $rows = $q->get(['category', 'status', 'outcome', 'received_on', 'received_by_third_party', 'is_anonymous']);
-        $byCategory = $rows->groupBy('category')->map->count()->values()->all();
+        $byCategory = $rows->groupBy('category')->map->count()->all();
         $grouped = 0;
         $categories = [];
         foreach ($byCategory as $cat => $n) {
@@ -134,15 +134,15 @@ final class GrievanceSettings
         if ($grouped > 0) {
             $categories[] = ['category' => 'grouped', 'cases' => $grouped];
         }
-        $count = fn (string $field): array => $rows->groupBy($field)->map->count()->filter(fn (int $n): bool => $n >= $min)->values()->all();
+        $count = fn (string $field): array => $rows->groupBy($field)->map->count()->filter(fn (int $n): bool => $n >= $min)->all();
 
         return [
             'minimum_per_group' => $min,
             'total' => $rows->count(),
             'by_category' => $categories,
             'by_status' => $count('status'),
-            'by_outcome' => $rows->whereNotNull('outcome')->groupBy('outcome')->map->count()->filter(fn (int $n): bool => $n >= $min)->values()->all(),
-            'by_year' => $rows->groupBy(fn (stdClass $r): string => substr((string) $r->received_on, 0, 4))->map->count()->values()->all(),
+            'by_outcome' => $rows->whereNotNull('outcome')->groupBy('outcome')->map->count()->filter(fn (int $n): bool => $n >= $min)->all(),
+            'by_year' => $rows->groupBy(fn (stdClass $r): string => substr((string) $r->received_on, 0, 4))->map->count()->all(),
             'anonymous_share' => $rows->count() < $min ? null : round($rows->where('is_anonymous', true)->count() * 100 / max(1, $rows->count()), 1),
         ];
     }
