@@ -104,6 +104,9 @@ const MENU: NavLink[] = [
   { href: '/talento/evaluaciones', key: 'shell.modules_performance', group: 'talent', icon: 'users', module: 'performance', visible: (can) => can('performance.cycles.view') },
   // CAR-1 a CAR-7 · Desarrollo, carrera, sucesión y revisión de talento.
   { href: '/talento/desarrollo', key: 'shell.modules_careers', group: 'talent', icon: 'users', module: 'careers', visible: (can) => can('careers.development_plans.view') || can('careers.paths.view') || can('careers.succession_plans.view') || can('careers.talent_reviews.view') },
+  // DEN-1 a DEN-8 · DIS-1 a DIS-4 · Denuncias, hostigamiento y disciplina (módulo grievances).
+  { href: '/cumplimiento/denuncias', key: 'shell.modules_grievances', group: 'people', icon: 'inbox', module: 'grievances', visible: (can) => can('grievances.cases.view') || can('grievances.settings.update') || can('grievances.harassment_committees.view') || can('grievances.statistics.view') },
+  { href: '/cumplimiento/disciplina', key: 'shell.modules_discipline', group: 'people', icon: 'users', module: 'grievances', visible: (can) => can('discipline.cases.view') || can('discipline.cases.report') },
   // ENC-1 a ENC-8 · Encuestas, clima, eNPS y planes de acción (módulo engagement).
   { href: '/experiencia/encuestas', key: 'shell.modules_surveys', group: 'talent', icon: 'checkSquare', module: 'engagement', visible: (can) => can('engagement.surveys.view') || can('engagement.action_plans.view') },
   // COM-2 a COM-8 · Bandas salariales, revisión salarial e igualdad salarial (Ley 30709).

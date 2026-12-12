@@ -4542,6 +4542,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/complaint-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DEN-1 · Canales de denuncia con su enlace público, categorías y receptores */
+        get: operations["getComplaintChannels"];
+        put?: never;
+        /** DEN-1 · Crear un canal de denuncias (nombre, enlace, categorías, anónimas, receptores) */
+        post: operations["postComplaintChannels"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/complaint-channels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** DEN-1 · Editar un canal de denuncias: textos, categorías, receptores, activo */
+        patch: operations["patchComplaintChannelsId"];
+        trace?: never;
+    };
+    "/complaint-channels/{id}/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEN-1 · RN-DEN-12 · Registrar una denuncia recibida por un tercero (mesa de ayuda, jefe) con consentimiento; devuelve el código para entregarlo al denunciante */
+        post: operations["postComplaintChannelsIdComplaints"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/compliance/authority-communications": {
         parameters: {
             query?: never;
@@ -6959,6 +7011,23 @@ export interface paths {
         patch: operations["patchDisciplinaryCasesId"];
         trace?: never;
     };
+    "/disciplinary-cases/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DIS-3 · Archivar el caso sin medida, con motivo (en evaluación exige discipline.cases.resolve) */
+        post: operations["postDisciplinaryCasesIdArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/disciplinary-cases/{id}/close": {
         parameters: {
             query?: never;
@@ -6999,6 +7068,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/disciplinary-cases/{id}/notify-measure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DIS-3 · RN-DIS-05 · RN-DIS-06 · Notificar la medida decidida: genera su documento y sus efectos (ausencia sin goce, salida) */
+        post: operations["postDisciplinaryCasesIdNotifyMeasure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/disciplinary-cases/{id}/record-statement": {
         parameters: {
             query?: never;
@@ -7033,6 +7119,59 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postDisciplinaryCasesIdResolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/disciplinary-fault-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DIS-1 · Tipos de falta según el reglamento interno, con gravedad y plazo de descargos */
+        get: operations["getDisciplinaryFaultTypes"];
+        put?: never;
+        /** DIS-1 · Crear un tipo de falta vinculado a la norma interna */
+        post: operations["postDisciplinaryFaultTypes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/disciplinary-fault-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** DIS-1 · Editar o desactivar un tipo de falta */
+        patch: operations["patchDisciplinaryFaultTypesId"];
+        trace?: never;
+    };
+    "/disciplinary-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DIS-1 · RN-DIS-04 · Hechos que reportó el jefe y, si se comunicó, la medida */
+        get: operations["getDisciplinaryReports"];
+        put?: never;
+        /** DIS-1 · Reportar a RRHH un hecho de alguien de su equipo; abre el caso */
+        post: operations["postDisciplinaryReports"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8031,6 +8170,23 @@ export interface paths {
         };
         /** CAR-1 · Brechas de la persona frente al perfil de su puesto actual (nivel vigente y requerido por competencia) para armar el plan; sin nivel registrado figura «sin evaluar» */
         get: operations["getEmploymentsEmploymentIdDevelopmentGaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employments/{employment_id}/disciplinary-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DIS-4 · RN-DIS-07 · Historial disciplinario con reincidencias y sanciones vigentes o históricas */
+        get: operations["getEmploymentsEmploymentIdDisciplinaryHistory"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9583,6 +9739,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grievance-statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DEN-4 · RN-DEN-11 · Estadísticas agregadas por categoría, estado y año; las categorías con pocos casos se agrupan */
+        get: operations["getGrievanceStatistics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/grievances": {
         parameters: {
             query?: never;
@@ -9677,6 +9850,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grievances/{id}/attachments/{attachment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DEN-4 · Descargar una evidencia del caso (sin metadatos) */
+        get: operations["getGrievancesIdAttachmentsAttachmentId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grievances/{id}/authority-communications/{communication_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DEN-8 · Comunicación a la autoridad de trabajo en PDF, sin identidad del denunciante */
+        get: operations["getGrievancesIdAuthorityCommunicationsCommunicationIdDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grievances/{id}/authority-communications/{communication_id}/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEN-8 · Dar por presentada una comunicación a la autoridad con su cargo (multipart: file, sent_on, channel, receipt_reference) */
+        post: operations["postGrievancesIdAuthorityCommunicationsCommunicationIdRegister"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/grievances/{id}/close": {
         parameters: {
             query?: never;
@@ -9737,6 +9961,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grievances/{id}/involved-people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEN-5 · RN-DEN-04 · Registrar a una persona mencionada (denunciado, testigo, afectado): queda excluida del caso */
+        post: operations["postGrievancesIdInvolvedPeople"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/grievances/{id}/issue-report": {
         parameters: {
             query?: never;
@@ -9757,6 +9998,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grievances/{id}/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DEN-8 · RN-DEN-14 · Asientos del libro inalterable del caso con verificación de la cadena; la lectura queda registrada */
+        get: operations["getGrievancesIdLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grievances/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DEN-3 · Mensajes con el denunciante */
+        get: operations["getGrievancesIdMessages"];
+        put?: never;
+        /** DEN-3 · Enviar una pregunta o comunicación al denunciante; la lee con su código */
+        post: operations["postGrievancesIdMessages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/grievances/{id}/offer-care": {
         parameters: {
             query?: never;
@@ -9771,6 +10047,40 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postGrievancesIdOfferCare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grievances/{id}/proceedings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEN-4 · Registrar una actuación en la bitácora del caso (entrevista, evidencia, nota) con evidencia opcional (multipart: kind, detail, occurred_on, file) */
+        post: operations["postGrievancesIdProceedings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grievances/{id}/protection-measures/{measure_id}/implement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEN-6 · RN-DEN-06 · Registrar la ejecución de una medida de protección con su fecha */
+        post: operations["postGrievancesIdProtectionMeasuresMeasureIdImplement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9855,6 +10165,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/harassment-committees/requirement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DEN-7 · RN-DEN-08 · Si corresponde comité o delegado por empresa según el parámetro vigente y si el vigente cumple */
+        get: operations["getHarassmentCommitteesRequirement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/harassment-committees/{id}": {
         parameters: {
             query?: never;
@@ -9871,6 +10198,23 @@ export interface paths {
         head?: never;
         /** Actualizar HarassmentCommittee */
         patch: operations["patchHarassmentCommitteesId"];
+        trace?: never;
+    };
+    "/harassment-prevention-training": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DEN-7 · RN-DEN-17 · Quién no tiene al día la capacitación de prevención del hostigamiento (al ingreso y anual) */
+        get: operations["getHarassmentPreventionTraining"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/headcount": {
@@ -12646,6 +12990,40 @@ export interface paths {
         put?: never;
         /** CAR-1 · Dar mi conformidad a un plan en borrador (comment); sin ella el jefe no puede activarlo */
         post: operations["postMeDevelopmentPlansIdAgree"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/disciplinary-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DIS-2 · Imputaciones propias notificadas, con su plazo de descargos */
+        get: operations["getMeDisciplinaryCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/disciplinary-cases/{id}/defense": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DIS-2 · Presentar descargos dentro del plazo (multipart: statement, file) */
+        post: operations["postMeDisciplinaryCasesIdDefense"];
         delete?: never;
         options?: never;
         head?: never;
@@ -21425,32 +21803,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/public/grievances": {
+    "/public/grievance-channels/{slug}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /** Registrar una denuncia (identificada o anónima) */
-        post: operations["postPublicGrievances"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/public/grievances/{tracking_code}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Consultar el estado de una denuncia con su código */
-        get: operations["getPublicGrievancesTrackingCode"];
+        /** DEN-1 · Formulario del canal de denuncias: nombre, texto de presentación, categorías y si admite anónimas */
+        get: operations["getPublicGrievanceChannelsSlug"];
         put?: never;
         post?: never;
         delete?: never;
@@ -21459,7 +21820,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/public/grievances/{tracking_code}/messages": {
+    "/public/grievance-channels/{slug}/complaints": {
         parameters: {
             query?: never;
             header?: never;
@@ -21468,8 +21829,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Añadir información a una denuncia con su código */
-        post: operations["postPublicGrievancesTrackingCodeMessages"];
+        /** DEN-1 · DEN-2 · Registrar una denuncia identificada o anónima (multipart: category, description, involved_people, incident_period, location, password, reporter_name, reporter_contact, consent_to_disclose, files[]). Devuelve el código de seguimiento una sola vez; los adjuntos se limpian de metadatos y se rechaza el formato que no se puede limpiar */
+        post: operations["postPublicGrievanceChannelsSlugComplaints"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/grievance-channels/{slug}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEN-3 · Responder al investigador o agregar evidencia con código y clave (multipart: code, password, body, files[]) */
+        post: operations["postPublicGrievanceChannelsSlugMessages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/grievance-channels/{slug}/track": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEN-3 · Consultar el estado, los mensajes y el resultado con código y clave; datos inválidos responden 422 sin revelar si el código existe */
+        post: operations["postPublicGrievanceChannelsSlugTrack"];
         delete?: never;
         options?: never;
         head?: never;
@@ -31799,18 +32194,61 @@ export interface components {
             /** @description CAR-1 · Competencias con brecha frente al puesto (o al puesto destino) que se cargan como acciones de partida */
             gap_competency_ids?: string[];
         };
-        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): facts, statement, measure */
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): facts, source_conclusion, statement, decision, measure, events */
         DisciplinaryCase: {
             /** @description Identificador opaco */
             id: string;
+            number: string;
             /** @description Identificador opaco */
             employment_id: string;
-            facts?: string;
-            statement?: string | null;
-            /** @enum {string|null} */
-            measure?: "verbal_warning" | "written_warning" | "suspension" | "dismissal" | "none" | null;
+            employee_name: string;
             /** @enum {string} */
-            status: "open" | "awaiting_statement" | "in_review" | "resolved" | "closed";
+            kind: "misconduct" | "performance" | "attendance" | "policy_violation" | "other";
+            /** @description Identificador opaco */
+            fault_type_id?: string | null;
+            fault_type_name?: string | null;
+            /** @enum {string|null} */
+            severity?: "minor" | "serious" | "very_serious" | null;
+            internal_rule_reference?: string | null;
+            /** Format: date */
+            incident_on?: string | null;
+            /** Format: date */
+            opened_on: string;
+            /** @enum {string} */
+            origin: "hr" | "manager_report" | "grievance";
+            /** @enum {string} */
+            status: "open" | "charges_notified" | "awaiting_defense" | "under_review" | "decided" | "sanctioned" | "closed" | "dismissed";
+            /** @description Identificador opaco */
+            owner_user_id?: string | null;
+            /** Format: date */
+            charge_notified_on?: string | null;
+            /** @enum {string|null} */
+            charge_notification_method?: "e_signature" | "physical_receipt" | null;
+            /** @description Identificador opaco */
+            charge_document_id?: string | null;
+            /** Format: date */
+            defense_due_on?: string | null;
+            /** Format: date */
+            defense_submitted_on?: string | null;
+            /** @enum {string|null} */
+            defense_submitted_by?: "employee" | "hr" | "none" | null;
+            /** Format: date */
+            decided_on?: string | null;
+            /** Format: date */
+            measure_notified_on?: string | null;
+            /** Format: date */
+            closed_on?: string | null;
+            facts?: string;
+            source_conclusion?: string | null;
+            statement?: string | null;
+            decision?: string | null;
+            measure?: {
+                [key: string]: unknown;
+            } | null;
+            events?: {
+                [key: string]: unknown;
+            }[] | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -31819,10 +32257,18 @@ export interface components {
         DisciplinaryCaseInput: {
             /** @description Identificador opaco */
             employment_id?: string;
-            facts?: string;
-            statement?: string | null;
+            /** @enum {string} */
+            kind?: "misconduct" | "performance" | "attendance" | "policy_violation" | "other";
+            /** @description Identificador opaco */
+            fault_type_id?: string | null;
             /** @enum {string|null} */
-            measure?: "verbal_warning" | "written_warning" | "suspension" | "dismissal" | "none" | null;
+            severity?: "minor" | "serious" | "very_serious" | null;
+            internal_rule_reference?: string | null;
+            /** Format: date */
+            incident_on?: string | null;
+            /** @description Identificador opaco */
+            owner_user_id?: string | null;
+            facts?: string;
         };
         Document: {
             /** @description Identificador opaco */
@@ -32664,24 +33110,74 @@ export interface components {
             longitude?: number;
             radius_m?: number;
         };
-        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): description, protection_measures */
+        /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): description, location, involved_people, reporter, report, decision, resolution, dismissal_reason, protection_measures, events, attachments */
         Grievance: {
             /** @description Identificador opaco */
             id: string;
-            tracking_code: string;
+            number: string;
+            /** @description Identificador opaco */
+            channel_id: string;
+            channel_name: string;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
             /** @enum {string} */
-            kind: "harassment" | "sexual_harassment" | "fraud" | "discrimination" | "safety" | "other";
+            category: "sexual_harassment" | "workplace_harassment" | "discrimination" | "fraud" | "corruption" | "safety" | "ethics" | "retaliation" | "other";
             anonymous: boolean;
+            received_by_third_party: boolean;
+            /** @enum {string} */
+            status: "received" | "admitted" | "under_investigation" | "report_issued" | "resolved" | "closed" | "dismissed";
+            /** @enum {string|null} */
+            severity?: "low" | "medium" | "high" | "critical" | null;
+            /** @enum {string|null} */
+            procedure_stage?: "received" | "referred_to_committee" | "investigating" | "report_issued" | "decided" | "closed" | null;
+            /** @description Identificador opaco */
+            harassment_committee_id?: string | null;
+            /** Format: date */
+            received_on: string;
+            /** Format: date */
+            admitted_on?: string | null;
+            /** Format: date */
+            report_on?: string | null;
+            /** Format: date */
+            decided_on?: string | null;
+            /** Format: date */
+            resolved_on?: string | null;
+            /** Format: date */
+            closed_on?: string | null;
+            /** @enum {string|null} */
+            outcome?: "substantiated" | "partially_substantiated" | "unsubstantiated" | "redirected" | null;
             description?: string;
-            investigator_ids: string[];
-            protection_measures?: {
+            incident_period?: string | null;
+            location?: string | null;
+            involved_people?: {
                 [key: string]: unknown;
             } | null;
+            reporter?: {
+                [key: string]: unknown;
+            } | null;
+            report?: string | null;
+            decision?: string | null;
+            resolution?: string | null;
+            dismissal_reason?: string | null;
+            investigators: {
+                [key: string]: unknown;
+            }[];
             deadlines: {
                 [key: string]: unknown;
-            };
-            /** @enum {string} */
-            status: "received" | "admitted" | "investigating" | "resolved" | "closed" | "dismissed";
+            }[];
+            protection_measures?: {
+                [key: string]: unknown;
+            }[] | null;
+            authority_communications: {
+                [key: string]: unknown;
+            }[];
+            events?: {
+                [key: string]: unknown;
+            }[] | null;
+            attachments?: {
+                [key: string]: unknown;
+            }[] | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -32692,19 +33188,21 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             legal_entity_id: string;
+            legal_entity_name: string;
             /** @description Identificador opaco */
             site_id?: string | null;
             /** @enum {string} */
             kind: "committee" | "delegate";
             members: {
                 [key: string]: unknown;
-            };
+            }[];
             /** Format: date */
             term_start: string;
             /** Format: date */
             term_end?: string | null;
             /** @enum {string} */
             status: "active" | "inactive";
+            composition_issues: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -32719,7 +33217,7 @@ export interface components {
             kind?: "committee" | "delegate";
             members?: {
                 [key: string]: unknown;
-            };
+            }[];
             /** Format: date */
             term_start?: string;
             /** Format: date */
@@ -48866,6 +49364,129 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getComplaintChannels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postComplaintChannels: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchComplaintChannelsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postComplaintChannelsIdComplaints: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getComplianceAuthorityCommunications: {
         parameters: {
             query?: {
@@ -54979,6 +55600,42 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postDisciplinaryCasesIdArchive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postDisciplinaryCasesIdClose: {
         parameters: {
             query?: never;
@@ -55029,7 +55686,14 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "multipart/form-data": {
+                    /** @enum {string} */
+                    method: "e_signature" | "physical_receipt";
+                    /** Format: date */
+                    notified_on?: string;
+                    /** Format: binary */
+                    file?: string;
+                };
             };
         };
         responses: {
@@ -55051,6 +55715,42 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postDisciplinaryCasesIdNotifyMeasure: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postDisciplinaryCasesIdRecordStatement: {
         parameters: {
             query?: never;
@@ -55065,7 +55765,14 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "multipart/form-data": {
+                    statement?: string;
+                    /** Format: date */
+                    submitted_on?: string;
+                    /** Format: binary */
+                    file?: string;
+                    none_submitted?: boolean;
+                };
             };
         };
         responses: {
@@ -55121,6 +55828,148 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getDisciplinaryFaultTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postDisciplinaryFaultTypes: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchDisciplinaryFaultTypesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getDisciplinaryReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postDisciplinaryReports: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getDocumentCategories: {
@@ -57608,6 +58457,31 @@ export interface operations {
         };
     };
     getEmploymentsEmploymentIdDevelopmentGaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getEmploymentsEmploymentIdDisciplinaryHistory: {
         parameters: {
             query?: never;
             header?: never;
@@ -61254,6 +62128,28 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getGrievanceStatistics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getGrievances: {
         parameters: {
             query?: {
@@ -61436,6 +62332,107 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getGrievancesIdAttachmentsAttachmentId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/png": string;
+                    "image/jpeg": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGrievancesIdAuthorityCommunicationsCommunicationIdDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                communication_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/png": string;
+                    "image/jpeg": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postGrievancesIdAuthorityCommunicationsCommunicationIdRegister: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+                communication_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** Format: date */
+                    sent_on: string;
+                    channel?: string;
+                    receipt_reference?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postGrievancesIdClose: {
         parameters: {
             query?: never;
@@ -61544,6 +62541,42 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postGrievancesIdInvolvedPeople: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postGrievancesIdIssueReport: {
         parameters: {
             query?: never;
@@ -61580,6 +62613,91 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getGrievancesIdLedger: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGrievancesIdMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postGrievancesIdMessages: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postGrievancesIdOfferCare: {
         parameters: {
             query?: never;
@@ -61614,6 +62732,86 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postGrievancesIdProceedings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @enum {string} */
+                    kind: "hearing" | "evidence" | "note";
+                    detail: string;
+                    /** Format: date */
+                    occurred_on?: string;
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postGrievancesIdProtectionMeasuresMeasureIdImplement: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+                measure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postGrievancesIdReferToCommittee: {
@@ -61801,6 +62999,28 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getHarassmentCommitteesRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getHarassmentCommitteesId: {
         parameters: {
             query?: {
@@ -61868,6 +63088,28 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getHarassmentPreventionTraining: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getHeadcount: {
@@ -68239,6 +69481,68 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMeDisciplinaryCases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postMeDisciplinaryCasesIdDefense: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    statement: string;
+                    /** Format: binary */
+                    file?: string;
+                };
             };
         };
         responses: {
@@ -87643,42 +88947,12 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
-    postPublicGrievances: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenericInput"];
-            };
-        };
-        responses: {
-            /** @description Correcto */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenericEnvelope"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            422: components["responses"]["Unprocessable"];
-            429: components["responses"]["TooManyRequests"];
-        };
-    };
-    getPublicGrievancesTrackingCode: {
+    getPublicGrievanceChannelsSlug: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                tracking_code: string;
+                slug: string;
             };
             cookie?: never;
         };
@@ -87696,7 +88970,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    postPublicGrievancesTrackingCodeMessages: {
+    postPublicGrievanceChannelsSlugComplaints: {
         parameters: {
             query?: never;
             header?: {
@@ -87704,7 +88978,91 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
-                tracking_code: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    category: string;
+                    description: string;
+                    involved_people?: string;
+                    incident_period?: string;
+                    location?: string;
+                    /** @description Clave que elige el denunciante (mínimo 8 caracteres); se guarda solo su huella */
+                    password?: string;
+                    anonymous?: boolean;
+                    reporter_name?: string;
+                    reporter_contact?: string;
+                    consent_to_disclose?: boolean;
+                    "files[]"?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postPublicGrievanceChannelsSlugMessages: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    code: string;
+                    password: string;
+                    body?: string;
+                    "files[]"?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postPublicGrievanceChannelsSlugTrack: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                slug: string;
             };
             cookie?: never;
         };
