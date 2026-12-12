@@ -13,10 +13,12 @@ use Illuminate\Support\Facades\DB;
  */
 final class DisciplinarySuspensionAbsences implements DisciplinarySuspensions
 {
-    public function __construct(private readonly AbsenceRequestService $absences) {}
+    public function __construct(private readonly AbsenceRequestService $absences, private readonly AbsenceTypeCatalog $types) {}
 
     public function register(string $employmentId, string $startsOn, string $endsOn, string $reason, string $letterPdf, string $letterName, string $userId): string
     {
+        // Los tipos del paquete de país se crean en la organización la primera vez que se usan.
+        $this->types->ensureCountryTypes();
         $type = DB::table('absence_types')->where('category', 'suspension')->where('status', 'active')->whereNull('deleted_at')
             ->orderByRaw("code = 'suspension' DESC")->value('id');
         if ($type === null) {
