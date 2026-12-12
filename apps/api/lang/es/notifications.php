@@ -6,6 +6,30 @@
  */
 return [
     'templates' => [
+        'compliance.notice_assigned' => [
+            'in_app' => ['subject' => 'Requerimiento de la autoridad asignado', 'body' => 'Te asignaron la notificación {reference} de {company}; vence el {due_on}.'],
+            'email' => ['subject' => 'Tienes un requerimiento de la autoridad', 'body' => "Hola {name}:\n\nTe asignaron la notificación {reference} de {company} en {organization}. Vence el {due_on}.\n\nRevísala aquí: {link}"],
+        ],
+        'compliance.notice_due' => [
+            'in_app' => ['subject' => 'Requerimiento por vencer', 'body' => 'La notificación {reference} de {company} vence el {due_on}.'],
+            'email' => ['subject' => 'Un requerimiento de la autoridad está por vencer', 'body' => "Hola {name}:\n\nLa notificación {reference} de {company} vence el {due_on}.\n\nRevísala aquí: {link}"],
+        ],
+        'compliance.notice_overdue' => [
+            'in_app' => ['subject' => 'Requerimiento vencido', 'body' => 'La notificación {reference} de {company} venció el {due_on} sin respuesta registrada.'],
+            'email' => ['subject' => 'Un requerimiento de la autoridad venció', 'body' => "Hola {name}:\n\nLa notificación {reference} de {company} venció el {due_on} sin respuesta registrada.\n\nRevísala aquí: {link}"],
+        ],
+        'compliance.mailbox_unchecked' => [
+            'in_app' => ['subject' => 'Casilla electrónica sin revisar', 'body' => 'No se registró la revisión de la casilla de {company} en los últimos {days} días hábiles.'],
+            'email' => ['subject' => 'Falta registrar la revisión de la casilla electrónica', 'body' => "Hola {name}:\n\nNo se registró la revisión diaria de la casilla electrónica de {company} en los últimos {days} días hábiles.\n\nRegístrala aquí: {link}"],
+        ],
+        'unions.leave_exceeded' => [
+            'in_app' => ['subject' => 'Licencia sindical sobre el cupo', 'body' => '{employee} usó {used} días de licencia sindical en {year}; el cupo es {granted}. Requiere autorización.'],
+            'email' => ['subject' => 'Licencia sindical sobre el cupo', 'body' => "Hola {name}:\n\nUn dirigente superó su cupo de licencia sindical de {year}. Revisa y autoriza el exceso.\n\nMíralo aquí: {link}"],
+        ],
+        'unions.agreement_expiring' => [
+            'in_app' => ['subject' => 'Convenio colectivo por vencer', 'body' => 'El convenio «{agreement}» con {union} vence el {valid_to}. Registra la decisión de continuidad.'],
+            'email' => ['subject' => 'Un convenio colectivo está por vencer', 'body' => "Hola {name}:\n\nEl convenio «{agreement}» con {union} vence el {valid_to}. Registra la decisión de continuidad.\n\nMíralo aquí: {link}"],
+        ],
         'approval.pending' => [
             'in_app' => ['subject' => 'Solicitud por aprobar', 'body' => '{requester} envió una solicitud de {type} (nivel {level}).'],
             'email' => ['subject' => 'Tienes una solicitud por aprobar', 'body' => "Hola {name}:\n\nTienes una solicitud de {type} esperando tu decisión en {organization}.\n\nRevísala aquí: {link}\n\nPor seguridad, el detalle solo se ve al ingresar."],

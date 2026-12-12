@@ -758,6 +758,32 @@
       "permissions": [
         "expenses.reports.create"
       ]
+    },
+    "compliance.board": {
+      "module": "compliance",
+      "permissions": [
+        "compliance.obligations.view"
+      ]
+    },
+    "compliance.mailbox": {
+      "module": "compliance",
+      "permissions": [
+        "compliance.notices.view"
+      ]
+    },
+    "compliance.inspections": {
+      "module": "compliance",
+      "permissions": [
+        "compliance.inspection_files.view",
+        "compliance.ledger.verify",
+        "compliance.evidence_exports.view"
+      ]
+    },
+    "unions": {
+      "module": "compliance",
+      "permissions": [
+        "unions.unions.view"
+      ]
     }
   }
 }

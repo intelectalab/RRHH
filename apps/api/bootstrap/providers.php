@@ -10,6 +10,7 @@ use App\Modules\Careers\CareersServiceProvider;
 use App\Modules\Certificates\CertificatesServiceProvider;
 use App\Modules\Communications\CommunicationsServiceProvider;
 use App\Modules\Compensation\CompensationServiceProvider;
+use App\Modules\Compliance\ComplianceServiceProvider;
 use App\Modules\Contracts\ContractsServiceProvider;
 use App\Modules\CoreHR\CoreHRServiceProvider;
 use App\Modules\Documents\DocumentsServiceProvider;
@@ -36,6 +37,7 @@ use App\Modules\Settings\SettingsServiceProvider;
 use App\Modules\Sst\SstServiceProvider;
 use App\Modules\Surveys\SurveysServiceProvider;
 use App\Modules\Timesheets\TimesheetsServiceProvider;
+use App\Modules\Unions\UnionsServiceProvider;
 use App\Modules\Vacations\VacationsServiceProvider;
 use App\Modules\Workflow\WorkflowServiceProvider;
 use App\Providers\AppServiceProvider;
@@ -80,4 +82,6 @@ return [
     AssetsServiceProvider::class,
     ExpensesServiceProvider::class,
     RecognitionsServiceProvider::class,
+    ComplianceServiceProvider::class,
+    UnionsServiceProvider::class,
 ];

@@ -2179,6 +2179,14 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET | `/compliance/board` | `compliance.obligations.view` | 7 |
 | POST | `/compliance/ledger/verify` | `compliance.ledger.verify` | 7 |
 | POST | `/compliance/mailbox-checks` | `compliance.notices.update` | 7 |
+| GET | `/compliance/mailbox-checks` | `compliance.notices.view` | 7 |
+| POST | `/compliance/sunafil-notices/{id}/prepare` | `compliance.notices.update` | 7 |
+| GET | `/compliance/obligation-templates` | `compliance.obligations.view` | 7 |
+| POST | `/compliance/evaluations` | `compliance.obligations.reevaluate` | 7 |
+| GET | `/compliance/indicators` | `compliance.obligations.view` | 7 |
+| GET | `/legal-entities/{id}/insurance-gaps` | `compliance.obligations.view` | 7 |
+| GET | `/compliance/inspection-files/{id}/download-link` | `compliance.inspection_files.view` | 7 |
+| GET | `/compliance/evidence-exports/{id}/download-link` | `compliance.evidence_exports.view` | 7 |
 
 **PRI · Privacidad**
 
@@ -2209,6 +2217,8 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/collective-agreements` | `unions.agreements.{view,create}` | 7 |
 | GET, PATCH | `/collective-agreements/{id}` | `unions.agreements.{view,update}` | 7 |
 | POST | `/collective-agreements/{id}/activate` | `unions.agreements.activate` | 7 |
+| GET | `/unions/{id}/leave-balances` | `unions.unions.manage_leaves` | 7 |
+| GET | `/unions/{id}/dues-report` | `unions.memberships.view` | 7 |
 
 ### Fase 8 · Inteligencia
 

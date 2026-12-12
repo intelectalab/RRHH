@@ -2877,6 +2877,54 @@
       "opciones": null
     },
     {
+      "codigo": "cumplimiento.casilla_aviso_dias_habiles",
+      "modulo": "compliance",
+      "nombre": "Aviso previo al vencimiento de un requerimiento (días hábiles)",
+      "tipo": "integer",
+      "valor_por_defecto": 2,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "CUM-7 · RN-CUM-08 · Días hábiles antes del vencimiento de un requerimiento de la casilla en que se alerta al responsable. Política de la organización.",
+      "opciones": {
+        "min": 0,
+        "max": 30
+      }
+    },
+    {
+      "codigo": "cumplimiento.casilla_plazo_respuesta_dias_habiles",
+      "modulo": "compliance",
+      "nombre": "Plazo de respuesta por defecto de un requerimiento (días hábiles)",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "CUM-7 · RN-CUM-15 · Plazo por defecto cuando el documento de la autoridad no fija otro; el que fija el documento prevalece. Por validar con el especialista.",
+      "opciones": {
+        "min": 1,
+        "max": 60
+      }
+    },
+    {
+      "codigo": "sindicatos.aviso_vencimiento_convenio_dias",
+      "modulo": "compliance",
+      "nombre": "Aviso de vencimiento de un convenio colectivo (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 60,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "SIN-4 · Días de anticipación con que se avisa a RRHH el vencimiento de un convenio colectivo.",
+      "opciones": {
+        "min": 1,
+        "max": 365
+      }
+    },
+    {
       "codigo": "privacidad.retencion_actividad_dias",
       "modulo": "base",
       "nombre": "Conservación de la actividad de usuarios (días)",

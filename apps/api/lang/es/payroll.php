@@ -107,6 +107,7 @@ return [
     ],
     'incidents' => [
         'benefit_without_charge' => 'La inscripción al beneficio ya no genera cargo en este periodo.',
+        'union_without_charge' => 'La afiliación o la cláusula del convenio ya no genera cargo en este periodo.',
         'bulk_errors' => 'La carga tiene :count filas con errores; no se guardó nada.',
         'not_in_population' => 'El trabajador no forma parte de la población del periodo.',
         'concept_required' => 'Indica el concepto.',

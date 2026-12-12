@@ -43,6 +43,14 @@ return [
         // BOL-2 · RN-BOL-01 · RN-BOL-03: boleta publicada en el portal y recordatorio del acuse pendiente (al titular).
         'payslips.published' => ['variables' => ['period'], 'link' => '/mi/boletas', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'payslips.acknowledgement_pending' => ['variables' => ['period'], 'link' => '/mi/boletas', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        // CUM-7 · RN-CUM-08 · RN-CUM-16: requerimiento asignado, por vencer, vencido; casilla sin revisión diaria.
+        'compliance.notice_assigned' => ['variables' => ['reference', 'company', 'due_on'], 'link' => '/cumplimiento/casilla', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
+        'compliance.notice_due' => ['variables' => ['reference', 'company', 'due_on'], 'link' => '/cumplimiento/casilla', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
+        'compliance.notice_overdue' => ['variables' => ['reference', 'company', 'due_on'], 'link' => '/cumplimiento/casilla', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
+        'compliance.mailbox_unchecked' => ['variables' => ['company', 'days'], 'link' => '/cumplimiento/casilla', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
+        // SIN-3 · SIN-4 · Cupo de licencia sindical excedido; convenio por vencer.
+        'unions.leave_exceeded' => ['variables' => ['employee', 'used', 'granted', 'year'], 'link' => '/relaciones-laborales', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'unions.agreement_expiring' => ['variables' => ['agreement', 'union', 'valid_to'], 'link' => '/relaciones-laborales', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
         'payroll.obligation_due' => ['variables' => ['obligation', 'company', 'due_on'], 'link' => '/nomina/obligaciones', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
         'payroll.obligation_overdue' => ['variables' => ['obligation', 'company', 'due_on'], 'link' => '/nomina/obligaciones', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
         // PAR-4 · PAR-7 · RN-PAR-06: se publicó una actualización normativa (y si toca un periodo abierto, simularlo).

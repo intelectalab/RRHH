@@ -107,6 +107,7 @@ return [
     ],
     'incidents' => [
         'benefit_without_charge' => 'The benefit enrollment no longer generates a charge in this period.',
+        'union_without_charge' => 'The union membership or agreement clause no longer generates a charge in this period.',
         'bulk_errors' => 'The load has :count rows with errors; nothing was saved.',
         'not_in_population' => 'The employee is not part of the period population.',
         'concept_required' => 'Enter the concept.',

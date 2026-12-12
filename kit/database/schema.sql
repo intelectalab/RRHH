@@ -15302,6 +15302,11 @@ CREATE TABLE compliance_obligations (
   last_checked_at timestamptz,
   next_review_on date,
   notes text,
+  obligation_key text NOT NULL,
+  status_explanation text,
+  evaluation_data jsonb,
+  missing_data jsonb,
+  status_changed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -15313,7 +15318,7 @@ CREATE TABLE compliance_obligations (
   CONSTRAINT fk_compliance_obligations_responsible_user_id FOREIGN KEY (tenant_id, responsible_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE compliance_obligations IS 'Obligación de una empresa o sede con semáforo, responsable, vencimiento y explicación de por qué aplica (E-01).';
-CREATE INDEX ix_compliance_obligations_legal_entity_id ON compliance_obligations (tenant_id, legal_entity_id);
+CREATE UNIQUE INDEX uq_compliance_obligations_legal_entity_id_obligation_key ON compliance_obligations (tenant_id, legal_entity_id, obligation_key) WHERE deleted_at IS NULL;
 CREATE INDEX ix_compliance_obligations_site_id ON compliance_obligations (tenant_id, site_id);
 CREATE INDEX ix_compliance_obligations_template_code ON compliance_obligations (tenant_id, template_code);
 CREATE INDEX ix_compliance_obligations_responsible_user_id ON compliance_obligations (tenant_id, responsible_user_id);
@@ -15331,17 +15336,21 @@ CREATE TABLE compliance_evidences (
   period_code text,
   valid_until date,
   uploaded_by_user_id uuid,
+  stored_file_id uuid,
+  valid_from date,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_compliance_evidences_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_compliance_evidences_compliance_obligation_id FOREIGN KEY (tenant_id, compliance_obligation_id) REFERENCES compliance_obligations (tenant_id, id),
   CONSTRAINT fk_compliance_evidences_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
-  CONSTRAINT fk_compliance_evidences_uploaded_by_user_id FOREIGN KEY (tenant_id, uploaded_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_compliance_evidences_uploaded_by_user_id FOREIGN KEY (tenant_id, uploaded_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_compliance_evidences_stored_file_id FOREIGN KEY (tenant_id, stored_file_id) REFERENCES stored_files (tenant_id, id)
 );
 COMMENT ON TABLE compliance_evidences IS 'Evidencias que sustentan el cumplimiento de una obligación.';
 CREATE INDEX ix_compliance_evidences_compliance_obligation_id ON compliance_evidences (tenant_id, compliance_obligation_id);
 CREATE INDEX ix_compliance_evidences_document_id ON compliance_evidences (tenant_id, document_id);
 CREATE INDEX ix_compliance_evidences_uploaded_by_user_id ON compliance_evidences (tenant_id, uploaded_by_user_id);
+CREATE INDEX ix_compliance_evidences_stored_file_id ON compliance_evidences (tenant_id, stored_file_id);
 ALTER TABLE compliance_evidences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE compliance_evidences FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON compliance_evidences USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -15450,6 +15459,11 @@ CREATE TABLE mailbox_notices (
   response_day_kind text CHECK (response_day_kind IN ('business','calendar')),
   captured_by_user_id uuid,
   content_sha256 text,
+  response_document_id uuid,
+  receipt_document_id uuid,
+  answered_at timestamptz,
+  closed_at timestamptz,
+  close_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -15460,13 +15474,17 @@ CREATE TABLE mailbox_notices (
   CONSTRAINT fk_mailbox_notices_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
   CONSTRAINT fk_mailbox_notices_inspection_case_id FOREIGN KEY (tenant_id, inspection_case_id) REFERENCES inspection_cases (tenant_id, id),
   CONSTRAINT fk_mailbox_notices_responsible_user_id FOREIGN KEY (tenant_id, responsible_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_mailbox_notices_captured_by_user_id FOREIGN KEY (tenant_id, captured_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_mailbox_notices_captured_by_user_id FOREIGN KEY (tenant_id, captured_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_mailbox_notices_response_document_id FOREIGN KEY (tenant_id, response_document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_mailbox_notices_receipt_document_id FOREIGN KEY (tenant_id, receipt_document_id) REFERENCES documents (tenant_id, id)
 );
 COMMENT ON TABLE mailbox_notices IS 'Bandeja de la casilla electrónica: notificaciones recibidas con responsable y plazo (E-02).';
 CREATE INDEX ix_mailbox_notices_document_id ON mailbox_notices (tenant_id, document_id);
 CREATE INDEX ix_mailbox_notices_inspection_case_id ON mailbox_notices (tenant_id, inspection_case_id);
 CREATE INDEX ix_mailbox_notices_responsible_user_id ON mailbox_notices (tenant_id, responsible_user_id);
 CREATE INDEX ix_mailbox_notices_captured_by_user_id ON mailbox_notices (tenant_id, captured_by_user_id);
+CREATE INDEX ix_mailbox_notices_response_document_id ON mailbox_notices (tenant_id, response_document_id);
+CREATE INDEX ix_mailbox_notices_receipt_document_id ON mailbox_notices (tenant_id, receipt_document_id);
 ALTER TABLE mailbox_notices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mailbox_notices FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON mailbox_notices USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -15995,6 +16013,7 @@ CREATE TABLE union_memberships (
   representative_role text,
   dues_authorized boolean NOT NULL DEFAULT false,
   authorization_document_id uuid,
+  end_reason text,
   valid_from date NOT NULL,
   valid_to date,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -16028,6 +16047,10 @@ CREATE TABLE collective_agreements (
   coverage text NOT NULL DEFAULT 'members_only' CHECK (coverage IN ('members_only','all_workers')),
   document_id uuid,
   status text NOT NULL DEFAULT 'negotiating' CHECK (status IN ('negotiating','active','expired')),
+  scope_filters jsonb,
+  expiry_notified_on date,
+  continuity_decision text,
+  continuity_note text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -16059,6 +16082,7 @@ CREATE TABLE collective_agreement_clauses (
   currency char(3),
   valid_from date,
   valid_to date,
+  leave_days_per_year numeric(6,2),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -21676,6 +21700,20 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('contador', 'ai.help_assistant.use_personal_data', 'organization'),
   ('contador', 'partner.clients.view', 'organization'),
   ('contador', 'partner.clients.enter', 'organization');
+INSERT INTO compliance_obligation_templates (country_code, code, name, legal_basis, frequency, applicability_rule, evidence_hint, module_code) VALUES
+  ('PE', 'sst_committee', 'Comité o supervisor de seguridad y salud en el trabajo', 'Ley 29783 art. 29; DS 005-2012-TR art. 38-39', 'continuous', '{"kind": "data", "evaluator": "sst_committee", "threshold_parameter": "sst_comite_minimo_trabajadores"}'::jsonb, 'Acta de instalación y mandato vigente del comité o del supervisor.', 'compliance'),
+  ('PE', 'sst_regulations', 'Reglamento interno de seguridad y salud en el trabajo', 'Ley 29783 art. 34', 'continuous', '{"kind": "evidence", "threshold_parameter": "sst_comite_minimo_trabajadores"}'::jsonb, 'Reglamento aprobado por el comité y entregado al personal.', 'compliance'),
+  ('PE', 'sst_records', 'Registros obligatorios de seguridad y salud', 'Ley 29783 art. 28; DS 005-2012-TR art. 33', 'continuous', '{"kind": "evidence"}'::jsonb, 'Registros de accidentes, exámenes, inspecciones, capacitaciones, equipos y auditorías al día.', 'compliance'),
+  ('PE', 'harassment_committee', 'Comité de intervención o delegado frente al hostigamiento sexual', 'Ley 27942; DS 014-2019-MIMP', 'continuous', '{"kind": "data", "evaluator": "harassment_committee"}'::jsonb, 'Acta de elección y conformación vigente.', 'compliance'),
+  ('PE', 'salary_policy', 'Política salarial y cuadro de categorías y funciones', 'Ley 30709; DS 002-2018-TR', 'continuous', '{"kind": "data", "evaluator": "salary_policy"}'::jsonb, 'Política publicada y comunicada al personal.', 'compliance'),
+  ('PE', 'life_insurance', 'Seguro de vida de ley para todo trabajador', 'DLeg 688', 'continuous', '{"kind": "data", "evaluator": "life_insurance"}'::jsonb, 'Póliza vigente con todos los trabajadores incluidos desde su primer día.', 'compliance'),
+  ('PE', 'life_insurance_registration', 'Registro de la póliza de vida de ley ante la autoridad', 'DS 009-2020-TR', 'on_event', '{"kind": "data", "evaluator": "life_insurance_registration", "deadline_parameter": "vida_ley_registro_poliza_dias"}'::jsonb, 'Constancia de registro de la póliza.', 'compliance'),
+  ('PE', 'sctr', 'Seguro complementario de trabajo de riesgo (salud y pensión)', 'Ley 26790; DS 003-98-SA', 'continuous', '{"kind": "data", "evaluator": "sctr"}'::jsonb, 'Pólizas de salud y pensión vigentes para los trabajadores de puestos o sedes de riesgo.', 'compliance'),
+  ('PE', 'disability_quota', 'Cuota de empleo de personas con discapacidad', 'Ley 29973 art. 49', 'annual', '{"kind": "data", "evaluator": "disability_quota", "threshold_parameter": "discapacidad_cuota_minimo_trabajadores", "rate_parameter": "discapacidad_cuota_pct"}'::jsonb, 'Personas con discapacidad registradas con consentimiento o constancia de convocatorias y ajustes.', 'compliance'),
+  ('PE', 'lactation_room', 'Lactario por centro de trabajo', 'Ley 29896; DS 001-2016-MIMP', 'continuous', '{"kind": "data", "evaluator": "lactation_room", "threshold_parameter": "lactario_minimo_mujeres_edad_fertil"}'::jsonb, 'Constancia de implementación del lactario en la sede.', 'compliance'),
+  ('PE', 't_registro', 'T-Registro al día (altas, bajas y modificaciones)', 'DS 018-2007-TR', 'continuous', '{"kind": "evidence"}'::jsonb, 'Constancias de alta y baja presentadas dentro del plazo.', 'compliance'),
+  ('PE', 'attendance_register', 'Registro de control de asistencia', 'DS 004-2006-TR', 'continuous', '{"kind": "evidence"}'::jsonb, 'Registro de asistencia del periodo disponible para la inspección.', 'compliance'),
+  ('PE', 'internal_work_regulations', 'Reglamento interno de trabajo', 'DS 039-91-TR', 'continuous', '{"kind": "evidence", "threshold_parameter": "rit_minimo_trabajadores"}'::jsonb, 'Reglamento aprobado y entregado al personal.', 'compliance');
 INSERT INTO parameter_definitions (code, module_code, name, description, data_type, default_value, allowed_scopes, options) VALUES
   ('org.idioma_defecto', 'base', 'Idioma por defecto', 'Idioma de la interfaz y de los documentos.', 'select', '"es"'::jsonb, ARRAY['organization','legal_entity'], '["es", "en", "pt"]'::jsonb),
   ('org.zona_horaria', 'base', 'Zona horaria', 'Zona horaria para fechas, marcaciones y vencimientos.', 'text', '"America/Lima"'::jsonb, ARRAY['organization','legal_entity','site'], NULL),
@@ -21877,6 +21915,9 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('gastos.tope_viatico_diario_referencial', 'expenses', 'Tope diario referencial de viáticos (tributario)', 'GAS-4 · Por validar: monto diario que la norma tributaria admite como gasto de viaje sustentado (se compara la sugerencia de la política y se avisa si la supera). Sin valor no se compara. No es un tope de la política interna.', 'decimal', 'null'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0}'::jsonb),
   ('activos.aviso_reposicion_epp_dias', 'assets', 'Aviso de reposición de EPP (días antes)', 'ACT-5 · RN-ACT-06: días antes del fin de la vida útil en que se crea la tarea de reposición del EPP entregado. Política de la organización.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0, "max": 180}'::jsonb),
   ('cumplimiento.aviso_vencimiento_dias', 'compliance', 'Aviso de obligación por vencer', 'Días de anticipación del semáforo en ámbar.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], NULL),
+  ('cumplimiento.casilla_aviso_dias_habiles', 'compliance', 'Aviso previo al vencimiento de un requerimiento (días hábiles)', 'CUM-7 · RN-CUM-08 · Días hábiles antes del vencimiento de un requerimiento de la casilla en que se alerta al responsable. Política de la organización.', 'integer', '2'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0, "max": 30}'::jsonb),
+  ('cumplimiento.casilla_plazo_respuesta_dias_habiles', 'compliance', 'Plazo de respuesta por defecto de un requerimiento (días hábiles)', 'CUM-7 · RN-CUM-15 · Plazo por defecto cuando el documento de la autoridad no fija otro; el que fija el documento prevalece. Por validar con el especialista.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 60}'::jsonb),
+  ('sindicatos.aviso_vencimiento_convenio_dias', 'compliance', 'Aviso de vencimiento de un convenio colectivo (días)', 'SIN-4 · Días de anticipación con que se avisa a RRHH el vencimiento de un convenio colectivo.', 'integer', '60'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 365}'::jsonb),
   ('privacidad.retencion_actividad_dias', 'base', 'Conservación de la actividad de usuarios (días)', 'Días que se conserva la actividad de los usuarios (ingresos, vistas, descargas, búsquedas). No afecta la auditoría ni los logs técnicos.', 'integer', '365'::jsonb, ARRAY['organization'], NULL),
   ('privacidad.retencion_auditoria_anios', 'compliance', 'Conservación de auditoría (años)', 'Años de conservación de la auditoría de negocio.', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
   ('analitica.tamano_minimo_segmento', 'analytics', 'Tamaño mínimo de segmento', 'No se muestran indicadores de segmentos más pequeños.', 'integer', '5'::jsonb, ARRAY['organization'], NULL),

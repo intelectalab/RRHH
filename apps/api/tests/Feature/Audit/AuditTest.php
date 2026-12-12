@@ -202,6 +202,10 @@ test('el Auditor consulta todo y no puede modificar nada en el sistema', functio
     $readOnlyPosts = [...$readOnlyPosts, 'api/v1/announcement-audience/preview', 'api/v1/announcements/{id}/read', 'api/v1/me/celebration-preferences',
         'api/v1/company-events/{id}/register', 'api/v1/company-events/{id}/cancel-registration', 'api/v1/announcements/{id}/submit'];
 
+    // CUM-8: verificar el libro de cumplimiento solo recalcula las huellas; si una fila no cuadra abre el incidente de
+    // seguridad obligatorio (RN-CUM-13), que no modifica datos del sistema.
+    $readOnlyPosts = [...$readOnlyPosts, 'api/v1/compliance/ledger/verify'];
+
     $writes = [];
     foreach (Route::getRoutes()->getRoutes() as $route) {
         if (array_diff($route->methods(), ['GET', 'HEAD']) === [] || in_array($route->uri(), $readOnlyPosts, true)) {

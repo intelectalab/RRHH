@@ -125,6 +125,11 @@ const MENU: NavLink[] = [
   { href: '/compensacion/igualdad', key: 'shell.modules_pay_equity', group: 'talent', icon: 'file', module: 'compensation', visible: (can) => can('compensation.pay_equity.view') },
   // FBK-1 a FBK-3 · Reuniones 1:1 y feedback continuo (solo lo propio).
   { href: '/talento/conversaciones', key: 'shell.modules_conversations', group: 'talent', icon: 'users', module: 'performance', visible: (can) => can('performance.one_on_ones.view') || can('performance.feedback.view') },
+  // CUM-1 a CUM-8 · Cumplimiento laboral (tablero, casilla electrónica, expedientes y libro); SIN-1 a SIN-4 · Relaciones laborales.
+  { href: '/cumplimiento', key: 'shell.modules_compliance', group: 'people', icon: 'checkSquare', module: 'compliance', exact: true, visible: (can) => can('compliance.obligations.view') },
+  { href: '/cumplimiento/casilla', key: 'shell.modules_mailbox', group: 'people', icon: 'file', module: 'compliance', visible: (can) => can('compliance.notices.view') },
+  { href: '/cumplimiento/expedientes', key: 'shell.modules_inspections', group: 'people', icon: 'file', module: 'compliance', visible: (can) => can('compliance.inspection_files.view') || can('compliance.ledger.verify') || can('compliance.evidence_exports.view') },
+  { href: '/relaciones-laborales', key: 'shell.modules_unions', group: 'people', icon: 'users', module: 'compliance', visible: (can) => can('unions.unions.view') },
   { href: '/nomina/locadores', key: 'shell.modules_contractors', group: 'payroll', icon: 'file', module: 'contractors', visible: (can) => can('payroll.contractors.view') || can('payroll.contractor_invoices.view') },
   { href: '/nomina/declaraciones', key: 'shell.modules_declarations', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },
   { href: '/nomina/bitacora-declaraciones', key: 'shell.modules_declaration_log', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },
