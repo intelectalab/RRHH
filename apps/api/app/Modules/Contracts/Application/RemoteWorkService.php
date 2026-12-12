@@ -10,6 +10,7 @@ use App\Shared\Exceptions\VersionConflictException;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Notifications\Notifier;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Time\WorkingDays;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
@@ -346,7 +347,7 @@ final class RemoteWorkService
         $entity = $this->legalEntity($employmentId);
         $v = $entity === null ? null : DB::table('legal_entities')->where('id', $entity)->value('country_code');
 
-        return $v === null ? 'PE' : (string) $v;
+        return $v === null ? CountryPackData::tenantCountry() : (string) $v;
     }
 
     /**

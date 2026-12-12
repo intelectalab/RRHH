@@ -12,6 +12,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Vigencia\EffectiveDated;
 use App\Shared\Workflow\ApprovalRequests;
@@ -182,7 +183,7 @@ final class CompensationService
         }
         $currency = strtoupper((string) $input['base_salary']['currency']);
         $basis = (string) ($input['salary_basis'] ?? 'monthly');
-        $country = (string) (DB::table('legal_entities')->where('id', $employment->legal_entity_id)->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('legal_entities')->where('id', $employment->legal_entity_id)->value('country_code') ?? CountryPackData::tenantCountry());
 
         $warnings = [];
         $this->checkMinimumWage($employment, $country, $date, $amount, $currency, $basis, $warnings);
@@ -351,7 +352,7 @@ final class CompensationService
         $date = $change->effective_on->toDateString();
         $tenant = TenancyScope::requireTenant();
         $relation = ['tenant_id' => $tenant, 'employment_id' => $change->employment_id];
-        $country = (string) (DB::table('legal_entities')->where('id', DB::table('employments')->where('id', $change->employment_id)->value('legal_entity_id'))->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('legal_entities')->where('id', DB::table('employments')->where('id', $change->employment_id)->value('legal_entity_id'))->value('country_code') ?? CountryPackData::tenantCountry());
 
         $before = $this->validity->rowAt('employment_compensations', $relation, $date);
         $beforeComponents = $this->componentsAt($change->employment_id, $date);

@@ -11,6 +11,7 @@ use App\Modules\CoreHR\Infrastructure\Models\Employment;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\SensitiveFields;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -119,7 +120,7 @@ final class CompensationController
     /** Conceptos fijos del paquete del país que se pueden asignar como componentes. */
     public function concepts(Request $request): JsonResponse
     {
-        $country = strtoupper((string) $request->query('country', (string) (DB::table('current_tenant')->value('country_code') ?? 'PE')));
+        $country = strtoupper((string) $request->query('country', (string) (DB::table('current_tenant')->value('country_code') ?? CountryPackData::tenantCountry())));
         if (preg_match('/^[A-Z]{2}$/', $country) !== 1) {
             throw new AyniException('invalid_filter', 400, (string) trans('people.compensation.invalid_filter'));
         }

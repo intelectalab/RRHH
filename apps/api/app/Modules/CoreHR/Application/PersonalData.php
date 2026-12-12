@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Files\FileService;
 use App\Shared\Files\Models\StoredFile;
 use App\Shared\Security\FieldCipher;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -118,7 +119,7 @@ final class PersonalData
                 'kind' => $kind,
                 'address_enc' => FieldCipher::encrypt(trim((string) $input['address'])),
                 'district_code' => $input['district_code'] ?? null,
-                'country_code' => isset($input['country_code']) ? strtoupper((string) $input['country_code']) : 'PE',
+                'country_code' => isset($input['country_code']) ? strtoupper((string) $input['country_code']) : CountryPackData::tenantCountry(),
                 'valid_from' => $input['valid_from'] ?? now()->toDateString(),
                 'is_current' => true,
             ]);

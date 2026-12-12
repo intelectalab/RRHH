@@ -11,6 +11,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -56,7 +57,7 @@ final class BankAccountService
      */
     public function request(Employment $employment, array $input, string $userId): array
     {
-        $country = (string) (DB::table('legal_entities')->where('id', $employment->legal_entity_id)->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('legal_entities')->where('id', $employment->legal_entity_id)->value('country_code') ?? CountryPackData::tenantCountry());
         $bank = (string) $input['bank_code'];
         if (! $this->bankExists($bank, $country)) {
             throw ValidationException::withMessages(['bank_code' => [(string) trans('people.payments.bank_unknown')]]);

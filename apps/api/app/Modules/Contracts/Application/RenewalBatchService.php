@@ -8,6 +8,7 @@ use App\Modules\Contracts\Infrastructure\Models\Contract;
 use App\Modules\Contracts\Infrastructure\Models\ContractRenewalBatch;
 use App\Modules\Contracts\Infrastructure\Models\ContractRenewalBatchItem;
 use App\Shared\Audit\AuditLogger;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Signatures\SignatureRequests;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +41,7 @@ final class RenewalBatchService
         if ($contracts->count() !== count(array_unique($input['contract_ids']))) {
             throw ValidationException::withMessages(['contract_ids' => [(string) trans('contracts.renewal_batches.unknown_contract')]]);
         }
-        $country = (string) (DB::table('current_tenant')->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('current_tenant')->value('country_code') ?? CountryPackData::tenantCountry());
 
         $name = trim((string) ($input['name'] ?? ''));
 

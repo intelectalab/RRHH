@@ -5,6 +5,7 @@ namespace App\Modules\Compliance\Application;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Files\FileService;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -30,7 +31,7 @@ final class Obligations
     /** @return list<array<string, mixed>> */
     public function templates(): array
     {
-        return array_values(DB::table('compliance_obligation_templates')->where('country_code', 'PE')->orderBy('code')->get()
+        return array_values(DB::table('compliance_obligation_templates')->where('country_code', CountryPackData::tenantCountry())->orderBy('code')->get()
             ->map(fn (\stdClass $t): array => ['code' => (string) $t->code, 'name' => (string) $t->name, 'legal_basis' => $t->legal_basis,
                 'frequency' => (string) $t->frequency, 'applicability_rule' => json_decode((string) $t->applicability_rule, true), 'evidence_hint' => $t->evidence_hint])->all());
     }

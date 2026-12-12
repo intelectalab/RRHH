@@ -3,6 +3,7 @@
 namespace App\Modules\Grievances\Application;
 
 use App\Shared\LegalParameters\LegalParameters;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Time\WorkingDays;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -141,6 +142,6 @@ final class LegalDeadlines
 
     private function country(string $legalEntityId): string
     {
-        return (string) (DB::table('legal_entities')->where('id', $legalEntityId)->value('country_code') ?? 'PE');
+        return (string) (DB::table('legal_entities')->where('id', $legalEntityId)->value('country_code') ?? CountryPackData::tenantCountry());
     }
 }

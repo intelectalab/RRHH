@@ -8,6 +8,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Time\WorkingDays;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -200,7 +201,7 @@ final class SstSupport
      */
     public function legal(string $code, ?string $date = null): ?array
     {
-        $r = $this->legal->at('PE', $code, $date);
+        $r = $this->legal->at(CountryPackData::tenantCountry(), $code, $date);
 
         return $r === null ? null : ['value' => $r['value'], 'pending_validation' => $r['pending_validation'], 'legal_source' => $r['legal_source']];
     }

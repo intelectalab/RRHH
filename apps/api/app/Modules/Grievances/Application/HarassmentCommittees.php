@@ -6,6 +6,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -178,7 +179,7 @@ final class HarassmentCommittees
     private function present(stdClass $c): array
     {
         $today = now()->toDateString();
-        $threshold = $this->legal->at('PE', 'hostigamiento_comite_minimo_trabajadores', $today);
+        $threshold = $this->legal->at(CountryPackData::tenantCountry(), 'hostigamiento_comite_minimo_trabajadores', $today);
         $members = DB::table('harassment_committee_members as m')->join('employments as e', 'e.id', '=', 'm.employment_id')->join('people as p', 'p.id', '=', 'e.person_id')
             ->where('m.harassment_committee_id', $c->id)->orderBy('m.is_alternate')->orderBy('m.represents')
             ->get(['m.id', 'm.employment_id', 'm.represents', 'm.is_alternate', 'm.is_hr_representative', 'm.starts_on', 'm.ends_on', 'p.first_names', 'p.paternal_surname'])
@@ -211,8 +212,8 @@ final class HarassmentCommittees
         if ($c->kind === 'delegate') {
             return $m->isEmpty() ? [...$issues, 'no_delegate'] : $issues;
         }
-        $employer = $this->legal->at('PE', 'hostigamiento_comite_representantes_empleador', $today);
-        $workers = $this->legal->at('PE', 'hostigamiento_comite_representantes_trabajadores', $today);
+        $employer = $this->legal->at(CountryPackData::tenantCountry(), 'hostigamiento_comite_representantes_empleador', $today);
+        $workers = $this->legal->at(CountryPackData::tenantCountry(), 'hostigamiento_comite_representantes_trabajadores', $today);
         if ($employer !== null && is_numeric($employer['value']) && $m->where('represents', 'employer')->count() < (int) $employer['value']) {
             $issues[] = 'employer_members';
         }

@@ -6,6 +6,7 @@ use App\Modules\Contracts\Domain\AmendmentStateMachine;
 use App\Modules\Contracts\Domain\ContractStateMachine;
 use App\Modules\Contracts\Infrastructure\Models\Contract;
 use App\Modules\Contracts\Infrastructure\Models\ContractAddendum;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -92,7 +93,7 @@ final class ContractPresenter
     public function one(Contract $c, array $warnings = []): array
     {
         $data = $this->many([$c])[0];
-        $country = (string) (DB::table('current_tenant')->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('current_tenant')->value('country_code') ?? CountryPackData::tenantCountry());
         $data['accumulation'] = $this->terms->accumulation($c->employment_id, $c->contract_type_id, $c->valid_from->toDateString(),
             $c->valid_to?->toDateString(), $c->id, $country, false);
         $data['warnings'] = $warnings;

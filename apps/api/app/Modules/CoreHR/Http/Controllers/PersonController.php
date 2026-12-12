@@ -10,6 +10,7 @@ use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
 use App\Shared\Query\TableQuery;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -104,7 +105,7 @@ final class PersonController
     {
         $type = $request->query('document_type');
         $number = $request->query('document_number');
-        $country = $request->query('document_country', 'PE');
+        $country = $request->query('document_country', CountryPackData::tenantCountry());
         if (! is_string($type) || ! in_array($type, IdentityDocuments::TYPES, true) || ! is_string($number) || trim($number) === ''
             || ! is_string($country) || preg_match('/^[A-Za-z]{2}$/', $country) !== 1) {
             throw new InvalidFilterException((string) trans('errors.invalid_filter'), ['document_type', 'document_number', 'document_country']);

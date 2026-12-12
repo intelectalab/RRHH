@@ -6,6 +6,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -245,11 +246,11 @@ final class JobPostings
         }
         if ($p->work_modality === 'remote') {
             $ld['jobLocationType'] = 'TELECOMMUTE';
-            $ld['applicantLocationRequirements'] = ['@type' => 'Country', 'name' => 'PE'];
+            $ld['applicantLocationRequirements'] = ['@type' => 'Country', 'name' => CountryPackData::tenantCountry()];
         }
         if ($p->site_name !== null) {
             $ld['jobLocation'] = ['@type' => 'Place', 'name' => (string) $p->site_name,
-                'address' => array_filter(['@type' => 'PostalAddress', 'streetAddress' => $p->site_address, 'addressCountry' => 'PE'])];
+                'address' => array_filter(['@type' => 'PostalAddress', 'streetAddress' => $p->site_address, 'addressCountry' => CountryPackData::tenantCountry()])];
         }
         if ($salary !== null) {
             $ld['baseSalary'] = ['@type' => 'MonetaryAmount', 'currency' => ($salary['min'] ?? $salary['max'])['currency'] ?? 'PEN',

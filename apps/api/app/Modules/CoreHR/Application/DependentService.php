@@ -13,6 +13,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Security\FieldCipher;
+use App\Shared\Setup\CountryPackData;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -187,7 +188,7 @@ final class DependentService
     public function reviewMajority(?string $today = null): int
     {
         $day = CarbonImmutable::parse($today ?? now()->toDateString());
-        $param = $this->legal->at('PE', 'mayoria_edad_anios', $day);
+        $param = $this->legal->at(CountryPackData::tenantCountry(), 'mayoria_edad_anios', $day);
         $years = is_numeric($param['value'] ?? null) ? (int) $param['value'] : null;
         if ($years === null || $years <= 0) {
             return 0; // Sin el parámetro cargado no se adivina la edad.

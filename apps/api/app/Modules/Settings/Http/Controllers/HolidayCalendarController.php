@@ -4,6 +4,7 @@ namespace App\Modules\Settings\Http\Controllers;
 
 use App\Modules\Settings\Application\HolidayCalendarService;
 use App\Modules\Settings\Infrastructure\Models\HolidayCalendar;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,7 @@ final class HolidayCalendarController
 
     public function index(): JsonResponse
     {
-        $this->calendars->ensureNational('PE');
+        $this->calendars->ensureNational(CountryPackData::tenantCountry());
         $rows = HolidayCalendar::query()->orderByDesc('is_default')->orderBy('name')->get();
 
         return response()->json(['data' => $rows->map(fn (HolidayCalendar $c) => $this->calendars->present($c))->all(), 'meta' => ['per_page' => 100, 'next_cursor' => null]]);

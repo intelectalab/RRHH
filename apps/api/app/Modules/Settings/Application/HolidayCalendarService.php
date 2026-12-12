@@ -6,6 +6,7 @@ use App\Modules\Settings\Infrastructure\Models\Holiday;
 use App\Modules\Settings\Infrastructure\Models\HolidayCalendar;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -25,8 +26,9 @@ final class HolidayCalendarService
      * Crea el calendario nacional del país si la organización aún no lo tiene y agrega los feriados
      * nacionales que falten (nuevos años publicados en el paquete de país).
      */
-    public function ensureNational(string $country = 'PE'): ?HolidayCalendar
+    public function ensureNational(?string $country = null): ?HolidayCalendar
     {
+        $country ??= CountryPackData::tenantCountry();
         $data = $this->countryData($country);
         if ($data === null) {
             return null;

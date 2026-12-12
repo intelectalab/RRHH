@@ -11,6 +11,7 @@ use App\Shared\Organization\PositionOccupancy;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Vigencia\EffectiveDated;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -363,7 +364,7 @@ final class TerminationService
      */
     private function noticeWarnings(Employment $employment, ?string $notice, string $date): array
     {
-        $country = (string) (DB::table('current_tenant')->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('current_tenant')->value('country_code') ?? CountryPackData::tenantCountry());
         $regime = DB::table('employment_labor_regimes')->where('employment_id', $employment->id)->where('valid_from', '<=', $date)
             ->orderByDesc('valid_from')->value('labor_regime_code');
         $rule = $this->legal->at($country, 'renuncia_preaviso_dias', $notice ?? $date, is_string($regime) ? $regime : null);

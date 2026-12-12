@@ -6,6 +6,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -40,7 +41,7 @@ final class ObligationEvaluator
     {
         $date = $asOf ?? now()->toDateString();
         $changed = 0;
-        foreach (DB::table('compliance_obligation_templates')->where('country_code', 'PE')->orderBy('code')->get() as $tpl) {
+        foreach (DB::table('compliance_obligation_templates')->where('country_code', CountryPackData::tenantCountry())->orderBy('code')->get() as $tpl) {
             $rule = json_decode((string) $tpl->applicability_rule, true) ?: [];
             foreach ($this->evaluateTemplate($entityId, (string) $tpl->code, $rule, $date) as $result) {
                 $changed += $this->store($entityId, $tpl, $result, $date) ? 1 : 0;
@@ -546,7 +547,7 @@ final class ObligationEvaluator
 
     private function legalNumber(string $code, string $date): ?int
     {
-        $row = $this->legal->at('PE', $code, $date);
+        $row = $this->legal->at(CountryPackData::tenantCountry(), $code, $date);
         $value = $row['value'] ?? null;
 
         return is_numeric($value) ? (int) round((float) $value) : null;

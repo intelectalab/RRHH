@@ -9,6 +9,7 @@ use App\Modules\CoreHR\Infrastructure\Models\Employment;
 use App\Modules\CoreHR\Infrastructure\Models\Person;
 use App\Shared\Labor\ContractTypeSource;
 use App\Shared\Labor\NewHires;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -39,7 +40,7 @@ final class NewHiresAdapter implements NewHires
         $applied = [];
         if (! empty($data['address']) && is_string($data['address']['address'] ?? null)) {
             $this->personal->addAddress($person, ['kind' => 'home', 'address' => $data['address']['address'],
-                'district_code' => $data['address']['district_code'] ?? null, 'country_code' => $data['address']['country_code'] ?? 'PE',
+                'district_code' => $data['address']['district_code'] ?? null, 'country_code' => $data['address']['country_code'] ?? CountryPackData::tenantCountry(),
                 'valid_from' => $employment->hire_date->toDateString()]);
             $applied[] = 'address';
         }

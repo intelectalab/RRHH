@@ -9,6 +9,7 @@ use App\Shared\Imports\ImportColumn;
 use App\Shared\Imports\ImportContext;
 use App\Shared\Imports\Importer;
 use App\Shared\Imports\RowCheck;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -49,7 +50,7 @@ final class LegalEntitiesImporter implements HasCustomFields, Importer
             new ImportColumn('tax_id', true, '20123456789', ['ruc', 'nif', 'cnpj', 'numero_fiscal']),
             new ImportColumn('trade_name', false, 'Andina', ['nombre_comercial']),
             new ImportColumn('payroll_regime', true, 'pe_general', ['regimen', 'regimen_laboral']),
-            new ImportColumn('country', false, 'PE', ['pais']),
+            new ImportColumn('country', false, CountryPackData::tenantCountry(), ['pais']),
             new ImportColumn('currency', false, 'PEN', ['moneda']),
             new ImportColumn('timezone', false, 'America/Lima', ['zona_horaria']),
         ];

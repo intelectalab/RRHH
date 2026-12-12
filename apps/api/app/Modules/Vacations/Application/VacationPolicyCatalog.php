@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\LegalParameters\LegalParameters;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
@@ -330,7 +331,7 @@ final class VacationPolicyCatalog
 
     public function country(): string
     {
-        return (string) (DB::table('current_tenant')->value('country_code') ?? 'PE');
+        return (string) (DB::table('current_tenant')->value('country_code') ?? CountryPackData::tenantCountry());
     }
 
     /**

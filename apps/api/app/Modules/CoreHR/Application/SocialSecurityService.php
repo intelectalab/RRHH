@@ -17,6 +17,7 @@ use App\Shared\Files\Models\StoredFile;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Security\FieldCipher;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Support\Facades\DB;
@@ -483,7 +484,7 @@ final class SocialSecurityService
 
     private function country(Employment $employment): string
     {
-        return (string) (DB::table('legal_entities')->where('id', $employment->legal_entity_id)->value('country_code') ?? 'PE');
+        return (string) (DB::table('legal_entities')->where('id', $employment->legal_entity_id)->value('country_code') ?? CountryPackData::tenantCountry());
     }
 
     private function fundExists(string $code, string $kind, string $country): bool

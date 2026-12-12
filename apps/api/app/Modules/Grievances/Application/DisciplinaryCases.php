@@ -16,6 +16,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Signatures\SignatureRequests;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Time\DisciplinarySuspensions;
@@ -656,7 +657,7 @@ final class DisciplinaryCases
             }
         }
         $code = in_array($c->severity, ['serious', 'very_serious'], true) ? 'disciplina_descargos_falta_grave_dias' : 'disciplina_descargos_falta_leve_dias';
-        $country = (string) (DB::table('legal_entities')->where('id', $this->entityOf((string) $c->employment_id))->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('legal_entities')->where('id', $this->entityOf((string) $c->employment_id))->value('country_code') ?? CountryPackData::tenantCountry());
         $value = $this->legal->at($country, $code, $on);
         if ($value === null || ! is_numeric($value['value'])) {
             throw Errors::invalid('fault_type_id', 'grievances.discipline.defense_days_missing', 'defense_days');

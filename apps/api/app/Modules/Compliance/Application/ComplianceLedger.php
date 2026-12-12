@@ -5,6 +5,7 @@ namespace App\Modules\Compliance\Application;
 use App\Modules\Compliance\Domain\Ports\TimestampAuthority;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\LegalParameters\LegalParameters;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -129,7 +130,7 @@ final class ComplianceLedger
 
     private function openIncident(string $chainKey, int $seq, string $reason, ?string $userId): string
     {
-        $hours = app(LegalParameters::class)->at('PE', 'privacidad_notificacion_incidente_horas');
+        $hours = app(LegalParameters::class)->at(CountryPackData::tenantCountry(), 'privacidad_notificacion_incidente_horas');
         $due = is_numeric($hours['value'] ?? null) ? now()->addHours((int) $hours['value']) : now()->addDay();
         $id = (string) DB::table('privacy_incidents')->insertGetId([
             'tenant_id' => TenancyScope::requireTenant(), 'detected_at' => now(), 'notification_due_at' => $due,

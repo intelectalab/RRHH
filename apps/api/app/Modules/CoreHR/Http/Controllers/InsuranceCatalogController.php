@@ -8,6 +8,7 @@ use App\Modules\CoreHR\Infrastructure\Models\InsurancePolicy;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ final class InsuranceCatalogController
 
     public function pensionFunds(Request $request): JsonResponse
     {
-        $country = strtoupper((string) $request->query('country', 'PE'));
+        $country = strtoupper((string) $request->query('country', CountryPackData::tenantCountry()));
         $rows = DB::table('pension_funds')->where('country_code', $country)->where('status', 'active')->orderBy('kind')->orderBy('name')
             ->get(['code', 'name', 'kind'])->map(fn ($r): array => ['code' => (string) $r->code, 'name' => (string) $r->name, 'kind' => (string) $r->kind])->all();
 

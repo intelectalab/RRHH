@@ -5,6 +5,7 @@ namespace App\Modules\Unions\Application;
 use App\Modules\Unions\Application\UnionAccess as Access;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Notifications\Notifier;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
@@ -86,7 +87,7 @@ final class UnionLeaves
 
     private function granted(string $unionId, string $asOf): string
     {
-        $legal = $this->legal->at('PE', 'sindical_licencia_dias_anio', $asOf);
+        $legal = $this->legal->at(CountryPackData::tenantCountry(), 'sindical_licencia_dias_anio', $asOf);
         $base = is_array($legal) && is_numeric($legal['value']) ? BigDecimal::of((string) $legal['value']) : BigDecimal::zero();
         $clause = DB::table('collective_agreement_clauses as c')->join('collective_agreements as a', 'a.id', '=', 'c.collective_agreement_id')
             ->where('a.union_id', $unionId)->where('a.status', 'active')->whereNull('a.deleted_at')->where('c.kind', 'leave')->whereNotNull('c.leave_days_per_year')

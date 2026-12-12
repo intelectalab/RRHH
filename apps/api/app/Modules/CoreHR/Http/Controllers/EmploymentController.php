@@ -19,6 +19,7 @@ use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
 use App\Shared\Query\TableQuery;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -202,7 +203,7 @@ final class EmploymentController
         $entities = DB::table('legal_entities')->where('status', 'active')->whereNull('deleted_at')
             ->when($allowed !== null, fn ($q) => $q->whereIn('id', $allowed ?? []));
         $rows = fn ($q, array $cols) => $q->get($cols)->map(fn ($r) => (array) $r)->values()->all();
-        $country = (string) (DB::table('current_tenant')->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('current_tenant')->value('country_code') ?? CountryPackData::tenantCountry());
 
         return response()->json(['data' => [
             'legal_entities' => $rows($entities->orderBy('legal_name'), ['id', 'legal_name as name', 'currency']),

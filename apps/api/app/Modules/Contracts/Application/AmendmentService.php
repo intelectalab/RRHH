@@ -12,6 +12,7 @@ use App\Shared\Labor\AssignmentChanges;
 use App\Shared\Labor\MasterData;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Support\Carbon;
@@ -220,6 +221,6 @@ final class AmendmentService
 
     private function country(): string
     {
-        return (string) (DB::table('current_tenant')->value('country_code') ?? 'PE');
+        return (string) (DB::table('current_tenant')->value('country_code') ?? CountryPackData::tenantCountry());
     }
 }

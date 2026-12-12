@@ -7,6 +7,7 @@ use App\Modules\Documents\Infrastructure\Models\DocumentCategory;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Files\FileService;
 use App\Shared\LegalParameters\LegalParameters;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Trash\PurgesSafely;
 use App\Shared\Trash\TrashSource;
 use Carbon\CarbonImmutable;
@@ -112,7 +113,7 @@ final class DocumentTrashSource implements TrashSource
     /** Años de conservación validados; null mientras el parámetro esté por validar. */
     private function retentionYears(): ?int
     {
-        $country = (string) (DB::table('current_tenant')->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('current_tenant')->value('country_code') ?? CountryPackData::tenantCountry());
         $p = $this->legal->at($country, 'legajo_conservacion_anios');
         if ($p === null || $p['pending_validation'] || ! is_numeric($p['value'])) {
             return null;

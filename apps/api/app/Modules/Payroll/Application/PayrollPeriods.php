@@ -12,6 +12,8 @@ use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Partners\ClientApprovalGate;
+use App\Shared\Setup\CountryPackData;
+use App\Shared\Setup\CountryPackManifest;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Workflow\ApprovalRequests;
 use Carbon\CarbonImmutable;
@@ -125,6 +127,12 @@ final class PayrollPeriods
     {
         if (PayrollGroup::query()->where('code', $data['code'])->exists()) {
             throw new AyniException('conflict', 409, (string) trans('payroll.periods.group_exists', ['code' => (string) $data['code']]));
+        }
+        // PAI-3 · RN-PAI-06: sin paquete de país con nómina, la planilla de esa empresa no está disponible.
+        $country = CountryPackData::entityCountry((string) $data['legal_entity_id']);
+        if (! CountryPackManifest::payrollAvailable($country)) {
+            throw new AyniException('payroll_unavailable_for_country', 422, (string) trans('imports.packs.payroll_unavailable', ['country' => $country]),
+                [['field' => 'legal_entity_id', 'rule' => 'country_pack', 'message' => (string) trans('imports.packs.payroll_unavailable', ['country' => $country])]]);
         }
         $currency = $data['currency'] ?? DB::table('legal_entities')->where('id', $data['legal_entity_id'])->value('currency');
         $g = PayrollGroup::query()->create([

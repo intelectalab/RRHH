@@ -6,6 +6,7 @@ use App\Modules\Attendance\Infrastructure\Models\AttendanceDay;
 use App\Modules\Attendance\Infrastructure\Models\AttendancePunch;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\LegalParameters\LegalParameters;
+use App\Shared\Setup\CountryPackData;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Crypt;
@@ -111,7 +112,7 @@ final class AttendanceReports
         if (CarbonImmutable::parse($from)->diffInDays(CarbonImmutable::parse($to)) >= self::MAX_DAYS) {
             throw new AyniException('validation_failed', 422, (string) trans('attendance.reports.range_too_long', ['days' => self::MAX_DAYS]));
         }
-        $country = (string) (DB::table('legal_entities')->orderBy('created_at')->value('country_code') ?? 'PE');
+        $country = (string) (DB::table('legal_entities')->orderBy('created_at')->value('country_code') ?? CountryPackData::tenantCountry());
         $retention = $this->legal->at($country, 'asistencia_conservacion_anios', CarbonImmutable::now());
         $years = $retention === null || ! is_numeric($retention['value']) ? null : (int) $retention['value'];
         if ($years !== null && $from < CarbonImmutable::now()->subYears($years)->toDateString()) {

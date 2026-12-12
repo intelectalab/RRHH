@@ -6,6 +6,7 @@ use App\Shared\Labor\RemoteWorkAgreements;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\SelfService\OwnEmployments;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Time\ApprovedAbsences;
 use App\Shared\Time\DisconnectionWindow;
 use App\Shared\Time\WorkingDays;
@@ -97,7 +98,7 @@ final class DigitalDisconnection implements DisconnectionWindow
         }
 
         // La desconexión mínima se cuenta desde el último fin de jornada.
-        $hours = max($agreement['disconnection_hours'] ?? 0, $this->legalMinimum((string) ($entity->country_code ?? 'PE')));
+        $hours = max($agreement['disconnection_hours'] ?? 0, $this->legalMinimum((string) ($entity->country_code ?? CountryPackData::tenantCountry())));
         if ($hours > 0) {
             $lastEnd = $local->greaterThanOrEqualTo($todayEnd) ? $todayEnd : $todayEnd->subDay();
             $earliest = $lastEnd->addHours($hours);

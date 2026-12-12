@@ -10,6 +10,7 @@ use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Vigencia\EffectiveDated;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
@@ -468,7 +469,7 @@ final class ContractService
 
     private function country(): string
     {
-        return (string) (DB::table('current_tenant')->value('country_code') ?? 'PE');
+        return (string) (DB::table('current_tenant')->value('country_code') ?? CountryPackData::tenantCountry());
     }
 
     /**
