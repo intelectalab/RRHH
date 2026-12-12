@@ -37,6 +37,7 @@ final class Elections
     }
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function list(array $filters): array
@@ -404,8 +405,8 @@ final class Elections
                 ->map(fn ($p) => ['id' => (string) $p->id, 'employment_id' => (string) $p->employment_id, 'person_name' => SstSupport::personName((string) $p->employment_id),
                     'candidacy_status' => $p->candidacy_status, 'votes' => $counted ? (int) $p->votes : null, 'result' => $counted ? $p->result : null])->all());
             $out['roll_size'] = DB::table('sst_election_voters')->where('sst_committee_election_id', $e->id)->count();
-            $out['ledger'] = array_values(array_map(fn (array $l): array => ['seq' => $l['seq'], 'entry_type' => $l['entry_type'], 'entry_hash' => $l['entry_hash'], 'occurred_at' => $l['occurred_at']],
-                $this->ledger->entriesFor('sst_election', (string) $e->id)));
+            $out['ledger'] = array_map(fn (array $l): array => ['seq' => $l['seq'], 'entry_type' => $l['entry_type'], 'entry_hash' => $l['entry_hash'], 'occurred_at' => $l['occurred_at']],
+                $this->ledger->entriesFor('sst_election', (string) $e->id));
         }
 
         return $out;

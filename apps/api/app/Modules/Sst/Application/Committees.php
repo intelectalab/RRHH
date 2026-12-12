@@ -27,6 +27,7 @@ final class Committees
     /**
      * RN-SST-07 · ¿Comité o supervisor? Con la dotación vigente y el parámetro a la fecha.
      *
+     * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
     public function requirement(array $filters): array
@@ -51,6 +52,7 @@ final class Committees
     }
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function list(array $filters): array
@@ -185,9 +187,9 @@ final class Committees
     {
         $day = $on ?? now()->toDateString();
 
-        return DB::table('sst_committee_members')->where('sst_committee_id', $committeeId)
+        return array_values(DB::table('sst_committee_members')->where('sst_committee_id', $committeeId)
             ->where(fn ($w) => $w->whereNull('starts_on')->orWhere('starts_on', '<=', $day))
-            ->where(fn ($w) => $w->whereNull('ends_on')->orWhere('ends_on', '>=', $day))->orderBy('created_at')->get()->all();
+            ->where(fn ($w) => $w->whereNull('ends_on')->orWhere('ends_on', '>=', $day))->orderBy('created_at')->get()->all());
     }
 
     /**
@@ -229,10 +231,10 @@ final class Committees
             'created_at' => $c->created_at, 'updated_at' => $c->updated_at,
         ];
         if ($detail) {
-            $out['members'] = array_values(array_map(fn (\stdClass $m): array => ['id' => (string) $m->id, 'employment_id' => (string) $m->employment_id,
+            $out['members'] = array_map(fn (\stdClass $m): array => ['id' => (string) $m->id, 'employment_id' => (string) $m->employment_id,
                 'person_name' => SstSupport::personName((string) $m->employment_id), 'represents' => (string) $m->represents, 'role' => (string) $m->role,
                 'starts_on' => $m->starts_on === null ? null : substr((string) $m->starts_on, 0, 10), 'ends_on' => $m->ends_on === null ? null : substr((string) $m->ends_on, 0, 10),
-                'vacancy_proposed_at' => $m->vacancy_proposed_at, 'vacancy_reason' => $m->vacancy_reason], $members));
+                'vacancy_proposed_at' => $m->vacancy_proposed_at, 'vacancy_reason' => $m->vacancy_reason], $members);
         }
 
         return $out;

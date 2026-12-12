@@ -110,6 +110,8 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/experiencia/planes-de-accion', key: 'experience.surveys' },
   { route: '/mi/encuestas', key: 'portal.surveys' },
   { route: '/talento/beneficios', key: 'talent.benefits' },
+  { route: '/sst', key: 'sst' },
+  { route: '/mi/sst', key: 'portal.sst' },
   { route: '/mi/beneficios', key: 'portal.benefits' },
   { route: '/experiencia/reconocimientos', key: 'engagement.recognitions' },
   { route: '/mi/reconocimientos', key: 'portal.recognitions' },

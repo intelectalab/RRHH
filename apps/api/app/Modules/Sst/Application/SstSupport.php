@@ -49,7 +49,11 @@ final class SstSupport
         return is_string($v) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $v) === 1;
     }
 
-    /** Texto obligatorio u opcional, recortado. */
+    /**
+     * Texto obligatorio u opcional, recortado.
+     *
+     * @param  array<string, mixed>  $in
+     */
     public static function text(array $in, string $field, bool $required = false, int $max = 5000): ?string
     {
         $v = $in[$field] ?? null;
@@ -96,10 +100,13 @@ final class SstSupport
             throw self::invalid($field, (string) trans('sst.validation.datetime', ['field' => $field]));
         }
 
-        return \Carbon\CarbonImmutable::parse($v)->utc()->format('Y-m-d H:i:sP');
+        return CarbonImmutable::parse($v)->utc()->format('Y-m-d H:i:sP');
     }
 
-    /** @param  list<string>  $allowed */
+    /**
+     * @param  list<string>  $allowed
+     * @param  array<string, mixed>  $in
+     */
     public static function enum(array $in, string $field, array $allowed, bool $required = false, ?string $default = null): ?string
     {
         $v = $in[$field] ?? $default;
@@ -117,6 +124,9 @@ final class SstSupport
         return $v;
     }
 
+    /**
+     * @param  array<string, mixed>  $in
+     */
     public static function int(array $in, string $field, int $min = 0, ?int $max = null, bool $required = false): ?int
     {
         $v = $in[$field] ?? null;
@@ -276,11 +286,11 @@ final class SstSupport
     {
         $role = DB::table('roles')->where('system_role_code', 'sst')->value('id');
 
-        return $role === null ? [] : $this->notifier->usersWithRole((string) $role);
+        return $role === null ? [] : array_values($this->notifier->usersWithRole((string) $role));
     }
 
     /**
-     * @param  list<string>  $userIds
+     * @param  array<int, string>  $userIds
      * @param  array<string, string|int>  $variables
      */
     public function notify(string $category, array $userIds, array $variables, string $subjectType, string $subjectId): void
@@ -291,7 +301,11 @@ final class SstSupport
         }
     }
 
-    /** Usuarios de la persona de una relación laboral. */
+    /**
+     * Usuarios de la persona de una relación laboral.
+     *
+     * @return list<string>
+     */
     public static function usersOf(string $employmentId): array
     {
         return array_values(DB::table('users as u')->join('employments as e', 'e.person_id', '=', 'u.person_id')
@@ -311,7 +325,11 @@ final class SstSupport
         return $id === null ? null : (string) $id;
     }
 
-    /** Usuarios del jefe vigente de una relación laboral. */
+    /**
+     * Usuarios del jefe vigente de una relación laboral.
+     *
+     * @return list<string>
+     */
     public static function managerUsersOf(string $employmentId): array
     {
         $day = now()->toDateString();

@@ -8,6 +8,7 @@
  */
 
 use App\Modules\Sst\Application\OccupationalExams;
+use App\Modules\Sst\Application\Records;
 use App\Modules\Sst\Application\Trainings;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\DomainEventTypes;
@@ -203,7 +204,7 @@ it('SST-8 · exporta cada registro por periodo, también en formato simplificado
     expect($csv->getContent())->toContain('Corte en la mano')->toContain('Días perdidos');
     $simple = ssh($this->auditor, 'GET', '/sst/records/download?code=accidents&from=2026-12-01&to=2026-12-31&format=simplified');
     expect(substr_count(strtok($simple->getContent(), "\n"), ','))->toBe(6);
-    foreach (array_keys(\App\Modules\Sst\Application\Records::REGISTRIES) as $code) {
+    foreach (array_keys(Records::REGISTRIES) as $code) {
         expect(ssh($this->auditor, 'GET', "/sst/records/download?code={$code}&from=2026-01-01&to=2026-12-31")->status())->toBe(200);
     }
     $bad = ssh($this->auditor, 'GET', '/sst/records/download?code=accidents&from=2026-12-31&to=2026-12-01');

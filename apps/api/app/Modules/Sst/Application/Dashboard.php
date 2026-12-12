@@ -19,6 +19,7 @@ final class Dashboard
     public function __construct(private readonly SstSupport $support, private readonly AttendanceRecords $attendance) {}
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
     public function summary(array $filters): array
@@ -51,6 +52,7 @@ final class Dashboard
      * Índices del periodo. IF = accidentes incapacitantes × base / horas; IG = días perdidos × base / horas;
      * IA = IF × IG / divisor.
      *
+     * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
     public function indices(array $filters): array
@@ -129,7 +131,8 @@ final class Dashboard
             ->when($entity !== null, fn ($q) => $q->where('t.legal_entity_id', $entity))->when($site !== null, fn ($q) => $q->where('s.site_id', $site))
             ->where(fn ($w) => $w->where('s.expires_on', '<=', $limit)->orWhere('s.next_inspection_on', '<=', $limit))->get(['s.id', 's.code', 's.kind', 's.expires_on', 's.next_inspection_on']);
         foreach ($equipment as $s) {
-            $due = min(array_filter([$s->expires_on === null ? null : substr((string) $s->expires_on, 0, 10), $s->next_inspection_on === null ? null : substr((string) $s->next_inspection_on, 0, 10)]));
+            $dates = array_values(array_filter([$s->expires_on === null ? null : substr((string) $s->expires_on, 0, 10), $s->next_inspection_on === null ? null : substr((string) $s->next_inspection_on, 0, 10)]));
+            $due = $dates === [] ? $limit : min($dates);
             $out[] = ['type' => 'safety_equipment', 'id' => (string) $s->id, 'label' => $s->code.' · '.trans('sst.equipment.kinds.'.$s->kind), 'due_on' => $due];
         }
         $committees = DB::table('sst_committees')->whereNull('deleted_at')->where('status', 'active')->whereNotNull('term_end')
@@ -149,6 +152,6 @@ final class Dashboard
         }
         usort($out, fn ($a, $b) => strcmp((string) $a['due_on'], (string) $b['due_on']));
 
-        return array_values(array_map(fn (array $r): array => $r + ['overdue' => $r['due_on'] < $today], $out));
+        return array_map(fn (array $r): array => $r + ['overdue' => $r['due_on'] < $today], $out);
     }
 }

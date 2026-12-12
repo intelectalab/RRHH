@@ -110,6 +110,10 @@ use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
 use App\Modules\Settings\Infrastructure\Models\CustomFieldDefinition;
 use App\Modules\Settings\Infrastructure\Models\TenantSetting;
+use App\Modules\Sst\Infrastructure\Models\SstCommitteeMember;
+use App\Modules\Sst\Infrastructure\Models\SstInspectionFinding;
+use App\Modules\Sst\Infrastructure\Models\SstProgram;
+use App\Modules\Sst\Infrastructure\Models\SstProgramActivity;
 use App\Modules\Surveys\Infrastructure\Models\Survey;
 use App\Modules\Timesheets\Infrastructure\Models\Timesheet;
 use App\Modules\Vacations\Infrastructure\Models\VacationScheduleLine;
@@ -142,6 +146,14 @@ final class CrossTenantHarness
     public const MODEL_OVERRIDES = [
         // ENC-3 · «Mis encuestas»: el formulario de una encuesta de otra organización no existe.
         '/me/surveys/{id}' => Survey::class,
+        // SST-3 · SST-6 · SST-7 · Hallazgos, plan anual y miembros del comité (rutas sin GET propio del recurso).
+        '/sst/inspection-findings/{id}/photo' => SstInspectionFinding::class,
+        '/sst/inspection-findings/{id}/corrective-action' => SstInspectionFinding::class,
+        '/sst/programs/{id}' => SstProgram::class,
+        '/sst/programs/{id}/activities' => SstProgram::class,
+        '/sst/programs/{id}/approve' => SstProgram::class,
+        '/sst/program-activities/{id}/complete' => SstProgramActivity::class,
+        '/sst/committee-members/{id}/declare-vacancy' => SstCommitteeMember::class,
         // BNF · REC · Rutas propias de beneficios y reconocimientos.
         '/benefits/{id}/restore' => Benefit::class,
         '/benefit-enrollment-windows/{id}/archive' => BenefitEnrollmentWindow::class,

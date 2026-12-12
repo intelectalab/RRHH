@@ -693,6 +693,21 @@
       "permissions": [
         "engagement.recognitions.view"
       ]
+    },
+    "sst": {
+      "module": "sst",
+      "permissions": [
+        "sst.incidents.view",
+        "sst.medical_exams.view_fitness",
+        "sst.committees.view",
+        "sst.records.export"
+      ]
+    },
+    "portal.sst": {
+      "module": "sst",
+      "permissions": [
+        "sst.incidents.create"
+      ]
     }
   }
 }

@@ -37,6 +37,7 @@ final class Inspections
     // ---- Plantillas de lista de verificación
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function templates(array $filters): array
@@ -81,7 +82,7 @@ final class Inspections
         return DB::transaction(function () use ($current, $row): array {
             if ($current === null) {
                 $id = (string) DB::table('sst_checklist_templates')->insertGetId(['tenant_id' => TenancyScope::requireTenant(), 'status' => 'active'] + $row);
-                $this->audit->record('sst_checklist_template.created', 'sst_checklist_template', $id, null, ['name' => $row['name']]);
+                $this->audit->record('sst_checklist_template.created', 'sst_checklist_template', $id, null, ['name' => $row['name'] ?? null]);
             } else {
                 $id = (string) $current->id;
                 DB::table('sst_checklist_templates')->where('id', $id)->update($row);
@@ -112,6 +113,7 @@ final class Inspections
     // ---- Inspecciones
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function list(array $filters): array

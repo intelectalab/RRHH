@@ -7,6 +7,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
@@ -68,6 +69,7 @@ final class OccupationalExams
     /**
      * Exámenes que vencen dentro del aviso (sst.aviso_examen_dias), agrupados por sede.
      *
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function expiring(array $filters, string $userId, string $permission): array
@@ -333,7 +335,7 @@ final class OccupationalExams
         return $site === null ? null : (string) $site;
     }
 
-    private function whereSite(\Illuminate\Database\Query\Builder $q, string $siteId): void
+    private function whereSite(Builder $q, string $siteId): void
     {
         $day = now()->toDateString();
         $q->whereExists(fn ($s) => $s->from('employment_assignments as a')->whereColumn('a.employment_id', 'x.employment_id')->where('a.site_id', $siteId)

@@ -4,6 +4,7 @@ namespace App\Modules\Sst\Http\Controllers;
 
 use App\Modules\Sst\Application\Dashboard;
 use App\Modules\Sst\Application\Records;
+use App\Modules\Sst\Application\SstSupport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -24,7 +25,7 @@ final class RecordController extends SstController
     {
         $code = $request->query('code');
         if (! is_string($code) || ! isset(Records::REGISTRIES[$code])) {
-            throw \App\Modules\Sst\Application\SstSupport::invalid('code', (string) trans('sst.validation.enum', ['field' => 'code', 'values' => implode(', ', array_keys(Records::REGISTRIES))]));
+            throw SstSupport::invalid('code', (string) trans('sst.validation.enum', ['field' => 'code', 'values' => implode(', ', array_keys(Records::REGISTRIES))]));
         }
         $filters = array_filter($request->only(['from', 'to', 'legal_entity_id', 'format']), 'is_string');
         $csv = $this->records->csv($code, $filters, $this->userId($request));

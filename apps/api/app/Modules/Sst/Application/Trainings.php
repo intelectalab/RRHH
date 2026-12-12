@@ -23,6 +23,7 @@ final class Trainings
     public function __construct(private readonly AuditLogger $audit) {}
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function list(array $filters): array
@@ -191,6 +192,7 @@ final class Trainings
     /**
      * Registro anual por trabajador: capacitaciones de SST a las que asistió en el año.
      *
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function workerRecord(array $filters): array
@@ -219,6 +221,7 @@ final class Trainings
     /**
      * Quien no completó una capacitación obligatoria (realizada) de su empresa, con su jefe.
      *
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function missing(array $filters): array
@@ -255,6 +258,7 @@ final class Trainings
     // ---- Simulacros
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function drills(array $filters): array
@@ -284,7 +288,7 @@ final class Trainings
             $id = (string) DB::table('sst_drills')->insertGetId(['tenant_id' => TenancyScope::requireTenant()] + $row);
             $this->audit->record('sst_drill.recorded', 'sst_drill', $id, null, $row);
 
-            return $this->presentDrill(DB::table('sst_drills')->where('id', $id)->first());
+            return $this->presentDrill(DB::table('sst_drills')->where('id', $id)->firstOrFail());
         });
     }
 
@@ -301,6 +305,7 @@ final class Trainings
     // ---- Plan anual de SST
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function programs(array $filters): array
@@ -365,6 +370,7 @@ final class Trainings
     }
 
     /**
+     * @param  array<string, mixed>  $in
      * @return array<string, mixed>
      */
     public function completeActivity(string $activityId, array $in): array

@@ -9,6 +9,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -37,6 +38,7 @@ final class Meetings
     }
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function list(array $filters, string $userId): array
@@ -348,7 +350,7 @@ final class Meetings
     }
 
     /** Sin alcance de organización (p. ej. colaborador): solo las sesiones de los comités de los que es miembro. */
-    private function scopeToMember(\Illuminate\Database\Query\Builder $q, string $userId): void
+    private function scopeToMember(Builder $q, string $userId): void
     {
         if ($this->support->has($userId, 'sst.committee_meetings.create') || $this->support->has($userId, 'sst.committees.update')
             || $this->support->has($userId, 'sst.records.export')) {

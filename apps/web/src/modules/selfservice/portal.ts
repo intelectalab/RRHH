@@ -36,6 +36,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/encuestas', key: 'portal.nav_surveys', icon: 'checkSquare', exact: true, permission: 'engagement.surveys.respond', module: 'engagement' },
   // BNF-4: mis beneficios (inscribirme, mis solicitudes y cómo usarlos). REC-2 · REC-3: muro de reconocimientos.
   { href: '/mi/beneficios', key: 'portal.nav_benefits', icon: 'checkSquare', exact: true, permission: 'benefits.enrollments.view', module: 'benefits' },
+  // SST-1 · SST-10: reportar incidentes (también anónimos) y votar en la elección del comité de SST.
+  { href: '/mi/sst', key: 'portal.nav_sst', icon: 'checkSquare', exact: true, permission: 'sst.incidents.create', module: 'sst' },
   { href: '/mi/reconocimientos', key: 'portal.nav_recognitions', icon: 'user', exact: true, permission: 'engagement.recognitions.view', module: 'engagement' },
   // COM-1 · COM-7: política remunerativa (acuse) y mi compensación total si la organización la publica.
   { href: '/mi/compensacion', key: 'portal.nav_compensation', icon: 'file', exact: true, permission: null, module: 'compensation' },

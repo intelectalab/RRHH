@@ -109,6 +109,8 @@ const MENU: NavLink[] = [
   // COM-2 a COM-8 · Bandas salariales, revisión salarial e igualdad salarial (Ley 30709).
   // BNF-1 a BNF-5: catálogo de beneficios, inscripciones, ventanas y costo por unidad.
   { href: '/talento/beneficios', key: 'shell.modules_benefits', group: 'talent', icon: 'checkSquare', module: 'benefits', visible: (can) => can('benefits.benefits.view') || can('benefits.enrollments.view') },
+  // SST-1 a SST-11: tablero, incidentes, medidas, IPERC, inspecciones, aptitud, capacitaciones, comité, elecciones y registros.
+  { href: '/sst', key: 'shell.modules_sst', group: 'people', icon: 'checkSquare', module: 'sst', visible: (can) => can('sst.incidents.view') || can('sst.medical_exams.view_fitness') || can('sst.committees.view') || can('sst.records.export') },
   // REC-1 a REC-4: muro de reconocimientos, valores e insignias y reporte.
   { href: '/experiencia/reconocimientos', key: 'shell.modules_recognitions', group: 'talent', icon: 'users', module: 'engagement', visible: (can) => can('engagement.recognitions.view') },
   { href: '/compensacion/bandas', key: 'shell.modules_salary_bands', group: 'talent', icon: 'sliders', module: 'compensation', visible: (can) => can('compensation.bands.view') },

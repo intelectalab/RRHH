@@ -4,7 +4,6 @@ namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\MedicalExam;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * SST-5 · Examen médico ocupacional (tabla occupational_exams).

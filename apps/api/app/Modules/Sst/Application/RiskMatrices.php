@@ -210,7 +210,11 @@ final class RiskMatrices
             'severity_max' => (int) ($this->support->param('sst.iperc_severidad_max', $legalEntityId) ?? 3), 'levels' => $levels];
     }
 
-    /** Nivel de riesgo para un índice con la metodología dada (null si el índice supera todos los topes). */
+    /**
+     * Nivel de riesgo para un índice con la metodología dada (null si el índice supera todos los topes).
+     *
+     * @param  array{probability_max: int, severity_max: int, levels: list<array{max: int, level: string}>}  $methodology
+     */
     public static function level(int $index, array $methodology): ?string
     {
         foreach ($methodology['levels'] as $l) {

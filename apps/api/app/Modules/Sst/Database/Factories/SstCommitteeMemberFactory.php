@@ -5,7 +5,6 @@ namespace App\Modules\Sst\Database\Factories;
 use App\Modules\Sst\Infrastructure\Models\SstCommittee;
 use App\Modules\Sst\Infrastructure\Models\SstCommitteeMember;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * SST-7 · Miembro del comité de SST (tabla sst_committee_members).

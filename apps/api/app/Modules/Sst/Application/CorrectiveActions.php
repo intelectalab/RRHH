@@ -9,6 +9,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * SST-4 · Medidas correctivas y preventivas originadas en accidentes, inspecciones, auditorías y monitoreos (ME-36),
@@ -101,7 +102,7 @@ final class CorrectiveActions
                 'assignee_user_id' => $responsible, 'created_by_user_id' => $userId, 'subject_type' => 'corrective_action', 'due_on' => $due,
                 'priority' => 'high', 'status' => 'pending']);
             $id = (string) DB::table('corrective_actions')->insertGetId(['tenant_id' => TenancyScope::requireTenant(), 'source_type' => $source,
-                'source_id' => $sourceId ?? (string) \Illuminate\Support\Str::uuid(), 'description' => $description, 'responsible_user_id' => $responsible, 'due_on' => $due,
+                'source_id' => $sourceId ?? (string) Str::uuid(), 'description' => $description, 'responsible_user_id' => $responsible, 'due_on' => $due,
                 'status' => 'open', 'legal_entity_id' => $entity, 'kind' => $kind, 'hr_task_id' => $task]);
             DB::table('hr_tasks')->where('id', $task)->update(['subject_id' => $id]);
             $this->audit->record('corrective_action.created', 'corrective_action', $id, null, ['source_type' => $source, 'source_id' => $sourceId, 'responsible_user_id' => $responsible, 'due_on' => $due]);
@@ -225,7 +226,11 @@ final class CorrectiveActions
         });
     }
 
-    /** Guarda la evidencia sin cambiar el estado (se usa antes de ejecutar). */
+    /**
+     * Guarda la evidencia sin cambiar el estado (se usa antes de ejecutar).
+     *
+     * @return array<string, mixed>
+     */
     public function setEvidence(string $id, string $fileId): array
     {
         $a = $this->find($id);

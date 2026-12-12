@@ -4,7 +4,6 @@ namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\SstCommittee;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * SST-7 · Comité o supervisor de SST (tabla sst_committees).

@@ -88,62 +88,62 @@ it('SST-1 · reporta, clasifica, investiga, define medidas y cierra un accidente
 
     // Regla 6 · La lesión es dato de salud: SST (médico ocupacional) la ve y queda registrada su lectura; RRHH no.
     $show = sst($this->sst, 'GET', "/sst/incidents/{$id}");
-    $this->assertMatchesOpenApi($show, 'GET', "/sst/incidents/{id}", 200);
+    $this->assertMatchesOpenApi($show, 'GET', '/sst/incidents/{id}', 200);
     expect($show->json('data.injury_details.0.injury_description'))->toBe('Esguince de muñeca derecha');
     expect(TenancyScope::runAs(SST_TENANT, fn () => DB::table('data_access_logs')->where('entity_type', 'SstIncident')->where('entity_id', $id)->count()))->toBe(1);
     $hr = sst($this->hr, 'GET', "/sst/incidents/{$id}");
     expect($hr->json('data'))->not->toHaveKey('injury_details')->and($hr->json('data.people.0.body_part'))->toBe('Muñeca');
 
     $c = sst($this->sst, 'POST', "/sst/incidents/{$id}/classify", ['severity' => 'disabling', 'lost_days' => 5]);
-    $this->assertMatchesOpenApi($c, 'POST', "/sst/incidents/{id}/classify", 200);
+    $this->assertMatchesOpenApi($c, 'POST', '/sst/incidents/{id}/classify', 200);
     expect($c->json('data.status'))->toBe('classified');
 
     $inv = sst($this->sst, 'POST', "/sst/incidents/{$id}/investigate", ['lead_user_id' => $this->sst->id, 'method' => 'árbol de causas']);
-    $this->assertMatchesOpenApi($inv, 'POST', "/sst/incidents/{id}/investigate", 200);
+    $this->assertMatchesOpenApi($inv, 'POST', '/sst/incidents/{id}/investigate', 200);
     expect($inv->json('data.status'))->toBe('under_investigation');
 
     // Sin causas no se definen medidas (422).
     $bad = sst($this->sst, 'POST', "/sst/incidents/{$id}/define-measures", ['measures' => [['description' => 'x', 'responsible_user_id' => $this->hr->id, 'due_on' => '2026-12-20']]]);
-    $this->assertMatchesOpenApi($bad, 'POST', "/sst/incidents/{id}/define-measures", 422);
+    $this->assertMatchesOpenApi($bad, 'POST', '/sst/incidents/{id}/define-measures', 422);
 
     $p = sst($this->sst, 'PATCH', "/sst/incidents/{$id}/investigation", ['root_causes' => 'Escalera sin mantenimiento', 'conclusions' => 'Falta de inspección de escaleras']);
-    $this->assertMatchesOpenApi($p, 'PATCH', "/sst/incidents/{id}/investigation", 200);
+    $this->assertMatchesOpenApi($p, 'PATCH', '/sst/incidents/{id}/investigation', 200);
 
     $m = sst($this->sst, 'POST', "/sst/incidents/{$id}/define-measures", ['measures' => [['description' => 'Reemplazar la escalera del almacén', 'responsible_user_id' => $this->hr->id, 'due_on' => '2026-12-20']]]);
-    $this->assertMatchesOpenApi($m, 'POST', "/sst/incidents/{id}/define-measures", 200);
+    $this->assertMatchesOpenApi($m, 'POST', '/sst/incidents/{id}/define-measures', 200);
     expect($m->json('data.status'))->toBe('actions_in_progress');
 
     // RN-SST-02 · No se cierra con medidas pendientes (409).
     $early = sst($this->sst, 'POST', "/sst/incidents/{$id}/close");
-    $this->assertMatchesOpenApi($early, 'POST', "/sst/incidents/{id}/close", 409);
+    $this->assertMatchesOpenApi($early, 'POST', '/sst/incidents/{id}/close', 409);
     expect($early->json('error.code'))->toBe('open_corrective_actions');
 
     // La medida tiene su tarea con seguimiento; se ejecuta con evidencia y la verifica otra persona.
     $action = sst($this->sst, 'GET', "/sst/incidents/{$id}")->json('data.corrective_actions.0');
     expect(TenancyScope::runAs(SST_TENANT, fn () => DB::table('hr_tasks')->where('id', $action['hr_task_id'])->value('assignee_user_id')))->toBe($this->hr->id);
     $noEvidence = sst($this->sst, 'POST', "/sst/corrective-actions/{$action['id']}/execute");
-    $this->assertMatchesOpenApi($noEvidence, 'POST', "/sst/corrective-actions/{id}/execute", 422);
+    $this->assertMatchesOpenApi($noEvidence, 'POST', '/sst/corrective-actions/{id}/execute', 422);
     $ev = sstUpload($this->sst, "/sst/corrective-actions/{$action['id']}/evidence", UploadedFile::fake()->image('escalera.jpg'));
-    $this->assertMatchesOpenApi($ev, 'POST', "/sst/corrective-actions/{id}/evidence", 200);
+    $this->assertMatchesOpenApi($ev, 'POST', '/sst/corrective-actions/{id}/evidence', 200);
     $done = sst($this->sst, 'POST', "/sst/corrective-actions/{$action['id']}/execute");
-    $this->assertMatchesOpenApi($done, 'POST', "/sst/corrective-actions/{id}/execute", 200);
+    $this->assertMatchesOpenApi($done, 'POST', '/sst/corrective-actions/{id}/execute', 200);
     expect($done->json('data.status'))->toBe('done');
     $ver = sst($this->verifier, 'POST', "/sst/corrective-actions/{$action['id']}/verify", ['notes' => 'Escalera nueva instalada']);
-    $this->assertMatchesOpenApi($ver, 'POST', "/sst/corrective-actions/{id}/verify", 200);
+    $this->assertMatchesOpenApi($ver, 'POST', '/sst/corrective-actions/{id}/verify', 200);
     expect($ver->json('data.status'))->toBe('verified');
 
     $closed = sst($this->sst, 'POST', "/sst/incidents/{$id}/close");
-    $this->assertMatchesOpenApi($closed, 'POST', "/sst/incidents/{id}/close", 200);
+    $this->assertMatchesOpenApi($closed, 'POST', '/sst/incidents/{id}/close', 200);
     expect($closed->json('data.status'))->toBe('closed');
 
     // Regla 3 · Transición inválida.
     $again = sst($this->sst, 'POST', "/sst/incidents/{$id}/dismiss", ['reason' => 'x']);
-    $this->assertMatchesOpenApi($again, 'POST', "/sst/incidents/{id}/dismiss", 409);
+    $this->assertMatchesOpenApi($again, 'POST', '/sst/incidents/{id}/dismiss', 409);
     expect($again->json('error.code'))->toBe('invalid_transition');
 
     // RN-SST-01 · Dentro del plazo de conservación no se elimina.
     $del = sst($this->sst, 'DELETE', "/sst/incidents/{$id}");
-    $this->assertMatchesOpenApi($del, 'DELETE', "/sst/incidents/{id}", 409);
+    $this->assertMatchesOpenApi($del, 'DELETE', '/sst/incidents/{id}', 409);
     expect($del->json('error.code'))->toBe('retention_active');
 
     TenancyScope::runAs(SST_TENANT, function () use ($id): void {
@@ -161,21 +161,21 @@ it('RN-SST-03 · un accidente mortal abre la notificación a la autoridad aunque
     expect($task->priority)->toBe('urgent')->and($task->description)->toContain('por validar');
 
     $n = sst($this->sst, 'POST', "/sst/incidents/{$id}/authority-notification", ['reported_at' => '2026-12-11T09:00:00-05:00', 'authority_reference' => 'MTPE-123']);
-    $this->assertMatchesOpenApi($n, 'POST', "/sst/incidents/{id}/authority-notification", 200);
+    $this->assertMatchesOpenApi($n, 'POST', '/sst/incidents/{id}/authority-notification', 200);
     expect($n->json('data.authority_reference'))->toBe('MTPE-123');
     expect(TenancyScope::runAs(SST_TENANT, fn () => DB::table('hr_tasks')->where('id', $task->id)->value('status')))->toBe('done');
 });
 
 it('RN-SST-12 · el reporte anónimo del portal no guarda quién lo hizo y el reenvío sin conexión no lo duplica', function (): void {
     $client = (string) Str::uuid();
-    $body = ['kind' => 'incident', 'occurred_at' => '2026-12-11T04:00:00-05:00', 'legal_entity_id' => $this->org['entity'], 'description' => 'Cable suelto en el pasillo',
+    $body = ['kind' => 'incident', 'occurred_at' => '2026-12-11T04:00:00-05:00', 'description' => 'Cable suelto en el pasillo',
         'is_anonymous_report' => true, 'client_id' => $client];
     $r = sst($this->employee, 'POST', '/me/sst-incidents', $body);
     $this->assertMatchesOpenApi($r, 'POST', '/me/sst-incidents', 201);
     $again = sst($this->employee, 'POST', '/me/sst-incidents', $body);
     expect($again->json('data.id'))->toBe($r->json('data.id'));
     $row = TenancyScope::runAs(SST_TENANT, fn () => DB::table('sst_incidents')->where('id', $r->json('data.id'))->first());
-    expect($row->reported_by_user_id)->toBeNull()->and($row->is_anonymous_report)->toBeTrue();
+    expect($row->legal_entity_id)->toBe($this->org['entity'])->and($row->reported_by_user_id)->toBeNull()->and($row->is_anonymous_report)->toBeTrue();
     expect(TenancyScope::runAs(SST_TENANT, fn () => DB::table('sst_incidents')->where('client_id', $client)->count()))->toBe(1);
 });
 
@@ -187,11 +187,11 @@ it('SST-1 · valida, exige permiso y módulo, y aísla entre organizaciones', fu
 
     $id = sstReport($this)->json('data.id');
     $forbidden = sst($this->employee, 'POST', "/sst/incidents/{$id}/classify", ['severity' => 'minor']);
-    $this->assertMatchesOpenApi($forbidden, 'POST', "/sst/incidents/{id}/classify", 403);
+    $this->assertMatchesOpenApi($forbidden, 'POST', '/sst/incidents/{id}/classify', 403);
     expect(sst($this->auditor, 'POST', "/sst/incidents/{$id}/close")->status())->toBe(403);
 
     $other = sst($this->outsider, 'GET', "/sst/incidents/{$id}");
-    $this->assertMatchesOpenApi($other, 'GET', "/sst/incidents/{id}", 404);
+    $this->assertMatchesOpenApi($other, 'GET', '/sst/incidents/{id}', 404);
     expect(sst($this->outsider, 'GET', '/sst/incidents')->json('data'))->toBe([]);
 
     IdentityFixtures::disableModule(SST_TENANT, 'sst');
@@ -223,13 +223,13 @@ it('RN-SST-06 · la medida vencida pasa a vencida, avisa y se escala tras el par
     expect($file->status())->toBe(200);
     sst($this->sst, 'POST', "/sst/corrective-actions/{$id}/execute")->assertOk();
     $self = sst($this->sst, 'POST', "/sst/corrective-actions/{$id}/verify");
-    $this->assertMatchesOpenApi($self, 'POST', "/sst/corrective-actions/{id}/verify", 409);
+    $this->assertMatchesOpenApi($self, 'POST', '/sst/corrective-actions/{id}/verify', 409);
     expect($self->json('error.code'))->toBe('self_verification');
     $reject = sst($this->verifier, 'POST', "/sst/corrective-actions/{$id}/reject-verification", ['reason' => 'La señal no es visible']);
-    $this->assertMatchesOpenApi($reject, 'POST', "/sst/corrective-actions/{id}/reject-verification", 200);
+    $this->assertMatchesOpenApi($reject, 'POST', '/sst/corrective-actions/{id}/reject-verification', 200);
     expect($reject->json('data.status'))->toBe('in_progress');
     $discard = sst($this->hr, 'POST', "/sst/corrective-actions/{$id}/discard", ['reason' => 'x']);
-    $this->assertMatchesOpenApi($discard, 'POST', "/sst/corrective-actions/{id}/discard", 403);
+    $this->assertMatchesOpenApi($discard, 'POST', '/sst/corrective-actions/{id}/discard', 403);
     expect(sst($this->outsider, 'GET', "/sst/corrective-actions/{$id}")->status())->toBe(404);
     expect(sst($this->sst, 'GET', '/sst/corrective-actions?filter[status]=in_progress')->json('meta.total'))->toBe(1);
 });
@@ -246,26 +246,26 @@ it('SST-2 · la matriz IPERC calcula el nivel con la metodología vigente y vers
     expect($r->json('data.items.0.risk_index'))->toBe(18)->and($r->json('data.items.0.risk_level'))->toBe('important');
 
     $bad = sst($this->sst, 'PATCH', "/sst/risk-matrices/{$id}", ['items' => [['activity' => 'x', 'hazard' => 'y', 'risk' => 'z', 'probability' => 99, 'severity' => 1]]]);
-    $this->assertMatchesOpenApi($bad, 'PATCH', "/sst/risk-matrices/{id}", 422);
+    $this->assertMatchesOpenApi($bad, 'PATCH', '/sst/risk-matrices/{id}', 422);
 
     $ok = sst($this->sst, 'POST', "/sst/risk-matrices/{$id}/approve");
-    $this->assertMatchesOpenApi($ok, 'POST', "/sst/risk-matrices/{id}/approve", 200);
+    $this->assertMatchesOpenApi($ok, 'POST', '/sst/risk-matrices/{id}/approve', 200);
     expect($ok->json('data.status'))->toBe('approved')->and($ok->json('data.methodology.levels'))->toHaveCount(5);
     $edit = sst($this->sst, 'PATCH', "/sst/risk-matrices/{$id}", ['title' => 'Otro']);
     expect($edit->status())->toBe(409);
 
     $v2 = sst($this->sst, 'POST', "/sst/risk-matrices/{$id}/new-version");
-    $this->assertMatchesOpenApi($v2, 'POST', "/sst/risk-matrices/{id}/new-version", 201);
+    $this->assertMatchesOpenApi($v2, 'POST', '/sst/risk-matrices/{id}/new-version', 201);
     $v2id = $v2->json('data.id');
     expect($v2->json('data.version'))->toBe(2)->and($v2->json('data.items'))->toHaveCount(1);
     sst($this->sst, 'POST', "/sst/risk-matrices/{$v2id}/approve")->assertOk();
     expect(sst($this->sst, 'GET', "/sst/risk-matrices/{$id}")->json('data.status'))->toBe('superseded');
     $versions = sst($this->sst, 'GET', "/sst/risk-matrices/{$id}/versions");
-    $this->assertMatchesOpenApi($versions, 'GET', "/sst/risk-matrices/{id}/versions", 200);
+    $this->assertMatchesOpenApi($versions, 'GET', '/sst/risk-matrices/{id}/versions', 200);
     expect($versions->json('meta.total'))->toBe(2);
 
     $again = sst($this->sst, 'POST', "/sst/risk-matrices/{$id}/approve");
-    $this->assertMatchesOpenApi($again, 'POST', "/sst/risk-matrices/{id}/approve", 409);
+    $this->assertMatchesOpenApi($again, 'POST', '/sst/risk-matrices/{id}/approve', 409);
     expect(sst($this->hr, 'POST', '/sst/risk-matrices', ['title' => 'x'])->status())->toBe(403);
     expect(sst($this->outsider, 'GET', "/sst/risk-matrices/{$id}")->status())->toBe(404);
 });
@@ -280,32 +280,32 @@ it('SST-3 · la inspección hecha sin conexión se sincroniza una sola vez y cad
     $id = $i->json('data.id');
 
     $missing = sst($this->sst, 'POST', "/sst/inspections/{$id}/complete", ['answers' => [['key' => 'orden', 'result' => 'ok']]]);
-    $this->assertMatchesOpenApi($missing, 'POST', "/sst/inspections/{id}/complete", 422);
+    $this->assertMatchesOpenApi($missing, 'POST', '/sst/inspections/{id}/complete', 422);
 
     $finding = (string) Str::uuid();
     $body = ['client_id' => $i->json('data.client_id') ?? null, 'answers' => [['key' => 'extintor', 'result' => 'not_ok', 'note' => 'Vencido'], ['key' => 'orden', 'result' => 'ok']],
         'findings' => [['client_id' => $finding, 'description' => 'Extintor vencido', 'kind' => 'unsafe_condition', 'risk_level' => 'moderate',
             'corrective_action' => ['responsible_user_id' => $this->sst->id, 'due_on' => '2026-12-18']]]];
     $done = sst($this->sst, 'POST', "/sst/inspections/{$id}/complete", $body);
-    $this->assertMatchesOpenApi($done, 'POST', "/sst/inspections/{id}/complete", 200);
+    $this->assertMatchesOpenApi($done, 'POST', '/sst/inspections/{id}/complete', 200);
     expect($done->json('data.status'))->toBe('done')->and($done->json('data.findings.0.corrective_action_id'))->not->toBeNull();
 
     // Segundo hallazgo con el mismo client_id: no se duplica.
     $f = sst($this->sst, 'POST', "/sst/inspections/{$id}/findings", ['client_id' => $finding, 'description' => 'Extintor vencido', 'kind' => 'unsafe_condition']);
-    $this->assertMatchesOpenApi($f, 'POST', "/sst/inspections/{id}/findings", 201);
+    $this->assertMatchesOpenApi($f, 'POST', '/sst/inspections/{id}/findings', 201);
     expect(sst($this->sst, 'GET', "/sst/inspections/{$id}")->json('data.findings_count'))->toBe(1);
 
     $f2 = sst($this->sst, 'POST', "/sst/inspections/{$id}/findings", ['description' => 'Pasillo obstruido', 'kind' => 'unsafe_act']);
     $fid = $f2->json('data.id');
     $photo = sstUpload($this->sst, "/sst/inspection-findings/{$fid}/photo", UploadedFile::fake()->image('pasillo.jpg'));
-    $this->assertMatchesOpenApi($photo, 'POST', "/sst/inspection-findings/{id}/photo", 200);
+    $this->assertMatchesOpenApi($photo, 'POST', '/sst/inspection-findings/{id}/photo', 200);
     $ca = sst($this->sst, 'POST', "/sst/inspection-findings/{$fid}/corrective-action", ['responsible_user_id' => $this->hr->id, 'due_on' => '2026-12-15']);
-    $this->assertMatchesOpenApi($ca, 'POST', "/sst/inspection-findings/{id}/corrective-action", 201);
+    $this->assertMatchesOpenApi($ca, 'POST', '/sst/inspection-findings/{id}/corrective-action', 201);
     $dup = sst($this->sst, 'POST', "/sst/inspection-findings/{$fid}/corrective-action", ['responsible_user_id' => $this->hr->id, 'due_on' => '2026-12-15']);
-    $this->assertMatchesOpenApi($dup, 'POST', "/sst/inspection-findings/{id}/corrective-action", 409);
+    $this->assertMatchesOpenApi($dup, 'POST', '/sst/inspection-findings/{id}/corrective-action', 409);
 
     $cancel = sst($this->sst, 'POST', "/sst/inspections/{$id}/cancel", ['reason' => 'x']);
-    $this->assertMatchesOpenApi($cancel, 'POST', "/sst/inspections/{id}/cancel", 409);
+    $this->assertMatchesOpenApi($cancel, 'POST', '/sst/inspections/{id}/cancel', 409);
     expect(sst($this->hr, 'POST', "/sst/inspections/{$id}/complete")->status())->toBe(403);
     expect(sst($this->outsider, 'POST', "/sst/inspection-findings/{$fid}/corrective-action", [])->status())->toBe(404);
     expect(TenancyScope::runAs(SST_TENANT, fn () => DB::table('outbox_events')->where('event_type', DomainEventTypes::SST_INSPECTION_COMPLETED)->where('aggregate_id', $id)->count()))->toBe(1);

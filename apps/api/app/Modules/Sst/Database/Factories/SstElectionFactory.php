@@ -4,7 +4,6 @@ namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\SstElection;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * SST-10 · Proceso electoral del comité de SST (tabla sst_committee_elections).

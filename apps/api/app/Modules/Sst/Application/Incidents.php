@@ -95,7 +95,9 @@ final class Incidents
         if (CarbonImmutable::parse($occurred)->isAfter(now()->addMinutes(5))) {
             throw SstSupport::invalid('occurred_at', (string) trans('sst.incidents.future'));
         }
-        $entity = (string) SstSupport::ref('legal_entities', $in['legal_entity_id'] ?? null, 'legal_entity_id', true);
+        // Desde el portal, la empresa sale de la relación laboral de quien reporta.
+        $own = ($in['legal_entity_id'] ?? null) === null && $userId !== null ? SstSupport::employmentOfUser($userId) : null;
+        $entity = (string) SstSupport::ref('legal_entities', $in['legal_entity_id'] ?? ($own === null ? null : DB::table('employments')->where('id', $own)->value('legal_entity_id')), 'legal_entity_id', true);
         $site = SstSupport::ref('sites', $in['site_id'] ?? null, 'site_id');
         $description = (string) SstSupport::text($in, 'description', true);
         $anonymous = ($in['is_anonymous_report'] ?? false) === true;
@@ -379,7 +381,11 @@ final class Incidents
         return $this->show($id, false);
     }
 
-    /** Agrega una foto o archivo ya guardado al incidente. */
+    /**
+     * Agrega una foto o archivo ya guardado al incidente.
+     *
+     * @return array<string, mixed>
+     */
     public function attachFile(string $id, string $fileId, ?string $caption): array
     {
         $i = $this->find($id);

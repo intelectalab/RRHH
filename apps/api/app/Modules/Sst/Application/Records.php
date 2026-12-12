@@ -52,6 +52,7 @@ final class Records
     /**
      * Filas del registro para el periodo (y la empresa, si se indica).
      *
+     * @param  array<string, mixed>  $filters
      * @return array{columns: list<string>, rows: list<list<string|int|null>>}
      */
     public function rows(string $code, array $filters): array
@@ -80,7 +81,11 @@ final class Records
         };
     }
 
-    /** CSV del registro (separador coma, UTF-8 con BOM para hojas de cálculo). */
+    /**
+     * CSV del registro (separador coma, UTF-8 con BOM para hojas de cálculo).
+     *
+     * @param  array<string, mixed>  $filters
+     */
     public function csv(string $code, array $filters, string $userId): string
     {
         $data = $this->rows($code, $filters);
@@ -91,7 +96,7 @@ final class Records
         fwrite($fh, "\xEF\xBB\xBF");
         fputcsv($fh, array_map(fn (string $c): string => (string) trans('sst.records.columns.'.$c), $data['columns']), ',', '"', '\\');
         foreach ($data['rows'] as $r) {
-            fputcsv($fh, array_map(fn ($v) => $v === null ? '' : (is_bool($v) ? ($v ? '1' : '0') : (string) $v), $r), ',', '"', '\\');
+            fputcsv($fh, array_map(fn ($v) => $v === null ? '' : (string) $v, $r), ',', '"', '\\');
         }
         rewind($fh);
         $out = (string) stream_get_contents($fh);
@@ -105,6 +110,7 @@ final class Records
     // ---- Monitoreo, auditorías y equipos de seguridad (fuentes de sus registros)
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return list<array<string, mixed>>
      */
     public function listOf(string $table, array $filters): array
@@ -312,7 +318,7 @@ final class Records
             $id = (string) DB::table($table)->insertGetId(['tenant_id' => TenancyScope::requireTenant()] + $row);
             $this->audit->record($entity.'.created', $entity, $id, null, $row);
 
-            return $this->presentRow(DB::table($table)->where('id', $id)->first());
+            return $this->presentRow(DB::table($table)->where('id', $id)->firstOrFail());
         });
     }
 
@@ -337,6 +343,6 @@ final class Records
      */
     private function columns(string $table): array
     {
-        return array_values(array_map(fn ($c) => (string) $c, DB::getSchemaBuilder()->getColumnListing($table)));
+        return array_map(fn ($c) => (string) $c, DB::getSchemaBuilder()->getColumnListing($table));
     }
 }
