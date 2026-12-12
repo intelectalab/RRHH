@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
  *  - capacitaciones de SST con asistencia (sst_trainings, sst_training_attendees);
  *  - comité: vacancia de miembros; sesiones: acta, huella, cancelación; elecciones: plazos por etapa, anulación,
  *    instalación y votos emitidos;
+ *  - plantilla de obligación sst_monthly_session (sesión ordinaria mensual del comité, RN-SST-17);
  *  - parámetros de la organización de IPERC, periodicidad de exámenes, detalle clínico, escalamiento e índices.
  *
  * database/schema.sql trae todo para instalaciones nuevas; aquí se agrega en bases existentes (idempotente).
@@ -240,6 +241,13 @@ return new class extends Migration
             ('sst.medida_escalar_dias', 'sst', 'Escalamiento de medidas vencidas (días)', 'SST-4 · RN-SST-06: días después del vencimiento de una medida correctiva en que, si sigue pendiente, se avisa al jefe del responsable y a SST.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0, "max": 60}'::jsonb),
             ('sst.indice_horas_base', 'sst', 'Base de horas de los índices de SST', 'SST-9: horas-hombre de referencia de los índices de frecuencia y gravedad (registro de estadísticas de la RM 050-2013-TR). Por validar.', 'integer', '1000000'::jsonb, ARRAY['organization'], '{"min": 1}'::jsonb),
             ('sst.indice_accidentabilidad_divisor', 'sst', 'Divisor del índice de accidentabilidad', 'SST-9: el índice de accidentabilidad es el índice de frecuencia por el de gravedad entre este divisor (registro de estadísticas de la RM 050-2013-TR). Por validar.', 'integer', '1000'::jsonb, ARRAY['organization'], '{"min": 1}'::jsonb)
+            ON CONFLICT (code) DO NOTHING;
+
+            -- SST-11 · RN-SST-17 · Obligación de la sesión ordinaria mensual del comité (base legal por validar).
+            INSERT INTO compliance_obligation_templates (country_code, code, name, legal_basis, description, applicability_rule, frequency, evidence_hint, module_code) VALUES
+            ('PE', 'sst_monthly_session', 'Sesión ordinaria mensual del comité de SST', 'DS 005-2012-TR (por validar)',
+             'El comité de SST sesiona en forma ordinaria una vez al mes; el mes sin sesión queda en incumplimiento.',
+             '{"requires": "sst_committee"}'::jsonb, 'monthly', 'Acta de la sesión firmada por los asistentes', 'sst')
             ON CONFLICT (code) DO NOTHING;
 
             SQL);
