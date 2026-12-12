@@ -24,17 +24,17 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 | Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 506 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
 | Políticas RLS | 509 |
-| Claves foráneas | 2016 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1384 |
+| Claves foráneas | 2028 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1396 |
 | — simples `tenant_id` → `tenants(id)` | 519 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2794 |
-| — creados con `CREATE INDEX` | 1479 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2806 |
+| — creados con `CREATE INDEX` | 1491 |
 | Triggers | 605 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 34 |
-| Restricciones `CHECK` | 741 |
+| Restricciones `CHECK` | 747 |
 | Restricciones `UNIQUE` | 703 |
-| Columnas | 8440 |
+| Columnas | 8492 |
 | Columnas marcadas `-- SENSIBLE` | 190 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 66 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
@@ -3798,6 +3798,8 @@ erDiagram
   users |o--o{ disciplinary_cases : "owner_user_id"
   legal_entities |o--o{ assets : "legal_entity_id"
   employments ||--o{ expense_reports : "employment_id"
+  legal_entities |o--o{ expense_reports : "legal_entity_id"
+  users |o--o{ expense_reports : "manager_user_id"
   legal_entities ||--o{ compliance_obligations : "legal_entity_id"
   users |o--o{ compliance_obligations : "responsible_user_id"
   legal_entities ||--o{ inspection_cases : "legal_entity_id"
@@ -4072,15 +4074,15 @@ erDiagram
 #### `assets`
 
 - **Propósito:** Activo de la empresa asignable a colaboradores.
-- **Columnas clave:** `code`, `name`, `serial_number`, `brand`, `model`, `status`, `purchased_on`, `purchase_value`, `currency`, `warranty_until`, `license_expires_on`, `notes`.
+- **Columnas clave:** `code`, `name`, `serial_number`, `brand`, `model`, `status`, `purchased_on`, `purchase_value`, `currency`, `warranty_until`, `license_expires_on`, `notes`, `status_reason`, `status_changed_on`.
 - **Relaciones:** `asset_category_id` → `asset_categories`; `site_id` → `sites` (opcional); `legal_entity_id` → `legal_entities` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
 
 #### `asset_assignments`
 
 - **Propósito:** Asignación de un activo a un colaborador, con acta de entrega y devolución. Un activo no puede tener dos asignaciones a la vez.
-- **Columnas clave:** `assigned_on`, `expected_return_on`, `returned_on`, `condition_out`, `condition_in`, `status`.
-- **Relaciones:** `asset_id` → `assets`; `employment_id` → `employments`; `delivery_document_id` → `documents` (opcional); `return_document_id` → `documents` (opcional).
+- **Columnas clave:** `assigned_on`, `expected_return_on`, `returned_on`, `condition_out`, `condition_in`, `status`, `delivery_signed_at`, `delivery_signature`, `return_signed_at`, `return_signature`, `return_outcome`.
+- **Relaciones:** `asset_id` → `assets`; `employment_id` → `employments`; `delivery_document_id` → `documents` (opcional); `return_document_id` → `documents` (opcional); `assigned_by_user_id` → `users` (opcional); `returned_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; un activo no puede tener dos asignaciones en el mismo periodo; concurrencia optimista (`lock_version`).
 
 #### `asset_events`
@@ -4114,14 +4116,14 @@ erDiagram
 #### `ppe_deliveries`
 
 - **Propósito:** Entrega de equipos firmada por el colaborador.
-- **Columnas clave:** `delivered_on`, `status`.
-- **Relaciones:** `employment_id` → `employments`; `delivered_by_user_id` → `users` (opcional); `signature_request_id` → `signature_requests` (opcional); `signature_file_id` → `stored_files` (opcional); `document_id` → `documents` (opcional).
+- **Columnas clave:** `delivered_on`, `status`, `signed_at`, `signature_channel`, `signature_evidence`, `notes`.
+- **Relaciones:** `employment_id` → `employments`; `delivered_by_user_id` → `users` (opcional); `signature_request_id` → `signature_requests` (opcional); `signature_file_id` → `stored_files` (opcional); `document_id` → `documents` (opcional); `site_id` → `sites` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `ppe_delivery_items`
 
 - **Propósito:** Equipos entregados, con talla, vencimiento y motivo de reposición.
-- **Columnas clave:** `quantity`, `size_value`, `expires_on`, `returned_on`, `replacement_reason`.
+- **Columnas clave:** `quantity`, `size_value`, `expires_on`, `returned_on`, `replacement_reason`, `replaced_on`, `reminder_sent_on`.
 - **Relaciones:** `ppe_delivery_id` → `ppe_deliveries`; `ppe_item_id` → `ppe_items`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas.
 
@@ -4138,7 +4140,7 @@ erDiagram
 #### `expense_policies`
 
 - **Propósito:** Política de gastos con vigencia (E-23).
-- **Columnas clave:** `name`, `currency`, `receipt_required_above`, `submission_deadline_days`, `valid_from`, `valid_to`.
+- **Columnas clave:** `name`, `currency`, `receipt_required_above`, `submission_deadline_days`, `excess_handling`, `settlement_deadline_days`, `status`, `valid_from`, `valid_to`.
 - **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `approval_workflow_definition_id` → `workflow_definitions` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **vigencia** (`valid_from`/`valid_to`); se admiten filas simultáneas con distinto alcance; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
@@ -4152,28 +4154,28 @@ erDiagram
 #### `travel_requests`
 
 - **Propósito:** Solicitud de viaje o viáticos con anticipo.
-- **Columnas clave:** `purpose`, `destination`, `starts_on`, `ends_on`, `estimated_amount`, `advance_amount`, `currency`, `status`.
-- **Relaciones:** `employment_id` → `employments`; `cost_center_id` → `cost_centers` (opcional); `project_id` → `projects` (opcional); `workflow_instance_id` → `workflow_instances` (opcional).
+- **Columnas clave:** `purpose`, `destination`, `starts_on`, `ends_on`, `estimated_amount`, `advance_amount`, `currency`, `status`, `destination_zone`, `days`, `suggested_amount`.
+- **Relaciones:** `employment_id` → `employments`; `cost_center_id` → `cost_centers` (opcional); `project_id` → `projects` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `expense_policy_id` → `expense_policies` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `expense_advances`
 
 - **Propósito:** Anticipo entregado y su rendición; el saldo no rendido puede descontarse por planilla.
-- **Columnas clave:** `amount`, `currency`, `paid_on`, `settled_amount`, `status`.
-- **Relaciones:** `employment_id` → `employments`; `travel_request_id` → `travel_requests` (opcional); `payroll_payment_item_id` → `payroll_payment_items` (opcional); `payroll_incident_id` → `payroll_incidents` (opcional).
+- **Columnas clave:** `amount`, `currency`, `paid_on`, `settled_amount`, `status`, `approved_at`, `decision_reason`, `due_on`, `balance`, `settlement_outcome`, `deduction_authorized_at`, `overdue_notified_at`, `closed_at`.
+- **Relaciones:** `employment_id` → `employments`; `travel_request_id` → `travel_requests` (opcional); `payroll_payment_item_id` → `payroll_payment_items` (opcional); `payroll_incident_id` → `payroll_incidents` (opcional); `approved_by_user_id` → `users` (opcional); `expense_report_id` → `expense_reports` (opcional); `paid_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `expense_reports`
 
 - **Propósito:** Rendición de gastos con su flujo colaborador → jefe → finanzas → pago.
-- **Columnas clave:** `number`, `title`, `total_amount`, `reimbursable_amount`, `currency`, `status`, `submitted_at`, `paid_on`.
-- **Relaciones:** `employment_id` → `employments`; `travel_request_id` → `travel_requests` (opcional); `expense_policy_id` → `expense_policies` (opcional); `cost_center_id` → `cost_centers` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `payroll_payment_item_id` → `payroll_payment_items` (opcional).
+- **Columnas clave:** `number`, `title`, `total_amount`, `reimbursable_amount`, `currency`, `status`, `submitted_at`, `paid_on`, `manager_decided_at`, `finance_decided_at`, `observation`, `decision_reason`, `payment_channel`.
+- **Relaciones:** `employment_id` → `employments`; `travel_request_id` → `travel_requests` (opcional); `expense_policy_id` → `expense_policies` (opcional); `cost_center_id` → `cost_centers` (opcional); `workflow_instance_id` → `workflow_instances` (opcional); `payroll_payment_item_id` → `payroll_payment_items` (opcional); `legal_entity_id` → `legal_entities` (opcional); `manager_user_id` → `users` (opcional); `finance_user_id` → `users` (opcional); `journal_entry_id` → `journal_entries` (opcional); `payroll_payment_batch_id` → `payroll_payment_batches` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `number`.
 
 #### `expense_items`
 
 - **Propósito:** Gasto con comprobante, categoría, centro de costo y control de política.
-- **Columnas clave:** `expense_date`, `merchant`, `merchant_tax_id`, `receipt_kind`, `receipt_number`, `amount`, `tax_amount`, `currency`, `exchange_rate`, `amount_in_report_currency`, `policy_violation`, `is_reimbursable`, `description`.
+- **Columnas clave:** `expense_date`, `merchant`, `merchant_tax_id`, `receipt_kind`, `receipt_number`, `amount`, `tax_amount`, `currency`, `exchange_rate`, `amount_in_report_currency`, `policy_violation`, `is_reimbursable`, `description`, `receipt_series`, `justification`, `policy_limit`, `excess_amount`, `reimbursable_amount`, `possible_duplicate`, `late_exception`, `observation`.
 - **Relaciones:** `expense_report_id` → `expense_reports`; `expense_category_id` → `expense_categories`; `receipt_file_id` → `stored_files` (opcional); `cost_center_id` → `cost_centers` (opcional); `project_id` → `projects` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 

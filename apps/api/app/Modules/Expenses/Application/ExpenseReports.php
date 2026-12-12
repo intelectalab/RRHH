@@ -582,7 +582,7 @@ final class ExpenseReports
             'observation' => $r->observation, 'decision_reason' => $r->decision_reason, 'payment_channel' => $r->payment_channel,
             'paid_on' => $r->paid_on === null ? null : substr((string) $r->paid_on, 0, 10), 'payroll_payment_batch_id' => $r->payroll_payment_batch_id === null ? null : (string) $r->payroll_payment_batch_id,
             'journal_entry_id' => $r->journal_entry_id === null ? null : (string) $r->journal_entry_id, 'alerts' => $alerts, 'items_count' => $items->count(),
-            'allowed_actions' => array_map(fn (string $a): string => str_replace('_', '-', $a), $actions),
+            'allowed_actions' => array_map(fn (string $a): string => $a === M::PAY ? 'mark-paid' : str_replace('_', '-', $a), $actions),
         ];
         if ($withItems) {
             $out['items'] = array_map(fn (array $i): array => array_filter($i, fn ($v) => $v !== null), $rows);

@@ -1260,7 +1260,7 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `expenses.reports.reject` | Rechazar informes de gastos |  | ✓ |  | ✓ |  | ✓ |  |  |  |  | ✓ |
 | `expenses.reports.submit` | Enviar informes de gastos |  | ○ | ○ | ○ | ○ | ○ | ○ |  | ○ |  | ○ |
 | `expenses.reports.update` | Editar informes de gastos |  | ○ | ○ | ○ | ○ | ○ | ○ |  | ○ |  | ○ |
-| `expenses.reports.review` **(+)** | Revisión de finanzas y observaciones |  | ✓ |  | ✓ |  |  |  |  |  |  | ✓ |
+| `expenses.reports.review` | Revisión de finanzas y observaciones |  | ✓ |  | ✓ |  |  |  |  |  |  | ✓ |
 | `expenses.advances.view` | Ver anticipos de viáticos y rendiciones |  | ✓ |  | ✓ |  | ✓ | ○ | ✓ |  |  | ✓ |
 | `expenses.advances.approve` | Aprobar anticipos de viáticos y rendiciones |  | ✓ |  |  |  | ✓ |  |  |  |  |  |
 | `expenses.advances.create` | Crear anticipos de viáticos y rendiciones |  | ○ | ○ | ○ | ○ | ○ | ○ |  | ○ |  | ○ |
