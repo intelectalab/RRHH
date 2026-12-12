@@ -35,7 +35,7 @@ final class HelpAssistant
         private readonly HelpCorpus $help,
         private readonly AiProvider $provider,
         private readonly AiUsageLog $log,
-        private readonly AiUseCaseSettings $settings,
+        private readonly AiAccess $access,
     ) {}
 
     /**
@@ -43,25 +43,7 @@ final class HelpAssistant
      */
     public function availability(string $userId): array
     {
-        $s = $this->settings->get(AiUseCaseSettings::HELP_ASSISTANT);
-        $roles = DB::table('user_roles')->where('user_id', $userId)
-            ->where(fn ($w) => $w->whereNull('valid_from')->orWhere('valid_from', '<=', now()->toDateString()))
-            ->where(fn ($w) => $w->whereNull('valid_to')->orWhere('valid_to', '>=', now()->toDateString()))
-            ->pluck('role_id')->map(fn (mixed $id): string => (string) $id)->all();
-        if (! $s['enabled'] || array_intersect($roles, $s['role_ids']) === []) {
-            return ['available' => false, 'notice' => null, 'question_limit' => null, 'limit_period' => null, 'remaining' => null];
-        }
-        $remaining = null;
-        if ($s['question_limit'] !== null) {
-            $start = match ($s['limit_period']) {
-                'week' => now()->startOfWeek(), 'month' => now()->startOfMonth(), default => now()->startOfDay()
-            };
-            $used = DB::table('ai_interactions')->where('user_id', $userId)->where('use_case', self::LOG_USE_CASE)
-                ->where('was_blocked', false)->where('occurred_at', '>=', $start)->count();
-            $remaining = max(0, $s['question_limit'] - $used);
-        }
-
-        return ['available' => true, 'notice' => $s['notice'], 'question_limit' => $s['question_limit'], 'limit_period' => $s['limit_period'], 'remaining' => $remaining];
+        return $this->access->availability(AiUseCaseSettings::HELP_ASSISTANT, $userId);
     }
 
     /**

@@ -20,30 +20,30 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 590 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 518 |
+| Tablas | 584 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 512 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 521 |
-| Claves foráneas | 2093 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1449 |
-| — simples `tenant_id` → `tenants(id)` | 531 |
+| Políticas RLS | 515 |
+| Claves foráneas | 2070 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1432 |
+| — simples `tenant_id` → `tenants(id)` | 525 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2891 |
-| — creados con `CREATE INDEX` | 1546 |
-| Triggers | 615 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2859 |
+| — creados con `CREATE INDEX` | 1529 |
+| Triggers | 610 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 34 |
-| Restricciones `CHECK` | 765 |
-| Restricciones `UNIQUE` | 721 |
-| Columnas | 8733 |
-| Columnas marcadas `-- SENSIBLE` | 202 |
+| Restricciones `CHECK` | 759 |
+| Restricciones `UNIQUE` | 712 |
+| Columnas | 8668 |
+| Columnas marcadas `-- SENSIBLE` | 199 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 75 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 48 |
 | Tablas inalterables (solo inserción, por trigger) | 31 |
-| Tablas con borrado lógico (`deleted_at`) | 192 |
-| Tablas con concurrencia optimista (`lock_version`) | 285 |
+| Tablas con borrado lógico (`deleted_at`) | 191 |
+| Tablas con concurrencia optimista (`lock_version`) | 283 |
 | Funciones | 32 |
 | Vistas | 1 |
-| Permisos en el catálogo | 941 |
+| Permisos en el catálogo | 944 |
 | — de campo / marcados sensibles | 28 / 108 |
 | Roles de sistema | 11 |
 | Módulos comerciales | 28 |
@@ -115,8 +115,8 @@ Tablas por épica:
 | 7 | CUM | Cumplimiento Perú y SUNAFIL | 14 |
 | 7 | PRI | Privacidad y retención | 9 |
 | 7 | SIN | Sindicatos y convenios | 5 |
-| 8 | ANA | People analytics y tableros | 8 |
-| 8 | RPT | Reportes y constructor | 6 |
+| 8 | ANA | People analytics y tableros | 4 |
+| 8 | RPT | Reportes y constructor | 4 |
 | 8 | ALE | Alertas explicadas | 4 |
 | 8 | IAR | Asistente de IA y gobierno | 6 |
 | 9 | API | API pública, webhooks y MCP | 5 |
@@ -4447,37 +4447,9 @@ erDiagram
 #### `metric_definitions`
 
 - **Propósito:** Catálogo de indicadores con la descripción de su fórmula y el permiso que exigen.
-- **Columnas clave:** `code`, `name`, `description`, `unit`, `formula_description`, `is_sensitive`, `category`, `source_description`, `sort_order`.
+- **Columnas clave:** `code`, `name`, `description`, `unit`, `formula_description`, `is_sensitive`.
 - **Relaciones:** `module_code` → `modules.code` (opcional); `required_permission_code` → `permissions.code` (opcional).
 - **Reglas:** tabla de plataforma: sin `tenant_id` ni RLS; la aplicación solo la lee; único: `code`.
-
-#### `analytics_headcount_facts`
-
-- **Propósito:** ANA-1 · Capa analítica: foto de cada relación laboral vigente a una fecha (fin de mes y hoy) con su estructura de esa fecha (RN-ANA-05). Se reconstruye desde las tablas operativas; nunca es fuente de verdad.
-- **Columnas clave:** `snapshot_date`, `employment_kind`, `worker_category`, `hire_date`, `sex` (S), `birth_year` (S), `base_salary` (S), `currency`.
-- **Relaciones:** `employment_id` → `employments`; `person_id` → `people`; `legal_entity_id` → `legal_entities`; `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional); `manager_employment_id` → `employments` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; contiene columnas sensibles (S); único: `snapshot_date`, `employment_id`.
-
-#### `analytics_event_facts`
-
-- **Propósito:** ANA-1 · Capa analítica: hechos con fecha (altas, bajas, traslados, promociones, días de ausencia, tardanzas, horas extra, costo de planilla, capacitaciones, accidentes, vacantes) con la estructura vigente a esa fecha.
-- **Columnas clave:** `fact_date`, `kind`, `quantity`, `source_type`, `source_id`.
-- **Relaciones:** `employment_id` → `employments` (opcional); `legal_entity_id` → `legal_entities` (opcional); `site_id` → `sites` (opcional); `org_unit_id` → `org_units` (opcional); `job_profile_id` → `job_profiles` (opcional); `manager_employment_id` → `employments` (opcional); `source_type` + `source_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `kind`, `source_type`, `source_id`.
-
-#### `analytics_load_runs`
-
-- **Propósito:** ANA-1 · Cada carga de la capa analítica con su hora, alcance y resultado.
-- **Columnas clave:** `mode`, `trigger`, `started_at`, `finished_at`, `status`, `rows_written`, `error`.
-- **Relaciones:** `employment_id` → `employments` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; registro de solo anexado por convención (sin `updated_at`); se depura por retención.
-
-#### `analytics_saved_views`
-
-- **Propósito:** ANA-4 · Combinación de filtros guardada como vista por un usuario.
-- **Columnas clave:** `name`, `filters`.
-- **Relaciones:** `owner_user_id` → `users`.
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `metric_snapshots`
 
@@ -4513,23 +4485,9 @@ erDiagram
 #### `report_schedules`
 
 - **Propósito:** Programación de entrega automática de un reporte.
-- **Columnas clave:** `cron`, `timezone`, `format`, `recipients`, `is_active`, `last_run_at`, `next_run_at`, `frequency`, `run_time`, `weekday`, `day_of_month`, `channel`, `parameters`.
-- **Relaciones:** `report_definition_id` → `report_definitions`; `owner_user_id` → `users` (opcional).
+- **Columnas clave:** `cron`, `timezone`, `format`, `recipients`, `is_active`, `last_run_at`, `next_run_at`.
+- **Relaciones:** `report_definition_id` → `report_definitions`.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
-
-#### `report_shares`
-
-- **Propósito:** RPT-4 · Reporte compartido con una persona o un rol; puede ser de solo ejecución.
-- **Columnas clave:** `can_edit`.
-- **Relaciones:** `report_definition_id` → `report_definitions`; `user_id` → `users` (opcional); `role_id` → `roles` (opcional); `shared_by_user_id` → `users` (opcional).
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); `CHECK ((user_id IS NULL) <> (role_id IS NULL))`.
-
-#### `report_favorites`
-
-- **Propósito:** RPT-1 · Reportes marcados como favoritos por cada usuario (predefinidos por código o guardados por id).
-- **Columnas clave:** `report_key`.
-- **Relaciones:** `user_id` → `users`.
-- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; único: `user_id`, `report_key`.
 
 #### `export_jobs`
 
@@ -4541,8 +4499,8 @@ erDiagram
 #### `report_runs`
 
 - **Propósito:** Ejecuciones de reportes.
-- **Columnas clave:** `parameters`, `status`, `row_count`, `started_at`, `finished_at`, `error`, `predefined_code`, `deliveries`, `result`.
-- **Relaciones:** `report_definition_id` → `report_definitions`; `report_schedule_id` → `report_schedules` (opcional); `requested_by_user_id` → `users` (opcional); `export_job_id` → `export_jobs` (opcional); `executed_as_user_id` → `users` (opcional).
+- **Columnas clave:** `parameters`, `status`, `row_count`, `started_at`, `finished_at`, `error`.
+- **Relaciones:** `report_definition_id` → `report_definitions`; `report_schedule_id` → `report_schedules` (opcional); `requested_by_user_id` → `users` (opcional); `export_job_id` → `export_jobs` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; registro de solo anexado por convención (sin `updated_at`); se depura por retención.
 
 
@@ -4551,15 +4509,15 @@ erDiagram
 #### `alert_rules`
 
 - **Propósito:** Regla de alerta con su plantilla de explicación y audiencia.
-- **Columnas clave:** `code`, `name`, `description`, `condition`, `threshold_parameter_code`, `severity`, `audience`, `schedule_cron`, `is_system`, `is_active`, `explanation_template`.
+- **Columnas clave:** `code`, `name`, `description`, `condition`, `threshold_parameter_code`, `severity`, `audience`, `schedule_cron`, `is_system`, `is_active`, `explanation_template`, `is_estimate`, `last_evaluated_at`, `evaluator`.
 - **Relaciones:** `module_code` → `modules.code` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
 
 #### `alerts`
 
 - **Propósito:** Alerta generada. La explicación es obligatoria: nunca se muestra una alerta sin decir por qué.
-- **Columnas clave:** `title`, `explanation`, `severity`, `subject_type`, `subject_id`, `data`, `status`, `acknowledged_at`, `resolved_at`, `dedupe_key`.
-- **Relaciones:** `alert_rule_id` → `alert_rules` (opcional); `legal_entity_id` → `legal_entities` (opcional); `org_unit_id` → `org_units` (opcional); `acknowledged_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
+- **Columnas clave:** `title`, `explanation`, `severity`, `subject_type`, `subject_id`, `data`, `status`, `acknowledged_at`, `resolved_at`, `dedupe_key`, `cause_hash`, `is_estimate`, `snoozed_until`, `snooze_count`, `dismiss_reason`, `dismissed_at`, `last_evaluated_at`, `feedback_useful`, `feedback_comment`.
+- **Relaciones:** `alert_rule_id` → `alert_rules` (opcional); `legal_entity_id` → `legal_entities` (opcional); `org_unit_id` → `org_units` (opcional); `acknowledged_by_user_id` → `users` (opcional); `assigned_to_user_id` → `users` (opcional); `dismissed_by_user_id` → `users` (opcional); `feedback_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `alert_recipients`
@@ -4617,8 +4575,8 @@ erDiagram
 #### `ai_suggestions`
 
 - **Propósito:** Borrador o sugerencia de IA que solo surte efecto si una persona lo acepta (regla 9).
-- **Columnas clave:** `subject_type`, `subject_id`, `kind`, `content`, `status`, `decided_at`.
-- **Relaciones:** `ai_interaction_id` → `ai_interactions`; `decided_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
+- **Columnas clave:** `subject_type`, `subject_id`, `kind`, `content`, `status`, `decided_at`, `final_content`, `decision_reason`.
+- **Relaciones:** `ai_interaction_id` → `ai_interactions`; `decided_by_user_id` → `users` (opcional); `created_by_user_id` → `users` (opcional); `previous_suggestion_id` → `ai_suggestions` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 

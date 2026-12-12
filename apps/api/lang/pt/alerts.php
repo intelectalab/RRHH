@@ -1,0 +1,61 @@
+<?php
+
+return [
+    'evaluated' => 'Regras avaliadas: :rules · novos alertas: :raised · atualizados: :updated · resolvidos sozinhos: :resolved · reativados: :woken.',
+    'rules' => [
+        'contracts_expiring' => ['name' => 'Contratos a vencer', 'description' => 'Contratos vigentes que vencem dentro da antecedência configurada e ainda não têm renovação.'],
+        'vacation_accumulated' => ['name' => 'Férias acumuladas', 'description' => 'Pessoas cujo saldo disponível de férias atinge o limite configurado.'],
+        'mandatory_courses_overdue' => ['name' => 'Cursos obrigatórios incompletos', 'description' => 'Cursos obrigatórios com prazo vencido e não concluídos.'],
+        'documents_pending_signature' => ['name' => 'Documentos para assinar', 'description' => 'Documentos enviados para assinatura que continuam pendentes após os dias configurados.'],
+        'reviews_overdue' => ['name' => 'Avaliações vencidas', 'description' => 'Avaliações de desempenho pendentes de um ciclo cujo prazo já passou.'],
+        'turnover_increase' => ['name' => 'Aumento de rotatividade de uma área', 'description' => 'Unidades cujas saídas dos últimos 90 dias superam as dos 90 anteriores no percentual configurado.'],
+        'payroll_net_variation' => ['name' => 'Anomalia de folha', 'description' => 'Variação do líquido entre os dois últimos holerites de uma pessoa igual ou maior ao percentual configurado. Sugestão de revisão.'],
+        'absence_spike' => ['name' => 'Anomalia de absenteísmo', 'description' => 'Dias de ausência de uma unidade no último mês acima da média dos três meses anteriores. Sugestão de revisão.'],
+        'expense_spike' => ['name' => 'Anomalia de despesas', 'description' => 'Despesa aprovada de uma unidade no último mês acima da média dos três meses anteriores. Sugestão de revisão.'],
+    ],
+    'titles' => [
+        'contracts_expiring' => 'Contrato a vencer: :name',
+        'vacation_accumulated' => 'Férias acumuladas: :name',
+        'mandatory_courses_overdue' => 'Cursos obrigatórios vencidos: :name',
+        'documents_pending_signature' => 'Documentos para assinar: :name',
+        'reviews_overdue' => 'Avaliações vencidas: :name',
+        'turnover_increase' => 'Aumento de rotatividade em :unit',
+        'payroll_net_variation' => 'Variação de líquido a revisar: :name',
+        'absence_spike' => 'Absenteísmo incomum em :unit',
+        'expense_spike' => 'Despesa incomum em :unit',
+    ],
+    'explanations' => [
+        'contracts_expiring' => 'O contrato de :name vence em :date (em :days dias) e não tem renovação registrada. A regra avisa com :threshold dias de antecedência.',
+        'vacation_accumulated' => ':name tem :days dias de férias disponíveis; o limite de acumulação configurado é :threshold dias.',
+        'mandatory_courses_overdue' => ':name tem :count curso(s) obrigatório(s) vencido(s) não concluído(s) desde :since: :courses.',
+        'documents_pending_signature' => ':name tem :count documento(s) pendente(s) de assinatura há mais de :threshold dias: :documents.',
+        'reviews_overdue' => ':name tem :count avaliação(ões) pendente(s) do ciclo «:cycle», cujo prazo foi :date.',
+        'turnover_increase' => 'Em :unit saíram :recent pessoas nos últimos 90 dias frente a :previous nos 90 anteriores (aumento: :increase %). O limite configurado é :threshold %.',
+        'payroll_net_variation' => 'O líquido de :name em :period variou :variation % frente a :previous_period; o limite de revisão é :threshold %. É uma estimativa para revisar, não um erro confirmado.',
+        'absence_spike' => 'Em :unit foram registrados :current dias de ausência nos últimos 30 dias frente a uma média mensal de :baseline (aumento: :increase %; limite: :threshold %). É uma estimativa para revisar.',
+        'expense_spike' => 'Em :unit foram aprovados :current :currency em despesas nos últimos 30 dias frente a uma média mensal de :baseline (aumento: :increase %; limite: :threshold %). É uma estimativa para revisar.',
+    ],
+    'rules_errors' => [
+        'no_threshold' => 'Esta regra não tem limite configurável.',
+        'invalid_threshold' => 'O limite não é válido para esta regra.',
+        'threshold_reason' => 'Ajuste do limite em Regras de alerta',
+    ],
+    'inbox' => [
+        'assignee_invalid' => 'A pessoa escolhida não existe ou não pode ver alertas.',
+        'snooze_limit' => 'Este alerta já foi adiado o máximo de :max vezes; resolva-o ou descarte-o com motivo.',
+    ],
+    'turnover' => [
+        'assessment_required' => 'O risco de rotatividade exige uma avaliação de impacto de perfilamento aprovada para esta funcionalidade.',
+        'notice' => 'Estimativa revisável com fatores e pesos visíveis. Não dispara nenhuma ação sobre a pessoa.',
+        'explanation' => 'Risco :level (:score de 100). Fatores que mais pesam: :factors. É uma estimativa para conversar, não uma decisão.',
+        'no_factors' => 'nenhum se destaca',
+        'levels' => ['low' => 'baixo', 'medium' => 'médio', 'high' => 'alto'],
+        'factors' => [
+            'months_without_raise' => 'Tempo sem aumento',
+            'band_position' => 'Posição na faixa salarial',
+            'absenteeism' => 'Absenteísmo',
+            'area_climate' => 'Clima da área',
+            'manager_changes' => 'Mudanças de gestor',
+        ],
+    ],
+];

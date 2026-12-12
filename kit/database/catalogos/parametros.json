@@ -3072,6 +3072,172 @@
       "opciones": null
     },
     {
+      "codigo": "alertas.max_posposiciones",
+      "modulo": "analytics",
+      "nombre": "Máximo de posposiciones de una alerta",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ALE-3 · RN-ALE-04: cuántas veces se puede posponer una misma alerta; después solo se resuelve o se descarta con motivo.",
+      "opciones": {
+        "min": 0,
+        "max": 20
+      }
+    },
+    {
+      "codigo": "alertas.firma_pendiente_dias",
+      "modulo": "analytics",
+      "nombre": "Documentos por firmar: días de espera",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization",
+        "legal_entity"
+      ],
+      "descripcion": "ALE-2 · Días desde el envío a firma a partir de los cuales un documento pendiente genera alerta.",
+      "opciones": {
+        "min": 1,
+        "max": 90
+      }
+    },
+    {
+      "codigo": "alertas.rotacion_aumento_pct",
+      "modulo": "analytics",
+      "nombre": "Aumento de rotación de un área (%)",
+      "tipo": "decimal",
+      "valor_por_defecto": 25,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ALE-2 · Aumento de las salidas de una unidad en los últimos 90 días frente a los 90 anteriores que genera alerta.",
+      "opciones": {
+        "min": 1,
+        "max": 500
+      }
+    },
+    {
+      "codigo": "alertas.ausentismo_aumento_pct",
+      "modulo": "analytics",
+      "nombre": "Anomalía de ausentismo (%)",
+      "tipo": "decimal",
+      "valor_por_defecto": 50,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "IAR-7 · Aumento de los días de ausencia de una unidad en el último mes frente al promedio de los tres anteriores que se señala como anomalía a revisar.",
+      "opciones": {
+        "min": 1,
+        "max": 1000
+      }
+    },
+    {
+      "codigo": "alertas.gastos_aumento_pct",
+      "modulo": "analytics",
+      "nombre": "Anomalía de gastos (%)",
+      "tipo": "decimal",
+      "valor_por_defecto": 50,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "IAR-7 · Aumento del gasto aprobado de una unidad en el último mes frente al promedio de los tres anteriores que se señala como anomalía a revisar.",
+      "opciones": {
+        "min": 1,
+        "max": 1000
+      }
+    },
+    {
+      "codigo": "alertas.rotacion_meses_sin_aumento",
+      "modulo": "careers",
+      "nombre": "Riesgo de rotación: meses sin aumento",
+      "tipo": "integer",
+      "valor_por_defecto": 18,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ALE-4 · Meses sin cambio de sueldo desde los que el factor «tiempo sin aumento» alcanza su peso completo.",
+      "opciones": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "codigo": "alertas.rotacion_peso_sin_aumento",
+      "modulo": "careers",
+      "nombre": "Riesgo de rotación: peso del tiempo sin aumento",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ALE-4 · Peso del factor (los pesos de los cinco factores se normalizan para sumar 100).",
+      "opciones": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "codigo": "alertas.rotacion_peso_banda",
+      "modulo": "careers",
+      "nombre": "Riesgo de rotación: peso de la posición en banda",
+      "tipo": "integer",
+      "valor_por_defecto": 20,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ALE-4 · Peso del factor «sueldo por debajo del punto medio de su banda».",
+      "opciones": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "codigo": "alertas.rotacion_peso_ausentismo",
+      "modulo": "careers",
+      "nombre": "Riesgo de rotación: peso del ausentismo",
+      "tipo": "integer",
+      "valor_por_defecto": 20,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ALE-4 · Peso del factor «días de ausencia en los últimos 90 días».",
+      "opciones": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "codigo": "alertas.rotacion_peso_clima",
+      "modulo": "careers",
+      "nombre": "Riesgo de rotación: peso del clima del área",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ALE-4 · Peso del factor «eNPS bajo en la última medición del área» (solo con respuestas sobre el umbral de anonimato).",
+      "opciones": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "codigo": "alertas.rotacion_peso_cambio_jefe",
+      "modulo": "careers",
+      "nombre": "Riesgo de rotación: peso de los cambios de jefe",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ALE-4 · Peso del factor «cambios de jefe en los últimos 12 meses».",
+      "opciones": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
       "codigo": "api.limite_por_minuto",
       "modulo": "integrations",
       "nombre": "Límite de llamadas por minuto",

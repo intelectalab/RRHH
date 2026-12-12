@@ -18,11 +18,15 @@ type Option = { id: string; name: string }
  * IAR-10 · Configuración → Asistente de ayuda: encender o apagar, roles habilitados, límite de preguntas y aviso.
  * Si el plan no lo incluye, lo dice y no deja encenderlo (la API también lo rechaza).
  * IAR-11 · Calidad: preguntas sin respuesta y respuestas mal valoradas. IAR-2 · Bitácora de usos de IA.
+ * IAR-4 a IAR-12 · Cada caso de uso (ayuda, ayuda con datos propios, redacción, resúmenes, consulta de datos) se
+ * activa aparte, con sus roles y su límite.
  */
+const USE_CASES = ['help_assistant', 'help_assistant_personal', 'drafting', 'summaries', 'data_query'] as const
 export function AssistantSettingsScreen() {
   const { t, locale } = useT()
   const { can } = useSession()
   const [tab, setTab] = useState('settings')
+  const [useCase, setUseCase] = useState<(typeof USE_CASES)[number]>('help_assistant')
   const [setting, setSetting] = useState<AiUseCaseSetting | null>(null)
   const [roles, setRoles] = useState<Option[]>([])
   const [failed, setFailed] = useState(false)
@@ -32,10 +36,10 @@ export function AssistantSettingsScreen() {
   const load = useCallback(() => {
     setFailed(false)
     Promise.all([
-      api.get<{ data: AiUseCaseSetting }>('/ai/use-case-settings/help_assistant'),
+      api.get<{ data: AiUseCaseSetting }>(`/ai/use-case-settings/${useCase}`),
       api.get<{ data: Option[] }>('/roles?per_page=100').catch(() => ({ data: [] as Option[] })),
     ]).then(([s, r]) => { setSetting(s.data); setRoles(r.data) }).catch(() => setFailed(true))
-  }, [])
+  }, [useCase])
   useEffect(load, [load])
 
   useEffect(() => {
@@ -44,7 +48,18 @@ export function AssistantSettingsScreen() {
   }, [tab, quality, logs])
 
   const settings = failed && !setting ? <ErrorState text={t('ai.cfg_error')} onRetry={load} retryLabel={t('common.retry')} />
-    : !setting ? <SkeletonRows /> : <SettingsForm setting={setting} roles={roles} canEdit={can('ai.use_case_settings.update')} onSaved={setSetting} />
+    : !setting ? <SkeletonRows /> : (
+      <>
+        <div className="mb-3" style={{ maxWidth: 640 }}>
+          <label className="form-label" htmlFor="ia-use-case">{t('ai.use_case')}</label>
+          <select id="ia-use-case" className="form-select" value={useCase} onChange={(e) => { setSetting(null); setUseCase(e.target.value as (typeof USE_CASES)[number]) }}>
+            {USE_CASES.map((u) => <option key={u} value={u}>{t(`ai.use_case_${u}`)}</option>)}
+          </select>
+          <p className="small text-secondary mt-1">{t(`ai.use_case_${useCase}_hint`)}</p>
+        </div>
+        <SettingsForm key={setting.use_case} setting={setting} roles={roles} canEdit={can('ai.use_case_settings.update')} onSaved={setSetting} />
+      </>
+    )
 
   const qualityContent = !quality ? <SkeletonRows /> : (
     <>
@@ -128,7 +143,7 @@ function SettingsForm({ setting, roles, canEdit, onSaved }: { setting: AiUseCase
     setError(null)
     setSaved(false)
     try {
-      const r = await api.request<{ data: AiUseCaseSetting }>('/ai/use-case-settings/help_assistant', 'PATCH', {
+      const r = await api.request<{ data: AiUseCaseSetting }>(`/ai/use-case-settings/${setting.use_case}`, 'PATCH', {
         enabled: setting.plan_allows ? enabled : false,
         role_ids: roleIds,
         question_limit: limit === '' ? null : Number(limit),

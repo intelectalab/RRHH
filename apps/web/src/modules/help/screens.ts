@@ -13,6 +13,8 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/analitica', key: 'analytics' },
   { route: '/analitica/tableros', key: 'analytics.dashboards' },
   { route: '/analitica/reportes', key: 'reports' },
+  { route: '/alertas', key: 'alerts' },
+  { route: '/asistente-ia', key: 'ai.workspace' },
   { route: '/calendario', key: 'calendar' },
   { route: '/cuenta/seguridad', key: 'account.security' },
   { route: '/cuenta/notificaciones', key: 'account.notifications' },

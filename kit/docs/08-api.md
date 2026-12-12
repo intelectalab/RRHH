@@ -2275,6 +2275,9 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET | `/alerts/{id}` | `alerts.alerts.view` | 8 |
 | POST | `/alerts/{id}/{snooze,dismiss,resolve}` | `alerts.alerts.{snooze,dismiss,resolve}` | 8 |
 | GET | `/analytics/turnover-risk` | `analytics.turnover_risk.view` | 8 |
+| POST | `/alert-rules/evaluate` | `alerts.rules.update` | 8 |
+| POST | `/alerts/{id}/assign` | `alerts.alerts.assign` | 8 |
+| POST | `/alerts/{id}/feedback` | `alerts.alerts.view` | 8 |
 
 **IAR · Asistente de IA**
 
@@ -2291,6 +2294,19 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/ai/help-assistant/answers/{id}/feedback` | `ai.help_assistant.use` | 8 |
 | GET | `/ai/help-assistant/quality` | `ai.usage_logs.view` | 8 |
 | GET | `/ai/help-assistant/availability` | sesión | 8 |
+| GET | `/ai/availability` | sesión | 8 |
+| POST | `/ai/help-assistant/my-data` | `ai.help_assistant.use_personal_data` | 8 |
+| GET | `/ai/drafts` | `ai.drafts.create` | 8 |
+| POST | `/ai/drafts` | `ai.drafts.create` | 8 |
+| GET | `/ai/drafts/{id}` | `ai.drafts.create` | 8 |
+| POST | `/ai/drafts/{id}/regenerate` | `ai.drafts.create` | 8 |
+| POST | `/ai/drafts/{id}/accept` | `ai.drafts.create` | 8 |
+| POST | `/ai/drafts/{id}/discard` | `ai.drafts.create` | 8 |
+| POST | `/ai/summaries/candidates/{candidate_id}` | `ai.summaries.create` | 8 |
+| POST | `/ai/summaries/surveys/{survey_id}/comments` | `ai.summaries.create` | 8 |
+| POST | `/ai/data-query` | `ai.conversations.query_data` | 8 |
+| POST | `/ai/metrics/explain` | `ai.conversations.query_data` | 8 |
+| GET | `/ai/tools` | `ai.conversations.query_data` | 8 |
 
 ### Fase 9 · Ecosistema y expansión
 

@@ -856,6 +856,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** IAR-10 · Casos de uso de IA disponibles para el usuario actual (help_assistant, help_assistant_personal, drafting, summaries, data_query) con su límite restante; si no está activo, la función no aparece (RN-IAR-05) */
+        get: operations["getAiAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/conversations": {
         parameters: {
             query?: never;
@@ -905,6 +922,109 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postAiConversationsIdSendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/data-query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IAR-6 · Consulta en lenguaje natural (question): la IA elige un indicador tipado (no genera SQL) que corre con los permisos y el alcance del usuario; responde con la cifra, su definición, los filtros y el enlace al detalle, o dice que la pregunta excede sus permisos sin revelar datos */
+        post: operations["postAiDataQuery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** IAR-4 · Mis borradores de IA (filter[status]: proposed, accepted, edited, rejected) */
+        get: operations["getAiDrafts"];
+        put?: never;
+        /** IAR-4 · Pedir un borrador de IA (kind: job_description, announcement, interview_questions o feedback; instructions; subject_type job_profile o employment y subject_id opcionales, solo si el usuario puede verlos). Queda como borrador de IA hasta que una persona lo acepte */
+        post: operations["postAiDrafts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** IAR-4 · Ver un borrador propio */
+        get: operations["getAiDraftsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/drafts/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IAR-4 · Aceptar el borrador tal cual o con el texto editado (text): no publica ni ejecuta nada (IAR-8) */
+        post: operations["postAiDraftsIdAccept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/drafts/{id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IAR-4 · Descartar el borrador (reason opcional) */
+        post: operations["postAiDraftsIdDiscard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/drafts/{id}/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IAR-4 · Regenerar un borrador propuesto: el anterior queda rechazado y enlazado (previous_suggestion_id) */
+        post: operations["postAiDraftsIdRegenerate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -962,6 +1082,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/help-assistant/my-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IAR-12 · Preguntar al asistente por los datos propios (question, employment_id propio opcional): saldo de vacaciones o última boleta publicada con herramientas tipadas; una relación ajena da 404; caso de uso aparte (403 feature_not_enabled si no está activo) */
+        post: operations["postAiHelpAssistantMyData"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/help-assistant/quality": {
         parameters: {
             query?: never;
@@ -971,6 +1108,74 @@ export interface paths {
         };
         /** Calidad del asistente de ayuda: preguntas sin respuesta y respuestas mal valoradas (IAR-11) */
         get: operations["getAiHelpAssistantQuality"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/metrics/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IAR-7 · Explicar la variación de un indicador (metric: headcount, joiners, leavers, turnover_rate; period: month, quarter, year) frente al periodo anterior, citando las cifras */
+        post: operations["postAiMetricsExplain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/summaries/candidates/{candidate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IAR-5 · Resumen de IA del CV citando sus párrafos; no puntúa, no descarta ni ordena candidatos (exige además recruiting.candidates.view) */
+        post: operations["postAiSummariesCandidatesCandidateId"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/summaries/surveys/{survey_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IAR-5 · Resumen de IA de los comentarios abiertos de una encuesta citando comentarios por número; 409 below_anonymity_threshold si no se alcanza el umbral de anonimato (exige además engagement.surveys.comments.view) */
+        post: operations["postAiSummariesSurveysSurveyIdComments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** IAR-8 · Herramientas que la IA puede usar (todas de solo lectura) con si el usuario tiene permiso; meta.forbidden_actions lista las acciones de alto impacto que la IA nunca ejecuta */
+        get: operations["getAiTools"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1060,6 +1265,23 @@ export interface paths {
         put?: never;
         /** Crear AlertRule */
         post: operations["postAlertRules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alert-rules/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ALE-1 · Evaluar ahora las reglas activas: levanta, actualiza (misma causa, misma alerta) y resuelve solas las alertas cuya causa desapareció */
+        post: operations["postAlertRulesEvaluate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1158,6 +1380,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/alerts/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ALE-3 · Asignar la alerta a una persona que puede ver alertas (user_id); queda reconocida y auditada */
+        post: operations["postAlertsIdAssign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/alerts/{id}/dismiss": {
         parameters: {
             query?: never;
@@ -1172,6 +1411,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postAlertsIdDismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerts/{id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ALE-3 · Retroalimentación de la alerta: útil o no (useful) con comentario opcional */
+        post: operations["postAlertsIdFeedback"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1378,7 +1634,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Riesgo de rotación con factores explicados */
+        /** ALE-4 · Riesgo de rotación con factores explicados: por colaborador de su alcance, puntaje, nivel, factores con peso, valor y contribución, explicación y rótulo de estimación (is_estimate); meta.weights con los pesos normalizados. No dispara acciones. 409 impact_assessment_required sin evaluación de impacto de perfilamiento aprobada (related_feature turnover_risk) */
         get: operations["getAnalyticsTurnoverRisk"];
         put?: never;
         post?: never;
@@ -32162,19 +32418,38 @@ export interface components {
         Alert: {
             /** @description Identificador opaco */
             id: string;
+            /** @description Identificador opaco */
+            rule_id: string;
             rule_key: string;
             title: string;
             explanation: string;
             factors: {
                 [key: string]: unknown;
             };
+            records: {
+                [key: string]: unknown;
+            }[];
+            records_partial: boolean;
             subject_type?: string | null;
             /** @description Identificador opaco */
             subject_id?: string | null;
             /** @enum {string} */
             severity: "info" | "warning" | "critical";
+            is_estimate: boolean;
+            /** @description Identificador opaco */
+            assigned_to_user_id?: string | null;
+            assigned_to_name?: string | null;
+            /** Format: date-time */
+            snoozed_until?: string | null;
+            snooze_count: number;
+            dismiss_reason?: string | null;
+            resolution?: string | null;
+            feedback_useful?: boolean | null;
+            /** Format: date-time */
+            raised_at: string;
             /** @enum {string} */
-            status: "open" | "snoozed" | "dismissed" | "resolved";
+            status: "open" | "acknowledged" | "snoozed" | "resolved" | "dismissed" | "expired";
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -32185,14 +32460,28 @@ export interface components {
             id: string;
             key: string;
             name: string;
+            description?: string | null;
+            evaluator: string;
+            module_code?: string | null;
+            /** @enum {string} */
+            severity: "info" | "warning" | "critical";
+            threshold_parameter_code?: string | null;
+            threshold?: {
+                [key: string]: unknown;
+            } | null;
             params: {
                 [key: string]: unknown;
             };
             audience: {
                 [key: string]: unknown;
             };
+            is_system: boolean;
+            is_estimate: boolean;
             /** @enum {string} */
             status: "active" | "paused";
+            /** Format: date-time */
+            last_evaluated_at?: string | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -32201,12 +32490,25 @@ export interface components {
         AlertRuleInput: {
             key?: string;
             name?: string;
+            description?: string | null;
+            evaluator?: string;
+            module_code?: string | null;
+            /** @enum {string} */
+            severity?: "info" | "warning" | "critical";
+            threshold_parameter_code?: string | null;
+            threshold?: {
+                [key: string]: unknown;
+            } | null;
             params?: {
                 [key: string]: unknown;
             };
             audience?: {
                 [key: string]: unknown;
             };
+            is_system?: boolean;
+            is_estimate?: boolean;
+            /** Format: date-time */
+            last_evaluated_at?: string | null;
         };
         Announcement: {
             /** @description Identificador opaco */
@@ -43720,6 +44022,28 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getAiAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getAiConversations: {
         parameters: {
             query?: {
@@ -43865,6 +44189,229 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postAiDataQuery: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAiDrafts: {
+        parameters: {
+            query?: {
+                /** @description proposed, accepted, edited o rejected */
+                "filter[status]"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postAiDrafts: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAiDraftsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postAiDraftsIdAccept: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAiDraftsIdDiscard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAiDraftsIdRegenerate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postAiHelpAssistantAnswersIdFeedback: {
         parameters: {
             query?: never;
@@ -43954,7 +44501,164 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    postAiHelpAssistantMyData: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getAiHelpAssistantQuality: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postAiMetricsExplain: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAiSummariesCandidatesCandidateId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAiSummariesSurveysSurveyIdComments: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                survey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAiTools: {
         parameters: {
             query?: never;
             header?: never;
@@ -44238,6 +44942,38 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    postAlertRulesEvaluate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getAlertRulesId: {
         parameters: {
             query?: {
@@ -44453,6 +45189,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    postAlertsIdAssign: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postAlertsIdDismiss: {
         parameters: {
             query?: never;
@@ -44487,6 +45259,41 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postAlertsIdFeedback: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postAlertsIdResolve: {
@@ -44825,7 +45632,14 @@ export interface operations {
     };
     getAnalyticsTurnoverRisk: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Unidad (uuid) */
+                "filter[org_unit_id]"?: string;
+                /** @description Relación laboral (uuid) */
+                "filter[employment_id]"?: string;
+                /** @description low, medium o high */
+                "filter[risk_level]"?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -44841,8 +45655,10 @@ export interface operations {
                     "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getAnalyticsViews: {

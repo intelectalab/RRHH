@@ -1376,6 +1376,7 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `alerts.alerts.dismiss` | Descartar alertas de su alcance |  | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |  |  |
 | `alerts.alerts.resolve` | Resolver alertas de su alcance |  | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |  |  |
 | `alerts.alerts.snooze` | Posponer alertas de su alcance |  | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |  |  |
+| `alerts.alerts.assign` | Asignar alertas de su alcance a una persona responsable |  | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |  |  |
 | `alerts.rules.view` | Ver reglas de alerta |  | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |
 | `alerts.rules.create` | Crear reglas de alerta |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `alerts.rules.pause` | Pausar reglas de alerta |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
@@ -1393,6 +1394,8 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `ai.mcp.use` | Usar asistentes externos por MCP |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |  |  |
 | `ai.policies.update` **(+)** | Activar casos de uso, proveedor y exclusiones |  | ✓ |  |  |  |  |  |  |  |  |  |
 | `ai.help_assistant.use_personal_data` **(+)** | Preguntar al asistente de ayuda por sus propios datos (fase 8) |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |
+| `ai.drafts.create` | Pedir borradores de IA (descripciones de puesto, comunicados, preguntas de entrevista, devoluciones) que una persona revisa |  | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  |  |
+| `ai.summaries.create` | Pedir resúmenes de IA de CV y de comentarios de encuestas (sin puntuar ni ordenar) |  | ✓ | ✓ |  | ✓ | ✓ |  |  |  |  |  |
 
 ### Fase 9 · Ecosistema y expansión
 

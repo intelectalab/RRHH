@@ -61,3 +61,71 @@ export type AiUsageLog = {
   content_purged: boolean
   occurred_at: string
 }
+
+/** IAR-10 · Disponibilidad de cada caso de uso de IA para el usuario actual (la decide la API). */
+export type AiUseCaseAvailability = AssistantAvailability & { use_case: 'help_assistant' | 'help_assistant_personal' | 'drafting' | 'summaries' | 'data_query' }
+
+/** IAR-6 · IAR-7 · Indicador que la IA usó: cifra, definición, filtros y enlace al detalle (o el permiso que falta). */
+export type AiMetric = {
+  tool: string
+  indicator: string
+  definition?: string
+  value?: string | null
+  unit?: string
+  current?: string | null
+  previous?: string | null
+  variation_pct?: number | null
+  filters?: Record<string, string | number | boolean>
+  previous_filters?: { from: string; to: string }
+  detail_path?: string | null
+  missing_permission?: string | null
+}
+
+/** IAR-6 · Respuesta de la consulta en lenguaje natural. */
+export type AiDataAnswer = {
+  id: string
+  question?: string
+  answered: boolean
+  answer?: string | null
+  explanation: string
+  metric: AiMetric | null
+  provider_is_fake: boolean
+  remaining: number | null
+}
+
+/** IAR-4 · Borrador de IA: es borrador hasta que una persona lo acepta (tal cual o editado). */
+export type AiDraft = {
+  id: string
+  kind: 'job_description' | 'announcement' | 'interview_questions' | 'feedback'
+  status: 'proposed' | 'accepted' | 'edited' | 'rejected'
+  is_ai_draft: boolean
+  text: string
+  final_text: string | null
+  instructions: string
+  explanation: string
+  previous_suggestion_id: string | null
+  provider_is_fake: boolean
+  created_at: string
+  allowed_actions: string[]
+}
+
+/** IAR-5 · Resumen de IA citando la parte del documento en que se basa. */
+export type AiSummary = {
+  id: string
+  summary: string
+  explanation: string
+  citations: Array<{ id: string; label: string; excerpt: string }>
+  provider_is_fake: boolean
+}
+
+/** IAR-12 · Respuesta con los datos propios. */
+export type AiPersonalAnswer = {
+  id: string
+  answered: boolean
+  answer: string | null
+  explanation: string
+  data: { tool: string; indicator: string; value: string; unit: string; detail_path: string | null } | null
+  screens: string[]
+  provider_is_fake: boolean
+  remaining: number | null
+}

@@ -817,6 +817,15 @@ final class DomainEventTypes
 
     public const USER_SUSPENDED = 'user.suspended.v1';
 
+    /** ALE-1 · Alerta levantada por el motor (una por causa; RN-ALE-05). */
+    public const ALERT_RAISED = 'alert.raised.v1';
+
+    /** ALE-1 · Alerta resuelta (por una persona o porque su causa desapareció; RN-ALE-03). */
+    public const ALERT_RESOLVED = 'alert.resolved.v1';
+
+    /** ALE-3 · Alerta descartada con motivo. */
+    public const ALERT_DISMISSED = 'alert.dismissed.v1';
+
     /**
      * Catálogo de esquemas de payload versionados por tipo de evento.
      *
@@ -1645,6 +1654,9 @@ final class DomainEventTypes
             'required_fields' => ['signature_request_id', 'completed_at'],
             'description' => 'Solicitud de firma completada',
         ],
+        self::ALERT_RAISED => ['version' => 1, 'required_fields' => ['alert_id', 'rule_key', 'severity', 'subject_type'], 'description' => 'Alerta explicada levantada por el motor (ALE-1); el detalle y los registros se leen con los permisos de cada usuario'],
+        self::ALERT_RESOLVED => ['version' => 1, 'required_fields' => ['alert_id', 'rule_key', 'automatic'], 'description' => 'Alerta resuelta por una persona o porque su causa desapareció (RN-ALE-03)'],
+        self::ALERT_DISMISSED => ['version' => 1, 'required_fields' => ['alert_id', 'rule_key'], 'description' => 'Alerta descartada con motivo (ALE-3); el motivo no viaja en el evento'],
     ];
 
     /**

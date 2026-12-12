@@ -1,0 +1,61 @@
+<?php
+
+return [
+    'evaluated' => 'Rules evaluated: :rules · new alerts: :raised · updated: :updated · auto-resolved: :resolved · reopened: :woken.',
+    'rules' => [
+        'contracts_expiring' => ['name' => 'Contracts expiring', 'description' => 'Active contracts ending within the configured notice window that have no renewal yet.'],
+        'vacation_accumulated' => ['name' => 'Accumulated vacation', 'description' => 'People whose available vacation balance reaches the configured threshold.'],
+        'mandatory_courses_overdue' => ['name' => 'Mandatory courses incomplete', 'description' => 'Mandatory courses past their due date and not completed.'],
+        'documents_pending_signature' => ['name' => 'Documents to sign', 'description' => 'Documents sent for signature that are still pending after the configured days.'],
+        'reviews_overdue' => ['name' => 'Overdue reviews', 'description' => 'Pending performance reviews of a cycle whose deadline has passed.'],
+        'turnover_increase' => ['name' => 'Turnover increase in an area', 'description' => 'Units whose exits in the last 90 days exceed those of the previous 90 by the configured percentage.'],
+        'payroll_net_variation' => ['name' => 'Payroll anomaly', 'description' => 'Net pay variation between a person\'s last two payslips at or above the configured percentage. Review suggestion.'],
+        'absence_spike' => ['name' => 'Absence anomaly', 'description' => 'Absence days of a unit in the last month above its average of the previous three months. Review suggestion.'],
+        'expense_spike' => ['name' => 'Expense anomaly', 'description' => 'Approved spending of a unit in the last month above its average of the previous three months. Review suggestion.'],
+    ],
+    'titles' => [
+        'contracts_expiring' => 'Contract expiring: :name',
+        'vacation_accumulated' => 'Accumulated vacation: :name',
+        'mandatory_courses_overdue' => 'Overdue mandatory courses: :name',
+        'documents_pending_signature' => 'Documents to sign: :name',
+        'reviews_overdue' => 'Overdue reviews: :name',
+        'turnover_increase' => 'Turnover increase in :unit',
+        'payroll_net_variation' => 'Net pay variation to review: :name',
+        'absence_spike' => 'Unusual absences in :unit',
+        'expense_spike' => 'Unusual spending in :unit',
+    ],
+    'explanations' => [
+        'contracts_expiring' => 'The contract of :name ends on :date (in :days days) and has no renewal recorded. The rule warns :threshold days in advance.',
+        'vacation_accumulated' => ':name has :days vacation days available; the configured accumulation threshold is :threshold days.',
+        'mandatory_courses_overdue' => ':name has :count overdue mandatory course(s) not completed since :since: :courses.',
+        'documents_pending_signature' => ':name has :count document(s) pending signature for more than :threshold days: :documents.',
+        'reviews_overdue' => ':name has :count pending review(s) in the cycle ":cycle", whose deadline was :date.',
+        'turnover_increase' => 'In :unit, :recent people left in the last 90 days versus :previous in the previous 90 (increase: :increase %). The configured threshold is :threshold %.',
+        'payroll_net_variation' => 'The net pay of :name in :period changed :variation % versus :previous_period; the review threshold is :threshold %. This is an estimate to review, not a confirmed error.',
+        'absence_spike' => 'In :unit, :current absence days were recorded in the last 30 days versus a monthly average of :baseline (increase: :increase %; threshold: :threshold %). This is an estimate to review.',
+        'expense_spike' => 'In :unit, :current :currency in expenses were approved in the last 30 days versus a monthly average of :baseline (increase: :increase %; threshold: :threshold %). This is an estimate to review.',
+    ],
+    'rules_errors' => [
+        'no_threshold' => 'This rule has no configurable threshold.',
+        'invalid_threshold' => 'The threshold is not valid for this rule.',
+        'threshold_reason' => 'Threshold adjusted from Alert rules',
+    ],
+    'inbox' => [
+        'assignee_invalid' => 'The selected person does not exist or cannot see alerts.',
+        'snooze_limit' => 'This alert was already snoozed the maximum of :max times; resolve it or dismiss it with a reason.',
+    ],
+    'turnover' => [
+        'assessment_required' => 'Turnover risk requires an approved profiling impact assessment for this feature.',
+        'notice' => 'Reviewable estimate with visible factors and weights. It never triggers any action on the person.',
+        'explanation' => ':level risk (:score out of 100). Main factors: :factors. It is an estimate for a conversation, not a decision.',
+        'no_factors' => 'none stands out',
+        'levels' => ['low' => 'Low', 'medium' => 'Medium', 'high' => 'High'],
+        'factors' => [
+            'months_without_raise' => 'Time without a raise',
+            'band_position' => 'Position in salary band',
+            'absenteeism' => 'Absenteeism',
+            'area_climate' => 'Area climate',
+            'manager_changes' => 'Manager changes',
+        ],
+    ],
+];

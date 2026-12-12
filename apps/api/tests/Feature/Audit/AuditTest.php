@@ -210,6 +210,9 @@ test('el Auditor consulta todo y no puede modificar nada en el sistema', functio
     // queda en report_runs como historial); las vistas de filtros y los favoritos son preferencias propias del usuario.
     $readOnlyPosts = [...$readOnlyPosts, 'api/v1/analytics/query', 'api/v1/analytics/views', 'api/v1/analytics/views/{id}', 'api/v1/report-catalog/run',
         'api/v1/report-catalog/export', 'api/v1/report-favorites', 'api/v1/reports/{id}/run', 'api/v1/reports/{id}/export'];
+    // ALE-3: la retroalimentación (útil o no) sobre una alerta que el Auditor puede ver es su opinión, no un dato del
+    // sistema: no cambia el estado de la alerta ni la causa.
+    $readOnlyPosts = [...$readOnlyPosts, 'api/v1/alerts/{id}/feedback'];
 
     $writes = [];
     foreach (Route::getRoutes()->getRoutes() as $route) {
