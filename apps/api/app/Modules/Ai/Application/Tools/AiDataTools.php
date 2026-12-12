@@ -94,7 +94,7 @@ final class AiDataTools
             ->whereIn('e.status', ['active', 'suspended', 'terminating', 'terminated']);
         $restricted = $this->applyScope($q, $userId, $perm);
 
-        return ['value' => (string) $q->count(), 'filters' => ['as_of' => $asOf, 'scope' => $restricted ? 'restricted' : 'organization'], 'detail_path' => '/colaboradores'];
+        return ['value' => (string) $q->count(), 'filters' => ['as_of' => $asOf, 'scope' => $restricted ? 'restricted' : 'organization'], 'detail_path' => '/personas/colaboradores'];
     }
 
     /**
@@ -105,7 +105,7 @@ final class AiDataTools
         $q = DB::table('employments as e')->whereNull('e.deleted_at')->whereBetween("e.{$column}", [$from, $to]);
         $restricted = $this->applyScope($q, $userId, $perm);
 
-        return ['value' => (string) $q->count(), 'filters' => ['from' => $from, 'to' => $to, 'scope' => $restricted ? 'restricted' : 'organization'], 'detail_path' => '/colaboradores'];
+        return ['value' => (string) $q->count(), 'filters' => ['from' => $from, 'to' => $to, 'scope' => $restricted ? 'restricted' : 'organization'], 'detail_path' => '/personas/colaboradores'];
     }
 
     /**
@@ -118,7 +118,7 @@ final class AiDataTools
         $avg = ((int) $this->headcount($userId, $perm, $from)['value'] + (int) $this->headcount($userId, $perm, $to)['value']) / 2;
 
         return ['value' => $avg > 0 ? number_format($exits * 100 / $avg, 1, '.', '') : '0.0', 'filters' => ['from' => $from, 'to' => $to, 'exits' => $exits,
-            'average_headcount' => $avg, 'scope' => $movements['filters']['scope']], 'detail_path' => '/colaboradores'];
+            'average_headcount' => $avg, 'scope' => $movements['filters']['scope']], 'detail_path' => '/personas/colaboradores'];
     }
 
     /**
@@ -142,7 +142,7 @@ final class AiDataTools
         $value = $rows->map(fn (object $r): string => $r->currency.' '.$r->avg)->implode(' · ');
 
         return ['value' => $value === '' ? '—' : $value, 'filters' => ['as_of' => $asOf, 'scope' => $restricted ? 'restricted' : 'organization',
-            'people' => (int) $rows->sum('n')], 'detail_path' => '/compensaciones'];
+            'people' => (int) $rows->sum('n')], 'detail_path' => '/compensacion/bandas'];
     }
 
     /**
@@ -151,11 +151,11 @@ final class AiDataTools
     private function myVacation(?string $employment, string $asOf): array
     {
         if ($employment === null) {
-            return ['value' => '—', 'filters' => ['own' => true], 'detail_path' => '/mi-espacio/vacaciones'];
+            return ['value' => '—', 'filters' => ['own' => true], 'detail_path' => '/tiempo/vacaciones'];
         }
         $b = $this->vacations->balance($employment, $asOf);
 
-        return ['value' => $b['totals']['available'], 'filters' => ['own' => true, 'as_of' => $asOf, 'employment_id' => $employment], 'detail_path' => '/mi-espacio/vacaciones'];
+        return ['value' => $b['totals']['available'], 'filters' => ['own' => true, 'as_of' => $asOf, 'employment_id' => $employment], 'detail_path' => '/tiempo/vacaciones'];
     }
 
     /**
@@ -170,11 +170,11 @@ final class AiDataTools
             ->orderByDesc('pp.starts_on')->orderByDesc('ps.created_at')
             ->first(['ps.id', 'ps.net_amount', 'ps.currency', 'pp.period_year', 'pp.period_number']);
         if ($row === null) {
-            return ['value' => '—', 'filters' => ['own' => true], 'detail_path' => '/mi-espacio/boletas'];
+            return ['value' => '—', 'filters' => ['own' => true], 'detail_path' => '/mi/boletas'];
         }
         $period = sprintf('%d-%02d', (int) $row->period_year, (int) $row->period_number);
 
-        return ['value' => $row->currency.' '.$row->net_amount, 'filters' => ['own' => true, 'period' => $period, 'payslip_id' => (string) $row->id], 'detail_path' => '/mi-espacio/boletas'];
+        return ['value' => $row->currency.' '.$row->net_amount, 'filters' => ['own' => true, 'period' => $period, 'payslip_id' => (string) $row->id], 'detail_path' => '/mi/boletas'];
     }
 
     /**

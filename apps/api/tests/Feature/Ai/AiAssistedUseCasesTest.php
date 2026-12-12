@@ -142,7 +142,7 @@ test('IAR-6 · responde con herramientas tipadas citando indicador, definición 
         ->and($res->json('data.metric.value'))->toBe('1')
         ->and($res->json('data.metric.filters'))->toMatchArray(['from' => '2026-01-01', 'to' => '2026-03-10', 'scope' => 'organization'])
         ->and($res->json('data.metric.definition'))->not->toBe('')
-        ->and($res->json('data.metric.detail_path'))->toBe('/colaboradores')
+        ->and($res->json('data.metric.detail_path'))->toBe('/personas/colaboradores')
         ->and($res->json('data.explanation'))->toContain('Ingresos');
 
     // La jefa solo cuenta a su equipo (la nueva persona no le reporta).
@@ -174,7 +174,7 @@ test('IAR-7 · explica la variación de un indicador citando las cifras del peri
 
 test('IAR-8 · las herramientas de la IA son de solo lectura y ningún flujo de IA cambia sueldo, estado laboral ni sanciones', function (): void {
     // El control detecta una herramienta prohibida si alguien intentara agregarla.
-    expect(AiToolRegistry::violations(['change_salary' => ['permission' => 'people.compensations.update', 'read_only' => false]]))->toHaveCount(4);
+    expect(AiToolRegistry::violations(['change_salary' => ['permission' => 'people.compensations.update', 'read_only' => false]]))->toHaveCount(5);
     expect(AiToolRegistry::violations())->toBe([])
         ->and(AiToolRegistry::FORBIDDEN_ACTIONS)->toBe(['hire', 'terminate', 'sanction', 'promote', 'change_salary']);
     foreach (array_keys(AiToolRegistry::TOOLS) as $tool) {

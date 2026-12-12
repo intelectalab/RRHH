@@ -42,7 +42,7 @@ final class PersonalHelpAssistant
             $id = $this->record($question, $userId, $permissions, null, null, [], 'no_tool');
 
             return ['id' => $id, 'question' => $question, 'answered' => false, 'answer' => null,
-                'explanation' => (string) trans('ai.personal.no_tool', [], $locale), 'data' => null, 'screens' => ['/mi-espacio/vacaciones', '/mi-espacio/boletas'],
+                'explanation' => (string) trans('ai.personal.no_tool', [], $locale), 'data' => null, 'screens' => ['/tiempo/vacaciones', '/mi/boletas'],
                 'provider_is_fake' => $this->provider->isFake(), 'remaining' => $availability['remaining']];
         }
         $result = $this->tools->run($call->tool, array_filter(['employment_id' => $employmentId]), $userId, $permissions, $locale);

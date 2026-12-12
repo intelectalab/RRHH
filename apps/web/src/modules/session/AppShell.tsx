@@ -44,6 +44,10 @@ const MENU: NavLink[] = [
   { href: '/aprobaciones', key: 'shell.modules_approvals', group: 'home', icon: 'inbox', module: 'base', visible: (can) => can('workflow.approval_requests.view'), count: 'approval' },
   { href: '/tareas', key: 'shell.modules_tasks', group: 'home', icon: 'checkSquare', module: 'base', visible: (can) => can('workflow.tasks.view'), count: 'task' },
   { href: '/exportaciones', key: 'shell.modules_exports', group: 'home', icon: 'download', module: 'base', visible: (can) => can('reports.exports.view') },
+  // ALE-1 a ALE-4 · Alertas explicadas por alcance, reglas y riesgo de rotación.
+  { href: '/alertas', key: 'shell.modules_alerts', group: 'home', icon: 'inbox', module: 'analytics', visible: (can) => can('alerts.alerts.view') || can('analytics.turnover_risk.view') },
+  // IAR-4 a IAR-7 · Asistente de IA: consulta de indicadores, redacción y resúmenes (cada pestaña según su caso de uso).
+  { href: '/asistente-ia', key: 'shell.modules_ai_workspace', group: 'home', icon: 'help', module: 'ai', visible: (can) => can('ai.conversations.query_data') || can('ai.drafts.create') || can('ai.summaries.create') },
   { href: '/documentos/vencimientos', key: 'shell.modules_documents', group: 'people', icon: 'file', module: 'core', visible: (can) => can('documents.documents.view') },
   { href: '/documentos/solicitudes', key: 'shell.modules_document_requests', group: 'people', icon: 'inbox', module: 'core', visible: (can) => can('documents.documents.request') },
   { href: '/documentos/plantillas', key: 'shell.modules_document_templates', group: 'people', icon: 'file', module: 'core', visible: (can) => can('documents.templates.view') },

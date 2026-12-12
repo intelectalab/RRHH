@@ -784,6 +784,22 @@
       "permissions": [
         "unions.unions.view"
       ]
+    },
+    "alerts": {
+      "module": "analytics",
+      "permissions": [
+        "alerts.alerts.view",
+        "alerts.rules.view",
+        "analytics.turnover_risk.view"
+      ]
+    },
+    "ai.workspace": {
+      "module": "ai",
+      "permissions": [
+        "ai.conversations.query_data",
+        "ai.drafts.create",
+        "ai.summaries.create"
+      ]
     }
   }
 }

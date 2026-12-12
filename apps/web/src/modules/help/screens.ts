@@ -10,6 +10,8 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/aprobaciones', key: 'approvals' },
   { route: '/tareas', key: 'tasks' },
   { route: '/exportaciones', key: 'exports' },
+  { route: '/alertas', key: 'alerts' },
+  { route: '/asistente-ia', key: 'ai.workspace' },
   { route: '/calendario', key: 'calendar' },
   { route: '/cuenta/seguridad', key: 'account.security' },
   { route: '/cuenta/notificaciones', key: 'account.notifications' },
