@@ -9,6 +9,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use ZipArchive;
 
@@ -46,7 +47,7 @@ final class InspectionFiles
             $q->where('d.legal_entity_id', $filters['legal_entity_id']);
         }
 
-        return $q->orderByDesc('d.created_at')->get()->map(fn (object $d): array => $this->present($d, false))->all();
+        return array_values($q->orderByDesc('d.created_at')->get()->map(fn (\stdClass $d): array => $this->present($d, false))->all());
     }
 
     /** @return array<string, mixed> */
@@ -205,7 +206,7 @@ final class InspectionFiles
                             substr((string) ($delivery->acknowledged_at ?? $delivery->published_at ?? ''), 0, 10) ?: null,
                             (string) trans('compliance.inspection.delivery', ['number' => (string) $s->number, 'status' => (string) $delivery->status]), false,
                             $delivery->evidence_document_id === null ? json_encode(['payslip' => (string) $s->number, 'channel' => $delivery->channel, 'status' => $delivery->status,
-                                'published_at' => $delivery->published_at, 'acknowledged_at' => $delivery->acknowledged_at], JSON_UNESCAPED_UNICODE) : null);
+                                'published_at' => $delivery->published_at, 'acknowledged_at' => $delivery->acknowledged_at], JSON_UNESCAPED_UNICODE) ?: null : null);
                 }
             }
             foreach ($months as $month) {
@@ -257,7 +258,7 @@ final class InspectionFiles
      * @param  list<array<string, mixed>>  $pieces
      * @param  list<string>  $withheld
      */
-    private function package(object $d, array $pieces, array $withheld, string $userId): void
+    private function package(\stdClass $d, array $pieces, array $withheld, string $userId): void
     {
         $tenant = TenancyScope::requireTenant();
         $tmp = (string) tempnam(sys_get_temp_dir(), 'exp');
@@ -336,7 +337,7 @@ final class InspectionFiles
         return $v;
     }
 
-    private function find(string $userId, string $id, string $permission): object
+    private function find(string $userId, string $id, string $permission): \stdClass
     {
         $d = $this->base()->where('d.id', $id)->first();
         if ($d === null || ! $this->access->reachesEntity($userId, $permission, (string) $d->legal_entity_id)) {
@@ -346,14 +347,14 @@ final class InspectionFiles
         return $d;
     }
 
-    private function base(): \Illuminate\Database\Query\Builder
+    private function base(): Builder
     {
         return DB::table('inspection_dossiers as d')->join('legal_entities as le', 'le.id', '=', 'd.legal_entity_id')->leftJoin('users as u', 'u.id', '=', 'd.generated_by_user_id')
             ->select(['d.*', 'le.legal_name', 'u.display_name as generated_by_name']);
     }
 
     /** @return array<string, mixed> */
-    private function present(object $d, bool $withItems): array
+    private function present(\stdClass $d, bool $withItems): array
     {
         $scope = json_decode((string) $d->dossier_scope, true);
         $scope = is_array($scope) ? $scope : [];
@@ -366,7 +367,7 @@ final class InspectionFiles
         if ($withItems) {
             $out['items'] = DB::table('inspection_dossier_items as i')->leftJoin('documents as doc', 'doc.id', '=', 'i.document_id')->where('i.inspection_dossier_id', $d->id)
                 ->orderBy('i.created_at')->orderBy('i.id')->get(['i.id', 'i.employment_id', 'i.section', 'i.document_id', 'doc.title as document_title', 'i.source_type', 'i.period_code', 'i.is_missing'])
-                ->map(fn (object $i): array => ['id' => (string) $i->id, 'employment_id' => $i->employment_id, 'section' => (string) $i->section, 'document_id' => $i->document_id,
+                ->map(fn (\stdClass $i): array => ['id' => (string) $i->id, 'employment_id' => $i->employment_id, 'section' => (string) $i->section, 'document_id' => $i->document_id,
                     'document_title' => $i->document_title, 'source_type' => $i->source_type, 'period_code' => $i->period_code, 'is_missing' => (bool) $i->is_missing])->all();
         }
 

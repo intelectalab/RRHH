@@ -9,6 +9,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -46,7 +47,7 @@ final class UnionMemberships
             $q->where('m.valid_from', '<=', $today)->where(fn ($w) => $w->whereNull('m.valid_to')->orWhere('m.valid_to', '>=', $today));
         }
 
-        return $q->orderBy('n.name')->orderBy('p.paternal_surname')->orderByDesc('m.valid_from')->get()->map(fn (object $m): array => $this->present($m))->all();
+        return array_values($q->orderBy('n.name')->orderBy('p.paternal_surname')->orderByDesc('m.valid_from')->get()->map(fn (\stdClass $m): array => $this->present($m))->all());
     }
 
     /** @return array<string, mixed> */
@@ -144,7 +145,7 @@ final class UnionMemberships
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    private function end(string $userId, object $m, array $input): array
+    private function end(string $userId, \stdClass $m, array $input): array
     {
         $to = $this->date($input['valid_to'], 'valid_to');
         if ($to < (string) $m->valid_from) {
@@ -228,7 +229,7 @@ final class UnionMemberships
         return $v;
     }
 
-    private function find(string $userId, string $id, string $permission): object
+    private function find(string $userId, string $id, string $permission): \stdClass
     {
         $m = $this->scoped($userId, $permission)->where('m.id', $id)->first();
         if ($m === null) {
@@ -238,7 +239,7 @@ final class UnionMemberships
         return $m;
     }
 
-    private function scoped(string $userId, string $permission): \Illuminate\Database\Query\Builder
+    private function scoped(string $userId, string $permission): Builder
     {
         $q = DB::table('union_memberships as m')->join('unions as n', 'n.id', '=', 'm.union_id')->join('employments as e', 'e.id', '=', 'm.employment_id')
             ->join('people as p', 'p.id', '=', 'e.person_id')->whereNull('m.deleted_at')
@@ -254,14 +255,14 @@ final class UnionMemberships
     }
 
     /** @return array<string, mixed> */
-    private function snapshot(object $m): array
+    private function snapshot(\stdClass $m): array
     {
         return ['dues_authorized' => (bool) $m->dues_authorized, 'authorization_document_id' => $m->authorization_document_id,
             'is_representative' => (bool) $m->is_representative, 'representative_role' => $m->representative_role, 'valid_from' => (string) $m->valid_from];
     }
 
     /** @return array<string, mixed> */
-    public function present(object $m): array
+    public function present(\stdClass $m): array
     {
         $today = now()->toDateString();
         $state = (string) $m->valid_from > $today ? 'future' : ($m->valid_to !== null && (string) $m->valid_to < $today ? 'ended' : 'current');

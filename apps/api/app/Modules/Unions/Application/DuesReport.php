@@ -3,6 +3,7 @@
 namespace App\Modules\Unions\Application;
 
 use App\Modules\Compliance\Application\ComplianceAccess as Access;
+use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 
@@ -41,7 +42,7 @@ final class DuesReport
         }
         if ($items !== []) {
             $now = now()->format('Y-m-d H:i:s.uP');
-            DB::table('data_access_logs')->insert(array_map(fn (object $r): array => ['tenant_id' => \App\Shared\Tenancy\TenancyScope::requireTenant(), 'user_id' => $userId,
+            DB::table('data_access_logs')->insert(array_map(fn (\stdClass $r): array => ['tenant_id' => TenancyScope::requireTenant(), 'user_id' => $userId,
                 'access_kind' => 'export', 'data_category' => 'union', 'subject_person_id' => (string) $r->person_id, 'entity_type' => 'UnionDuesReport',
                 'entity_id' => $unionId, 'fields' => '{union_id,employment_id,amount}', 'ip' => $ip, 'occurred_at' => $now], $rows->all()));
         }

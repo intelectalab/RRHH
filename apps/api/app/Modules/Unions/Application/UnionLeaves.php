@@ -74,20 +74,20 @@ final class UnionLeaves
             throw Access::notFound();
         }
 
-        return DB::table('union_leave_balances as b')->join('employments as e', 'e.id', '=', 'b.employment_id')->join('people as p', 'p.id', '=', 'e.person_id')
+        return array_values(DB::table('union_leave_balances as b')->join('employments as e', 'e.id', '=', 'b.employment_id')->join('people as p', 'p.id', '=', 'e.person_id')
             ->where('b.union_id', $unionId)->where('b.fiscal_year', $year)->orderBy('p.paternal_surname')
             ->get(['b.id', 'b.employment_id', 'e.employee_code', 'p.first_names', 'p.paternal_surname', 'b.fiscal_year', 'b.granted_days', 'b.used_days'])
-            ->map(fn (object $b): array => ['id' => (string) $b->id, 'employment_id' => (string) $b->employment_id, 'employee_code' => $b->employee_code,
+            ->map(fn (\stdClass $b): array => ['id' => (string) $b->id, 'employment_id' => (string) $b->employment_id, 'employee_code' => $b->employee_code,
                 'employee_name' => trim(((string) $b->first_names).' '.((string) $b->paternal_surname)), 'fiscal_year' => (int) $b->fiscal_year,
                 'granted_days' => (string) BigDecimal::of((string) $b->granted_days), 'used_days' => (string) BigDecimal::of((string) $b->used_days),
                 'remaining_days' => (string) BigDecimal::of((string) $b->granted_days)->minus((string) $b->used_days),
-                'exceeded' => BigDecimal::of((string) $b->used_days)->isGreaterThan((string) $b->granted_days)])->all();
+                'exceeded' => BigDecimal::of((string) $b->used_days)->isGreaterThan((string) $b->granted_days)])->all());
     }
 
     private function granted(string $unionId, string $asOf): string
     {
         $legal = $this->legal->at('PE', 'sindical_licencia_dias_anio', $asOf);
-        $base = is_array($legal) && $legal['value'] !== null ? BigDecimal::of((string) $legal['value']) : BigDecimal::zero();
+        $base = is_array($legal) && is_numeric($legal['value']) ? BigDecimal::of((string) $legal['value']) : BigDecimal::zero();
         $clause = DB::table('collective_agreement_clauses as c')->join('collective_agreements as a', 'a.id', '=', 'c.collective_agreement_id')
             ->where('a.union_id', $unionId)->where('a.status', 'active')->whereNull('a.deleted_at')->where('c.kind', 'leave')->whereNotNull('c.leave_days_per_year')
             ->where('a.valid_from', '<=', $asOf)->max('c.leave_days_per_year');

@@ -33,10 +33,10 @@ final class EvidenceExports
     {
         $entities = $this->access->entities($userId, 'compliance.evidence_exports.view');
 
-        return DB::table('evidence_exports as x')->leftJoin('users as u', 'u.id', '=', 'x.requested_by_user_id')->whereIn('x.subject_type', self::SUBJECTS)
+        return array_values(DB::table('evidence_exports as x')->leftJoin('users as u', 'u.id', '=', 'x.requested_by_user_id')->whereIn('x.subject_type', self::SUBJECTS)
             ->orderByDesc('x.created_at')->get(['x.*', 'u.display_name as requested_by_name'])
-            ->filter(fn (object $x): bool => in_array($this->entityOf((string) $x->subject_type, (string) $x->subject_id), $entities, true))
-            ->map(fn (object $x): array => $this->present($x))->values()->all();
+            ->filter(fn (\stdClass $x): bool => in_array($this->entityOf((string) $x->subject_type, (string) $x->subject_id), $entities, true))
+            ->map(fn (\stdClass $x): array => $this->present($x))->values()->all());
     }
 
     /** @return array<string, mixed> */
@@ -80,7 +80,7 @@ final class EvidenceExports
         $entries = DB::table('compliance_ledger_entries')->where('chain_key', $chain)->orderBy('seq')
             ->get(['seq', 'entry_type', 'subject_type', 'subject_id', 'actor_kind', 'actor_user_id', 'payload_canonical', 'payload_hash', 'prev_hash', 'entry_hash',
                 DB::raw("to_char(occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') as occurred_at_utc")])
-            ->map(fn (object $e): array => ['seq' => (int) $e->seq, 'entry_type' => (string) $e->entry_type, 'subject_type' => (string) $e->subject_type,
+            ->map(fn (\stdClass $e): array => ['seq' => (int) $e->seq, 'entry_type' => (string) $e->entry_type, 'subject_type' => (string) $e->subject_type,
                 'subject_id' => (string) $e->subject_id, 'actor_kind' => (string) $e->actor_kind, 'actor_user_id' => $e->actor_user_id === null ? '' : (string) $e->actor_user_id,
                 'occurred_at' => (string) $e->occurred_at_utc, 'payload_canonical' => $withContent ? (string) $e->payload_canonical : null,
                 'payload_hash' => (string) $e->payload_hash, 'prev_hash' => (string) $e->prev_hash, 'entry_hash' => (string) $e->entry_hash])->all();
@@ -150,7 +150,7 @@ final class EvidenceExports
     }
 
     /** @return array<string, mixed> */
-    private function present(object $x): array
+    private function present(\stdClass $x): array
     {
         $m = json_decode((string) $x->manifest, true);
 

@@ -7,7 +7,6 @@ use App\Modules\Unions\Infrastructure\Models\Union;
 use App\Modules\Unions\Infrastructure\Models\UnionMembership;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * SIN-1 · Afiliación sindical con vigencia (tabla union_memberships).

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Compliance\Application;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,7 +33,7 @@ final class LedgerEntries
             $q->where('e.entry_type', $filters['entry_type']);
         }
 
-        return $q->orderByDesc('e.recorded_at')->limit(500)->get()->map(fn (object $e): array => $this->present($e))->all();
+        return array_values($q->orderByDesc('e.recorded_at')->limit(500)->get()->map(fn (\stdClass $e): array => $this->present($e))->all());
     }
 
     /** @return array<string, mixed> */
@@ -76,7 +77,7 @@ final class LedgerEntries
         return false;
     }
 
-    private function base(): \Illuminate\Database\Query\Builder
+    private function base(): Builder
     {
         return DB::table('compliance_ledger_entries as e')->leftJoin('users as u', 'u.id', '=', 'e.actor_user_id')
             ->where(function ($q): void {
@@ -89,7 +90,7 @@ final class LedgerEntries
     }
 
     /** @return array<string, mixed> */
-    private function present(object $e): array
+    private function present(\stdClass $e): array
     {
         return ['id' => (string) $e->id, 'chain_key' => (string) $e->chain_key, 'seq' => (int) $e->seq, 'entry_type' => (string) $e->entry_type,
             'subject_type' => (string) $e->subject_type, 'subject_id' => (string) $e->subject_id, 'payload' => json_decode((string) $e->payload_canonical, true),

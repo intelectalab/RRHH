@@ -8,6 +8,7 @@
  */
 
 use App\Modules\Compliance\Application\ComplianceLedger;
+use App\Modules\Compliance\Application\MailboxNotices;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
@@ -62,10 +63,9 @@ function cumLegal(string $code, string $value): void
 {
     TenancyScope::clear();
     DB::statement('RESET ROLE');
-    $updated = DB::table('legal_parameters')->where('country_code', 'PE')->where('code', $code)->whereNull('labor_regime_code')->update(['value_numeric' => $value, 'verified' => true]);
-    if ($updated === 0) {
-        DB::table('legal_parameters')->insert(['country_code' => 'PE', 'code' => $code, 'name' => $code, 'value_numeric' => $value, 'unit' => 'count', 'valid_from' => '2000-01-01', 'verified' => true]);
-    }
+    DB::table('legal_parameters')->where('country_code', 'PE')->where('code', $code)->delete();
+    DB::table('legal_parameters')->insert(['country_code' => 'PE', 'code' => $code, 'name' => $code, 'value_numeric' => $value, 'unit' => 'count', 'valid_from' => '2000-01-01', 'verified' => true]);
+
 }
 
 function cumDispatch(string $like): void
@@ -270,10 +270,10 @@ it('CUM-7 · registra la notificación con efectos y plazo en días hábiles, av
     cum($this->hr, 'POST', '/compliance/sunafil-notices', ['legal_entity_id' => $this->entity, 'notice_reference' => 'SUNAFIL-002', 'deposited_at' => '2026-12-10T18:00:00-05:00'])->assertStatus(409);
     cum($this->hr, 'POST', '/compliance/sunafil-notices', ['legal_entity_id' => $this->entity, 'notice_reference' => 'X', 'deposited_at' => '2026-12-10'])->assertStatus(422);
 
-    $stats = TenancyScope::runAs(CUM_TENANT, fn () => app(\App\Modules\Compliance\Application\MailboxNotices::class)->sweep('2026-12-11'));
+    $stats = TenancyScope::runAs(CUM_TENANT, fn () => app(MailboxNotices::class)->sweep('2026-12-11'));
     expect($stats['overdue'])->toBe(1)->and($stats['due_alerts'])->toBe(1);
     // Barrer dos veces no repite el aviso.
-    $twice = TenancyScope::runAs(CUM_TENANT, fn () => app(\App\Modules\Compliance\Application\MailboxNotices::class)->sweep('2026-12-11'));
+    $twice = TenancyScope::runAs(CUM_TENANT, fn () => app(MailboxNotices::class)->sweep('2026-12-11'));
     expect($twice['due_alerts'])->toBe(0);
 
     $lateId = (string) $late->json('data.id');
@@ -316,7 +316,7 @@ it('CUM-7 · la revisión diaria queda en el libro y cada día hábil sin revisi
 
     // Martes 15/12: lunes 14 sin revisión (y el viernes 11 sí): alerta solo a quien responde.
     $this->travelTo(CarbonImmutable::parse('2026-12-15 08:00:00'));
-    TenancyScope::runAs(CUM_TENANT, fn () => app(\App\Modules\Compliance\Application\MailboxNotices::class)->sweep('2026-12-15'));
+    TenancyScope::runAs(CUM_TENANT, fn () => app(MailboxNotices::class)->sweep('2026-12-15'));
     TenancyScope::runAs(CUM_TENANT, function (): void {
         $users = DB::table('notifications')->where('category', 'compliance.mailbox_unchecked')->pluck('recipient_user_id')->all();
         expect($users)->toContain($this->hr->id);

@@ -113,7 +113,7 @@ final class UnionCharges implements UnionPayrollCharges
     /**
      * El trabajador está en el ámbito del convenio en el rango (RN-SIN-04).
      */
-    public function inScope(string $employmentId, object $agreement, string $from, string $to): bool
+    public function inScope(string $employmentId, \stdClass $agreement, string $from, string $to): bool
     {
         if ((string) $agreement->coverage === 'members_only') {
             $member = DB::table('union_memberships')->where('employment_id', $employmentId)->where('union_id', $agreement->union_id)->whereNull('deleted_at')

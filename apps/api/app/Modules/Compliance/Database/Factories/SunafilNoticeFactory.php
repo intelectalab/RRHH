@@ -2,7 +2,6 @@
 
 namespace App\Modules\Compliance\Database\Factories;
 
-use App\Modules\Compliance\Database\Factories\ComplianceObligationFactory;
 use App\Modules\Compliance\Infrastructure\Models\SunafilNotice;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;

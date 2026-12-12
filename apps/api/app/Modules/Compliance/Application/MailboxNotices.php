@@ -10,6 +10,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -51,7 +52,7 @@ final class MailboxNotices
             $q->where('n.status', $filters['status']);
         }
 
-        return $q->orderByRaw("n.status = 'archived'")->orderBy('n.due_on')->get()->map(fn (object $n): array => $this->present($n))->all();
+        return array_values($q->orderByRaw("n.status = 'archived'")->orderBy('n.due_on')->get()->map(fn (\stdClass $n): array => $this->present($n))->all());
     }
 
     /** @return array<string, mixed> */
@@ -362,7 +363,7 @@ final class MailboxNotices
         }
     }
 
-    private function send(string $category, object $n): void
+    private function send(string $category, \stdClass $n): void
     {
         $users = $n->responsible_user_id !== null ? [(string) $n->responsible_user_id] : $this->access->usersWith('compliance.notices.assign');
         if ($category === 'compliance.notice_overdue') {
@@ -372,7 +373,7 @@ final class MailboxNotices
             'due_on' => (string) $n->due_on], 'mailbox_notice', (string) $n->id);
     }
 
-    private function find(string $userId, string $id, string $permission): object
+    private function find(string $userId, string $id, string $permission): \stdClass
     {
         $n = $this->base()->where('n.id', $id)->first();
         if ($n === null || ! $this->access->reachesEntity($userId, $permission, (string) $n->legal_entity_id)) {
@@ -382,14 +383,14 @@ final class MailboxNotices
         return $n;
     }
 
-    private function base(): \Illuminate\Database\Query\Builder
+    private function base(): Builder
     {
         return DB::table('mailbox_notices as n')->join('legal_entities as le', 'le.id', '=', 'n.legal_entity_id')->leftJoin('users as u', 'u.id', '=', 'n.responsible_user_id')
             ->select(['n.*', 'le.legal_name', 'u.display_name as responsible_name']);
     }
 
     /** @return array<string, mixed> */
-    private function present(object $n): array
+    private function present(\stdClass $n): array
     {
         $today = now()->toDateString();
         $left = $n->due_on === null || in_array((string) $n->status, ['answered', 'archived'], true) ? null

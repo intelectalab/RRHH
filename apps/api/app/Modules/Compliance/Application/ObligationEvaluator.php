@@ -8,6 +8,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -354,7 +355,7 @@ final class ObligationEvaluator
 
             return ['status' => 'unknown', 'explanation' => trim($fallback['explanation'].' '.trans('compliance.explain.no_evidence')), 'data' => $fallback['data'], 'missing' => array_values(array_unique($missing))];
         }
-        $open = $evidences->first(fn (object $e): bool => $e->valid_until === null);
+        $open = $evidences->first(fn (\stdClass $e): bool => $e->valid_until === null);
         $latest = $evidences->max('valid_until');
         if ($open === null && (string) $latest < $date) {
             return ['status' => 'non_compliant', 'explanation' => (string) trans('compliance.explain.evidence_expired', ['date' => $latest]), 'data' => $fallback['data'], 'missing' => []];
@@ -386,7 +387,7 @@ final class ObligationEvaluator
     /**
      * @param  array{key: string, site_id: string|null, name_suffix: string|null, applies: bool|null, applicability: string, status: string, explanation: string, data: array<string, mixed>, missing: list<string>}  $r
      */
-    private function store(string $entityId, object $tpl, array $r, string $date): bool
+    private function store(string $entityId, \stdClass $tpl, array $r, string $date): bool
     {
         $tenant = TenancyScope::requireTenant();
         $current = DB::table('compliance_obligations')->where('legal_entity_id', $entityId)->where('obligation_key', $r['key'])->whereNull('deleted_at')->first(['id', 'status']);
@@ -445,7 +446,7 @@ final class ObligationEvaluator
         return (int) round($sum / 12);
     }
 
-    private function activeAt(string $entityId, string $date): \Illuminate\Database\Query\Builder
+    private function activeAt(string $entityId, string $date): Builder
     {
         return DB::table('employments as e')->where('e.legal_entity_id', $entityId)->whereNull('e.deleted_at')
             ->whereIn('e.status', ['active', 'suspended', 'terminating', 'terminated'])->where('e.hire_date', '<=', $date)
@@ -468,9 +469,9 @@ final class ObligationEvaluator
             $q->whereIn('e.id', $this->riskEmployments($entityId, $date) ?: ['00000000-0000-0000-0000-000000000000']);
         }
 
-        return $q->orderBy('p.paternal_surname')->get(['e.id', 'e.employee_code', 'e.hire_date', 'p.first_names', 'p.paternal_surname', 'p.maternal_surname'])
-            ->map(fn (object $r): array => ['employment_id' => (string) $r->id, 'employee_code' => (string) $r->employee_code,
-                'person_name' => trim($r->first_names.' '.$r->paternal_surname.' '.($r->maternal_surname ?? '')), 'hire_date' => substr((string) $r->hire_date, 0, 10)])->all();
+        return array_values($q->orderBy('p.paternal_surname')->get(['e.id', 'e.employee_code', 'e.hire_date', 'p.first_names', 'p.paternal_surname', 'p.maternal_surname'])
+            ->map(fn (\stdClass $r): array => ['employment_id' => (string) $r->id, 'employee_code' => (string) $r->employee_code,
+                'person_name' => trim($r->first_names.' '.$r->paternal_surname.' '.($r->maternal_surname ?? '')), 'hire_date' => substr((string) $r->hire_date, 0, 10)])->all());
     }
 
     /**
@@ -493,11 +494,11 @@ final class ObligationEvaluator
      */
     private function activePolicies(string $entityId, array $kinds, string $date): array
     {
-        return DB::table('insurance_policies')->where('legal_entity_id', $entityId)->whereIn('kind', $kinds)->whereNull('deleted_at')->where('status', 'active')
+        return array_values(DB::table('insurance_policies')->where('legal_entity_id', $entityId)->whereIn('kind', $kinds)->whereNull('deleted_at')->where('status', 'active')
             ->where('starts_on', '<=', $date)->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $date))->get()
-            ->map(fn (object $p): array => ['id' => (string) $p->id, 'policy_number' => (string) $p->policy_number, 'starts_on' => substr((string) $p->starts_on, 0, 10),
+            ->map(fn (\stdClass $p): array => ['id' => (string) $p->id, 'policy_number' => (string) $p->policy_number, 'starts_on' => substr((string) $p->starts_on, 0, 10),
                 'ends_on' => $p->ends_on === null ? null : substr((string) $p->ends_on, 0, 10),
-                'registered_with_authority_on' => $p->registered_with_authority_on === null ? null : (string) $p->registered_with_authority_on])->all();
+                'registered_with_authority_on' => $p->registered_with_authority_on === null ? null : (string) $p->registered_with_authority_on])->all());
     }
 
     /** Personas con la condición de discapacidad registrada con consentimiento (solo el conteo). */

@@ -3,6 +3,8 @@
 namespace App\Modules\Compliance\Application;
 
 use App\Modules\Compliance\Domain\Ports\TimestampAuthority;
+use App\Shared\Audit\AuditLogger;
+use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -94,7 +96,7 @@ final class ComplianceLedger
         $stamp = $this->tsa->stamp($root);
         $id = (string) DB::table('compliance_ledger_anchors')->insertGetId([
             'tenant_id' => TenancyScope::requireTenant(), 'chain_heads' => $canonical, 'root_hash' => $root,
-            'timestamp_token' => DB::raw("convert_to(".DB::getPdo()->quote($stamp['token']).", 'UTF8')"), 'timestamp_authority' => $stamp['authority'],
+            'timestamp_token' => DB::raw('convert_to('.DB::getPdo()->quote($stamp['token']).", 'UTF8')"), 'timestamp_authority' => $stamp['authority'],
         ]);
 
         return ['id' => $id, 'root_hash' => $root, 'chains' => count($heads), 'timestamp_authority' => $stamp['authority']];
@@ -122,19 +124,19 @@ final class ComplianceLedger
             $out[(string) $k] = self::sortKeys($v);
         }
 
-        return $out === [] ? new \stdClass : $out;
+        return $out;
     }
 
     private function openIncident(string $chainKey, int $seq, string $reason, ?string $userId): string
     {
-        $hours = app(\App\Shared\LegalParameters\LegalParameters::class)->at('PE', 'privacidad_notificacion_incidente_horas');
+        $hours = app(LegalParameters::class)->at('PE', 'privacidad_notificacion_incidente_horas');
         $due = is_numeric($hours['value'] ?? null) ? now()->addHours((int) $hours['value']) : now()->addDay();
         $id = (string) DB::table('privacy_incidents')->insertGetId([
             'tenant_id' => TenancyScope::requireTenant(), 'detected_at' => now(), 'notification_due_at' => $due,
             'description_enc' => Crypt::encryptString((string) trans('compliance.ledger.integrity_incident', ['chain' => $chainKey, 'seq' => $seq, 'reason' => $reason])),
             'data_categories' => '{compliance_ledger}', 'severity' => 'high', 'status' => 'detected', 'owner_user_id' => $userId,
         ]);
-        app(\App\Shared\Audit\AuditLogger::class)->record('compliance.ledger_integrity_failed', 'ComplianceLedgerEntry', null, null,
+        app(AuditLogger::class)->record('compliance.ledger_integrity_failed', 'ComplianceLedgerEntry', null, null,
             ['chain_key' => $chainKey, 'broken_seq' => $seq, 'reason' => $reason, 'privacy_incident_id' => $id]);
 
         return $id;

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Compliance\Application;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,7 +26,7 @@ final class Deadlines
             }
         }
 
-        return $q->orderBy('d.due_at')->get()->map(fn (object $d): array => $this->present($d))->all();
+        return array_values($q->orderBy('d.due_at')->get()->map(fn (\stdClass $d): array => $this->present($d))->all());
     }
 
     /** @return array<string, mixed> */
@@ -39,13 +40,13 @@ final class Deadlines
         return $this->present($d);
     }
 
-    private function base(): \Illuminate\Database\Query\Builder
+    private function base(): Builder
     {
         return DB::table('compliance_deadlines as d')->select('d.*');
     }
 
     /** @return array<string, mixed> */
-    private function present(object $d): array
+    private function present(\stdClass $d): array
     {
         return ['id' => (string) $d->id, 'legal_entity_id' => (string) $d->legal_entity_id, 'subject_type' => (string) $d->subject_type, 'subject_id' => (string) $d->subject_id,
             'deadline_code' => (string) $d->deadline_code, 'parameter_code' => (string) $d->parameter_code, 'parameter_value' => (float) $d->parameter_value,

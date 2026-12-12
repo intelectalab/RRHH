@@ -6,6 +6,7 @@ use App\Modules\Compliance\Application\ComplianceAccess as Access;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,7 +32,7 @@ final class Unions
             $q->where('n.status', $filters['status']);
         }
 
-        return $q->orderBy('n.name')->get()->map(fn (object $n): array => $this->present($n, false, $userId))->all();
+        return array_values($q->orderBy('n.name')->get()->map(fn (\stdClass $n): array => $this->present($n, false, $userId))->all());
     }
 
     /** @return array<string, mixed> */
@@ -156,7 +157,7 @@ final class Unions
         return (string) BigDecimal::of((string) $v);
     }
 
-    public function find(string $userId, string $id, string $permission): object
+    public function find(string $userId, string $id, string $permission): \stdClass
     {
         $n = $this->base()->where('n.id', $id)->first();
         if ($n === null || ! $this->access->reachesEntity($userId, $permission, (string) $n->legal_entity_id)) {
@@ -166,13 +167,13 @@ final class Unions
         return $n;
     }
 
-    private function base(): \Illuminate\Database\Query\Builder
+    private function base(): Builder
     {
         return DB::table('unions as n')->join('legal_entities as le', 'le.id', '=', 'n.legal_entity_id')->whereNull('n.deleted_at')->select(['n.*', 'le.legal_name']);
     }
 
     /** @return array<string, mixed> */
-    private function present(object $n, bool $detail, string $userId): array
+    private function present(\stdClass $n, bool $detail, string $userId): array
     {
         $out = ['id' => (string) $n->id, 'legal_entity_id' => (string) $n->legal_entity_id, 'legal_entity_name' => (string) $n->legal_name, 'name' => (string) $n->name,
             'registry_number' => $n->registry_number, 'kind' => (string) $n->kind, 'dues_calculation' => (string) $n->dues_calculation,
@@ -181,7 +182,7 @@ final class Unions
             'allowed_actions' => (string) $n->status === 'active' ? ['update', 'archive'] : []];
         if ($detail) {
             $out['agreements'] = DB::table('collective_agreements')->where('union_id', $n->id)->whereNull('deleted_at')->orderByDesc('valid_from')
-                ->get(['id', 'title', 'status', 'valid_from', 'valid_to'])->map(fn (object $a): array => (array) $a)->all();
+                ->get(['id', 'title', 'status', 'valid_from', 'valid_to'])->map(fn (\stdClass $a): array => (array) $a)->all();
         }
 
         return $out;

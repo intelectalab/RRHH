@@ -4,8 +4,10 @@ namespace App\Modules\Compliance\Application;
 
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Files\FileService;
+use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
@@ -28,9 +30,9 @@ final class Obligations
     /** @return list<array<string, mixed>> */
     public function templates(): array
     {
-        return DB::table('compliance_obligation_templates')->where('country_code', 'PE')->orderBy('code')->get()
-            ->map(fn (object $t): array => ['code' => (string) $t->code, 'name' => (string) $t->name, 'legal_basis' => $t->legal_basis,
-                'frequency' => (string) $t->frequency, 'applicability_rule' => json_decode((string) $t->applicability_rule, true), 'evidence_hint' => $t->evidence_hint])->all();
+        return array_values(DB::table('compliance_obligation_templates')->where('country_code', 'PE')->orderBy('code')->get()
+            ->map(fn (\stdClass $t): array => ['code' => (string) $t->code, 'name' => (string) $t->name, 'legal_basis' => $t->legal_basis,
+                'frequency' => (string) $t->frequency, 'applicability_rule' => json_decode((string) $t->applicability_rule, true), 'evidence_hint' => $t->evidence_hint])->all());
     }
 
     /**
@@ -48,7 +50,7 @@ final class Obligations
             $q->where('o.status', $filters['status']);
         }
 
-        return $q->orderBy('le.legal_name')->orderBy('o.name')->get()->map(fn (object $o): array => $this->present($o))->all();
+        return array_values($q->orderBy('le.legal_name')->orderBy('o.name')->get()->map(fn (\stdClass $o): array => $this->present($o))->all());
     }
 
     /** @return array<string, mixed> */
@@ -59,12 +61,12 @@ final class Obligations
         $out['evidences'] = DB::table('compliance_evidences as v')->leftJoin('users as u', 'u.id', '=', 'v.uploaded_by_user_id')
             ->where('v.compliance_obligation_id', $id)->orderByDesc('v.created_at')
             ->get(['v.id', 'v.description', 'v.document_id', 'v.stored_file_id', 'v.period_code', 'v.valid_from', 'v.valid_until', 'v.created_at', 'u.display_name'])
-            ->map(fn (object $v): array => ['id' => (string) $v->id, 'description' => (string) $v->description, 'document_id' => $v->document_id, 'file_id' => $v->stored_file_id,
+            ->map(fn (\stdClass $v): array => ['id' => (string) $v->id, 'description' => (string) $v->description, 'document_id' => $v->document_id, 'file_id' => $v->stored_file_id,
                 'period_code' => $v->period_code, 'valid_from' => $v->valid_from, 'valid_until' => $v->valid_until,
                 'expired' => $v->valid_until !== null && (string) $v->valid_until < now()->toDateString(), 'uploaded_by' => $v->display_name, 'created_at' => (string) $v->created_at])->all();
         // Historial de estado: la cadena del libro de la obligación (inalterable).
         $out['history'] = DB::table('compliance_ledger_entries')->where('chain_key', 'obligation:'.$id)->orderBy('seq')->get(['seq', 'payload', 'occurred_at', 'entry_hash'])
-            ->map(function (object $e): array {
+            ->map(function (\stdClass $e): array {
                 $p = json_decode((string) $e->payload, true) ?: [];
 
                 return ['seq' => (int) $e->seq, 'from' => $p['from'] ?? null, 'to' => $p['to'] ?? null, 'explanation' => $p['explanation'] ?? null,
@@ -197,7 +199,7 @@ final class Obligations
         }
         $out = [];
         foreach (DB::table('legal_entities')->whereIn('id', $entities === [] ? ['00000000-0000-0000-0000-000000000000'] : $entities)->orderBy('legal_name')->get(['id', 'legal_name']) as $e) {
-            $items = $this->base()->where('o.legal_entity_id', $e->id)->orderBy('o.name')->get()->map(fn (object $o): array => $this->present($o))->all();
+            $items = $this->base()->where('o.legal_entity_id', $e->id)->orderBy('o.name')->get()->map(fn (\stdClass $o): array => $this->present($o))->all();
             $counts = array_fill_keys(self::STATUSES, 0);
             foreach ($items as $i) {
                 $counts[$i['status']]++;
@@ -253,16 +255,16 @@ final class Obligations
             $q->where('i.legal_entity_id', $entityId);
         }
 
-        return $q->orderByDesc('i.period_code')->orderBy('i.indicator_code')->get(['i.*', 's.name as site_name'])
-            ->map(fn (object $i): array => ['legal_entity_id' => (string) $i->legal_entity_id, 'site_id' => $i->site_id, 'site_name' => $i->site_name,
+        return array_values($q->orderByDesc('i.period_code')->orderBy('i.indicator_code')->get(['i.*', 's.name as site_name'])
+            ->map(fn (\stdClass $i): array => ['legal_entity_id' => (string) $i->legal_entity_id, 'site_id' => $i->site_id, 'site_name' => $i->site_name,
                 'indicator_code' => (string) $i->indicator_code, 'period_code' => (string) $i->period_code, 'value' => (string) $i->value,
-                'threshold' => $i->threshold === null ? null : (string) $i->threshold, 'explanation' => json_decode((string) $i->explanation, true), 'computed_at' => (string) $i->computed_at])->all();
+                'threshold' => $i->threshold === null ? null : (string) $i->threshold, 'explanation' => json_decode((string) $i->explanation, true), 'computed_at' => (string) $i->computed_at])->all());
     }
 
     /**
      * CUM-4 · Trabajadores sin cobertura de Vida Ley o, si son de puestos o sedes de riesgo, sin SCTR.
      *
-     * @return array{life: list<array<string, string>>, sctr_health: list<array<string, string>>, sctr_pension: list<array<string, string>>, expiring_policies: list<array<string, mixed>>}
+     * @return array{life: list<array<string, string>>, sctr_health: list<array<string, string>>, sctr_pension: list<array<string, string>>, expiring_policies: list<array<string, string>>}
      */
     public function insuranceGaps(string $userId, string $entityId): array
     {
@@ -270,20 +272,21 @@ final class Obligations
             throw ComplianceAccess::notFound();
         }
         $today = now()->toDateString();
-        $notice = (int) (app(\App\Shared\Settings\ParameterResolver::class)->value('cumplimiento.aviso_vencimiento_dias', $entityId) ?? 15);
+        $notice = (int) (app(ParameterResolver::class)->value('cumplimiento.aviso_vencimiento_dias', $entityId) ?? 15);
 
         return [
             'life' => $this->evaluator->uncovered($entityId, ['life'], $today, false),
             'sctr_health' => $this->evaluator->uncovered($entityId, ['risk_health'], $today, true),
             'sctr_pension' => $this->evaluator->uncovered($entityId, ['risk_pension'], $today, true),
-            'expiring_policies' => DB::table('insurance_policies')->where('legal_entity_id', $entityId)->whereNull('deleted_at')->where('status', 'active')
+            'expiring_policies' => array_values(DB::table('insurance_policies')->where('legal_entity_id', $entityId)->whereNull('deleted_at')->where('status', 'active')
                 ->whereIn('kind', ['life', 'risk_health', 'risk_pension'])->whereNotNull('ends_on')
                 ->where('ends_on', '<=', CarbonImmutable::parse($today)->addDays($notice)->toDateString())->orderBy('ends_on')
-                ->get(['id', 'kind', 'insurer', 'policy_number', 'ends_on'])->map(fn (object $p): array => (array) $p)->all(),
+                ->get(['id', 'kind', 'insurer', 'policy_number', 'ends_on'])->map(fn (\stdClass $p): array => ['id' => (string) $p->id, 'kind' => (string) $p->kind, 'insurer' => (string) $p->insurer,
+                    'policy_number' => (string) $p->policy_number, 'ends_on' => (string) $p->ends_on])->all()),
         ];
     }
 
-    private function find(string $userId, string $id, string $permission): object
+    private function find(string $userId, string $id, string $permission): \stdClass
     {
         $o = $this->base()->where('o.id', $id)->first();
         if ($o === null || ! $this->access->reachesEntity($userId, $permission, (string) $o->legal_entity_id)) {
@@ -293,7 +296,7 @@ final class Obligations
         return $o;
     }
 
-    private function base(): \Illuminate\Database\Query\Builder
+    private function base(): Builder
     {
         return DB::table('compliance_obligations as o')->join('legal_entities as le', 'le.id', '=', 'o.legal_entity_id')
             ->leftJoin('compliance_obligation_templates as t', 't.code', '=', 'o.template_code')->leftJoin('users as u', 'u.id', '=', 'o.responsible_user_id')
@@ -301,7 +304,7 @@ final class Obligations
     }
 
     /** @return array<string, mixed> */
-    private function present(object $o): array
+    private function present(\stdClass $o): array
     {
         return ['id' => (string) $o->id, 'legal_entity_id' => (string) $o->legal_entity_id, 'legal_entity_name' => (string) $o->legal_name, 'site_id' => $o->site_id,
             'template_code' => $o->template_code, 'obligation_key' => (string) $o->obligation_key, 'name' => (string) $o->name, 'legal_basis' => $o->legal_basis,

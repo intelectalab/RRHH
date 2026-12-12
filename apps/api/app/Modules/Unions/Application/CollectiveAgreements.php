@@ -12,6 +12,7 @@ use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -51,7 +52,7 @@ final class CollectiveAgreements
             }
         }
 
-        return $q->orderByDesc('a.valid_from')->get()->map(fn (object $a): array => $this->present($a, false))->all();
+        return array_values($q->orderByDesc('a.valid_from')->get()->map(fn (\stdClass $a): array => $this->present($a, false))->all());
     }
 
     /** @return array<string, mixed> */
@@ -313,7 +314,7 @@ final class CollectiveAgreements
         return $v;
     }
 
-    private function find(string $userId, string $id, string $permission): object
+    private function find(string $userId, string $id, string $permission): \stdClass
     {
         $a = $this->base()->where('a.id', $id)->first();
         if ($a === null || ! $this->access->reachesEntity($userId, $permission, (string) $a->legal_entity_id)) {
@@ -323,13 +324,13 @@ final class CollectiveAgreements
         return $a;
     }
 
-    private function base(): \Illuminate\Database\Query\Builder
+    private function base(): Builder
     {
         return DB::table('collective_agreements as a')->join('unions as u', 'u.id', '=', 'a.union_id')->whereNull('a.deleted_at')->select(['a.*', 'u.name as union_name']);
     }
 
     /** @return array<string, mixed> */
-    private function present(object $a, bool $detail): array
+    private function present(\stdClass $a, bool $detail): array
     {
         $out = ['id' => (string) $a->id, 'union_id' => (string) $a->union_id, 'union_name' => (string) $a->union_name, 'legal_entity_id' => (string) $a->legal_entity_id,
             'title' => (string) $a->title, 'signed_on' => $a->signed_on, 'valid_from' => (string) $a->valid_from, 'valid_to' => $a->valid_to, 'coverage' => (string) $a->coverage,
@@ -338,7 +339,7 @@ final class CollectiveAgreements
             'allowed_actions' => $this->machine->allowedActions((string) $a->status)];
         if ($detail) {
             $out['clauses'] = DB::table('collective_agreement_clauses')->where('collective_agreement_id', $a->id)->orderBy('created_at')->orderBy('id')->get()
-                ->map(fn (object $c): array => ['id' => (string) $c->id, 'clause_number' => $c->clause_number, 'title' => (string) $c->title, 'description' => $c->description,
+                ->map(fn (\stdClass $c): array => ['id' => (string) $c->id, 'clause_number' => $c->clause_number, 'title' => (string) $c->title, 'description' => $c->description,
                     'kind' => (string) $c->kind, 'payroll_concept_id' => $c->payroll_concept_id,
                     'amount' => $c->amount === null ? null : ['amount' => (string) $c->amount, 'currency' => (string) $c->currency],
                     'valid_from' => $c->valid_from, 'valid_to' => $c->valid_to, 'leave_days_per_year' => $c->leave_days_per_year === null ? null : (string) $c->leave_days_per_year])->all();

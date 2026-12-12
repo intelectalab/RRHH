@@ -228,7 +228,7 @@ final class ComplianceController
         return $this->one($this->exports->download($this->userId($request), $id));
     }
 
-    /** @param  array<string, mixed>  $data */
+    /** @param  array<int|string, mixed>  $data */
     private function one(array $data, int $status = 200): JsonResponse
     {
         return response()->json(['data' => $data], $status);

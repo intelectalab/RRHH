@@ -173,7 +173,8 @@ it('SIN-2 · descuenta la cuota solo con autorización, proporcional a la afilia
 it('SIN-3 · controla el cupo de licencia por dirigente y año; el convenio lo mejora y el exceso avisa', function (): void {
     TenancyScope::clear();
     DB::statement('RESET ROLE');
-    DB::table('legal_parameters')->where('country_code', 'PE')->where('code', 'sindical_licencia_dias_anio')->update(['value_numeric' => '30', 'verified' => true]);
+    DB::table('legal_parameters')->where('country_code', 'PE')->where('code', 'sindical_licencia_dias_anio')->delete();
+    DB::table('legal_parameters')->insert(['country_code' => 'PE', 'code' => 'sindical_licencia_dias_anio', 'name' => 'Licencia sindical (prueba)', 'value_numeric' => '30', 'unit' => 'days', 'valid_from' => '2000-01-01', 'verified' => true]);
     $union = sinUnion($this);
     sinCall($this->hr, 'POST', '/union-memberships', ['union_id' => $union, 'employment_id' => $this->juan, 'valid_from' => '2026-01-01', 'is_representative' => true, 'representative_role' => 'Secretario general'])->assertCreated();
 
@@ -248,7 +249,7 @@ it('SIN-1 · el cese cierra la afiliación; módulo apagado y aislamiento', func
     $m = sinCall($this->hr, 'POST', '/union-memberships', ['union_id' => $union, 'employment_id' => $this->juan, 'valid_from' => '2026-01-01']);
     TenancyScope::runAs(SIN_TENANT, function (): void {
         DB::table('employments')->where('id', $this->juan)->update(['termination_date' => '2026-12-31']);
-        app(OutboxService::class)->record(DomainEventTypes::EMPLOYEE_TERMINATED, 'employment', $this->juan, ['employment_id' => $this->juan, 'termination_date' => '2026-12-31', 'reason' => 'renuncia']);
+        app(OutboxService::class)->record(DomainEventTypes::EMPLOYEE_TERMINATED, 'employment', $this->juan, ['employee_id' => $this->juan, 'employment_id' => $this->juan, 'termination_date' => '2026-12-31', 'reason' => 'renuncia']);
     });
     sinDispatch('employee.terminated%');
     expect(sinCall($this->hr, 'GET', '/union-memberships/'.$m->json('data.id'))->json('data.valid_to'))->toBe('2026-12-31');

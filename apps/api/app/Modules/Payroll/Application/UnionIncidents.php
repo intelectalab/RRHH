@@ -31,7 +31,7 @@ final class UnionIncidents
             $seen = [];
             $written = 0;
             foreach ($charges as $c) {
-                $match = $existing->first(fn (object $i): bool => (string) $i->source_type === $c['source_type'] && (string) $i->source_id === $c['source_id']
+                $match = $existing->first(fn (\stdClass $i): bool => (string) $i->source_type === $c['source_type'] && (string) $i->source_id === $c['source_id']
                     && (string) $i->payroll_concept_id === $c['concept_id']);
                 if ($match !== null) {
                     $seen[] = (string) $match->id;
