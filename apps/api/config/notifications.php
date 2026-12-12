@@ -51,6 +51,9 @@ return [
         // SIN-3 · SIN-4 · Cupo de licencia sindical excedido; convenio por vencer.
         'unions.leave_exceeded' => ['variables' => ['employee', 'used', 'granted', 'year'], 'link' => '/relaciones-laborales', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
         'unions.agreement_expiring' => ['variables' => ['agreement', 'union', 'valid_to'], 'link' => '/relaciones-laborales', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
+        // PRI-2 · PRI-4 · Solicitud de derechos por vencer; plazo de notificación de un incidente por vencer.
+        'privacy.request_due' => ['variables' => ['kind', 'due_on', 'days'], 'link' => '/cumplimiento/privacidad', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
+        'privacy.incident_due' => ['variables' => ['incident', 'due_at'], 'link' => '/cumplimiento/privacidad', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
         'payroll.obligation_due' => ['variables' => ['obligation', 'company', 'due_on'], 'link' => '/nomina/obligaciones', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
         'payroll.obligation_overdue' => ['variables' => ['obligation', 'company', 'due_on'], 'link' => '/nomina/obligaciones', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
         // PAR-4 · PAR-7 · RN-PAR-06: se publicó una actualización normativa (y si toca un periodo abierto, simularlo).

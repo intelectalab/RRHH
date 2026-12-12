@@ -139,6 +139,8 @@ const MENU: NavLink[] = [
   { href: '/cumplimiento', key: 'shell.modules_compliance', group: 'people', icon: 'checkSquare', module: 'compliance', exact: true, visible: (can) => can('compliance.obligations.view') },
   { href: '/cumplimiento/casilla', key: 'shell.modules_mailbox', group: 'people', icon: 'file', module: 'compliance', visible: (can) => can('compliance.notices.view') },
   { href: '/cumplimiento/expedientes', key: 'shell.modules_inspections', group: 'people', icon: 'file', module: 'compliance', visible: (can) => can('compliance.inspection_files.view') || can('compliance.ledger.verify') || can('compliance.evidence_exports.view') },
+  // PRI-1 a PRI-7 · Privacidad y datos personales.
+  { href: '/cumplimiento/privacidad', key: 'shell.modules_privacy', group: 'people', icon: 'file', module: 'compliance', visible: (can) => can('privacy.processing_register.view') || can('privacy.subject_requests.view') || can('privacy.incidents.view') || can('privacy.retention_policies.view') || can('privacy.impact_assessments.view') },
   { href: '/relaciones-laborales', key: 'shell.modules_unions', group: 'people', icon: 'users', module: 'compliance', visible: (can) => can('unions.unions.view') },
   { href: '/nomina/locadores', key: 'shell.modules_contractors', group: 'payroll', icon: 'file', module: 'contractors', visible: (can) => can('payroll.contractors.view') || can('payroll.contractor_invoices.view') },
   { href: '/nomina/declaraciones', key: 'shell.modules_declarations', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.declaration_files.view') },

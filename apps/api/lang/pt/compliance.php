@@ -74,6 +74,7 @@ return [
     ],
     'ledger' => [
         'integrity_incident' => 'A cadeia :chain do livro de conformidade não confere no registro :seq (:reason).',
+        'integrity_incident_title' => 'Falha de integridade do livro de conformidade',
     ],
     'evidence' => [
         'readme' => "Pacote de evidência do GestiaHR.\n\nmanifiesto.json: registros do livro de conformidade (conteúdo canônico e hashes) e cabeças de cadeia.\nmanifiesto.sha256: hash SHA-256 do manifesto.\nsello_de_tiempo.txt: autoridade e carimbo de tempo do hash do manifesto.\nverificar.py: recalcula cada hash e o encadeamento sem acesso ao sistema (python3 verificar.py manifiesto.json).\n",

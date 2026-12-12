@@ -1304,9 +1304,9 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `privacy.consents.view` | Ver consentimientos |  | ✓ | ✓ |  |  | ○ | ○ | ✓ |  |  |  |
 | `privacy.consents.create` | Crear consentimientos |  | ○ | ○ | ○ | ○ | ○ | ○ |  | ○ |  | ○ |
 | `privacy.consents.revoke` | Revocar consentimientos |  | ○ | ○ | ○ | ○ | ○ | ○ |  | ○ |  | ○ |
-| `privacy.consents.configure` **(+)** | Configurar textos y versiones de consentimiento |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `privacy.consents.configure` | Configurar textos y versiones de consentimiento, y registrar o revocar consentimientos en papel |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `privacy.subject_requests.view` | Ver solicitudes de derechos sobre datos personales |  | ✓ | ✓ |  |  | ○ | ○ | ✓ |  |  |  |
-| `privacy.subject_requests.create` | Crear solicitudes de derechos sobre datos personales |  | ○ | ○ | ○ | ○ | ○ | ○ |  | ○ |  | ○ |
+| `privacy.subject_requests.create` | Crear solicitudes de derechos sobre datos personales |  | ✓ | ✓ | ○ | ○ | ○ | ○ |  | ○ |  | ○ |
 | `privacy.subject_requests.reject` | Rechazar solicitudes de derechos sobre datos personales |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `privacy.subject_requests.resolve` | Resolver solicitudes de derechos sobre datos personales |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `privacy.subject_requests.update` | Editar solicitudes de derechos sobre datos personales |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
@@ -1320,9 +1320,13 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `privacy.retention_policies.create` | Crear políticas de retención |  | ✓ |  |  |  |  |  |  |  |  |  |
 | `privacy.retention_policies.update` | Editar políticas de retención |  | ✓ |  |  |  |  |  |  |  |  |  |
 | `privacy.people.anonymize` | Anonimizar datos de personas |  | ✓ |  |  |  |  |  |  |  |  |  |
-| `privacy.processing_register.view` **(+)** | Ver tratamientos, bancos de datos y finalidades |  | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |
-| `privacy.processing_register.update` **(+)** | Administrar tratamientos, bancos de datos y finalidades |  | ✓ |  |  |  |  |  |  |  |  |  |
-| `privacy.impact_assessments.update` **(+)** | Registrar evaluaciones de impacto |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `privacy.people.view_access_log` | Ver el historial de accesos a los datos de una persona |  | ✓ |  |  |  |  |  | ✓ |  |  |  |
+| `privacy.retention_policies.execute` | Simular y aprobar corridas de retención |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `privacy.processing_register.view` | Ver tratamientos, bancos de datos y finalidades |  | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |
+| `privacy.processing_register.update` | Administrar tratamientos, bancos de datos y finalidades |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `privacy.impact_assessments.view` | Ver evaluaciones de impacto |  | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |
+| `privacy.impact_assessments.update` | Registrar evaluaciones de impacto |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `privacy.impact_assessments.approve` | Aprobar o rechazar evaluaciones de impacto |  | ✓ |  |  |  |  |  |  |  |  |  |
 
 #### SIN · Sindicatos y convenios
 
@@ -1453,7 +1457,7 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `settings.branding.view` | Ver la marca de la organización |  | ✓ |  |  |  |  |  |  |  |  |  |
 | `settings.branding.update` | Editar la marca de la organización |  | ✓ |  |  |  |  |  |  |  |  |  |
-| `settings.branding.manage_domain` **(+)** | Configurar dominio y remitente propios |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `settings.branding.manage_domain` | Configurar dominio y remitente propios |  | ✓ |  |  |  |  |  |  |  |  |  |
 
 #### EST · Modo estudio contable
 

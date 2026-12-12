@@ -142,6 +142,9 @@ export const HELP_SCREENS: ReadonlyArray<{ route: string; key: string }> = [
   { route: '/cumplimiento/casilla', key: 'compliance.mailbox' },
   { route: '/cumplimiento/expedientes', key: 'compliance.inspections' },
   { route: '/relaciones-laborales', key: 'unions' },
+  { route: '/cumplimiento/privacidad', key: 'compliance.privacy' },
+  { route: '/mi/privacidad', key: 'portal.privacy' },
+  { route: '/configuracion/marca', key: 'settings.branding' },
 ]
 
 /** Clave de ayuda de la pantalla abierta, o null si la ruta no tiene ayuda propia. */

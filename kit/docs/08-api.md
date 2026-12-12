@@ -2192,9 +2192,8 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
-| GET, POST | `/privacy/consents` | `privacy.consents.{view,create}` | 7 |
+| GET | `/privacy/consents` | `privacy.consents.view` | 7 |
 | GET | `/privacy/consents/{id}` | `privacy.consents.view` | 7 |
-| POST | `/privacy/consents/{id}/revoke` | `privacy.consents.revoke` | 7 |
 | GET, POST | `/privacy/subject-requests` | `privacy.subject_requests.{view,create}` | 7 |
 | GET, PATCH | `/privacy/subject-requests/{id}` | `privacy.subject_requests.{view,update}` | 7 |
 | POST | `/privacy/subject-requests/{id}/{resolve,reject}` | `privacy.subject_requests.{resolve,reject}` | 7 |
@@ -2204,6 +2203,59 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/privacy/retention-policies` | `privacy.retention_policies.{view,create}` | 7 |
 | GET, PATCH | `/privacy/retention-policies/{id}` | `privacy.retention_policies.{view,update}` | 7 |
 | POST | `/privacy/people/{person_id}/anonymize` | `privacy.people.anonymize` | 7 |
+| GET | `/privacy/purposes` | `privacy.processing_register.view` | 7 |
+| POST | `/privacy/purposes` | `privacy.processing_register.update` | 7 |
+| PATCH | `/privacy/purposes/{id}` | `privacy.processing_register.update` | 7 |
+| GET | `/privacy/consent-texts` | `privacy.consents.view` | 7 |
+| POST | `/privacy/consent-texts` | `privacy.consents.configure` | 7 |
+| PATCH | `/privacy/consent-texts/{id}` | `privacy.consents.configure` | 7 |
+| POST | `/privacy/consent-texts/{id}/publish` | `privacy.consents.configure` | 7 |
+| POST | `/privacy/consents` | `privacy.consents.configure` | 7 |
+| POST | `/privacy/consents/{id}/revoke` | `privacy.consents.configure` | 7 |
+| GET | `/me/privacy/consents` | `privacy.consents.view` | 7 |
+| POST | `/me/privacy/consents` | `privacy.consents.create` | 7 |
+| POST | `/me/privacy/consents/{id}/revoke` | `privacy.consents.revoke` | 7 |
+| POST | `/privacy/subject-requests/{id}/verify-identity` | `privacy.subject_requests.update` | 7 |
+| POST | `/privacy/subject-requests/{id}/admit` | `privacy.subject_requests.update` | 7 |
+| POST | `/privacy/subject-requests/{id}/close` | `privacy.subject_requests.update` | 7 |
+| POST | `/privacy/subject-requests/{id}/export` | `privacy.subject_requests.resolve` | 7 |
+| GET | `/me/privacy/requests` | `privacy.subject_requests.create` | 7 |
+| POST | `/me/privacy/requests` | `privacy.subject_requests.create` | 7 |
+| GET | `/me/privacy/data` | `privacy.subject_requests.create` | 7 |
+| GET | `/privacy/data-banks` | `privacy.processing_register.view` | 7 |
+| POST | `/privacy/data-banks` | `privacy.processing_register.update` | 7 |
+| PATCH | `/privacy/data-banks/{id}` | `privacy.processing_register.update` | 7 |
+| POST | `/privacy/data-banks/{id}/register` | `privacy.processing_register.update` | 7 |
+| POST | `/privacy/data-banks/{id}/cancel` | `privacy.processing_register.update` | 7 |
+| GET | `/privacy/processors` | `privacy.processing_register.view` | 7 |
+| POST | `/privacy/processors` | `privacy.processing_register.update` | 7 |
+| PATCH | `/privacy/processors/{id}` | `privacy.processing_register.update` | 7 |
+| POST | `/privacy/processors/{id}/end` | `privacy.processing_register.update` | 7 |
+| GET | `/privacy/officers` | `privacy.processing_register.view` | 7 |
+| POST | `/privacy/officers` | `privacy.processing_register.update` | 7 |
+| POST | `/privacy/officers/{id}/end` | `privacy.processing_register.update` | 7 |
+| GET | `/privacy/inventory` | `privacy.processing_register.view` | 7 |
+| POST | `/privacy/incidents/{id}/receipt` | `privacy.incidents.mark_notified` | 7 |
+| GET | `/privacy/impact-assessments` | `privacy.impact_assessments.view` | 7 |
+| POST | `/privacy/impact-assessments` | `privacy.impact_assessments.update` | 7 |
+| GET | `/privacy/impact-assessments/{id}` | `privacy.impact_assessments.view` | 7 |
+| PATCH | `/privacy/impact-assessments/{id}` | `privacy.impact_assessments.update` | 7 |
+| POST | `/privacy/impact-assessments/{id}/submit` | `privacy.impact_assessments.update` | 7 |
+| POST | `/privacy/impact-assessments/{id}/approve` | `privacy.impact_assessments.approve` | 7 |
+| POST | `/privacy/impact-assessments/{id}/reject` | `privacy.impact_assessments.approve` | 7 |
+| POST | `/privacy/impact-assessments/{id}/new-version` | `privacy.impact_assessments.update` | 7 |
+| POST | `/privacy/retention-policies/{id}/retire` | `privacy.retention_policies.update` | 7 |
+| POST | `/privacy/retention-policies/{id}/simulate` | `privacy.retention_policies.execute` | 7 |
+| GET | `/privacy/retention-runs` | `privacy.retention_policies.view` | 7 |
+| GET | `/privacy/retention-runs/{id}` | `privacy.retention_policies.view` | 7 |
+| POST | `/privacy/retention-runs/{id}/approve` | `privacy.retention_policies.execute` | 7 |
+| GET | `/privacy/retention-types` | `privacy.retention_policies.view` | 7 |
+| GET | `/privacy/legal-holds` | `privacy.retention_policies.view` | 7 |
+| POST | `/privacy/legal-holds` | `privacy.retention_policies.update` | 7 |
+| POST | `/privacy/legal-holds/{id}/release` | `privacy.retention_policies.update` | 7 |
+| GET | `/privacy/people/{person_id}/access-log` | `privacy.people.view_access_log` | 7 |
+| POST | `/public/privacy-requests` | público | 7 |
+| POST | `/public/privacy-requests/track` | público | 7 |
 
 **SIN · Sindicatos y convenios**
 
@@ -2356,6 +2408,14 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 |---|---|---|---|
 | GET | `/branding` | `settings.branding.view` | 9 |
 | PUT | `/branding` | `settings.branding.update` | 9 |
+| POST | `/branding/assets` | `settings.branding.update` | 9 |
+| GET | `/branding/domains` | `settings.branding.view` | 9 |
+| POST | `/branding/domains` | `settings.branding.manage_domain` | 9 |
+| POST | `/branding/domains/{id}/verify` | `settings.branding.manage_domain` | 9 |
+| POST | `/branding/domains/{id}/make-primary` | `settings.branding.manage_domain` | 9 |
+| DELETE | `/branding/domains/{id}` | `settings.branding.manage_domain` | 9 |
+| GET | `/public/branding` | público | 9 |
+| GET | `/public/branding/logo` | público | 9 |
 
 **EST · Modo estudio contable**
 

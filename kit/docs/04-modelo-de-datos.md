@@ -20,30 +20,30 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 584 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 512 |
+| Tablas | 587 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 515 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 515 |
-| Claves foráneas | 2070 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1432 |
-| — simples `tenant_id` → `tenants(id)` | 525 |
+| Políticas RLS | 518 |
+| Claves foráneas | 2085 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1444 |
+| — simples `tenant_id` → `tenants(id)` | 528 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2859 |
-| — creados con `CREATE INDEX` | 1529 |
-| Triggers | 610 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2876 |
+| — creados con `CREATE INDEX` | 1540 |
+| Triggers | 613 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 34 |
-| Restricciones `CHECK` | 759 |
-| Restricciones `UNIQUE` | 712 |
-| Columnas | 8668 |
-| Columnas marcadas `-- SENSIBLE` | 199 |
-| — de ellas, cifradas en la aplicación (`_enc`) | 75 |
+| Restricciones `CHECK` | 765 |
+| Restricciones `UNIQUE` | 715 |
+| Columnas | 8723 |
+| Columnas marcadas `-- SENSIBLE` | 200 |
+| — de ellas, cifradas en la aplicación (`_enc`) | 76 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 48 |
 | Tablas inalterables (solo inserción, por trigger) | 31 |
-| Tablas con borrado lógico (`deleted_at`) | 191 |
+| Tablas con borrado lógico (`deleted_at`) | 194 |
 | Tablas con concurrencia optimista (`lock_version`) | 283 |
-| Funciones | 32 |
+| Funciones | 39 |
 | Vistas | 1 |
-| Permisos en el catálogo | 944 |
+| Permisos en el catálogo | 945 |
 | — de campo / marcados sensibles | 28 / 108 |
 | Roles de sistema | 11 |
 | Módulos comerciales | 28 |
@@ -113,7 +113,7 @@ Tablas por épica:
 | 7 | ACT | Activos, EPP y uniformes | 9 |
 | 7 | GAS | Gastos, viáticos y reembolsos | 7 |
 | 7 | CUM | Cumplimiento Perú y SUNAFIL | 14 |
-| 7 | PRI | Privacidad y retención | 9 |
+| 7 | PRI | Privacidad y retención | 12 |
 | 7 | SIN | Sindicatos y convenios | 5 |
 | 8 | ANA | People analytics y tableros | 4 |
 | 8 | RPT | Reportes y constructor | 4 |
@@ -348,7 +348,7 @@ erDiagram
 #### `tenant_domains`
 
 - **Propósito:** Dominios y subdominios por los que se resuelve la organización (incluye dominio propio de marca blanca).
-- **Columnas clave:** `domain`, `kind`, `verified_at`, `is_primary`.
+- **Columnas clave:** `domain`, `kind`, `verified_at`, `is_primary`, `verification_token`, `last_checked_at`.
 - **Relaciones:** `tenant_id` → `tenants`.
 - **Reglas:** tabla de plataforma: sin `tenant_id` ni RLS; la aplicación no tiene acceso; único: `domain`.
 
@@ -3808,6 +3808,7 @@ erDiagram
   users |o--o{ inspection_cases : "responsible_user_id"
   people |o--o{ consents : "person_id"
   documents |o--o{ consents : "document_id"
+  users |o--o{ consents : "revoked_by_user_id"
 ```
 
 ### SST · Seguridad y salud en el trabajo
@@ -4341,38 +4342,59 @@ erDiagram
 - **Relaciones:** `data_bank_id` → `data_banks` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); único: `code`.
 
+#### `consent_texts`
+
+- **Propósito:** PRI-1 · Texto de consentimiento versionado por finalidad; publicado no cambia (una corrección es una versión nueva).
+- **Columnas clave:** `version`, `body`, `text_hash`, `status`, `published_at`.
+- **Relaciones:** `processing_purpose_id` → `processing_purposes`; `published_by_user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); único: `processing_purpose_id`, `version`; `CHECK (text_hash ~ '^[0-9a-f]{64}$')`.
+
 #### `consents`
 
 - **Propósito:** Consentimiento otorgado o revocado por una persona o candidato para una finalidad, con evidencia.
-- **Columnas clave:** `version`, `text_hash`, `status`, `granted_at`, `revoked_at`, `channel`, `evidence`.
-- **Relaciones:** `person_id` → `people` (opcional); `candidate_id` → `candidates` (opcional); `processing_purpose_id` → `processing_purposes`; `document_id` → `documents` (opcional).
+- **Columnas clave:** `version`, `text_hash`, `status`, `granted_at`, `revoked_at`, `channel`, `evidence`, `revoke_reason`.
+- **Relaciones:** `person_id` → `people` (opcional); `candidate_id` → `candidates` (opcional); `processing_purpose_id` → `processing_purposes`; `document_id` → `documents` (opcional); `consent_text_id` → `consent_texts` (opcional); `revoked_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); `CHECK (num_nonnulls(person_id, candidate_id) = 1)`.
 
 #### `data_subject_requests`
 
 - **Propósito:** Solicitudes de derechos del titular (acceso, rectificación, cancelación, oposición, portabilidad) con plazo.
-- **Columnas clave:** `requester_name_enc` (S), `requester_contact_enc` (S), `kind`, `description`, `received_on`, `due_on`, `status`, `answered_on`.
-- **Relaciones:** `person_id` → `people` (opcional); `assignee_user_id` → `users` (opcional); `response_document_id` → `documents` (opcional).
+- **Columnas clave:** `requester_name_enc` (S), `requester_contact_enc` (S), `kind`, `description`, `received_on`, `due_on`, `status`, `answered_on`, `channel`, `requester_document_enc` (S), `tracking_code_hash`, `identity_verified_at`, `identity_evidence`, `due_basis`, `resolution`, `rejection_reason`, `retained_parts`, `due_alerted_at`, `closed_at`.
+- **Relaciones:** `person_id` → `people` (opcional); `assignee_user_id` → `users` (opcional); `response_document_id` → `documents` (opcional); `legal_entity_id` → `legal_entities` (opcional); `candidate_id` → `candidates` (opcional); `export_file_id` → `stored_files` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); contiene columnas sensibles (S); columnas `_enc` cifradas en la aplicación.
+
+#### `data_processors`
+
+- **Propósito:** PRI-3 · Encargados de tratamiento y transferencias de datos personales (incluye cada integración con datos personales).
+- **Columnas clave:** `name`, `kind`, `country_code`, `integration_code`, `data_categories`, `guarantees`, `status`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `data_bank_id` → `data_banks` (opcional); `contract_document_id` → `documents` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
+
+#### `privacy_officers`
+
+- **Propósito:** PRI-3 · Oficial de datos personales de la organización o de una empresa.
+- **Columnas clave:** `full_name`, `email`, `appointed_on`, `ended_on`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `user_id` → `users` (opcional).
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera).
 
 #### `privacy_incidents`
 
 - **Propósito:** Incidente de seguridad de datos personales, con el plazo de notificación a la autoridad.
-- **Columnas clave:** `detected_at`, `notification_due_at`, `description_enc` (S), `data_categories`, `affected_count`, `severity`, `authority_notified_at`, `subjects_notified_at`, `containment`, `status`.
-- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `owner_user_id` → `users` (opcional).
+- **Columnas clave:** `detected_at`, `notification_due_at`, `description_enc` (S), `data_categories`, `affected_count`, `severity`, `authority_notified_at`, `subjects_notified_at`, `containment`, `status`, `title`, `measures`, `notification_reference`, `due_alerted_at`, `closed_at`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `owner_user_id` → `users` (opcional); `notification_receipt_file_id` → `stored_files` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; columnas `_enc` cifradas en la aplicación.
 
 #### `impact_assessments`
 
 - **Propósito:** Evaluación de impacto para tratamientos de alto riesgo: biometría, perfilado con IA, datos sensibles (C-08).
-- **Columnas clave:** `title`, `processing_kind`, `description`, `risks`, `mitigations`, `conclusion`, `approved_on`, `next_review_on`, `status`, `related_feature`.
-- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `approved_by_user_id` → `users` (opcional); `document_id` → `documents` (opcional).
+- **Columnas clave:** `title`, `processing_kind`, `description`, `risks`, `mitigations`, `conclusion`, `approved_on`, `next_review_on`, `status`, `related_feature`, `version`, `submitted_at`, `rejection_reason`.
+- **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `approved_by_user_id` → `users` (opcional); `document_id` → `documents` (opcional); `previous_assessment_id` → `impact_assessments` (opcional); `owner_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`).
 
 #### `retention_policies`
 
 - **Propósito:** Política de retención, anonimización o eliminación por tipo de dato y jurisdicción.
-- **Columnas clave:** `code`, `name`, `entity_type`, `data_category`, `retention_years`, `retention_parameter_code`, `start_event`, `action`, `jurisdiction`, `legal_basis`.
+- **Columnas clave:** `code`, `name`, `entity_type`, `data_category`, `retention_years`, `retention_parameter_code`, `start_event`, `action`, `jurisdiction`, `legal_basis`, `status`, `requires_approval`.
 - **Relaciones:** ninguna además de la organización.
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
 
@@ -4380,7 +4402,7 @@ erDiagram
 
 - **Propósito:** Ejecuciones de una política de retención (incluye simulaciones).
 - **Columnas clave:** `executed_at`, `action`, `affected_count`, `dry_run`, `summary`.
-- **Relaciones:** `retention_policy_id` → `retention_policies`; `executed_by_user_id` → `users` (opcional).
+- **Relaciones:** `retention_policy_id` → `retention_policies`; `executed_by_user_id` → `users` (opcional); `simulation_run_id` → `retention_runs` (opcional); `approved_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; registro de solo anexado por convención (sin `updated_at`); se depura por retención.
 
 #### `legal_holds`
@@ -4509,15 +4531,15 @@ erDiagram
 #### `alert_rules`
 
 - **Propósito:** Regla de alerta con su plantilla de explicación y audiencia.
-- **Columnas clave:** `code`, `name`, `description`, `condition`, `threshold_parameter_code`, `severity`, `audience`, `schedule_cron`, `is_system`, `is_active`, `explanation_template`, `is_estimate`, `last_evaluated_at`, `evaluator`.
+- **Columnas clave:** `code`, `name`, `description`, `condition`, `threshold_parameter_code`, `severity`, `audience`, `schedule_cron`, `is_system`, `is_active`, `explanation_template`.
 - **Relaciones:** `module_code` → `modules.code` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
 
 #### `alerts`
 
 - **Propósito:** Alerta generada. La explicación es obligatoria: nunca se muestra una alerta sin decir por qué.
-- **Columnas clave:** `title`, `explanation`, `severity`, `subject_type`, `subject_id`, `data`, `status`, `acknowledged_at`, `resolved_at`, `dedupe_key`, `cause_hash`, `is_estimate`, `snoozed_until`, `snooze_count`, `dismiss_reason`, `dismissed_at`, `last_evaluated_at`, `feedback_useful`, `feedback_comment`.
-- **Relaciones:** `alert_rule_id` → `alert_rules` (opcional); `legal_entity_id` → `legal_entities` (opcional); `org_unit_id` → `org_units` (opcional); `acknowledged_by_user_id` → `users` (opcional); `assigned_to_user_id` → `users` (opcional); `dismissed_by_user_id` → `users` (opcional); `feedback_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
+- **Columnas clave:** `title`, `explanation`, `severity`, `subject_type`, `subject_id`, `data`, `status`, `acknowledged_at`, `resolved_at`, `dedupe_key`.
+- **Relaciones:** `alert_rule_id` → `alert_rules` (opcional); `legal_entity_id` → `legal_entities` (opcional); `org_unit_id` → `org_units` (opcional); `acknowledged_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `alert_recipients`
@@ -4575,8 +4597,8 @@ erDiagram
 #### `ai_suggestions`
 
 - **Propósito:** Borrador o sugerencia de IA que solo surte efecto si una persona lo acepta (regla 9).
-- **Columnas clave:** `subject_type`, `subject_id`, `kind`, `content`, `status`, `decided_at`, `final_content`, `decision_reason`.
-- **Relaciones:** `ai_interaction_id` → `ai_interactions`; `decided_by_user_id` → `users` (opcional); `created_by_user_id` → `users` (opcional); `previous_suggestion_id` → `ai_suggestions` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
+- **Columnas clave:** `subject_type`, `subject_id`, `kind`, `content`, `status`, `decided_at`.
+- **Relaciones:** `ai_interaction_id` → `ai_interactions`; `decided_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 
@@ -4811,7 +4833,7 @@ erDiagram
 #### `tenant_brandings`
 
 - **Propósito:** Marca propia por organización o empresa: nombre, logotipos, colores, favicon y remitente de correo (según plan).
-- **Columnas clave:** `product_name`, `primary_color`, `accent_color`, `email_sender_name`, `email_sender_address`, `email_footer`, `login_message`, `theme_tokens`.
+- **Columnas clave:** `product_name`, `primary_color`, `accent_color`, `email_sender_name`, `email_sender_address`, `email_footer`, `login_message`, `theme_tokens`, `hide_product_brand`, `published_at`.
 - **Relaciones:** `legal_entity_id` → `legal_entities` (opcional); `logo_file_id` → `stored_files` (opcional); `logo_dark_file_id` → `stored_files` (opcional); `favicon_file_id` → `stored_files` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 

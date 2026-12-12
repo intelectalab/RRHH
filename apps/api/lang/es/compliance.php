@@ -74,6 +74,7 @@ return [
     ],
     'ledger' => [
         'integrity_incident' => 'La cadena :chain del libro de cumplimiento no cuadra en el asiento :seq (:reason).',
+        'integrity_incident_title' => 'Falla de integridad del libro de cumplimiento',
     ],
     'evidence' => [
         'readme' => "Paquete de evidencia de GestiaHR.\n\nmanifiesto.json: asientos del libro de cumplimiento (contenido canónico y huellas) y cabezas de cadena.\nmanifiesto.sha256: huella SHA-256 del manifiesto.\nsello_de_tiempo.txt: autoridad y sello de tiempo de la huella del manifiesto.\nverificar.py: recalcula cada huella y el encadenamiento sin acceso al sistema (python3 verificar.py manifiesto.json).\n",

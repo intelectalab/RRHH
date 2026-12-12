@@ -4,6 +4,8 @@ namespace App\Modules\Recruiting;
 
 use App\Modules\Recruiting\Console\ExpireJobOffers;
 use App\Modules\Recruiting\Infrastructure\Console\AnonymizeExpiredCandidates;
+use App\Modules\Recruiting\Infrastructure\Retention\CandidateRetentionTarget;
+use App\Modules\Recruiting\Infrastructure\Subscribers\CandidateConsentRevoked;
 use App\Modules\Recruiting\Infrastructure\Subscribers\SendCandidateMessages;
 use App\Modules\Recruiting\Infrastructure\Subscribers\SendRecruitingMessages;
 use App\Modules\Recruiting\Infrastructure\Subscribers\StageChangeEffects;
@@ -12,6 +14,7 @@ use App\Modules\Recruiting\Infrastructure\Subscribers\SyncJobBoardPosting;
 use App\Modules\Recruiting\Infrastructure\Workflow\JobOfferOutcome;
 use App\Modules\Recruiting\Infrastructure\Workflow\JobRequisitionOutcome;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Privacy\RetentionRegistry;
 use App\Shared\Workflow\ApprovalOutcomeRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
@@ -38,6 +41,8 @@ final class RecruitingServiceProvider extends ServiceProvider
         $outbox->subscribe($this->app->make(StageChangeEffects::class));
         $outbox->subscribe($this->app->make(SendRecruitingMessages::class));
         $outbox->subscribe($this->app->make(SyncInterviewCalendar::class));
+        $outbox->subscribe($this->app->make(CandidateConsentRevoked::class));
+        $this->app->make(RetentionRegistry::class)->register($this->app->make(CandidateRetentionTarget::class));
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
         $this->loadRoutesFrom(__DIR__.'/Http/interview_routes.php');
         if ($this->app->runningInConsole()) {

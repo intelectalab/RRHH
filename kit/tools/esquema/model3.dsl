@@ -472,33 +472,51 @@
 @processing_purposes soft | Finalidades de tratamiento con su base legal.
   code ; name ; legal_basis enum(consent,contract,legal_obligation,legitimate_interest,vital_interest)! ; description
   data_categories text[] ; requires_consent ; data_bank_id ?-> data_banks ; uniq code
+@consent_texts soft | PRI-1 · Texto de consentimiento versionado por finalidad; publicado no cambia (una corrección es una versión nueva).
+  processing_purpose_id -> processing_purposes ; version text! ; body text! ; text_hash text!
+  status enum(draft,published,retired)=draft ; published_at ; published_by_user_id ?-> users ; uniq processing_purpose_id, version
+  check text_hash ~ '^[0-9a-f]{64}$'
 @consents main lock | Consentimiento otorgado o revocado por una persona o candidato para una finalidad, con evidencia.
   person_id ?-> people ; candidate_id ?-> candidates ; processing_purpose_id -> processing_purposes ; version text!
   text_hash text! ; status enum(granted,revoked,expired)=granted ; granted_at ts! ; revoked_at
   channel enum(portal,career_site,paper,whatsapp,kiosk)! ; evidence j ; document_id ?-> documents
+  consent_text_id ?-> consent_texts ; revoke_reason ; revoked_by_user_id ?-> users
   check num_nonnulls(person_id, candidate_id) = 1
 @data_subject_requests lock | Solicitudes de derechos del titular (acceso, rectificación, cancelación, oposición, portabilidad) con plazo.
   person_id ?-> people ; requester_name_enc ; requester_contact_enc
   kind enum(access,rectification,cancellation,opposition,portability,information)! ; description ; received_on date!
   due_on date! ; status enum(received,identity_verified,in_progress,answered,rejected,closed,verifying_identity)=received
   assignee_user_id ?-> users ; response_document_id ?-> documents ; answered_on
+  legal_entity_id ?-> legal_entities ; candidate_id ?-> candidates ; channel enum(portal,public_form,email,paper)=portal
+  requester_document_enc ; tracking_code_hash ; identity_verified_at ; identity_evidence ; due_basis
+  resolution ; rejection_reason ; retained_parts ; export_file_id ?-> stored_files ; due_alerted_at ; closed_at
+@data_processors soft | PRI-3 · Encargados de tratamiento y transferencias de datos personales (incluye cada integración con datos personales).
+  legal_entity_id ?-> legal_entities ; name text! ; kind enum(processor,transfer)! ; country_code ; integration_code
+  data_bank_id ?-> data_banks ; data_categories text[] ; guarantees ; contract_document_id ?-> documents
+  status enum(active,ended)=active
+@privacy_officers soft | PRI-3 · Oficial de datos personales de la organización o de una empresa.
+  legal_entity_id ?-> legal_entities ; user_id ?-> users ; full_name text! ; email text! ; appointed_on date! ; ended_on
 @privacy_incidents lock sens | Incidente de seguridad de datos personales, con el plazo de notificación a la autoridad.
   legal_entity_id ?-> legal_entities ; detected_at ts! ; notification_due_at ts! ; description_enc text!
   data_categories text[] ; affected_count integer ; severity enum(low,medium,high) ; authority_notified_at
   subjects_notified_at ; containment ; status enum(detected,assessing,notified,contained,closed)=detected
-  owner_user_id ?-> users
+  owner_user_id ?-> users ; title ; measures ; notification_reference ; notification_receipt_file_id ?-> stored_files
+  due_alerted_at ; closed_at
 @impact_assessments soft lock | Evaluación de impacto para tratamientos de alto riesgo: biometría, perfilado con IA, datos sensibles (C-08).
   legal_entity_id ?-> legal_entities ; title
   processing_kind enum(biometric,ai_profiling,large_scale,sensitive_data,cross_border,other)! ; description ; risks j
   mitigations j ; conclusion ; approved_by_user_id ?-> users ; approved_on ; next_review_on
   status enum(draft,in_review,approved,rejected,outdated)=draft ; related_feature ; document_id ?-> documents
+  version smallint=1 ; previous_assessment_id ?-> impact_assessments ; owner_user_id ?-> users ; submitted_at ; rejection_reason
 @retention_policies soft lock | Política de retención, anonimización o eliminación por tipo de dato y jurisdicción.
   code ; name ; entity_type text! ; data_category ; retention_years numeric(5,2)! ; retention_parameter_code
   start_event enum(creation,termination,closing,last_activity)! ; action enum(delete,anonymize,archive)! ; jurisdiction
   legal_basis ; uniq code
+  status enum(active,retired)=active ; requires_approval bool=t
 @retention_runs ao | Ejecuciones de una política de retención (incluye simulaciones).
   retention_policy_id -> retention_policies ; executed_at ts! ; action text! ; affected_count integer! ; dry_run bool=t
   executed_by_user_id ?-> users ; summary j
+  simulation_run_id ?-> retention_runs ; approved_by_user_id ?-> users
 @legal_holds soft | Suspensión de la eliminación por litigio o inspección.
   name ; reason text! ; entity_type ; entity_id uuid ; person_id ?-> people ; starts_on date! ; released_on
   created_by_user_id ?-> users
@@ -743,6 +761,7 @@
   legal_entity_id ?-> legal_entities ; product_name ; logo_file_id ?-> stored_files ; logo_dark_file_id ?-> stored_files
   favicon_file_id ?-> stored_files ; primary_color ; accent_color ; email_sender_name ; email_sender_address
   email_footer ; login_message ; theme_tokens j ; raw UNIQUE NULLS NOT DISTINCT (tenant_id, legal_entity_id)
+  hide_product_brand bool=f ; published_at
 
 #E EST | Modo estudio contable
 @partner_firms P soft | Estudio contable o socio que administra las planillas de varias organizaciones (E-24). Su organización propia (owner_tenant_id) es la consola del estudio; max_clients refleja el parámetro estudio.max_clientes de esa organización (RN-EST-07).

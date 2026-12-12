@@ -31,6 +31,7 @@ use App\Modules\Partners\PartnersServiceProvider;
 use App\Modules\Payroll\PayrollServiceProvider;
 use App\Modules\Performance\PerformanceServiceProvider;
 use App\Modules\Platform\PlatformServiceProvider;
+use App\Modules\Privacy\PrivacyServiceProvider;
 use App\Modules\Recognitions\RecognitionsServiceProvider;
 use App\Modules\Recruiting\RecruitingServiceProvider;
 use App\Modules\Reports\ReportsServiceProvider;
@@ -42,6 +43,7 @@ use App\Modules\Surveys\SurveysServiceProvider;
 use App\Modules\Timesheets\TimesheetsServiceProvider;
 use App\Modules\Unions\UnionsServiceProvider;
 use App\Modules\Vacations\VacationsServiceProvider;
+use App\Modules\WhiteLabel\WhiteLabelServiceProvider;
 use App\Modules\Workflow\WorkflowServiceProvider;
 use App\Providers\AppServiceProvider;
 
@@ -90,4 +92,6 @@ return [
     RecognitionsServiceProvider::class,
     ComplianceServiceProvider::class,
     UnionsServiceProvider::class,
+    PrivacyServiceProvider::class,
+    WhiteLabelServiceProvider::class,
 ];

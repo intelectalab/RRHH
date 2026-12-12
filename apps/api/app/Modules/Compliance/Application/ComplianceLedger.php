@@ -133,7 +133,7 @@ final class ComplianceLedger
         $hours = app(LegalParameters::class)->at(CountryPackData::tenantCountry(), 'privacidad_notificacion_incidente_horas');
         $due = is_numeric($hours['value'] ?? null) ? now()->addHours((int) $hours['value']) : now()->addDay();
         $id = (string) DB::table('privacy_incidents')->insertGetId([
-            'tenant_id' => TenancyScope::requireTenant(), 'detected_at' => now(), 'notification_due_at' => $due,
+            'tenant_id' => TenancyScope::requireTenant(), 'title' => (string) trans('compliance.ledger.integrity_incident_title'), 'detected_at' => now(), 'notification_due_at' => $due,
             'description_enc' => Crypt::encryptString((string) trans('compliance.ledger.integrity_incident', ['chain' => $chainKey, 'seq' => $seq, 'reason' => $reason])),
             'data_categories' => '{compliance_ledger}', 'severity' => 'high', 'status' => 'detected', 'owner_user_id' => $userId,
         ]);

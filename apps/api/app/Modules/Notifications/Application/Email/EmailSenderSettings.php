@@ -4,8 +4,10 @@ namespace App\Modules\Notifications\Application\Email;
 
 use App\Modules\Notifications\Infrastructure\Models\MessageChannel;
 use App\Shared\Audit\AuditLogger;
+use App\Shared\Branding\BrandingResolver;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Exceptions\InvalidTransitionException;
+use App\Shared\Features\PlanFeatures;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
@@ -23,6 +25,7 @@ final class EmailSenderSettings
         private readonly OutboxWriter $outbox,
         private readonly AuditLogger $audit,
         private readonly TenantDirectory $tenants,
+        private readonly PlanFeatures $features,
     ) {}
 
     /**
@@ -91,10 +94,14 @@ final class EmailSenderSettings
     }
 
     /**
-     * Remitente propio verificado y activo; null = el de la plataforma.
+     * Remitente propio verificado y activo; null = el de la plataforma. WLB-3 · WLB-4: si el plan de la organización no
+     * trae el remitente propio, se conserva configurado y los correos salen con el de la plataforma.
      */
     public function fromAddress(): ?string
     {
+        if (! $this->features->enabled(BrandingResolver::FEATURE_EMAIL)) {
+            return null;
+        }
         $row = $this->row();
 
         return $row !== null && $row->sender_identity !== null && $row->status === 'active' && $row->verification_status === 'verified'

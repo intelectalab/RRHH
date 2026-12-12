@@ -36,9 +36,9 @@
     }
   ],
   "totales": {
-    "parametros": 218,
+    "parametros": 221,
     "verificados": 142,
-    "sin_verificar": 76
+    "sin_verificar": 79
   },
   "parametros": [
     {
@@ -1848,6 +1848,51 @@
       "verificado": true,
       "base_legal": "DS 016-2024-JUS",
       "nota": ""
+    },
+    {
+      "codigo": "arco_plazo_informacion_dias_habiles",
+      "nombre": "Plazo de respuesta al derecho de información (días hábiles)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "business_days",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "Ley 29733 · DS 016-2024-JUS",
+      "nota": "PRI-2 · Por confirmar con el texto vigente del reglamento."
+    },
+    {
+      "codigo": "arco_plazo_acceso_dias_habiles",
+      "nombre": "Plazo de respuesta al derecho de acceso (días hábiles)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "business_days",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "Ley 29733 · DS 016-2024-JUS",
+      "nota": "PRI-2 · Por confirmar con el texto vigente del reglamento."
+    },
+    {
+      "codigo": "arco_plazo_otros_dias_habiles",
+      "nombre": "Plazo de respuesta a rectificación, cancelación, oposición y portabilidad (días hábiles)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "business_days",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "Ley 29733 · DS 016-2024-JUS",
+      "nota": "PRI-2 · Por confirmar con el texto vigente del reglamento."
     },
     {
       "codigo": "discapacidad_cuota_pct",

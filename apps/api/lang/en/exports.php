@@ -2,6 +2,16 @@
 
 return [
     'columns' => [
+        'legal_entity' => 'Company',
+        'data_bank' => 'Data bank',
+        'registry_code' => 'Registration code',
+        'purpose' => 'Purpose',
+        'legal_basis' => 'Legal basis',
+        'data_categories' => 'Data categories',
+        'contains_sensitive' => 'Sensitive data',
+        'hosting_country' => 'Hosting country',
+        'cross_border_transfer' => 'Cross-border transfer',
+        'processors' => 'Processors and transfers',
         'union' => 'Union',
         'period' => 'Period',
         'amount' => 'Amount',
@@ -94,6 +104,7 @@ return [
     'format_invalid' => 'Choose CSV, Excel or PDF.',
     'resources' => [
         'reports' => 'Reports',
+        'privacy_inventory' => 'Personal data bank inventory',
         'union_dues' => 'Union dues report',
         'announcement_reads' => 'Announcement read tracking',
         'succession_matrix' => 'Succession matrix',

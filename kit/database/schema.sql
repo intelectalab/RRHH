@@ -231,6 +231,8 @@ CREATE TABLE tenant_domains (
   kind text NOT NULL DEFAULT 'subdomain' CHECK (kind IN ('subdomain','custom')),
   verified_at timestamptz,
   is_primary boolean NOT NULL DEFAULT false,
+  verification_token text,
+  last_checked_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_tenant_domains_domain UNIQUE (domain),
@@ -15768,6 +15770,32 @@ ALTER TABLE processing_purposes FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON processing_purposes USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_processing_purposes_touch BEFORE UPDATE ON processing_purposes FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+CREATE TABLE consent_texts (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  processing_purpose_id uuid NOT NULL,
+  version text NOT NULL,
+  body text NOT NULL,
+  text_hash text NOT NULL,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','retired')),
+  published_at timestamptz,
+  published_by_user_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  CONSTRAINT uq_consent_texts_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT ck_consent_texts_1 CHECK (text_hash ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT fk_consent_texts_processing_purpose_id FOREIGN KEY (tenant_id, processing_purpose_id) REFERENCES processing_purposes (tenant_id, id),
+  CONSTRAINT fk_consent_texts_published_by_user_id FOREIGN KEY (tenant_id, published_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE consent_texts IS 'PRI-1 · Texto de consentimiento versionado por finalidad; publicado no cambia (una corrección es una versión nueva).';
+CREATE UNIQUE INDEX uq_consent_texts_processing_purpose_id_version ON consent_texts (tenant_id, processing_purpose_id, version) WHERE deleted_at IS NULL;
+CREATE INDEX ix_consent_texts_published_by_user_id ON consent_texts (tenant_id, published_by_user_id);
+ALTER TABLE consent_texts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE consent_texts FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON consent_texts USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_consent_texts_touch BEFORE UPDATE ON consent_texts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
 CREATE TABLE consents (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
@@ -15782,6 +15810,9 @@ CREATE TABLE consents (
   channel text NOT NULL CHECK (channel IN ('portal','career_site','paper','whatsapp','kiosk')),
   evidence jsonb,
   document_id uuid,
+  consent_text_id uuid,
+  revoke_reason text,
+  revoked_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -15790,13 +15821,17 @@ CREATE TABLE consents (
   CONSTRAINT fk_consents_person_id FOREIGN KEY (tenant_id, person_id) REFERENCES people (tenant_id, id),
   CONSTRAINT fk_consents_candidate_id FOREIGN KEY (tenant_id, candidate_id) REFERENCES candidates (tenant_id, id),
   CONSTRAINT fk_consents_processing_purpose_id FOREIGN KEY (tenant_id, processing_purpose_id) REFERENCES processing_purposes (tenant_id, id),
-  CONSTRAINT fk_consents_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_consents_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_consents_consent_text_id FOREIGN KEY (tenant_id, consent_text_id) REFERENCES consent_texts (tenant_id, id),
+  CONSTRAINT fk_consents_revoked_by_user_id FOREIGN KEY (tenant_id, revoked_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE consents IS 'Consentimiento otorgado o revocado por una persona o candidato para una finalidad, con evidencia.';
 CREATE INDEX ix_consents_person_id ON consents (tenant_id, person_id);
 CREATE INDEX ix_consents_candidate_id ON consents (tenant_id, candidate_id);
 CREATE INDEX ix_consents_processing_purpose_id ON consents (tenant_id, processing_purpose_id);
 CREATE INDEX ix_consents_document_id ON consents (tenant_id, document_id);
+CREATE INDEX ix_consents_consent_text_id ON consents (tenant_id, consent_text_id);
+CREATE INDEX ix_consents_revoked_by_user_id ON consents (tenant_id, revoked_by_user_id);
 ALTER TABLE consents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE consents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON consents USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -15816,22 +15851,96 @@ CREATE TABLE data_subject_requests (
   assignee_user_id uuid,
   response_document_id uuid,
   answered_on date,
+  legal_entity_id uuid,
+  candidate_id uuid,
+  channel text NOT NULL DEFAULT 'portal' CHECK (channel IN ('portal','public_form','email','paper')),
+  requester_document_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  tracking_code_hash text,
+  identity_verified_at timestamptz,
+  identity_evidence text,
+  due_basis text,
+  resolution text,
+  rejection_reason text,
+  retained_parts text,
+  export_file_id uuid,
+  due_alerted_at timestamptz,
+  closed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_data_subject_requests_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_data_subject_requests_person_id FOREIGN KEY (tenant_id, person_id) REFERENCES people (tenant_id, id),
   CONSTRAINT fk_data_subject_requests_assignee_user_id FOREIGN KEY (tenant_id, assignee_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_data_subject_requests_response_document_id FOREIGN KEY (tenant_id, response_document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_data_subject_requests_response_document_id FOREIGN KEY (tenant_id, response_document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_data_subject_requests_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_data_subject_requests_candidate_id FOREIGN KEY (tenant_id, candidate_id) REFERENCES candidates (tenant_id, id),
+  CONSTRAINT fk_data_subject_requests_export_file_id FOREIGN KEY (tenant_id, export_file_id) REFERENCES stored_files (tenant_id, id)
 );
 COMMENT ON TABLE data_subject_requests IS 'Solicitudes de derechos del titular (acceso, rectificación, cancelación, oposición, portabilidad) con plazo.';
 CREATE INDEX ix_data_subject_requests_person_id ON data_subject_requests (tenant_id, person_id);
 CREATE INDEX ix_data_subject_requests_assignee_user_id ON data_subject_requests (tenant_id, assignee_user_id);
 CREATE INDEX ix_data_subject_requests_response_document_id ON data_subject_requests (tenant_id, response_document_id);
+CREATE INDEX ix_data_subject_requests_legal_entity_id ON data_subject_requests (tenant_id, legal_entity_id);
+CREATE INDEX ix_data_subject_requests_candidate_id ON data_subject_requests (tenant_id, candidate_id);
+CREATE INDEX ix_data_subject_requests_export_file_id ON data_subject_requests (tenant_id, export_file_id);
 ALTER TABLE data_subject_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE data_subject_requests FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON data_subject_requests USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_data_subject_requests_touch BEFORE UPDATE ON data_subject_requests FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE data_processors (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  legal_entity_id uuid,
+  name text NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('processor','transfer')),
+  country_code text,
+  integration_code text,
+  data_bank_id uuid,
+  data_categories text[],
+  guarantees text,
+  contract_document_id uuid,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','ended')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  CONSTRAINT uq_data_processors_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_data_processors_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_data_processors_data_bank_id FOREIGN KEY (tenant_id, data_bank_id) REFERENCES data_banks (tenant_id, id),
+  CONSTRAINT fk_data_processors_contract_document_id FOREIGN KEY (tenant_id, contract_document_id) REFERENCES documents (tenant_id, id)
+);
+COMMENT ON TABLE data_processors IS 'PRI-3 · Encargados de tratamiento y transferencias de datos personales (incluye cada integración con datos personales).';
+CREATE INDEX ix_data_processors_legal_entity_id ON data_processors (tenant_id, legal_entity_id);
+CREATE INDEX ix_data_processors_data_bank_id ON data_processors (tenant_id, data_bank_id);
+CREATE INDEX ix_data_processors_contract_document_id ON data_processors (tenant_id, contract_document_id);
+ALTER TABLE data_processors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE data_processors FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON data_processors USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_data_processors_touch BEFORE UPDATE ON data_processors FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE privacy_officers (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  legal_entity_id uuid,
+  user_id uuid,
+  full_name text NOT NULL,
+  email text NOT NULL,
+  appointed_on date NOT NULL,
+  ended_on date,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  CONSTRAINT uq_privacy_officers_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_privacy_officers_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_privacy_officers_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE privacy_officers IS 'PRI-3 · Oficial de datos personales de la organización o de una empresa.';
+CREATE INDEX ix_privacy_officers_legal_entity_id ON privacy_officers (tenant_id, legal_entity_id);
+CREATE INDEX ix_privacy_officers_user_id ON privacy_officers (tenant_id, user_id);
+ALTER TABLE privacy_officers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE privacy_officers FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON privacy_officers USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_privacy_officers_touch BEFORE UPDATE ON privacy_officers FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE privacy_incidents (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -15848,16 +15957,24 @@ CREATE TABLE privacy_incidents (
   containment text,
   status text NOT NULL DEFAULT 'detected' CHECK (status IN ('detected','assessing','notified','contained','closed')),
   owner_user_id uuid,
+  title text NOT NULL,
+  measures text,
+  notification_reference text,
+  notification_receipt_file_id uuid,
+  due_alerted_at timestamptz,
+  closed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_privacy_incidents_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_privacy_incidents_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
-  CONSTRAINT fk_privacy_incidents_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_privacy_incidents_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_privacy_incidents_notification_receipt_file_id FOREIGN KEY (tenant_id, notification_receipt_file_id) REFERENCES stored_files (tenant_id, id)
 );
 COMMENT ON TABLE privacy_incidents IS 'Incidente de seguridad de datos personales, con el plazo de notificación a la autoridad. -- SENSIBLE: acceso por permiso de campo y registrado en data_access_logs.';
 CREATE INDEX ix_privacy_incidents_legal_entity_id ON privacy_incidents (tenant_id, legal_entity_id);
 CREATE INDEX ix_privacy_incidents_owner_user_id ON privacy_incidents (tenant_id, owner_user_id);
+CREATE INDEX ix_privacy_incidents_notification_receipt_file_id ON privacy_incidents (tenant_id, notification_receipt_file_id);
 ALTER TABLE privacy_incidents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE privacy_incidents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON privacy_incidents USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -15879,6 +15996,11 @@ CREATE TABLE impact_assessments (
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','in_review','approved','rejected','outdated')),
   related_feature text,
   document_id uuid,
+  version smallint NOT NULL DEFAULT 1,
+  previous_assessment_id uuid,
+  owner_user_id uuid,
+  submitted_at timestamptz,
+  rejection_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -15886,12 +16008,16 @@ CREATE TABLE impact_assessments (
   CONSTRAINT uq_impact_assessments_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_impact_assessments_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_impact_assessments_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_impact_assessments_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id)
+  CONSTRAINT fk_impact_assessments_document_id FOREIGN KEY (tenant_id, document_id) REFERENCES documents (tenant_id, id),
+  CONSTRAINT fk_impact_assessments_previous_assessment_id FOREIGN KEY (tenant_id, previous_assessment_id) REFERENCES impact_assessments (tenant_id, id),
+  CONSTRAINT fk_impact_assessments_owner_user_id FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE impact_assessments IS 'Evaluación de impacto para tratamientos de alto riesgo: biometría, perfilado con IA, datos sensibles (C-08).';
 CREATE INDEX ix_impact_assessments_legal_entity_id ON impact_assessments (tenant_id, legal_entity_id);
 CREATE INDEX ix_impact_assessments_approved_by_user_id ON impact_assessments (tenant_id, approved_by_user_id);
 CREATE INDEX ix_impact_assessments_document_id ON impact_assessments (tenant_id, document_id);
+CREATE INDEX ix_impact_assessments_previous_assessment_id ON impact_assessments (tenant_id, previous_assessment_id);
+CREATE INDEX ix_impact_assessments_owner_user_id ON impact_assessments (tenant_id, owner_user_id);
 ALTER TABLE impact_assessments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE impact_assessments FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON impact_assessments USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -15910,6 +16036,8 @@ CREATE TABLE retention_policies (
   action text NOT NULL CHECK (action IN ('delete','anonymize','archive')),
   jurisdiction text,
   legal_basis text,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','retired')),
+  requires_approval boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -15933,14 +16061,20 @@ CREATE TABLE retention_runs (
   dry_run boolean NOT NULL DEFAULT true,
   executed_by_user_id uuid,
   summary jsonb,
+  simulation_run_id uuid,
+  approved_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_retention_runs_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_retention_runs_retention_policy_id FOREIGN KEY (tenant_id, retention_policy_id) REFERENCES retention_policies (tenant_id, id),
-  CONSTRAINT fk_retention_runs_executed_by_user_id FOREIGN KEY (tenant_id, executed_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_retention_runs_executed_by_user_id FOREIGN KEY (tenant_id, executed_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_retention_runs_simulation_run_id FOREIGN KEY (tenant_id, simulation_run_id) REFERENCES retention_runs (tenant_id, id),
+  CONSTRAINT fk_retention_runs_approved_by_user_id FOREIGN KEY (tenant_id, approved_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE retention_runs IS 'Ejecuciones de una política de retención (incluye simulaciones).';
 CREATE INDEX ix_retention_runs_retention_policy_id ON retention_runs (tenant_id, retention_policy_id);
 CREATE INDEX ix_retention_runs_executed_by_user_id ON retention_runs (tenant_id, executed_by_user_id);
+CREATE INDEX ix_retention_runs_simulation_run_id ON retention_runs (tenant_id, simulation_run_id);
+CREATE INDEX ix_retention_runs_approved_by_user_id ON retention_runs (tenant_id, approved_by_user_id);
 ALTER TABLE retention_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE retention_runs FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON retention_runs USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -17589,6 +17723,8 @@ CREATE TABLE tenant_brandings (
   email_footer text,
   login_message text,
   theme_tokens jsonb,
+  hide_product_brand boolean NOT NULL DEFAULT false,
+  published_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -19192,7 +19328,7 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('privacy.consents.view', 'compliance', 'consents', 'view', 'action', false, 'Ver consentimientos'),
   ('privacy.consents.create', 'compliance', 'consents', 'create', 'action', false, 'Crear consentimientos'),
   ('privacy.consents.revoke', 'compliance', 'consents', 'revoke', 'action', false, 'Revocar consentimientos'),
-  ('privacy.consents.configure', 'compliance', 'consents', 'configure', 'action', false, 'Configurar textos y versiones de consentimiento'),
+  ('privacy.consents.configure', 'compliance', 'consents', 'configure', 'action', false, 'Configurar textos y versiones de consentimiento, y registrar o revocar consentimientos en papel'),
   ('privacy.subject_requests.view', 'compliance', 'subject_requests', 'view', 'action', false, 'Ver solicitudes de derechos sobre datos personales'),
   ('privacy.subject_requests.create', 'compliance', 'subject_requests', 'create', 'action', false, 'Crear solicitudes de derechos sobre datos personales'),
   ('privacy.subject_requests.reject', 'compliance', 'subject_requests', 'reject', 'action', false, 'Rechazar solicitudes de derechos sobre datos personales'),
@@ -19208,9 +19344,13 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('privacy.retention_policies.create', 'compliance', 'retention_policies', 'create', 'action', false, 'Crear políticas de retención'),
   ('privacy.retention_policies.update', 'compliance', 'retention_policies', 'update', 'action', false, 'Editar políticas de retención'),
   ('privacy.people.anonymize', 'compliance', 'people', 'anonymize', 'action', false, 'Anonimizar datos de personas'),
+  ('privacy.people.view_access_log', 'compliance', 'people', 'view_access_log', 'action', false, 'Ver el historial de accesos a los datos de una persona'),
+  ('privacy.retention_policies.execute', 'compliance', 'retention_policies', 'execute', 'action', false, 'Simular y aprobar corridas de retención'),
   ('privacy.processing_register.view', 'compliance', 'processing_register', 'view', 'action', false, 'Ver tratamientos, bancos de datos y finalidades'),
   ('privacy.processing_register.update', 'compliance', 'processing_register', 'update', 'action', false, 'Administrar tratamientos, bancos de datos y finalidades'),
+  ('privacy.impact_assessments.view', 'compliance', 'impact_assessments', 'view', 'action', false, 'Ver evaluaciones de impacto'),
   ('privacy.impact_assessments.update', 'compliance', 'impact_assessments', 'update', 'action', false, 'Registrar evaluaciones de impacto'),
+  ('privacy.impact_assessments.approve', 'compliance', 'impact_assessments', 'approve', 'action', false, 'Aprobar o rechazar evaluaciones de impacto'),
   ('unions.unions.view', 'compliance', 'unions', 'view', 'action', false, 'Ver sindicatos y dirigentes'),
   ('unions.unions.archive', 'compliance', 'unions', 'archive', 'action', false, 'Archivar sindicatos y dirigentes'),
   ('unions.unions.create', 'compliance', 'unions', 'create', 'action', false, 'Crear sindicatos y dirigentes'),
@@ -20110,7 +20250,7 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'privacy.consents.revoke', 'assigned'),
   ('admin_empresa', 'privacy.consents.configure', 'organization'),
   ('admin_empresa', 'privacy.subject_requests.view', 'organization'),
-  ('admin_empresa', 'privacy.subject_requests.create', 'assigned'),
+  ('admin_empresa', 'privacy.subject_requests.create', 'organization'),
   ('admin_empresa', 'privacy.subject_requests.reject', 'organization'),
   ('admin_empresa', 'privacy.subject_requests.resolve', 'organization'),
   ('admin_empresa', 'privacy.subject_requests.update', 'organization'),
@@ -20124,9 +20264,13 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'privacy.retention_policies.create', 'organization'),
   ('admin_empresa', 'privacy.retention_policies.update', 'organization'),
   ('admin_empresa', 'privacy.people.anonymize', 'organization'),
+  ('admin_empresa', 'privacy.people.view_access_log', 'organization'),
+  ('admin_empresa', 'privacy.retention_policies.execute', 'organization'),
   ('admin_empresa', 'privacy.processing_register.view', 'organization'),
   ('admin_empresa', 'privacy.processing_register.update', 'organization'),
+  ('admin_empresa', 'privacy.impact_assessments.view', 'organization'),
   ('admin_empresa', 'privacy.impact_assessments.update', 'organization'),
+  ('admin_empresa', 'privacy.impact_assessments.approve', 'organization'),
   ('admin_empresa', 'unions.unions.view', 'organization'),
   ('admin_empresa', 'unions.unions.archive', 'organization'),
   ('admin_empresa', 'unions.unions.create', 'organization'),
@@ -20754,12 +20898,13 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('rrhh', 'privacy.consents.revoke', 'assigned'),
   ('rrhh', 'privacy.consents.configure', 'organization'),
   ('rrhh', 'privacy.subject_requests.view', 'organization'),
-  ('rrhh', 'privacy.subject_requests.create', 'assigned'),
+  ('rrhh', 'privacy.subject_requests.create', 'organization'),
   ('rrhh', 'privacy.subject_requests.reject', 'organization'),
   ('rrhh', 'privacy.subject_requests.resolve', 'organization'),
   ('rrhh', 'privacy.subject_requests.update', 'organization'),
   ('rrhh', 'privacy.retention_policies.view', 'organization'),
   ('rrhh', 'privacy.processing_register.view', 'organization'),
+  ('rrhh', 'privacy.impact_assessments.view', 'organization'),
   ('rrhh', 'unions.unions.view', 'organization'),
   ('rrhh', 'unions.unions.archive', 'organization'),
   ('rrhh', 'unions.unions.create', 'organization'),
@@ -21719,7 +21864,9 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('auditor', 'privacy.subject_requests.view', 'organization'),
   ('auditor', 'privacy.incidents.view', 'organization'),
   ('auditor', 'privacy.retention_policies.view', 'organization'),
+  ('auditor', 'privacy.people.view_access_log', 'organization'),
   ('auditor', 'privacy.processing_register.view', 'organization'),
+  ('auditor', 'privacy.impact_assessments.view', 'organization'),
   ('auditor', 'unions.unions.view', 'organization'),
   ('auditor', 'unions.agreements.view', 'organization'),
   ('auditor', 'analytics.dashboards.view', 'organization'),
@@ -22264,6 +22411,11 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('analitica.tamano_minimo_segmento', 'analytics', 'Tamaño mínimo de segmento', 'ANA-6 · RN-ANA-03 · Mínimo de confidencialidad: un segmento con menos personas no muestra indicadores sensibles (costo, distribución salarial, diversidad); se agrupa en «otros».', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
   ('analitica.meses_historia', 'analytics', 'Meses de historia de la capa analítica', 'ANA-1 · Meses hacia atrás que la carga completa reconstruye con la estructura vigente a cada cierre de mes (RN-ANA-05).', 'integer', '24'::jsonb, ARRAY['organization'], '{"min": 3, "max": 120}'::jsonb),
   ('reportes.limite_filas', 'analytics', 'Límite de filas de un reporte en línea', 'RPT-2 · RN-RPT-07 · Un reporte con más filas se ejecuta en segundo plano y avisa con un enlace cuando termina.', 'integer', '2000'::jsonb, ARRAY['organization'], '{"min": 100, "max": 100000}'::jsonb),
+  ('privacidad.plazo_interno_dias_habiles', 'compliance', 'Plazo interno de respuesta a solicitudes de derechos (días hábiles)', 'PRI-2 · RN-PRI-03 · Plazo que se usa mientras el plazo legal del tipo de derecho no esté confirmado en el paquete de país. Por validar con el especialista en datos personales.', 'integer', '10'::jsonb, ARRAY['organization'], NULL),
+  ('privacidad.aviso_vencimiento_dias', 'compliance', 'Aviso antes del vencimiento de una solicitud de derechos (días)', 'PRI-2 · Días antes de la fecha límite en que se avisa al responsable de la solicitud.', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
+  ('privacidad.incidente_aviso_horas', 'compliance', 'Aviso antes del plazo de notificación de un incidente (horas)', 'PRI-4 · Horas antes del vencimiento del plazo de notificación a la autoridad en que se alerta al responsable.', 'integer', '12'::jsonb, ARRAY['organization'], NULL),
+  ('privacidad.retencion_excolaboradores_anios', 'compliance', 'Conservación de datos de contacto de ex colaboradores (años)', 'PRI-6 · Años desde el cese tras los que se anonimizan los datos de contacto que no exige la ley (dirección, teléfono, correo personal). No toca planilla, asistencia ni SST, que se conservan por su plazo legal. Por validar con el especialista en datos personales.', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
+  ('marca.contraste_minimo', 'white_label', 'Contraste mínimo del color de marca', 'WLB-1 · RN-WLB-02 · Relación de contraste mínima (WCAG 2.1 AA) del color principal frente al texto blanco del armazón y al fondo oscuro. Valor de accesibilidad, no legal.', 'decimal', '4.5'::jsonb, ARRAY['organization'], NULL),
   ('ia.habilitada', 'ai', 'Asistente de IA habilitado', 'Activa la capa de IA; requiere evaluación de impacto aprobada.', 'boolean', 'false'::jsonb, ARRAY['organization'], NULL),
   ('ia.casos_de_uso', 'ai', 'Casos de uso de IA', 'Casos de uso permitidos (redacción, resumen, consulta en lenguaje natural...).', 'list', '[]'::jsonb, ARRAY['organization'], NULL),
   ('alertas.max_posposiciones', 'analytics', 'Máximo de posposiciones de una alerta', 'ALE-3 · RN-ALE-04: cuántas veces se puede posponer una misma alerta; después solo se resuelve o se descarta con motivo.', 'integer', '3'::jsonb, ARRAY['organization'], '{"min": 0, "max": 20}'::jsonb),
@@ -23126,4 +23278,81 @@ WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE id = '019a0000-0000-7000-8000-0000
 -- el motor la actualiza en lugar de crear otra.
 CREATE UNIQUE INDEX IF NOT EXISTS ux_alerts_dedupe_active ON alerts (tenant_id, dedupe_key)
   WHERE dedupe_key IS NOT NULL AND status IN ('open','acknowledged','snoozed');
+-- WLB-4 · Funcionalidades del plan de la organización activa (plan_features y complementos de tipo funcionalidad
+-- vigentes). La aplicación no ve los planes: solo recibe los códigos habilitados.
+CREATE FUNCTION current_plan_features() RETURNS TABLE (feature_code text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT DISTINCT f.feature_code
+    FROM subscriptions s JOIN plan_features f ON f.plan_id = s.plan_id
+   WHERE s.tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+     AND s.status NOT IN ('cancelled', 'expired') AND f.enabled
+  UNION
+  SELECT a.code
+    FROM subscriptions s JOIN subscription_addons sa ON sa.subscription_id = s.id JOIN addons a ON a.id = sa.addon_id
+   WHERE s.tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+     AND s.status NOT IN ('cancelled', 'expired') AND a.kind = 'feature' AND a.deleted_at IS NULL
+     AND sa.starts_on <= current_date AND (sa.ends_on IS NULL OR sa.ends_on >= current_date)
+$$;
+REVOKE ALL ON FUNCTION current_plan_features() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION current_plan_features() TO gestia_app;
+
+-- WLB-2 · Dominios de la organización activa. La aplicación no escribe tenant_domains (tabla de plataforma): lo hace
+-- solo por estas funciones, que nunca tocan dominios de otra organización. Un dominio propio nace sin verificar y
+-- solo resuelve la organización cuando se verifica (RN-WLB-03).
+CREATE FUNCTION current_tenant_domains() RETURNS TABLE (id uuid, domain text, kind text, verified_at timestamptz, is_primary boolean, verification_token text, last_checked_at timestamptz)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT d.id, d.domain, d.kind, d.verified_at, d.is_primary, d.verification_token, d.last_checked_at
+    FROM tenant_domains d WHERE d.tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+   ORDER BY d.is_primary DESC NULLS LAST, d.domain
+$$;
+CREATE FUNCTION add_current_tenant_domain(p_domain text, p_token text) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+DECLARE v_tenant uuid := NULLIF(current_setting('app.tenant_id', true), '')::uuid; v_id uuid;
+BEGIN
+  IF v_tenant IS NULL THEN RAISE EXCEPTION 'Sin organización activa'; END IF;
+  INSERT INTO tenant_domains (tenant_id, domain, kind, is_primary, verification_token)
+  VALUES (v_tenant, lower(p_domain), 'custom', false, p_token) RETURNING id INTO v_id;
+  RETURN v_id;
+END $$;
+CREATE FUNCTION check_current_tenant_domain(p_id uuid, p_verified boolean) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+BEGIN
+  UPDATE tenant_domains SET last_checked_at = now(), verified_at = CASE WHEN p_verified THEN COALESCE(verified_at, now()) ELSE verified_at END
+   WHERE id = p_id AND tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid AND kind = 'custom';
+END $$;
+CREATE FUNCTION set_current_tenant_primary_domain(p_id uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+DECLARE v_tenant uuid := NULLIF(current_setting('app.tenant_id', true), '')::uuid;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM tenant_domains WHERE id = p_id AND tenant_id = v_tenant AND (kind = 'subdomain' OR verified_at IS NOT NULL)) THEN
+    RAISE EXCEPTION 'Dominio no verificado o de otra organización';
+  END IF;
+  UPDATE tenant_domains SET is_primary = (id = p_id) WHERE tenant_id = v_tenant;
+END $$;
+CREATE FUNCTION remove_current_tenant_domain(p_id uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+BEGIN
+  DELETE FROM tenant_domains WHERE id = p_id AND tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+     AND kind = 'custom' AND is_primary IS NOT TRUE;
+END $$;
+REVOKE ALL ON FUNCTION current_tenant_domains(), add_current_tenant_domain(text, text), check_current_tenant_domain(uuid, boolean),
+  set_current_tenant_primary_domain(uuid), remove_current_tenant_domain(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION current_tenant_domains(), add_current_tenant_domain(text, text), check_current_tenant_domain(uuid, boolean),
+  set_current_tenant_primary_domain(uuid), remove_current_tenant_domain(uuid) TO gestia_app;
+
+-- WLB-2 · Dominio principal de la organización dueña de un dominio (para redirigir los anteriores). Solo nombres de dominio.
+CREATE FUNCTION primary_domain_for(p_domain text) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT p.domain FROM tenant_domains d JOIN tenant_domains p ON p.tenant_id = d.tenant_id AND p.is_primary
+   WHERE d.domain = lower(p_domain) LIMIT 1
+$$;
+REVOKE ALL ON FUNCTION primary_domain_for(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION primary_domain_for(text) TO gestia_app;
 

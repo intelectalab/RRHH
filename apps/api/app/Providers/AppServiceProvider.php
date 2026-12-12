@@ -20,6 +20,7 @@ use App\Shared\Outbox\ProcessedEventTracker;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
+use App\Shared\Privacy\RetentionRegistry;
 use App\Shared\Search\SearchRegistry;
 use App\Shared\Security\SupportContext;
 use App\Shared\SelfService\HomeCardRegistry;
@@ -67,6 +68,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ExportRegistry::class);
         $this->app->singleton(ImportRegistry::class);
         $this->app->singleton(TrashRegistry::class);
+        $this->app->singleton(RetentionRegistry::class);
         $this->app->singleton(CalendarRegistry::class);
         $this->app->singleton(HomeRegistry::class);
         $this->app->singleton(TeamDateRegistry::class);
