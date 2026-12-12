@@ -6,6 +6,7 @@ use App\Modules\Absences\Infrastructure\Models\AbsenceRequest;
 use App\Modules\Absences\Infrastructure\Models\AbsenceSubsidyCase;
 use App\Modules\Absences\Infrastructure\Models\AbsenceType;
 use App\Modules\Ai\Infrastructure\Models\AiInteraction;
+use App\Modules\Analytics\Infrastructure\Models\AnalyticsSavedView;
 use App\Modules\Assets\Infrastructure\Models\Asset;
 use App\Modules\Assets\Infrastructure\Models\AssetAssignment;
 use App\Modules\Assets\Infrastructure\Models\PpeItem;
@@ -116,6 +117,7 @@ use App\Modules\Recognitions\Infrastructure\Models\Recognition;
 use App\Modules\Recognitions\Infrastructure\Models\RecognitionBadge;
 use App\Modules\Recognitions\Infrastructure\Models\RecognitionComment;
 use App\Modules\Recruiting\Infrastructure\Models\JobRequisition;
+use App\Modules\Reports\Infrastructure\Models\ReportRun;
 use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
 use App\Modules\Settings\Infrastructure\Models\CustomFieldDefinition;
@@ -385,6 +387,9 @@ final class CrossTenantHarness
         '/salary-policies/{id}' => SalaryPolicy::class,
         '/salary-policies/{id}/publish' => SalaryPolicy::class,
         '/me/salary-policy-communications/{id}/acknowledge' => SalaryPolicyCommunication::class,
+        // ANA-4 · RPT-2 · Vistas guardadas y ejecuciones de reportes (rutas sin GET del recurso).
+        '/analytics/views/{id}' => AnalyticsSavedView::class,
+        '/report-runs/{id}' => ReportRun::class,
         '/pay-equity-reports/{id}' => PayEquityReport::class,
         '/pay-equity-reports/{id}/finalize' => PayEquityReport::class,
         '/pay-equity-report-lines/{id}' => PayEquityReportLine::class,

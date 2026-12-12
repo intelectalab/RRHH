@@ -1352,9 +1352,9 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `analytics.dashboards.delete` | Eliminar tableros |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `analytics.dashboards.update` | Editar tableros |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `analytics.metrics.view` | Ver indicadores no sensibles de su alcance |  | ✓ | ✓ | ✓ |  | ✓ |  | ✓ | ✓ |  | ✓ |
-| `analytics.metrics.drill_down` **(+)** | Desglosar un indicador hasta el listado de personas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `analytics.metrics.labor_cost.view` **(S)** **(+)** | Ver indicadores de costo laboral y distribución salarial |  | ✓ |  | ✓ |  |  |  |  |  |  | ✓ |
-| `analytics.metrics.diversity.view` **(S)** **(+)** | Ver indicadores de diversidad |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `analytics.metrics.drill_down` | Desglosar un indicador hasta el listado de personas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `analytics.metrics.labor_cost.view` **(S)** | Ver indicadores de costo laboral y distribución salarial |  | ✓ |  | ✓ |  |  |  |  |  |  | ✓ |
+| `analytics.metrics.diversity.view` **(S)** | Ver indicadores de diversidad |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 
 #### RPT · Reportes y constructor
 
@@ -1365,8 +1365,8 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `reports.reports.delete` | Eliminar reportes |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
 | `reports.reports.run` | Ejecutar reportes |  | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ |  | ✓ |
 | `reports.reports.update` | Editar reportes |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
-| `reports.reports.share` **(+)** | Compartir reportes con roles o personas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `reports.reports.schedule` **(+)** | Programar entregas automáticas |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
+| `reports.reports.share` | Compartir reportes con roles o personas |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `reports.reports.schedule` | Programar entregas automáticas |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
 
 #### ALE · Alertas explicadas
 

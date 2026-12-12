@@ -118,6 +118,30 @@ return [
             'in_app' => ['subject' => 'No se pudo generar la exportación de {resource}', 'body' => 'La exportación de {resource} no se completó. Vuelve a pedirla; si se repite, avisa a soporte.'],
             'email' => ['subject' => 'No se pudo generar la exportación de {resource}', 'body' => "Hola {name}:\n\nEn {organization}, la exportación de {resource} no se completó. Vuelve a pedirla aquí: {link}"],
         ],
+        'reports.run_ready' => [
+            'in_app' => ['subject' => 'El reporte {report} está listo', 'body' => 'El reporte {report} ({rows} filas) terminó de ejecutarse.'],
+            'email' => ['subject' => 'El reporte {report} está listo', 'body' => "Hola {name}:\n\nEn {organization}, el reporte {report} ({rows} filas) terminó de ejecutarse. Míralo aquí: {link}"],
+        ],
+        'reports.run_failed' => [
+            'in_app' => ['subject' => 'No se pudo ejecutar el reporte {report}', 'body' => 'El reporte {report} no se completó. Vuelve a ejecutarlo; si se repite, avisa a soporte.'],
+            'email' => ['subject' => 'No se pudo ejecutar el reporte {report}', 'body' => "Hola {name}:\n\nEn {organization}, el reporte {report} no se completó. Vuelve a ejecutarlo aquí: {link}"],
+        ],
+        'reports.scheduled_ready' => [
+            'in_app' => ['subject' => 'Nuevo envío del reporte {report}', 'body' => '{owner} programó el reporte {report} ({rows} filas), ejecutado con sus permisos. Al abrirlo verás solo lo que tus permisos permiten.'],
+            'email' => ['subject' => 'Nuevo envío del reporte {report}', 'body' => "Hola {name}:\n\nEn {organization}, {owner} programó el reporte {report}, ejecutado con sus permisos. Por seguridad no adjuntamos datos: ábrelo aquí y verás solo lo que tus permisos permiten: {link}"],
+        ],
+        'reports.scheduled_ready_in_app' => [
+            'in_app' => ['subject' => 'Nuevo envío del reporte {report}', 'body' => '{owner} programó el reporte {report} ({rows} filas), ejecutado con sus permisos. Al abrirlo verás solo lo que tus permisos permiten.'],
+            'email' => ['subject' => 'Nuevo envío del reporte {report}', 'body' => "Hola {name}:\n\nEn {organization}, {owner} programó el reporte {report}. Ábrelo aquí: {link}"],
+        ],
+        'reports.scheduled_no_access' => [
+            'in_app' => ['subject' => 'Hay un envío del reporte {report}', 'body' => '{owner} te incluyó en el envío del reporte {report}, pero no tienes acceso a sus datos. Pide acceso a {owner} o a RRHH.'],
+            'email' => ['subject' => 'Hay un envío del reporte {report}', 'body' => "Hola {name}:\n\nEn {organization}, {owner} te incluyó en el envío del reporte {report}, pero no tienes acceso a sus datos. Pide acceso a {owner} o a RRHH."],
+        ],
+        'reports.delivery_cancelled' => [
+            'in_app' => ['subject' => 'Se canceló un envío del reporte {report}', 'body' => 'No se envió el reporte {report} a {recipient} porque ya no tiene acceso (cesó o su usuario está inactivo). Revisa los destinatarios.'],
+            'email' => ['subject' => 'Se canceló un envío del reporte {report}', 'body' => "Hola {name}:\n\nEn {organization}, no se envió el reporte {report} a {recipient} porque ya no tiene acceso. Revisa los destinatarios aquí: {link}"],
+        ],
         'team.birthday' => [
             'in_app' => ['subject' => 'Cumpleaños de {employee}', 'body' => 'El {date} es el cumpleaños de {employee}, de tu equipo.'],
             'email' => ['subject' => 'Cumpleaños de {employee}', 'body' => "Hola {name}:\n\nEn {organization}, el {date} es el cumpleaños de {employee}, de tu equipo.\n\nMira las fechas de tu equipo aquí: {link}"],
@@ -513,6 +537,8 @@ return [
         ],
     ],
     'subject_types' => [
+        'report_run' => 'ejecución de reporte',
+        'report_definition' => 'reporte',
         'sst_incident' => 'incidente de SST',
         'corrective_action' => 'medida correctiva',
         'occupational_exam' => 'examen médico',

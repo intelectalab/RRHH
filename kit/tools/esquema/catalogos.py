@@ -371,7 +371,9 @@ PARAMS = [
  ('sindicatos.aviso_vencimiento_convenio_dias', 'compliance', 'Aviso de vencimiento de un convenio colectivo (días)', 'integer', 60, [O, E], 'SIN-4 · Días de anticipación con que se avisa a RRHH el vencimiento de un convenio colectivo.', {'min': 1, 'max': 365}),
  ('privacidad.retencion_actividad_dias', 'base', 'Conservación de la actividad de usuarios (días)', 'integer', 365, [O], 'Días que se conserva la actividad de los usuarios (ingresos, vistas, descargas, búsquedas). No afecta la auditoría ni los logs técnicos.', None),
  ('privacidad.retencion_auditoria_anios', 'compliance', 'Conservación de auditoría (años)', 'integer', 5, [O], 'Años de conservación de la auditoría de negocio.', None),
- ('analitica.tamano_minimo_segmento', 'analytics', 'Tamaño mínimo de segmento', 'integer', 5, [O], 'No se muestran indicadores de segmentos más pequeños.', None),
+ ('analitica.tamano_minimo_segmento', 'analytics', 'Tamaño mínimo de segmento', 'integer', 5, [O], 'ANA-6 · RN-ANA-03 · Mínimo de confidencialidad: un segmento con menos personas no muestra indicadores sensibles (costo, distribución salarial, diversidad); se agrupa en «otros».', None),
+ ('analitica.meses_historia', 'analytics', 'Meses de historia de la capa analítica', 'integer', 24, [O], 'ANA-1 · Meses hacia atrás que la carga completa reconstruye con la estructura vigente a cada cierre de mes (RN-ANA-05).', {'min': 3, 'max': 120}),
+ ('reportes.limite_filas', 'analytics', 'Límite de filas de un reporte en línea', 'integer', 2000, [O], 'RPT-2 · RN-RPT-07 · Un reporte con más filas se ejecuta en segundo plano y avisa con un enlace cuando termina.', {'min': 100, 'max': 100000}),
  ('ia.habilitada', 'ai', 'Asistente de IA habilitado', 'boolean', False, [O], 'Activa la capa de IA; requiere evaluación de impacto aprobada.', None),
  ('ia.casos_de_uso', 'ai', 'Casos de uso de IA', 'list', [], [O], 'Casos de uso permitidos (redacción, resumen, consulta en lenguaje natural...).', None),
  ('api.limite_por_minuto', 'integrations', 'Límite de llamadas por minuto', 'integer', 120, [O], 'Límite por token.', None),
@@ -904,4 +906,34 @@ OBLIGACIONES_PE = [
      {'kind': 'evidence'}, 'Registro de asistencia del periodo disponible para la inspección.', 'compliance'),
     ('internal_work_regulations', 'Reglamento interno de trabajo', 'DS 039-91-TR', 'continuous',
      {'kind': 'evidence', 'threshold_parameter': 'rit_minimo_trabajadores'}, 'Reglamento aprobado y entregado al personal.', 'compliance'),
+]
+
+
+# ANA-2 · Catálogo de indicadores: una fórmula única publicada por indicador (RN-ANA-04). Cada módulo registra
+# los suyos; un indicador de un módulo no contratado no aparece (RN-ANA-07). Se calculan sobre la capa analítica.
+# código, módulo, unidad, categoría, permiso adicional (sensible) o None, nombre, fórmula, fuente
+METRICS = [
+ ('headcount', 'core', 'count', 'workforce', None, 'Dotación', 'Relaciones laborales de tipo trabajador vigentes al cierre del periodo (último día del mes o hoy). No cuenta practicantes ni locadores (RN-ANA-08).', 'Foto de cierre de la capa analítica (employments y asignación vigente a la fecha).'),
+ ('average_headcount', 'core', 'count', 'workforce', None, 'Dotación promedio', 'Promedio de la dotación al cierre del mes anterior al periodo y al cierre de cada mes del periodo.', 'Fotos de cierre de mes de la capa analítica.'),
+ ('hires', 'core', 'count', 'workforce', None, 'Altas', 'Relaciones laborales de tipo trabajador con fecha de ingreso dentro del periodo.', 'employments.hire_date.'),
+ ('terminations', 'core', 'count', 'workforce', None, 'Bajas', 'Relaciones laborales de tipo trabajador con fecha de cese dentro del periodo.', 'employments.termination_date.'),
+ ('turnover_rate', 'core', 'pct', 'workforce', None, 'Rotación', 'Bajas del periodo ÷ dotación promedio del periodo × 100 (RN-ANA-04).', 'Bajas y fotos de cierre de mes de la capa analítica.'),
+ ('avg_tenure_years', 'core', 'years', 'workforce', None, 'Antigüedad promedio', 'Promedio de años desde la fecha de ingreso hasta el cierre del periodo, de la dotación al cierre.', 'Foto de cierre de la capa analítica.'),
+ ('trainees_headcount', 'core', 'count', 'workforce', None, 'Practicantes', 'Practicantes y aprendices vigentes al cierre del periodo; se reportan aparte de la dotación (RN-ANA-08).', 'Foto de cierre de la capa analítica.'),
+ ('promotions', 'core', 'count', 'mobility', None, 'Promociones', 'Movimientos de personal de tipo promoción aplicados con fecha efectiva dentro del periodo.', 'personnel_actions (kind promotion, aplicado).'),
+ ('transfers', 'core', 'count', 'mobility', None, 'Traslados', 'Movimientos de personal de tipo traslado aplicados con fecha efectiva dentro del periodo.', 'personnel_actions (kind transfer, aplicado).'),
+ ('internal_mobility_rate', 'core', 'pct', 'mobility', None, 'Movilidad interna', '(Promociones + traslados del periodo) ÷ dotación promedio del periodo × 100.', 'Movimientos de personal y fotos de cierre de mes.'),
+ ('absence_days', 'time_off', 'days', 'time', None, 'Días de ausencia', 'Suma de días de las ausencias aprobadas o en curso que empiezan dentro del periodo.', 'absence_requests.'),
+ ('absence_days_per_employee', 'time_off', 'days', 'time', None, 'Ausentismo por persona', 'Días de ausencia del periodo ÷ dotación promedio del periodo.', 'absence_requests y fotos de cierre de mes.'),
+ ('late_days', 'attendance', 'count', 'time', None, 'Tardanzas', 'Días del periodo con minutos de tardanza mayores que cero.', 'attendance_days.late_minutes.'),
+ ('overtime_hours', 'attendance', 'hours', 'time', None, 'Horas extra', 'Suma de minutos de sobretiempo del periodo ÷ 60.', 'attendance_days.overtime_minutes.'),
+ ('labor_cost', 'payroll', 'money', 'cost', 'analytics.metrics.labor_cost.view', 'Costo laboral', 'Ingresos brutos + aportes del empleador de las boletas no anuladas de periodos que terminan dentro del periodo, por moneda.', 'payslips (gross_amount, employer_contributions).'),
+ ('salary_distribution', 'core', 'distribution', 'cost', 'analytics.metrics.labor_cost.view', 'Distribución salarial', 'Cuartiles y mediana del sueldo base vigente al cierre, por moneda; solo agregado y con el mínimo de confidencialidad (RN-ANA-03).', 'employment_compensations vigente al cierre (capa analítica).'),
+ ('training_completions', 'learning', 'count', 'talent', None, 'Capacitaciones completadas', 'Inscripciones completadas dentro del periodo.', 'enrollments.completed_at.'),
+ ('sst_accidents', 'sst', 'count', 'sst', None, 'Accidentes de trabajo', 'Accidentes de trabajo ocurridos dentro del periodo, por empresa y sede.', 'sst_incidents (kind work_accident).'),
+ ('open_requisitions', 'recruiting', 'count', 'recruiting', None, 'Vacantes abiertas', 'Vacantes abiertas o en pausa al cierre del periodo.', 'job_requisitions (opened_at, closed_at).'),
+ ('requisitions_filled', 'recruiting', 'count', 'recruiting', None, 'Vacantes cubiertas', 'Vacantes cubiertas con fecha de cierre dentro del periodo.', 'job_requisitions (status filled).'),
+ ('time_to_fill_days', 'recruiting', 'days', 'recruiting', None, 'Tiempo de cobertura', 'Promedio de días entre la apertura y el cierre de las vacantes cubiertas dentro del periodo (mismo criterio que ATS-9).', 'job_requisitions (opened_at, closed_at).'),
+ ('diversity_sex', 'core', 'distribution', 'diversity', 'analytics.metrics.diversity.view', 'Diversidad por sexo', 'Distribución de la dotación al cierre por sexo registrado; solo agregado, con el mínimo de confidencialidad y donde la bandera analytics_diversity lo permite (RN-ANA-06).', 'people.sex (capa analítica).'),
+ ('diversity_age', 'core', 'distribution', 'diversity', 'analytics.metrics.diversity.view', 'Diversidad por edad', 'Distribución de la dotación al cierre por tramo de edad (menos de 30, 30 a 44, 45 a 59, 60 o más); solo agregado y con el mínimo de confidencialidad (RN-ANA-06).', 'people.birth_date (año, capa analítica).'),
 ]

@@ -118,6 +118,30 @@ return [
             'in_app' => ['subject' => 'The {resource} export could not be generated', 'body' => 'The {resource} export did not finish. Request it again; if it keeps failing, contact support.'],
             'email' => ['subject' => 'The {resource} export could not be generated', 'body' => "Hi {name},\n\nIn {organization}, the {resource} export did not finish. Request it again here: {link}"],
         ],
+        'reports.run_ready' => [
+            'in_app' => ['subject' => 'The report {report} is ready', 'body' => 'The report {report} ({rows} rows) has finished running.'],
+            'email' => ['subject' => 'The report {report} is ready', 'body' => "Hi {name},\n\nIn {organization}, the report {report} ({rows} rows) has finished running. See it here: {link}"],
+        ],
+        'reports.run_failed' => [
+            'in_app' => ['subject' => 'The report {report} could not be run', 'body' => 'The report {report} did not complete. Run it again; if it happens again, contact support.'],
+            'email' => ['subject' => 'The report {report} could not be run', 'body' => "Hi {name},\n\nIn {organization}, the report {report} did not complete. Run it again here: {link}"],
+        ],
+        'reports.scheduled_ready' => [
+            'in_app' => ['subject' => 'New delivery of the report {report}', 'body' => '{owner} scheduled the report {report} ({rows} rows), run with their permissions. When you open it you will only see what your permissions allow.'],
+            'email' => ['subject' => 'New delivery of the report {report}', 'body' => "Hi {name},\n\nIn {organization}, {owner} scheduled the report {report}, run with their permissions. For security we do not attach data: open it here and you will only see what your permissions allow: {link}"],
+        ],
+        'reports.scheduled_ready_in_app' => [
+            'in_app' => ['subject' => 'New delivery of the report {report}', 'body' => '{owner} scheduled the report {report} ({rows} rows), run with their permissions. When you open it you will only see what your permissions allow.'],
+            'email' => ['subject' => 'New delivery of the report {report}', 'body' => "Hi {name},\n\nIn {organization}, {owner} scheduled the report {report}. Open it here: {link}"],
+        ],
+        'reports.scheduled_no_access' => [
+            'in_app' => ['subject' => 'There is a delivery of the report {report}', 'body' => '{owner} included you in the delivery of the report {report}, but you do not have access to its data. Ask {owner} or HR for access.'],
+            'email' => ['subject' => 'There is a delivery of the report {report}', 'body' => "Hi {name},\n\nIn {organization}, {owner} included you in the delivery of the report {report}, but you do not have access to its data. Ask {owner} or HR for access."],
+        ],
+        'reports.delivery_cancelled' => [
+            'in_app' => ['subject' => 'A delivery of the report {report} was cancelled', 'body' => 'The report {report} was not sent to {recipient} because they no longer have access (terminated or inactive user). Review the recipients.'],
+            'email' => ['subject' => 'A delivery of the report {report} was cancelled', 'body' => "Hi {name},\n\nIn {organization}, the report {report} was not sent to {recipient} because they no longer have access. Review the recipients here: {link}"],
+        ],
         'team.birthday' => [
             'in_app' => ['subject' => '{employee}\'s birthday', 'body' => '{date} is the birthday of {employee}, from your team.'],
             'email' => ['subject' => '{employee}\'s birthday', 'body' => "Hello {name}:\n\nIn {organization}, {date} is the birthday of {employee}, from your team.\n\nSee your team's dates here: {link}"],
@@ -513,6 +537,8 @@ return [
         ],
     ],
     'subject_types' => [
+        'report_run' => 'report run',
+        'report_definition' => 'report',
         'sst_incident' => 'OHS incident',
         'corrective_action' => 'corrective action',
         'occupational_exam' => 'medical exam',

@@ -2231,6 +2231,17 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, PATCH, DELETE | `/dashboards/{id}` | `analytics.dashboards.{view,update,delete}` | 8 |
 | GET | `/analytics/metrics` | `analytics.metrics.view` | 8 |
 | POST | `/analytics/query` | `analytics.metrics.view` | 8 |
+| GET | `/analytics/executive` | `analytics.metrics.view` | 8 |
+| POST | `/analytics/drill-down` | `analytics.metrics.drill_down` | 8 |
+| GET | `/analytics/filters` | `analytics.metrics.view` | 8 |
+| GET | `/analytics/views` | `analytics.metrics.view` | 8 |
+| POST | `/analytics/views` | `analytics.metrics.view` | 8 |
+| DELETE | `/analytics/views/{id}` | `analytics.metrics.view` | 8 |
+| POST | `/analytics/refresh` | `analytics.dashboards.update` | 8 |
+| GET | `/analytics/load-runs` | `analytics.metrics.view` | 8 |
+| GET | `/analytics/default-dashboard` | `analytics.dashboards.view` | 8 |
+| GET | `/analytics/dashboard-templates` | `analytics.dashboards.view` | 8 |
+| GET | `/dashboards/{id}/render` | `analytics.dashboards.view` | 8 |
 
 **RPT · Reportes**
 
@@ -2238,7 +2249,20 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 |---|---|---|---|
 | GET, POST | `/reports` | `reports.reports.{view,create}` | 8 |
 | GET, PATCH, DELETE | `/reports/{id}` | `reports.reports.{view,update,delete}` | 8 |
+| GET | `/report-sources` | `reports.reports.create` | 8 |
+| GET | `/report-catalog` | `reports.reports.view` | 8 |
+| POST | `/report-catalog/run` | `reports.reports.run` | 8 |
+| POST | `/report-catalog/export` | `reports.exports.create` | 8 |
+| POST | `/report-favorites` | `reports.reports.view` | 8 |
+| GET | `/report-runs` | `reports.reports.view` | 8 |
+| GET | `/report-runs/{id}` | `reports.reports.view` | 8 |
+| POST | `/reports/preview` | `reports.reports.create` | 8 |
 | POST | `/reports/{id}/run` | `reports.reports.run` | 8 |
+| POST | `/reports/{id}/export` | `reports.exports.create` | 8 |
+| PUT | `/reports/{id}/shares` | `reports.reports.share` | 8 |
+| POST | `/reports/{id}/schedules` | `reports.reports.schedule` | 8 |
+| PATCH | `/reports/{id}/schedules/{schedule_id}` | `reports.reports.schedule` | 8 |
+| DELETE | `/reports/{id}/schedules/{schedule_id}` | `reports.reports.schedule` | 8 |
 
 **ALE · Alertas**
 
