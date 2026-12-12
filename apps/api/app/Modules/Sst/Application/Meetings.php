@@ -290,14 +290,16 @@ final class Meetings
             $held = DB::table('sst_committee_meetings')->where('sst_committee_id', $c->id)->where('kind', 'ordinary')
                 ->whereIn('status', ['held', 'minutes_drafted', 'minutes_signed'])->whereBetween('held_on', [$start->toDateString(), $end])->exists();
             $explanation = (string) trans($held ? 'sst.meetings.obligation_met' : 'sst.meetings.obligation_missed', ['month' => $start->format('Y-m')]);
-            $existing = DB::table('compliance_obligations')->where('legal_entity_id', $c->legal_entity_id)->where('template_code', self::OBLIGATION)
-                ->whereNull('deleted_at')->when($c->site_id === null, fn ($q) => $q->whereNull('site_id'), fn ($q) => $q->where('site_id', $c->site_id))->first();
+            // CUM-2 · La obligación se identifica por empresa y clave (plantilla y, si el comité es de una sede, la sede).
+            $key = self::OBLIGATION.($c->site_id === null ? '' : ':'.$c->site_id);
+            $existing = DB::table('compliance_obligations')->where('legal_entity_id', $c->legal_entity_id)->where('obligation_key', $key)
+                ->whereNull('deleted_at')->first();
             $row = ['applies' => true, 'applicability_explanation' => $explanation, 'status' => $held ? 'compliant' : 'non_compliant', 'last_checked_at' => now(),
                 'next_review_on' => $start->addMonths(2)->startOfMonth()->toDateString()];
-            DB::transaction(function () use ($existing, $row, $c): void {
+            DB::transaction(function () use ($existing, $row, $c, $key): void {
                 if ($existing === null) {
                     $id = (string) DB::table('compliance_obligations')->insertGetId(['tenant_id' => TenancyScope::requireTenant(), 'legal_entity_id' => $c->legal_entity_id,
-                        'site_id' => $c->site_id, 'template_code' => self::OBLIGATION, 'name' => (string) trans('sst.meetings.obligation_name')] + $row);
+                        'site_id' => $c->site_id, 'template_code' => self::OBLIGATION, 'obligation_key' => $key, 'name' => (string) trans('sst.meetings.obligation_name')] + $row);
                 } else {
                     $id = (string) $existing->id;
                     DB::table('compliance_obligations')->where('id', $id)->update($row);

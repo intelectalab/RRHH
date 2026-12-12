@@ -647,19 +647,30 @@ final class DomainEventTypes
     public const SST_ELECTION_STAGE_CHANGED = 'sst.election_stage_changed.v1';
 
     public const SST_COMMITTEE_INSTALLED = 'sst.committee_installed.v1';
+
     // CUM-2 · CUM-6 · CUM-7 · Cumplimiento laboral: cambio de semáforo de una obligación, obligación incumplida,
     // expediente de inspección generado y requerimientos de la autoridad (registro y plazo por vencer).
     public const COMPLIANCE_STATUS_CHANGED = 'compliance.status_changed.v1';
+
     public const COMPLIANCE_OBLIGATION_OVERDUE = 'compliance.obligation_overdue.v1';
+
     public const INSPECTION_FILE_REQUESTED = 'inspection_file.requested.v1';
+
     public const INSPECTION_FILE_GENERATED = 'inspection_file.generated.v1';
+
     public const AUTHORITY_REQUEST_REGISTERED = 'authority_request.registered.v1';
+
     public const AUTHORITY_REQUEST_DUE = 'authority_request.due.v1';
+
     // SIN-1 · SIN-4 · Relaciones sindicales: afiliación (sin identidad del sindicato fuera del módulo) y convenios.
     public const UNION_MEMBERSHIP_STARTED = 'union.membership_started.v1';
+
     public const UNION_MEMBERSHIP_ENDED = 'union.membership_ended.v1';
+
     public const COLLECTIVE_AGREEMENT_REGISTERED = 'collective_agreement.registered.v1';
+
     public const COLLECTIVE_AGREEMENT_CLAUSE_ADDED = 'collective_agreement.clause_added.v1';
+
     public const COLLECTIVE_AGREEMENT_EXPIRING = 'collective_agreement.expiring.v1';
 
     // REC-2 · REC-3 · Reconocimientos dados y ocultados por moderación.
