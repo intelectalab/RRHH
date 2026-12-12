@@ -374,6 +374,18 @@ PARAMS = [
  ('analitica.tamano_minimo_segmento', 'analytics', 'Tamaño mínimo de segmento', 'integer', 5, [O], 'No se muestran indicadores de segmentos más pequeños.', None),
  ('ia.habilitada', 'ai', 'Asistente de IA habilitado', 'boolean', False, [O], 'Activa la capa de IA; requiere evaluación de impacto aprobada.', None),
  ('ia.casos_de_uso', 'ai', 'Casos de uso de IA', 'list', [], [O], 'Casos de uso permitidos (redacción, resumen, consulta en lenguaje natural...).', None),
+ # ALE-1 a ALE-4 · IAR-7 · Alertas explicadas: umbrales de las reglas del catálogo y pesos del riesgo de rotación (política de la organización, no valores legales).
+ ('alertas.max_posposiciones', 'analytics', 'Máximo de posposiciones de una alerta', 'integer', 3, [O], 'ALE-3 · RN-ALE-04: cuántas veces se puede posponer una misma alerta; después solo se resuelve o se descarta con motivo.', {'min': 0, 'max': 20}),
+ ('alertas.firma_pendiente_dias', 'analytics', 'Documentos por firmar: días de espera', 'integer', 5, [O, E], 'ALE-2 · Días desde el envío a firma a partir de los cuales un documento pendiente genera alerta.', {'min': 1, 'max': 90}),
+ ('alertas.rotacion_aumento_pct', 'analytics', 'Aumento de rotación de un área (%)', 'decimal', 25, [O], 'ALE-2 · Aumento de las salidas de una unidad en los últimos 90 días frente a los 90 anteriores que genera alerta.', {'min': 1, 'max': 500}),
+ ('alertas.ausentismo_aumento_pct', 'analytics', 'Anomalía de ausentismo (%)', 'decimal', 50, [O], 'IAR-7 · Aumento de los días de ausencia de una unidad en el último mes frente al promedio de los tres anteriores que se señala como anomalía a revisar.', {'min': 1, 'max': 1000}),
+ ('alertas.gastos_aumento_pct', 'analytics', 'Anomalía de gastos (%)', 'decimal', 50, [O], 'IAR-7 · Aumento del gasto aprobado de una unidad en el último mes frente al promedio de los tres anteriores que se señala como anomalía a revisar.', {'min': 1, 'max': 1000}),
+ ('alertas.rotacion_meses_sin_aumento', 'careers', 'Riesgo de rotación: meses sin aumento', 'integer', 18, [O], 'ALE-4 · Meses sin cambio de sueldo desde los que el factor «tiempo sin aumento» alcanza su peso completo.', {'min': 1, 'max': 120}),
+ ('alertas.rotacion_peso_sin_aumento', 'careers', 'Riesgo de rotación: peso del tiempo sin aumento', 'integer', 30, [O], 'ALE-4 · Peso del factor (los pesos de los cinco factores se normalizan para sumar 100).', {'min': 0, 'max': 100}),
+ ('alertas.rotacion_peso_banda', 'careers', 'Riesgo de rotación: peso de la posición en banda', 'integer', 20, [O], 'ALE-4 · Peso del factor «sueldo por debajo del punto medio de su banda».', {'min': 0, 'max': 100}),
+ ('alertas.rotacion_peso_ausentismo', 'careers', 'Riesgo de rotación: peso del ausentismo', 'integer', 20, [O], 'ALE-4 · Peso del factor «días de ausencia en los últimos 90 días».', {'min': 0, 'max': 100}),
+ ('alertas.rotacion_peso_clima', 'careers', 'Riesgo de rotación: peso del clima del área', 'integer', 15, [O], 'ALE-4 · Peso del factor «eNPS bajo en la última medición del área» (solo con respuestas sobre el umbral de anonimato).', {'min': 0, 'max': 100}),
+ ('alertas.rotacion_peso_cambio_jefe', 'careers', 'Riesgo de rotación: peso de los cambios de jefe', 'integer', 15, [O], 'ALE-4 · Peso del factor «cambios de jefe en los últimos 12 meses».', {'min': 0, 'max': 100}),
  ('api.limite_por_minuto', 'integrations', 'Límite de llamadas por minuto', 'integer', 120, [O], 'Límite por token.', None),
  ('whatsapp.acciones_permitidas', 'whatsapp', 'Acciones por WhatsApp', 'list', ['boleta', 'vacaciones', 'constancia'], [O], 'Trámites habilitados en el canal.', ['boleta', 'vacaciones', 'constancia', 'marcacion']),
 ]

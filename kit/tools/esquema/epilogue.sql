@@ -637,3 +637,8 @@ INSERT INTO tenants (id, slug, name, status, country_code, default_currency, def
 SELECT '019a0000-0000-7000-8000-00000000c0a7'::uuid, 'sistema-simulador-costo-laboral', 'Simulador de costo laboral (sistema)', 'suspended', 'PE', 'PEN', 'es', 'America/Lima', true, now(),
        'Organización de sistema del simulador público: sin usuarios; cada simulación se revierte.'
 WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE id = '019a0000-0000-7000-8000-00000000c0a7'::uuid);
+
+-- ALE-1 · RN-ALE-05 · Una sola alerta activa por causa (regla y sujeto): mientras siga abierta, reconocida o pospuesta,
+-- el motor la actualiza en lugar de crear otra.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_alerts_dedupe_active ON alerts (tenant_id, dedupe_key)
+  WHERE dedupe_key IS NOT NULL AND status IN ('open','acknowledged','snoozed');

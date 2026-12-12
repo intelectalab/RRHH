@@ -16367,6 +16367,9 @@ CREATE TABLE alert_rules (
   is_system boolean NOT NULL DEFAULT false,
   is_active boolean NOT NULL DEFAULT true,
   explanation_template text NOT NULL,
+  is_estimate boolean NOT NULL DEFAULT false,
+  last_evaluated_at timestamptz,
+  evaluator text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -16394,11 +16397,23 @@ CREATE TABLE alerts (
   legal_entity_id uuid,
   org_unit_id uuid,
   data jsonb,
-  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','acknowledged','resolved','dismissed','expired')),
+  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','acknowledged','snoozed','resolved','dismissed','expired')),
   acknowledged_by_user_id uuid,
   acknowledged_at timestamptz,
   resolved_at timestamptz,
   dedupe_key text,
+  cause_hash text,
+  is_estimate boolean NOT NULL DEFAULT false,
+  assigned_to_user_id uuid,
+  snoozed_until timestamptz,
+  snooze_count integer NOT NULL DEFAULT 0,
+  dismiss_reason text,
+  dismissed_by_user_id uuid,
+  dismissed_at timestamptz,
+  last_evaluated_at timestamptz,
+  feedback_useful boolean,
+  feedback_comment text,
+  feedback_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -16406,13 +16421,19 @@ CREATE TABLE alerts (
   CONSTRAINT fk_alerts_alert_rule_id FOREIGN KEY (tenant_id, alert_rule_id) REFERENCES alert_rules (tenant_id, id),
   CONSTRAINT fk_alerts_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_alerts_org_unit_id FOREIGN KEY (tenant_id, org_unit_id) REFERENCES org_units (tenant_id, id),
-  CONSTRAINT fk_alerts_acknowledged_by_user_id FOREIGN KEY (tenant_id, acknowledged_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_alerts_acknowledged_by_user_id FOREIGN KEY (tenant_id, acknowledged_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_alerts_assigned_to_user_id FOREIGN KEY (tenant_id, assigned_to_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_alerts_dismissed_by_user_id FOREIGN KEY (tenant_id, dismissed_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_alerts_feedback_by_user_id FOREIGN KEY (tenant_id, feedback_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE alerts IS 'Alerta generada. La explicación es obligatoria: nunca se muestra una alerta sin decir por qué.';
 CREATE INDEX ix_alerts_alert_rule_id ON alerts (tenant_id, alert_rule_id);
 CREATE INDEX ix_alerts_legal_entity_id ON alerts (tenant_id, legal_entity_id);
 CREATE INDEX ix_alerts_org_unit_id ON alerts (tenant_id, org_unit_id);
 CREATE INDEX ix_alerts_acknowledged_by_user_id ON alerts (tenant_id, acknowledged_by_user_id);
+CREATE INDEX ix_alerts_assigned_to_user_id ON alerts (tenant_id, assigned_to_user_id);
+CREATE INDEX ix_alerts_dismissed_by_user_id ON alerts (tenant_id, dismissed_by_user_id);
+CREATE INDEX ix_alerts_feedback_by_user_id ON alerts (tenant_id, feedback_by_user_id);
 CREATE INDEX ix_alerts_status ON alerts (tenant_id, status);
 ALTER TABLE alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE alerts FORCE ROW LEVEL SECURITY;
@@ -16600,16 +16621,24 @@ CREATE TABLE ai_suggestions (
   status text NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed','accepted','edited','rejected')),
   decided_by_user_id uuid,
   decided_at timestamptz,
+  created_by_user_id uuid,
+  previous_suggestion_id uuid,
+  final_content jsonb,
+  decision_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_ai_suggestions_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_ai_suggestions_ai_interaction_id FOREIGN KEY (tenant_id, ai_interaction_id) REFERENCES ai_interactions (tenant_id, id),
-  CONSTRAINT fk_ai_suggestions_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_ai_suggestions_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_ai_suggestions_created_by_user_id FOREIGN KEY (tenant_id, created_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_ai_suggestions_previous_suggestion_id FOREIGN KEY (tenant_id, previous_suggestion_id) REFERENCES ai_suggestions (tenant_id, id)
 );
 COMMENT ON TABLE ai_suggestions IS 'Borrador o sugerencia de IA que solo surte efecto si una persona lo acepta (regla 9).';
 CREATE INDEX ix_ai_suggestions_ai_interaction_id ON ai_suggestions (tenant_id, ai_interaction_id);
 CREATE INDEX ix_ai_suggestions_decided_by_user_id ON ai_suggestions (tenant_id, decided_by_user_id);
+CREATE INDEX ix_ai_suggestions_created_by_user_id ON ai_suggestions (tenant_id, created_by_user_id);
+CREATE INDEX ix_ai_suggestions_previous_suggestion_id ON ai_suggestions (tenant_id, previous_suggestion_id);
 ALTER TABLE ai_suggestions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ai_suggestions FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON ai_suggestions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -18926,6 +18955,7 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('alerts.alerts.dismiss', 'analytics', 'alerts', 'dismiss', 'action', false, 'Descartar alertas de su alcance'),
   ('alerts.alerts.resolve', 'analytics', 'alerts', 'resolve', 'action', false, 'Resolver alertas de su alcance'),
   ('alerts.alerts.snooze', 'analytics', 'alerts', 'snooze', 'action', false, 'Posponer alertas de su alcance'),
+  ('alerts.alerts.assign', 'analytics', 'alerts', 'assign', 'action', false, 'Asignar alertas de su alcance a una persona responsable'),
   ('alerts.rules.view', 'analytics', 'rules', 'view', 'action', false, 'Ver reglas de alerta'),
   ('alerts.rules.create', 'analytics', 'rules', 'create', 'action', false, 'Crear reglas de alerta'),
   ('alerts.rules.pause', 'analytics', 'rules', 'pause', 'action', false, 'Pausar reglas de alerta'),
@@ -18938,6 +18968,8 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('ai.mcp.use', 'ai', 'mcp', 'use', 'action', false, 'Usar asistentes externos por MCP'),
   ('ai.policies.update', 'ai', 'policies', 'update', 'action', false, 'Activar casos de uso, proveedor y exclusiones'),
   ('ai.help_assistant.use_personal_data', 'ai', 'help_assistant', 'use_personal_data', 'action', false, 'Preguntar al asistente de ayuda por sus propios datos (fase 8)'),
+  ('ai.drafts.create', 'ai', 'drafts', 'create', 'action', false, 'Pedir borradores de IA (descripciones de puesto, comunicados, preguntas de entrevista, devoluciones) que una persona revisa'),
+  ('ai.summaries.create', 'ai', 'summaries', 'create', 'action', false, 'Pedir resúmenes de IA de CV y de comentarios de encuestas (sin puntuar ni ordenar)'),
   ('identity.api_tokens.view', 'integrations', 'api_tokens', 'view', 'action', false, 'Ver credenciales de API y sus alcances'),
   ('identity.api_tokens.create', 'integrations', 'api_tokens', 'create', 'action', false, 'Crear credenciales de API y sus alcances'),
   ('identity.api_tokens.revoke', 'integrations', 'api_tokens', 'revoke', 'action', false, 'Revocar credenciales de API y sus alcances'),
@@ -19838,6 +19870,7 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'alerts.alerts.dismiss', 'organization'),
   ('admin_empresa', 'alerts.alerts.resolve', 'organization'),
   ('admin_empresa', 'alerts.alerts.snooze', 'organization'),
+  ('admin_empresa', 'alerts.alerts.assign', 'organization'),
   ('admin_empresa', 'alerts.rules.view', 'organization'),
   ('admin_empresa', 'alerts.rules.create', 'organization'),
   ('admin_empresa', 'alerts.rules.pause', 'organization'),
@@ -19850,6 +19883,8 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'ai.mcp.use', 'organization'),
   ('admin_empresa', 'ai.policies.update', 'organization'),
   ('admin_empresa', 'ai.help_assistant.use_personal_data', 'organization'),
+  ('admin_empresa', 'ai.drafts.create', 'organization'),
+  ('admin_empresa', 'ai.summaries.create', 'organization'),
   ('admin_empresa', 'identity.api_tokens.view', 'organization'),
   ('admin_empresa', 'identity.api_tokens.create', 'organization'),
   ('admin_empresa', 'identity.api_tokens.revoke', 'organization'),
@@ -20466,6 +20501,7 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('rrhh', 'alerts.alerts.dismiss', 'organization'),
   ('rrhh', 'alerts.alerts.resolve', 'organization'),
   ('rrhh', 'alerts.alerts.snooze', 'organization'),
+  ('rrhh', 'alerts.alerts.assign', 'organization'),
   ('rrhh', 'alerts.rules.view', 'organization'),
   ('rrhh', 'alerts.rules.create', 'organization'),
   ('rrhh', 'alerts.rules.pause', 'organization'),
@@ -20477,6 +20513,8 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('rrhh', 'ai.conversations.query_data', 'organization'),
   ('rrhh', 'ai.mcp.use', 'organization'),
   ('rrhh', 'ai.help_assistant.use_personal_data', 'organization'),
+  ('rrhh', 'ai.drafts.create', 'organization'),
+  ('rrhh', 'ai.summaries.create', 'organization'),
   ('rrhh', 'integrations.connections.view', 'organization'),
   ('rrhh', 'integrations.connections.sync', 'organization'),
   ('rrhh', 'integrations.whatsapp.view', 'organization'),
@@ -20739,12 +20777,14 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('payroll', 'alerts.alerts.dismiss', 'organization'),
   ('payroll', 'alerts.alerts.resolve', 'organization'),
   ('payroll', 'alerts.alerts.snooze', 'organization'),
+  ('payroll', 'alerts.alerts.assign', 'organization'),
   ('payroll', 'ai.conversations.view', 'assigned'),
   ('payroll', 'ai.conversations.create', 'organization'),
   ('payroll', 'ai.conversations.send_message', 'organization'),
   ('payroll', 'ai.conversations.query_data', 'organization'),
   ('payroll', 'ai.mcp.use', 'organization'),
   ('payroll', 'ai.help_assistant.use_personal_data', 'organization'),
+  ('payroll', 'ai.drafts.create', 'organization'),
   ('payroll', 'integrations.connections.view', 'organization'),
   ('payroll', 'integrations.connections.sync', 'organization'),
   ('payroll', 'platform.country_packs.view', 'organization'),
@@ -20868,7 +20908,9 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('recruiter', 'ai.conversations.view', 'assigned'),
   ('recruiter', 'ai.conversations.create', 'organization'),
   ('recruiter', 'ai.conversations.send_message', 'organization'),
-  ('recruiter', 'ai.help_assistant.use_personal_data', 'organization');
+  ('recruiter', 'ai.help_assistant.use_personal_data', 'organization'),
+  ('recruiter', 'ai.drafts.create', 'organization'),
+  ('recruiter', 'ai.summaries.create', 'organization');
 INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('manager', 'org.legal_entities.view', 'team'),
   ('manager', 'identity.delegations.create', 'team'),
@@ -21090,12 +21132,15 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('manager', 'alerts.alerts.dismiss', 'team'),
   ('manager', 'alerts.alerts.resolve', 'team'),
   ('manager', 'alerts.alerts.snooze', 'team'),
+  ('manager', 'alerts.alerts.assign', 'team'),
   ('manager', 'ai.conversations.view', 'own'),
   ('manager', 'ai.conversations.create', 'team'),
   ('manager', 'ai.conversations.send_message', 'team'),
   ('manager', 'ai.conversations.query_data', 'team'),
   ('manager', 'ai.mcp.use', 'team'),
   ('manager', 'ai.help_assistant.use_personal_data', 'team'),
+  ('manager', 'ai.drafts.create', 'team'),
+  ('manager', 'ai.summaries.create', 'team'),
   ('manager', 'integrations.whatsapp.use', 'team');
 INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('empleado', 'settings.saved_views.view', 'own'),
@@ -21550,10 +21595,12 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('sst', 'alerts.alerts.dismiss', 'organization'),
   ('sst', 'alerts.alerts.resolve', 'organization'),
   ('sst', 'alerts.alerts.snooze', 'organization'),
+  ('sst', 'alerts.alerts.assign', 'organization'),
   ('sst', 'ai.conversations.view', 'assigned'),
   ('sst', 'ai.conversations.create', 'organization'),
   ('sst', 'ai.conversations.send_message', 'organization'),
-  ('sst', 'ai.help_assistant.use_personal_data', 'organization');
+  ('sst', 'ai.help_assistant.use_personal_data', 'organization'),
+  ('sst', 'ai.drafts.create', 'organization');
 INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('investigador_denuncias', 'settings.saved_views.view', 'assigned'),
   ('investigador_denuncias', 'settings.saved_views.create', 'assigned'),
@@ -21924,6 +21971,17 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('analitica.tamano_minimo_segmento', 'analytics', 'Tamaño mínimo de segmento', 'No se muestran indicadores de segmentos más pequeños.', 'integer', '5'::jsonb, ARRAY['organization'], NULL),
   ('ia.habilitada', 'ai', 'Asistente de IA habilitado', 'Activa la capa de IA; requiere evaluación de impacto aprobada.', 'boolean', 'false'::jsonb, ARRAY['organization'], NULL),
   ('ia.casos_de_uso', 'ai', 'Casos de uso de IA', 'Casos de uso permitidos (redacción, resumen, consulta en lenguaje natural...).', 'list', '[]'::jsonb, ARRAY['organization'], NULL),
+  ('alertas.max_posposiciones', 'analytics', 'Máximo de posposiciones de una alerta', 'ALE-3 · RN-ALE-04: cuántas veces se puede posponer una misma alerta; después solo se resuelve o se descarta con motivo.', 'integer', '3'::jsonb, ARRAY['organization'], '{"min": 0, "max": 20}'::jsonb),
+  ('alertas.firma_pendiente_dias', 'analytics', 'Documentos por firmar: días de espera', 'ALE-2 · Días desde el envío a firma a partir de los cuales un documento pendiente genera alerta.', 'integer', '5'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 90}'::jsonb),
+  ('alertas.rotacion_aumento_pct', 'analytics', 'Aumento de rotación de un área (%)', 'ALE-2 · Aumento de las salidas de una unidad en los últimos 90 días frente a los 90 anteriores que genera alerta.', 'decimal', '25'::jsonb, ARRAY['organization'], '{"min": 1, "max": 500}'::jsonb),
+  ('alertas.ausentismo_aumento_pct', 'analytics', 'Anomalía de ausentismo (%)', 'IAR-7 · Aumento de los días de ausencia de una unidad en el último mes frente al promedio de los tres anteriores que se señala como anomalía a revisar.', 'decimal', '50'::jsonb, ARRAY['organization'], '{"min": 1, "max": 1000}'::jsonb),
+  ('alertas.gastos_aumento_pct', 'analytics', 'Anomalía de gastos (%)', 'IAR-7 · Aumento del gasto aprobado de una unidad en el último mes frente al promedio de los tres anteriores que se señala como anomalía a revisar.', 'decimal', '50'::jsonb, ARRAY['organization'], '{"min": 1, "max": 1000}'::jsonb),
+  ('alertas.rotacion_meses_sin_aumento', 'careers', 'Riesgo de rotación: meses sin aumento', 'ALE-4 · Meses sin cambio de sueldo desde los que el factor «tiempo sin aumento» alcanza su peso completo.', 'integer', '18'::jsonb, ARRAY['organization'], '{"min": 1, "max": 120}'::jsonb),
+  ('alertas.rotacion_peso_sin_aumento', 'careers', 'Riesgo de rotación: peso del tiempo sin aumento', 'ALE-4 · Peso del factor (los pesos de los cinco factores se normalizan para sumar 100).', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
+  ('alertas.rotacion_peso_banda', 'careers', 'Riesgo de rotación: peso de la posición en banda', 'ALE-4 · Peso del factor «sueldo por debajo del punto medio de su banda».', 'integer', '20'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
+  ('alertas.rotacion_peso_ausentismo', 'careers', 'Riesgo de rotación: peso del ausentismo', 'ALE-4 · Peso del factor «días de ausencia en los últimos 90 días».', 'integer', '20'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
+  ('alertas.rotacion_peso_clima', 'careers', 'Riesgo de rotación: peso del clima del área', 'ALE-4 · Peso del factor «eNPS bajo en la última medición del área» (solo con respuestas sobre el umbral de anonimato).', 'integer', '15'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
+  ('alertas.rotacion_peso_cambio_jefe', 'careers', 'Riesgo de rotación: peso de los cambios de jefe', 'ALE-4 · Peso del factor «cambios de jefe en los últimos 12 meses».', 'integer', '15'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
   ('api.limite_por_minuto', 'integrations', 'Límite de llamadas por minuto', 'Límite por token.', 'integer', '120'::jsonb, ARRAY['organization'], NULL),
   ('whatsapp.acciones_permitidas', 'whatsapp', 'Acciones por WhatsApp', 'Trámites habilitados en el canal.', 'list', '["boleta", "vacaciones", "constancia"]'::jsonb, ARRAY['organization'], '["boleta", "vacaciones", "constancia", "marcacion"]'::jsonb);
 INSERT INTO master_catalogs (code, name, description, is_extensible, country_code, source) VALUES
@@ -22679,4 +22737,9 @@ INSERT INTO tenants (id, slug, name, status, country_code, default_currency, def
 SELECT '019a0000-0000-7000-8000-00000000c0a7'::uuid, 'sistema-simulador-costo-laboral', 'Simulador de costo laboral (sistema)', 'suspended', 'PE', 'PEN', 'es', 'America/Lima', true, now(),
        'Organización de sistema del simulador público: sin usuarios; cada simulación se revierte.'
 WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE id = '019a0000-0000-7000-8000-00000000c0a7'::uuid);
+
+-- ALE-1 · RN-ALE-05 · Una sola alerta activa por causa (regla y sujeto): mientras siga abierta, reconocida o pospuesta,
+-- el motor la actualiza en lugar de crear otra.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_alerts_dedupe_active ON alerts (tenant_id, dedupe_key)
+  WHERE dedupe_key IS NOT NULL AND status IN ('open','acknowledged','snoozed');
 

@@ -2,6 +2,7 @@
 
 use App\Modules\Absences\AbsencesServiceProvider;
 use App\Modules\Ai\AiServiceProvider;
+use App\Modules\Alerts\AlertsServiceProvider;
 use App\Modules\Assets\AssetsServiceProvider;
 use App\Modules\Attendance\AttendanceServiceProvider;
 use App\Modules\Audit\AuditServiceProvider;
@@ -62,6 +63,7 @@ return [
     HelpdeskServiceProvider::class,
     HelpCenterServiceProvider::class,
     AiServiceProvider::class,
+    AlertsServiceProvider::class,
     DocumentsServiceProvider::class,
     PayrollServiceProvider::class,
     SchedulingServiceProvider::class,

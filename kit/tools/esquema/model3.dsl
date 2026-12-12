@@ -560,12 +560,15 @@
 @alert_rules soft lock | Regla de alerta con su plantilla de explicación y audiencia.
   code ; name ; module_code ?~> modules.code ; description ; condition j! ; threshold_parameter_code
   severity enum(info,warning,critical)=warning ; audience j ; schedule_cron ; is_system ; is_active bool=t
-  explanation_template text! ; uniq code
+  explanation_template text! ; is_estimate bool=f ; last_evaluated_at ts ; evaluator ; uniq code
 @alerts main lock | Alerta generada. La explicación es obligatoria: nunca se muestra una alerta sin decir por qué.
   alert_rule_id ?-> alert_rules ; title ; explanation text! CHECK (char_length(btrim(explanation)) > 0)
   severity enum(info,warning,critical)! ; subject_type ; subject_id uuid ; legal_entity_id ?-> legal_entities
-  org_unit_id ?-> org_units ; data j ; status enum(open,acknowledged,resolved,dismissed,expired)=open
+  org_unit_id ?-> org_units ; data j ; status enum(open,acknowledged,snoozed,resolved,dismissed,expired)=open
   acknowledged_by_user_id ?-> users ; acknowledged_at ; resolved_at ; dedupe_key ; idx status
+  cause_hash ; is_estimate bool=f ; assigned_to_user_id ?-> users ; snoozed_until ts ; snooze_count integer=0
+  dismiss_reason ; dismissed_by_user_id ?-> users ; dismissed_at ; last_evaluated_at ts
+  feedback_useful bool ; feedback_comment ; feedback_by_user_id ?-> users
 @alert_recipients | Destinatarios de una alerta.
   alert_id -> alerts ; user_id -> users ; seen_at ; uniq alert_id, user_id
 @attrition_risk_scores sens | Riesgo de rotación explicable (E-26): factores visibles y explicación obligatoria. No dispara decisiones automáticas.
@@ -593,6 +596,7 @@
 @ai_suggestions lock | Borrador o sugerencia de IA que solo surte efecto si una persona lo acepta (regla 9).
   ai_interaction_id -> ai_interactions ; subject_type ; subject_id uuid ; kind text! ; content j!
   status enum(proposed,accepted,edited,rejected)=proposed ; decided_by_user_id ?-> users ; decided_at
+  created_by_user_id ?-> users ; previous_suggestion_id ?-> ai_suggestions ; final_content j ; decision_reason
 
 #F 9 | Ecosistema y expansión
 

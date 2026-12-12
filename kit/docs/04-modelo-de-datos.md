@@ -24,17 +24,17 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 | Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 512 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
 | Políticas RLS | 515 |
-| Claves foráneas | 2065 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1427 |
+| Claves foráneas | 2070 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1432 |
 | — simples `tenant_id` → `tenants(id)` | 525 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2853 |
-| — creados con `CREATE INDEX` | 1523 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2859 |
+| — creados con `CREATE INDEX` | 1529 |
 | Triggers | 610 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 34 |
 | Restricciones `CHECK` | 759 |
 | Restricciones `UNIQUE` | 712 |
-| Columnas | 8649 |
+| Columnas | 8668 |
 | Columnas marcadas `-- SENSIBLE` | 199 |
 | — de ellas, cifradas en la aplicación (`_enc`) | 75 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 48 |
@@ -43,7 +43,7 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 | Tablas con concurrencia optimista (`lock_version`) | 283 |
 | Funciones | 32 |
 | Vistas | 1 |
-| Permisos en el catálogo | 941 |
+| Permisos en el catálogo | 944 |
 | — de campo / marcados sensibles | 28 / 108 |
 | Roles de sistema | 11 |
 | Módulos comerciales | 28 |
@@ -4509,15 +4509,15 @@ erDiagram
 #### `alert_rules`
 
 - **Propósito:** Regla de alerta con su plantilla de explicación y audiencia.
-- **Columnas clave:** `code`, `name`, `description`, `condition`, `threshold_parameter_code`, `severity`, `audience`, `schedule_cron`, `is_system`, `is_active`, `explanation_template`.
+- **Columnas clave:** `code`, `name`, `description`, `condition`, `threshold_parameter_code`, `severity`, `audience`, `schedule_cron`, `is_system`, `is_active`, `explanation_template`, `is_estimate`, `last_evaluated_at`, `evaluator`.
 - **Relaciones:** `module_code` → `modules.code` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
 
 #### `alerts`
 
 - **Propósito:** Alerta generada. La explicación es obligatoria: nunca se muestra una alerta sin decir por qué.
-- **Columnas clave:** `title`, `explanation`, `severity`, `subject_type`, `subject_id`, `data`, `status`, `acknowledged_at`, `resolved_at`, `dedupe_key`.
-- **Relaciones:** `alert_rule_id` → `alert_rules` (opcional); `legal_entity_id` → `legal_entities` (opcional); `org_unit_id` → `org_units` (opcional); `acknowledged_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
+- **Columnas clave:** `title`, `explanation`, `severity`, `subject_type`, `subject_id`, `data`, `status`, `acknowledged_at`, `resolved_at`, `dedupe_key`, `cause_hash`, `is_estimate`, `snoozed_until`, `snooze_count`, `dismiss_reason`, `dismissed_at`, `last_evaluated_at`, `feedback_useful`, `feedback_comment`.
+- **Relaciones:** `alert_rule_id` → `alert_rules` (opcional); `legal_entity_id` → `legal_entities` (opcional); `org_unit_id` → `org_units` (opcional); `acknowledged_by_user_id` → `users` (opcional); `assigned_to_user_id` → `users` (opcional); `dismissed_by_user_id` → `users` (opcional); `feedback_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 #### `alert_recipients`
@@ -4575,8 +4575,8 @@ erDiagram
 #### `ai_suggestions`
 
 - **Propósito:** Borrador o sugerencia de IA que solo surte efecto si una persona lo acepta (regla 9).
-- **Columnas clave:** `subject_type`, `subject_id`, `kind`, `content`, `status`, `decided_at`.
-- **Relaciones:** `ai_interaction_id` → `ai_interactions`; `decided_by_user_id` → `users` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
+- **Columnas clave:** `subject_type`, `subject_id`, `kind`, `content`, `status`, `decided_at`, `final_content`, `decision_reason`.
+- **Relaciones:** `ai_interaction_id` → `ai_interactions`; `decided_by_user_id` → `users` (opcional); `created_by_user_id` → `users` (opcional); `previous_suggestion_id` → `ai_suggestions` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`).
 
 

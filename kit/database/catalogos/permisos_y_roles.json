@@ -42,7 +42,7 @@
     "La matriz se carga en system_role_permissions y seed_tenant_defaults la copia a cada organización."
   ],
   "totales": {
-    "permisos": 941,
+    "permisos": 944,
     "permisos_por_campo": 28,
     "sensibles": 108,
     "fuera_del_contrato_api": 120,
@@ -10766,6 +10766,18 @@
       "descripcion": "Posponer alertas de su alcance"
     },
     {
+      "codigo": "alerts.alerts.assign",
+      "epica": "ALE",
+      "modulo": "analytics",
+      "recurso": "alerts",
+      "accion": "assign",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Asignar alertas de su alcance a una persona responsable"
+    },
+    {
       "codigo": "alerts.rules.view",
       "epica": "ALE",
       "modulo": "analytics",
@@ -10908,6 +10920,30 @@
       "en_contrato_api": false,
       "ambito": "organizacion",
       "descripcion": "Preguntar al asistente de ayuda por sus propios datos (fase 8)"
+    },
+    {
+      "codigo": "ai.drafts.create",
+      "epica": "IAR",
+      "modulo": "ai",
+      "recurso": "drafts",
+      "accion": "create",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Pedir borradores de IA (descripciones de puesto, comunicados, preguntas de entrevista, devoluciones) que una persona revisa"
+    },
+    {
+      "codigo": "ai.summaries.create",
+      "epica": "IAR",
+      "modulo": "ai",
+      "recurso": "summaries",
+      "accion": "create",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Pedir resúmenes de IA de CV y de comentarios de encuestas (sin puntuar ni ordenar)"
     },
     {
       "codigo": "identity.api_tokens.view",
@@ -14808,6 +14844,10 @@
           "alcance": "organization"
         },
         {
+          "codigo": "alerts.alerts.assign",
+          "alcance": "organization"
+        },
+        {
           "codigo": "alerts.rules.view",
           "alcance": "organization"
         },
@@ -14853,6 +14893,14 @@
         },
         {
           "codigo": "ai.help_assistant.use_personal_data",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "ai.drafts.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "ai.summaries.create",
           "alcance": "organization"
         },
         {
@@ -17325,6 +17373,10 @@
           "alcance": "organization"
         },
         {
+          "codigo": "alerts.alerts.assign",
+          "alcance": "organization"
+        },
+        {
           "codigo": "alerts.rules.view",
           "alcance": "organization"
         },
@@ -17366,6 +17418,14 @@
         },
         {
           "codigo": "ai.help_assistant.use_personal_data",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "ai.drafts.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "ai.summaries.create",
           "alcance": "organization"
         },
         {
@@ -18422,6 +18482,10 @@
           "alcance": "organization"
         },
         {
+          "codigo": "alerts.alerts.assign",
+          "alcance": "organization"
+        },
+        {
           "codigo": "ai.conversations.view",
           "alcance": "assigned"
         },
@@ -18443,6 +18507,10 @@
         },
         {
           "codigo": "ai.help_assistant.use_personal_data",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "ai.drafts.create",
           "alcance": "organization"
         },
         {
@@ -18944,6 +19012,14 @@
         },
         {
           "codigo": "ai.help_assistant.use_personal_data",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "ai.drafts.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "ai.summaries.create",
           "alcance": "organization"
         }
       ]
@@ -19836,6 +19912,10 @@
           "alcance": "team"
         },
         {
+          "codigo": "alerts.alerts.assign",
+          "alcance": "team"
+        },
+        {
           "codigo": "ai.conversations.view",
           "alcance": "own"
         },
@@ -19857,6 +19937,14 @@
         },
         {
           "codigo": "ai.help_assistant.use_personal_data",
+          "alcance": "team"
+        },
+        {
+          "codigo": "ai.drafts.create",
+          "alcance": "team"
+        },
+        {
+          "codigo": "ai.summaries.create",
           "alcance": "team"
         },
         {
@@ -21691,6 +21779,10 @@
           "alcance": "organization"
         },
         {
+          "codigo": "alerts.alerts.assign",
+          "alcance": "organization"
+        },
+        {
           "codigo": "ai.conversations.view",
           "alcance": "assigned"
         },
@@ -21704,6 +21796,10 @@
         },
         {
           "codigo": "ai.help_assistant.use_personal_data",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "ai.drafts.create",
           "alcance": "organization"
         }
       ]
