@@ -784,6 +784,28 @@
       "permissions": [
         "unions.unions.view"
       ]
+    },
+    "compliance.privacy": {
+      "module": "compliance",
+      "permissions": [
+        "privacy.processing_register.view",
+        "privacy.subject_requests.view",
+        "privacy.incidents.view",
+        "privacy.retention_policies.view",
+        "privacy.impact_assessments.view"
+      ]
+    },
+    "portal.privacy": {
+      "module": "compliance",
+      "permissions": [
+        "privacy.subject_requests.create"
+      ]
+    },
+    "settings.branding": {
+      "module": "white_label",
+      "permissions": [
+        "settings.branding.view"
+      ]
     }
   }
 }

@@ -21,7 +21,7 @@ final class SystemDnsAdapter implements DnsPort
             return [];
         }
 
-        return array_map(fn (array $r): string => (string) ($r['txt'] ?? ''), array_values($records));
+        return array_map(fn (array $r): string => (string) ($r['txt'] ?? ''), $records);
     }
 
     public function providerName(): string

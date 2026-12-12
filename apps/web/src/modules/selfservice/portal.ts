@@ -48,6 +48,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   // CIN-1 a CIN-4: novedades de mi segmento, comunicados por confirmar, cumpleaños y eventos.
   { href: '/mi/comunicaciones', key: 'portal.nav_communications', icon: 'inbox', exact: true, permission: 'engagement.announcements.view', module: 'engagement' },
   { href: '/mi/solicitudes', key: 'portal.nav_requests', icon: 'checkSquare', exact: false, permission: ['people.certificates.request', 'helpdesk.tickets.create'], module: 'core' },
+  // PRI-1 · PRI-2 · PRI-7: mis consentimientos, mis solicitudes de derechos y la descarga de mis datos.
+  { href: '/mi/privacidad', key: 'portal.nav_privacy', icon: 'user', exact: true, permission: 'privacy.subject_requests.create', module: 'compliance' },
   { href: '/mi/perfil', key: 'portal.nav_profile', icon: 'user', exact: true, permission: 'people.employments.view', module: 'core' },
   { href: '/pendientes', key: 'portal.nav_pending', icon: 'inbox', exact: false, permission: null, module: 'base' },
 ]
