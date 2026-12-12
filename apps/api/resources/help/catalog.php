@@ -100,6 +100,8 @@ return [
     'pantalla-mis-encuestas' => ['kind' => 'screen', 'module' => 'engagement', 'roles' => [], 'screens' => ['portal.surveys']],
     'pantalla-beneficios' => ['kind' => 'screen', 'module' => 'benefits', 'roles' => [], 'screens' => ['talent.benefits']],
     'pantalla-mis-beneficios' => ['kind' => 'screen', 'module' => 'benefits', 'roles' => [], 'screens' => ['portal.benefits']],
+    'pantalla-sst' => ['kind' => 'screen', 'module' => 'sst', 'roles' => [], 'screens' => ['sst']],
+    'pantalla-mi-sst' => ['kind' => 'screen', 'module' => 'sst', 'roles' => [], 'screens' => ['portal.sst']],
     'pantalla-reconocimientos' => ['kind' => 'screen', 'module' => 'engagement', 'roles' => [], 'screens' => ['engagement.recognitions', 'portal.recognitions']],
     'pantalla-bandas-salariales' => ['kind' => 'screen', 'module' => 'compensation', 'roles' => [], 'screens' => ['compensation.bands']],
     'pantalla-revision-salarial' => ['kind' => 'screen', 'module' => 'compensation', 'roles' => [], 'screens' => ['compensation.review']],
