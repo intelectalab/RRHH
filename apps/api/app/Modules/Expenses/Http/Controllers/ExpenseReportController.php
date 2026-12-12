@@ -58,6 +58,7 @@ final class ExpenseReportController extends ExpensesBaseController
 
     public function attachReceipt(Request $request, string $id, string $item_id): JsonResponse
     {
+        $this->reports->show($this->userId($request), $id); // 404 antes que 422 (aislamiento).
         $request->validate(['file' => ['required', 'file', 'max:'.(int) (config('files.max_size_bytes', 26214400) / 1024)]]);
         $file = $request->file('file');
         abort_unless($file instanceof UploadedFile, 422);
@@ -105,6 +106,7 @@ final class ExpenseReportController extends ExpensesBaseController
 
     public function markPaid(Request $request, string $id): JsonResponse
     {
+        $this->reports->visible($this->userId($request), $id, 'expenses.reports.mark_paid'); // 404 antes que 422 (aislamiento).
         $data = $request->validate(['paid_on' => ['required', 'date_format:Y-m-d'], 'reference' => ['sometimes', 'nullable', 'string', 'max:120']]);
 
         return $this->one($this->reports->markPaid($this->userId($request), $id, (string) $data['paid_on'], isset($data['reference']) ? (string) $data['reference'] : null));

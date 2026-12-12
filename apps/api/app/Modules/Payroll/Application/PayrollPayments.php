@@ -17,6 +17,7 @@ use App\Shared\Labor\PaymentAccounts;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Payroll\BankFileFormat;
+use App\Shared\Payroll\PaymentBatches;
 use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
@@ -36,7 +37,7 @@ use Illuminate\Support\Facades\DB;
  * - LOC-3 · Los lotes de tipo «contractor» (sin periodo) pagan recibos por honorarios con el mismo archivo bancario:
  *   sus abonos van a la cuenta del prestador y, al confirmar, los recibos pagados quedan pagados (ContractorPayments).
  */
-final class PayrollPayments
+final class PayrollPayments implements PaymentBatches
 {
     /** @var array<string, BankFileFormat> */
     private array $formats;

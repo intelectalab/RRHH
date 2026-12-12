@@ -9,6 +9,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Payroll\JournalEntryViews;
 use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  * Las líneas se guardan con concepto y relación para abrir cada cuenta hasta su origen, y se presentan
  * agrupadas por cuenta y centro de costo.
  */
-final class JournalEntries
+final class JournalEntries implements JournalEntryViews
 {
     /** Conceptos que no se contabilizan. */
     private const NO_ACCOUNTING = ['informative'];

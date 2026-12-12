@@ -45,6 +45,7 @@ final class ExpensePaymentController extends ExpensesBaseController
 
     public function confirm(Request $request, string $id): JsonResponse
     {
+        $this->payments->batch($id); // 404 antes que 422 (aislamiento).
         $data = $request->validate([
             'external_reference' => ['required', 'string', 'max:120'],
             'payment_date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],

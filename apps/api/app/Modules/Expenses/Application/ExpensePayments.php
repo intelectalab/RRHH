@@ -2,12 +2,12 @@
 
 namespace App\Modules\Expenses\Application;
 
-use App\Modules\Payroll\Application\Accounting\JournalEntries;
-use App\Modules\Payroll\Application\PayrollPayments;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Labor\PaymentAccounts;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Payroll\JournalEntryViews;
+use App\Shared\Payroll\PaymentBatches;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
@@ -30,8 +30,8 @@ final class ExpensePayments
     public function __construct(
         private readonly ExpenseReports $reports,
         private readonly PaymentAccounts $accounts,
-        private readonly PayrollPayments $payments,
-        private readonly JournalEntries $entries,
+        private readonly PaymentBatches $payments,
+        private readonly JournalEntryViews $entries,
         private readonly ParameterResolver $parameters,
         private readonly AuditLogger $audit,
         private readonly OutboxService $outbox,

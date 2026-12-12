@@ -2,8 +2,10 @@
 
 namespace App\Modules\Payroll;
 
+use App\Modules\Payroll\Application\Accounting\JournalEntries;
 use App\Modules\Payroll\Application\ConceptAccounting;
 use App\Modules\Payroll\Application\PayrollOpeningBalances;
+use App\Modules\Payroll\Application\PayrollPayments;
 use App\Modules\Payroll\Application\Settlements\SettlementDocuments;
 use App\Modules\Payroll\Console\AlertSettlementDeadlines;
 use App\Modules\Payroll\Console\NotifyPayrollObligations;
@@ -30,7 +32,9 @@ use App\Shared\Exports\ExportRegistry;
 use App\Shared\Imports\ImportRegistry;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Payroll\ConceptAccounts;
+use App\Shared\Payroll\JournalEntryViews;
 use App\Shared\Payroll\OpeningBalances;
+use App\Shared\Payroll\PaymentBatches;
 use App\Shared\Setup\CountryPackRegistry;
 use App\Shared\Signatures\SignatureSubjectRegistry;
 use App\Shared\Workflow\ApprovalOutcomeRegistry;
@@ -54,6 +58,9 @@ final class PayrollServiceProvider extends ServiceProvider
     {
         $this->app->bind(ConceptAccounts::class, ConceptAccounting::class);
         $this->app->bind(OpeningBalances::class, PayrollOpeningBalances::class);
+        // GAS-6 · Lote de pagos y asiento para los módulos con pagos propios (gastos).
+        $this->app->bind(PaymentBatches::class, PayrollPayments::class);
+        $this->app->bind(JournalEntryViews::class, JournalEntries::class);
     }
 
     public function boot(): void

@@ -314,15 +314,15 @@ final class Ppe
      */
     public function sign(string $id, string $userId, string $channel, string $fullName, ?string $documentNumber, ?string $ip, ?string $userAgent): array
     {
+        $d = DB::table('ppe_deliveries')->where('id', $id)->first();
+        if ($d === null) {
+            throw AssetsAccess::notFound();
+        }
         if (! in_array($channel, ['web', 'mobile', 'kiosk'], true)) {
             throw AssetsAccess::invalid('channel', (string) trans('assets.ppe.channel_invalid'));
         }
         if (trim($fullName) === '') {
             throw AssetsAccess::invalid('full_name', (string) trans('assets.assignments.full_name_required'));
-        }
-        $d = DB::table('ppe_deliveries')->where('id', $id)->first();
-        if ($d === null) {
-            throw AssetsAccess::notFound();
         }
         $own = in_array((string) $d->employment_id, $this->access->ownEmployments($userId), true);
         if ($channel === 'kiosk') {
