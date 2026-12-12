@@ -271,12 +271,13 @@ test('IAR-11 · valoración y tablero de calidad: preguntas sin respuesta y resp
     expect(iaCall($this->stranger, 'get', '/ai/help-assistant/quality')->json('data.questions'))->toBe(0);
 });
 
-test('Regla 13 · el asistente de ayuda no expone acciones: solo pregunta, valora y consulta disponibilidad', function (): void {
+test('Regla 13 · el asistente de ayuda no expone acciones: solo pregunta (también por sus datos, IAR-12), valora y consulta disponibilidad', function (): void {
     $routes = collect(app('router')->getRoutes()->getRoutes())->map(fn ($r): string => implode('|', $r->methods()).' '.$r->uri())
         ->filter(fn (string $r): bool => str_contains($r, 'api/v1/ai/help-assistant'))->values()->all();
     expect($routes)->toEqualCanonicalizing([
         'GET|HEAD api/v1/ai/help-assistant/availability',
         'POST api/v1/ai/help-assistant/ask',
+        'POST api/v1/ai/help-assistant/my-data',
         'POST api/v1/ai/help-assistant/answers/{id}/feedback',
         'GET|HEAD api/v1/ai/help-assistant/quality',
     ]);

@@ -15,6 +15,8 @@ use Illuminate\Support\Str;
  * de uso), con qué alcance de datos y permisos, qué fuentes citó, qué proveedor y modelo, y cuántos tokens.
  * La pregunta y la respuesta se guardan cifradas y solo hasta la retención (ia.retencion_bitacora_dias); el
  * listado para el administrador y el oficial de privacidad muestra los metadatos, nunca el contenido.
+ * Regla 13 · Todos los casos de uso (ayuda, redacción, resúmenes, consulta de datos) registran aquí cada uso, también
+ * los bloqueados (sin permiso, bajo el umbral de anonimato), con el motivo del bloqueo.
  */
 final class AiUsageLog
 {
@@ -26,6 +28,7 @@ final class AiUsageLog
      * @param  list<string>  $dataScopes
      * @param  list<string>  $permissions
      * @param  list<string>  $citations
+     * @param  array<string, mixed>|null  $references  entidades referenciadas (por defecto, los artículos de ayuda citados)
      */
     public function record(
         string $useCase,
@@ -40,6 +43,7 @@ final class AiUsageLog
         int $inputTokens,
         int $outputTokens,
         ?string $blockReason = null,
+        ?array $references = null,
     ): string {
         return (string) DB::table('ai_interactions')->insertGetId([
             'tenant_id' => TenancyScope::requireTenant(),
@@ -50,7 +54,7 @@ final class AiUsageLog
             'response_enc' => $response === null ? null : FieldCipher::encrypt($response),
             'data_scopes' => $this->pgArray($dataScopes),
             'permissions_snapshot' => $this->pgArray($permissions),
-            'referenced_entities' => json_encode(['help_articles' => $citations]),
+            'referenced_entities' => json_encode($references ?? ['help_articles' => $citations]),
             'provider' => $provider,
             'model' => $model,
             'input_tokens' => $inputTokens,

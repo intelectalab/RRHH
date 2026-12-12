@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * IAR-10 · Activación de los casos de uso de IA desde la administración de la organización.
- *  - El plan lo habilita la consola con la bandera de funcionalidad del caso de uso (ai_help_assistant). Si el
+ *  - El plan lo habilita la consola con la bandera de funcionalidad del caso de uso (ai_help_assistant, ai_drafting…). Si el
  *    plan no lo incluye, no se puede encender (403 feature_not_enabled) y la pantalla lo dice.
  *  - Sin fila, el caso de uso está apagado y sin roles (RN-IAR-05). Cada cambio queda auditado (antes, después,
  *    autor).
@@ -19,8 +19,35 @@ final class AiUseCaseSettings
 {
     public const HELP_ASSISTANT = 'help_assistant';
 
+    /** IAR-12 · Asistente de ayuda con los datos del propio usuario: se activa aparte del documental. */
+    public const HELP_ASSISTANT_PERSONAL = 'help_assistant_personal';
+
+    /** IAR-4 · Redacción asistida. */
+    public const DRAFTING = 'drafting';
+
+    /** IAR-5 · Resúmenes de CV y de comentarios de encuestas. */
+    public const SUMMARIES = 'summaries';
+
+    /** IAR-6 · IAR-7 · Consulta en lenguaje natural y explicación de métricas. */
+    public const DATA_QUERY = 'data_query';
+
     /** Caso de uso → bandera de funcionalidad que lo habilita en el plan. */
-    public const USE_CASES = [self::HELP_ASSISTANT => 'ai_help_assistant'];
+    public const USE_CASES = [
+        self::HELP_ASSISTANT => 'ai_help_assistant',
+        self::HELP_ASSISTANT_PERSONAL => 'ai_help_assistant_personal',
+        self::DRAFTING => 'ai_drafting',
+        self::SUMMARIES => 'ai_summaries',
+        self::DATA_QUERY => 'ai_data_query',
+    ];
+
+    /** Caso de uso → nombres con que sus usos quedan en la bitácora (para contar el límite de preguntas). */
+    public const LOG_USE_CASES = [
+        self::HELP_ASSISTANT => ['ayuda'],
+        self::HELP_ASSISTANT_PERSONAL => ['ayuda_datos'],
+        self::DRAFTING => ['redaccion'],
+        self::SUMMARIES => ['resumen_cv', 'resumen_encuesta'],
+        self::DATA_QUERY => ['consulta_datos', 'explicacion_metrica'],
+    ];
 
     public function __construct(
         private readonly FeatureFlags $flags,

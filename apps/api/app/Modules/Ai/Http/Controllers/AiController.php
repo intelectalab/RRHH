@@ -2,10 +2,16 @@
 
 namespace App\Modules\Ai\Http\Controllers;
 
+use App\Modules\Ai\Application\AiAccess;
+use App\Modules\Ai\Application\AiDataQuery;
+use App\Modules\Ai\Application\AiDrafts;
+use App\Modules\Ai\Application\AiSummaries;
 use App\Modules\Ai\Application\AiUsageLog;
 use App\Modules\Ai\Application\AiUseCaseSettings;
 use App\Modules\Ai\Application\HelpAssistant;
 use App\Modules\Ai\Application\HelpAssistantQuality;
+use App\Modules\Ai\Application\PersonalHelpAssistant;
+use App\Modules\Ai\Application\Tools\AiToolRegistry;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
@@ -16,6 +22,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * IAR-2 · IAR-9 · IAR-10 · IAR-11 · Asistente de ayuda, su activación, la bitácora de IA y la calidad.
+ * IAR-4 · IAR-5 · IAR-6 · IAR-7 · IAR-8 · IAR-12 · Redacción, resúmenes, consulta de datos, explicación de métricas,
+ * herramientas disponibles (sin acciones de alto impacto) y asistente con los datos propios.
  */
 final class AiController
 {
@@ -26,7 +34,120 @@ final class AiController
         private readonly HelpAssistantQuality $quality,
         private readonly ModuleGate $modules,
         private readonly PermissionResolver $resolver,
+        private readonly AiAccess $access,
+        private readonly AiDrafts $drafts,
+        private readonly AiSummaries $summaries,
+        private readonly AiDataQuery $query,
+        private readonly PersonalHelpAssistant $personal,
     ) {}
+
+    /**
+     * IAR-10 · Qué casos de uso de IA están disponibles para el usuario actual (la función no aparece si no, RN-IAR-05).
+     */
+    public function useCases(Request $request): JsonResponse
+    {
+        $permissions = $this->permissions($request);
+        $needs = [AiUseCaseSettings::HELP_ASSISTANT => 'ai.help_assistant.use', AiUseCaseSettings::HELP_ASSISTANT_PERSONAL => 'ai.help_assistant.use_personal_data',
+            AiUseCaseSettings::DRAFTING => 'ai.drafts.create', AiUseCaseSettings::SUMMARIES => 'ai.summaries.create', AiUseCaseSettings::DATA_QUERY => 'ai.conversations.query_data'];
+        $out = [];
+        foreach ($needs as $useCase => $permission) {
+            $a = $permissions->has($permission) ? $this->access->availability($useCase, $this->userId($request))
+                : ['available' => false, 'notice' => null, 'question_limit' => null, 'limit_period' => null, 'remaining' => null];
+            $out[] = ['use_case' => $useCase] + $a;
+        }
+
+        return response()->json(['data' => $out]);
+    }
+
+    public function draftsIndex(Request $request): JsonResponse
+    {
+        $filter = $this->validate((array) ($request->query('filter') ?? []), ['status' => ['sometimes', Rule::in(['proposed', 'accepted', 'edited', 'rejected'])]]);
+        $result = $this->drafts->list($this->userId($request), isset($filter['status']) ? (string) $filter['status'] : null);
+
+        return response()->json(['data' => $result['data'], 'meta' => ['total' => $result['total']]]);
+    }
+
+    public function draftsStore(Request $request): JsonResponse
+    {
+        $data = $this->validate($request->all(), [
+            'kind' => ['required', Rule::in(AiDrafts::KINDS)],
+            'instructions' => ['required', 'string', 'min:5', 'max:2000'],
+            'subject_type' => ['sometimes', 'nullable', Rule::in(['job_profile', 'employment'])],
+            'subject_id' => ['required_with:subject_type', 'nullable', 'uuid'],
+        ]);
+
+        /** @var array{kind: string, instructions: string, subject_type?: string|null, subject_id?: string|null} $data */
+        return response()->json(['data' => $this->drafts->create($data, $this->userId($request), $this->permissions($request), $this->locale($request))], 201);
+    }
+
+    public function draftsShow(Request $request, string $id): JsonResponse
+    {
+        return response()->json(['data' => $this->drafts->show($id, $this->userId($request))]);
+    }
+
+    public function draftsRegenerate(Request $request, string $id): JsonResponse
+    {
+        return response()->json(['data' => $this->drafts->regenerate($id, $this->userId($request), $this->permissions($request), $this->locale($request))], 201);
+    }
+
+    public function draftsAccept(Request $request, string $id): JsonResponse
+    {
+        $this->drafts->show($id, $this->userId($request));
+        $data = $this->validate($request->all(), ['text' => ['sometimes', 'nullable', 'string', 'min:1', 'max:20000']]);
+        $text = $data['text'] ?? null;
+
+        return response()->json(['data' => $this->drafts->accept($id, is_string($text) ? $text : null, $this->userId($request))]);
+    }
+
+    public function draftsDiscard(Request $request, string $id): JsonResponse
+    {
+        $this->drafts->show($id, $this->userId($request));
+        $data = $this->validate($request->all(), ['reason' => ['sometimes', 'nullable', 'string', 'max:500']]);
+        $reason = $data['reason'] ?? null;
+
+        return response()->json(['data' => $this->drafts->discard($id, is_string($reason) ? $reason : null, $this->userId($request))]);
+    }
+
+    public function summarizeCandidate(Request $request, string $candidateId): JsonResponse
+    {
+        return response()->json(['data' => $this->summaries->candidate($candidateId, $this->userId($request), $this->permissions($request), $this->locale($request))]);
+    }
+
+    public function summarizeSurveyComments(Request $request, string $surveyId): JsonResponse
+    {
+        return response()->json(['data' => $this->summaries->surveyComments($surveyId, $this->userId($request), $this->permissions($request), $this->locale($request))]);
+    }
+
+    public function dataQuery(Request $request): JsonResponse
+    {
+        $data = $this->validate($request->all(), ['question' => ['required', 'string', 'min:3', 'max:500']]);
+
+        return response()->json(['data' => $this->query->ask(trim((string) $data['question']), $this->userId($request), $this->permissions($request), $this->locale($request))]);
+    }
+
+    public function explainMetric(Request $request): JsonResponse
+    {
+        $data = $this->validate($request->all(), ['metric' => ['required', Rule::in(AiDataQuery::EXPLAINABLE)], 'period' => ['sometimes', Rule::in(['month', 'quarter', 'year'])]]);
+
+        return response()->json(['data' => $this->query->explainMetric((string) $data['metric'], (string) ($data['period'] ?? 'quarter'), $this->userId($request),
+            $this->permissions($request), $this->locale($request))]);
+    }
+
+    public function tools(Request $request): JsonResponse
+    {
+        $rows = $this->query->availableTools($this->permissions($request), $this->locale($request));
+
+        return response()->json(['data' => $rows, 'meta' => ['total' => count($rows), 'forbidden_actions' => AiToolRegistry::FORBIDDEN_ACTIONS]]);
+    }
+
+    public function personalAsk(Request $request): JsonResponse
+    {
+        $data = $this->validate($request->all(), ['question' => ['required', 'string', 'min:3', 'max:500'], 'employment_id' => ['sometimes', 'nullable', 'uuid']]);
+        $employment = $data['employment_id'] ?? null;
+
+        return response()->json(['data' => $this->personal->ask(trim((string) $data['question']), is_string($employment) ? $employment : null, $this->userId($request),
+            $this->permissions($request), $this->locale($request))]);
+    }
 
     public function availability(Request $request): JsonResponse
     {

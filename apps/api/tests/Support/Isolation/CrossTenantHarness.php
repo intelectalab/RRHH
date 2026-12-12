@@ -6,6 +6,7 @@ use App\Modules\Absences\Infrastructure\Models\AbsenceRequest;
 use App\Modules\Absences\Infrastructure\Models\AbsenceSubsidyCase;
 use App\Modules\Absences\Infrastructure\Models\AbsenceType;
 use App\Modules\Ai\Infrastructure\Models\AiInteraction;
+use App\Modules\Ai\Infrastructure\Models\AiSuggestion;
 use App\Modules\Assets\Infrastructure\Models\Asset;
 use App\Modules\Assets\Infrastructure\Models\AssetAssignment;
 use App\Modules\Assets\Infrastructure\Models\PpeItem;
@@ -115,6 +116,7 @@ use App\Modules\Recognitions\Infrastructure\Models\CompanyValue;
 use App\Modules\Recognitions\Infrastructure\Models\Recognition;
 use App\Modules\Recognitions\Infrastructure\Models\RecognitionBadge;
 use App\Modules\Recognitions\Infrastructure\Models\RecognitionComment;
+use App\Modules\Recruiting\Infrastructure\Models\Candidate;
 use App\Modules\Recruiting\Infrastructure\Models\JobRequisition;
 use App\Modules\Settings\Infrastructure\Models\Catalog;
 use App\Modules\Settings\Infrastructure\Models\CatalogItem;
@@ -529,6 +531,13 @@ final class CrossTenantHarness
         '/attendance-periods/{period}/reopen' => PayrollPeriod::class,
         'AiUsageLog' => AiInteraction::class,
         '/ai/help-assistant/answers/{id}/feedback' => AiInteraction::class,
+        // IAR-4 · IAR-5 · Borradores propios y resúmenes sobre un candidato o una encuesta de la organización.
+        '/ai/drafts/{id}' => AiSuggestion::class,
+        '/ai/drafts/{id}/accept' => AiSuggestion::class,
+        '/ai/drafts/{id}/discard' => AiSuggestion::class,
+        '/ai/drafts/{id}/regenerate' => AiSuggestion::class,
+        '/ai/summaries/candidates/{candidate_id}' => Candidate::class,
+        '/ai/summaries/surveys/{survey_id}/comments' => Survey::class,
         // DES-5 · Sesiones de calibración (rutas propias, sin esquema de recurso).
         '/calibration-sessions/{id}' => CalibrationSession::class,
         '/calibration-sessions/{id}/adjustments' => CalibrationSession::class,
