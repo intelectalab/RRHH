@@ -460,6 +460,33 @@ return [
         'recognition.hidden' => [
             'in_app' => ['subject' => 'Seu reconhecimento foi ocultado', 'body' => 'O RH ocultou seu reconhecimento do mural: «{reason}».'],
         ],
+        'asset.assigned' => [
+            'in_app' => ['subject' => 'Você tem um ativo atribuído: {asset}', 'body' => 'Assine o termo de entrega de {asset} em Meus ativos.'],
+            'email' => ['subject' => 'Você tem um ativo atribuído: {asset}', 'body' => "Olá {name}:\n\nAssine o termo de entrega de {asset} em Meus ativos.\n\nVeja aqui: {link}"],
+        ],
+        'ppe.delivery_to_sign' => [
+            'in_app' => ['subject' => 'Entrega de EPI para assinar', 'body' => 'Assine a entrega de equipamento de proteção de {date}.'],
+        ],
+        'expense.submitted' => [
+            'in_app' => ['subject' => 'Relatório de despesas {number} para aprovar', 'body' => '{employee} enviou o relatório de despesas {number}.'],
+            'email' => ['subject' => 'Relatório de despesas {number} para aprovar', 'body' => "Olá {name}:\n\n{employee} enviou o relatório de despesas {number}.\n\nVeja aqui: {link}"],
+        ],
+        'expense.decided' => [
+            'in_app' => ['subject' => 'Seu relatório de despesas {number}: {decision}', 'body' => 'Seu relatório de despesas {number} foi {decision}.'],
+            'email' => ['subject' => 'Seu relatório de despesas {number}: {decision}', 'body' => "Olá {name}:\n\nSeu relatório de despesas {number} foi {decision}.\n\nVeja aqui: {link}"],
+        ],
+        'advance.requested' => [
+            'in_app' => ['subject' => 'Adiantamento de viagem para aprovar', 'body' => '{employee} pediu um adiantamento para viajar a {destination}.'],
+            'email' => ['subject' => 'Adiantamento de viagem para aprovar', 'body' => "Olá {name}:\n\n{employee} pediu um adiantamento para viajar a {destination}.\n\nVeja aqui: {link}"],
+        ],
+        'advance.decided' => [
+            'in_app' => ['subject' => 'Seu adiantamento de viagem: {decision}', 'body' => 'Seu adiantamento de viagem foi {decision}.'],
+            'email' => ['subject' => 'Seu adiantamento de viagem: {decision}', 'body' => "Olá {name}:\n\nSeu adiantamento de viagem foi {decision}.\n\nVeja aqui: {link}"],
+        ],
+        'advance.overdue' => [
+            'in_app' => ['subject' => 'Adiantamento vencido sem prestação de contas', 'body' => 'O adiantamento de {employee} deveria ter sido prestado até {date}.'],
+            'email' => ['subject' => 'Adiantamento vencido sem prestação de contas', 'body' => "Olá {name}:\n\nO adiantamento de {employee} deveria ter sido prestado até {date}.\n\nVeja aqui: {link}"],
+        ],
     ],
     'subject_types' => [
         'sst_incident' => 'incidente de SST',
@@ -467,6 +494,10 @@ return [
         'occupational_exam' => 'exame médico',
         'sst_committee_meeting' => 'reunião da comissão',
         'sst_committee' => 'comissão de SST',
+        'asset_assignment' => 'ativo',
+        'ppe_delivery' => 'entrega de EPI',
+        'expense_report' => 'relatório de despesas',
+        'expense_advance' => 'adiantamento de viagem',
         'benefit_enrollment' => 'benefício',
         'recognition' => 'reconhecimento',
         'vacation_request' => 'férias',

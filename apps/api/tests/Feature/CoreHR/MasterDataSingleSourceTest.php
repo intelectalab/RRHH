@@ -31,6 +31,7 @@ const MASTER_DATA_ALLOWED = [
     'compensation_review_budgets.manager_user_id' => 'Responsable del presupuesto de revisión salarial.',
     'compensation_review_proposals.current_salary' => 'Fotografía inmutable del sueldo al proponer el incremento.',
     'compensation_review_proposals.manager_user_id' => 'COM-4 · Jefe que propone, fijado al lanzar la campaña (fotografía de la campaña, no la línea de reporte).',
+    'expense_reports.manager_user_id' => 'GAS-3 · Quién aprobó o rechazó como jefe (decisor registrado), no la línea de reporte: el jefe vigente se lee de MasterData al enviar.',
 ];
 
 test('HIS-6 · ninguna tabla fuera de las fuentes duplica el sueldo o el jefe como dato editable', function (): void {

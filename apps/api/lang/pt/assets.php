@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'validation' => [
+        'required' => 'O campo :field é obrigatório.',
+        'reference' => 'O valor de :field não existe na organização.',
+        'duplicate_code' => 'Já existe um registro com esse código.',
+        'date' => 'A data deve ter o formato AAAA-MM-DD.',
+        'money' => 'O valor deve ser {amount, currency} com importe não negativo.',
+        'kind' => 'O tipo de categoria não é válido.',
+        'category' => 'A categoria do ativo não é válida.',
+    ],
+    'assets' => [
+        'reason_required' => 'Informe o motivo.',
+        'retired_locked' => 'O ativo foi baixado e não pode ser alterado.',
+    ],
+    'assignments' => [
+        'already_assigned' => 'O ativo já está atribuído.',
+        'already_signed' => 'O termo já foi assinado.',
+        'condition_required' => 'Informe o estado na devolução.',
+        'employment_inactive' => 'O vínculo não está ativo.',
+        'employment_invalid' => 'O vínculo não existe ou está fora do seu alcance.',
+        'expected_before' => 'A devolução prevista não pode ser anterior à entrega.',
+        'full_name_required' => 'Digite seu nome completo para assinar.',
+        'kind_invalid' => 'O tipo de termo não é válido.',
+        'no_active' => 'O ativo não tem atribuição vigente.',
+        'not_returned' => 'O ativo ainda não foi devolvido.',
+        'outcome_invalid' => 'Informe se o ativo fica disponível, em manutenção ou baixado.',
+        'returned_before' => 'A devolução não pode ser anterior à entrega.',
+        'act_text_delivery' => 'Recebo o ativo :asset (série :serial) em :date no estado :condition e me comprometo a cuidar dele e devolvê-lo.',
+        'act_text_return' => 'Devolvo o ativo :asset (série :serial) em :date no estado :condition.',
+    ],
+    'ppe' => [
+        'act_text' => 'Recebo o equipamento de proteção individual (:items) em :date e me comprometo a usá-lo e solicitar sua reposição.',
+        'channel_invalid' => 'O canal de assinatura não é válido.',
+        'document_mismatch' => 'O documento não corresponde ao colaborador.',
+        'items_required' => 'Informe ao menos um item entregue.',
+        'kit_task' => 'Entregar o kit de EPI: :items',
+        'renewal_task' => 'Repor EPI a vencer: :item',
+        'quantity_invalid' => 'A quantidade deve ser um inteiro positivo.',
+        'reason_invalid' => 'O motivo da entrega não é válido.',
+        'requirement_target' => 'Informe um cargo ou uma unidade.',
+        'swept' => 'Tarefas de reposição criadas: :count',
+        'useful_life_invalid' => 'A vida útil deve ser um número positivo de dias.',
+    ],
+    'sizes' => [
+        'invalid' => 'O tamanho não é válido para a escala.',
+        'no_employment' => 'Você não tem vínculo ativo.',
+        'unknown_scale' => 'A escala de tamanhos não existe.',
+    ],
+];

@@ -2086,12 +2086,34 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
+| GET, POST | `/asset-categories` | `assets.assets.{view,create}` | 7 |
+| GET, PATCH | `/asset-categories/{id}` | `assets.assets.{view,update}` | 7 |
 | GET, POST | `/assets` | `assets.assets.{view,create}` | 7 |
 | GET, PATCH | `/assets/{id}` | `assets.assets.{view,update}` | 7 |
 | POST | `/assets/{id}/{assign,return,send-to-maintenance,report-lost,retire}` | `assets.assets.{assign,return,send_to_maintenance,report_lost,retire}` | 7 |
 | GET, POST | `/ppe-deliveries` | `assets.ppe_deliveries.{view,create}` | 7 |
 | GET | `/ppe-deliveries/{id}` | `assets.ppe_deliveries.view` | 7 |
 | POST | `/ppe-deliveries/{id}/sign` | `assets.ppe_deliveries.sign` | 7 |
+| POST | `/assets/{id}/release` | `assets.assets.update` | 7 |
+| POST | `/assets/{id}/recover` | `assets.assets.update` | 7 |
+| GET | `/assets/{id}/history` | `assets.assets.view` | 7 |
+| GET | `/employments/{employment_id}/assets` | `assets.assets.view` | 7 |
+| GET | `/me/assets` | `assets.ppe_deliveries.sign` | 7 |
+| POST | `/me/asset-assignments/{id}/sign` | `assets.ppe_deliveries.sign` | 7 |
+| GET | `/ppe-items` | `assets.ppe_deliveries.view` | 7 |
+| POST | `/ppe-items` | `assets.assets.create` | 7 |
+| GET | `/ppe-items/{id}` | `assets.ppe_deliveries.view` | 7 |
+| PATCH | `/ppe-items/{id}` | `assets.assets.update` | 7 |
+| GET | `/ppe-requirements` | `assets.ppe_deliveries.view` | 7 |
+| POST | `/ppe-requirements` | `assets.assets.create` | 7 |
+| PATCH | `/ppe-requirements/{id}` | `assets.assets.update` | 7 |
+| DELETE | `/ppe-requirements/{id}` | `assets.assets.update` | 7 |
+| GET | `/ppe-expiring` | `assets.ppe_deliveries.view` | 7 |
+| GET | `/me/ppe-deliveries` | `assets.ppe_deliveries.sign` | 7 |
+| GET | `/uniform-orders` | `assets.ppe_deliveries.create` | 7 |
+| GET | `/employments/{employment_id}/sizes` | `assets.ppe_deliveries.view` | 7 |
+| GET | `/me/sizes` | `assets.ppe_deliveries.sign` | 7 |
+| PUT | `/me/sizes` | `assets.ppe_deliveries.sign` | 7 |
 
 **GAS · Gastos y viáticos**
 
@@ -2105,7 +2127,33 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/expense-reports/{id}/{submit,approve,reject,mark-paid}` | `expenses.reports.{submit,approve,reject,mark_paid}` | 7 |
 | GET, POST | `/travel-advances` | `expenses.advances.{view,create}` | 7 |
 | GET | `/travel-advances/{id}` | `expenses.advances.view` | 7 |
-| POST | `/travel-advances/{id}/{approve,reject,mark-paid,settle}` | `expenses.advances.{approve,reject,mark_paid,settle}` | 7 |
+| POST | `/travel-advances/{id}/{approve,reject}` | `expenses.advances.{approve,reject}` | 7 |
+| GET | `/expense-categories` | `expenses.reports.create` | 7 |
+| POST | `/expense-categories` | `expenses.policies.create` | 7 |
+| GET | `/expense-categories/{id}` | `expenses.policies.view` | 7 |
+| PATCH | `/expense-categories/{id}` | `expenses.policies.update` | 7 |
+| POST | `/expense-categories/{id}/archive` | `expenses.policies.archive` | 7 |
+| POST | `/expense-categories/{id}/restore` | `expenses.policies.archive` | 7 |
+| POST | `/expense-reports/{id}/items` | `expenses.reports.update` | 7 |
+| PATCH | `/expense-reports/{id}/items/{item_id}` | `expenses.reports.update` | 7 |
+| DELETE | `/expense-reports/{id}/items/{item_id}` | `expenses.reports.update` | 7 |
+| POST | `/expense-reports/{id}/items/{item_id}/receipt` | `expenses.reports.update` | 7 |
+| GET | `/expense-reports/{id}/items/{item_id}/receipt` | `expenses.reports.view` | 7 |
+| POST | `/expense-reports/{id}/observe` | `expenses.reports.reject` | 7 |
+| POST | `/expense-reports/{id}/finance-approve` | `expenses.reports.review` | 7 |
+| POST | `/expense-reports/{id}/cancel` | `expenses.reports.update` | 7 |
+| POST | `/travel-advances/simulate` | `expenses.advances.create` | 7 |
+| POST | `/travel-advances/{id}/deliver` | `expenses.advances.mark_paid` | 7 |
+| POST | `/travel-advances/{id}/authorize-deduction` | `expenses.advances.settle` | 7 |
+| POST | `/travel-advances/{id}/close` | `expenses.advances.mark_paid` | 7 |
+| GET | `/expense-payment-batches` | `expenses.reports.mark_paid` | 7 |
+| POST | `/expense-payment-batches` | `expenses.reports.mark_paid` | 7 |
+| GET | `/expense-payment-batches/{id}` | `expenses.reports.mark_paid` | 7 |
+| POST | `/expense-payment-batches/{id}/generate` | `expenses.reports.mark_paid` | 7 |
+| GET | `/expense-payment-batches/{id}/file` | `expenses.reports.mark_paid` | 7 |
+| POST | `/expense-payment-batches/{id}/confirm` | `expenses.reports.mark_paid` | 7 |
+| POST | `/expense-payment-batches/{id}/cancel` | `expenses.reports.mark_paid` | 7 |
+| POST | `/expense-accounting-entries` | `expenses.reports.review` | 7 |
 
 **CUM · Cumplimiento Perú**
 

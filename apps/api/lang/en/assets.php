@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'validation' => [
+        'required' => 'The :field field is required.',
+        'reference' => 'The :field value does not exist in the organization.',
+        'duplicate_code' => 'A record with that code already exists.',
+        'date' => 'The date must use the YYYY-MM-DD format.',
+        'money' => 'The amount must be {amount, currency} with a non-negative value.',
+        'kind' => 'The category type is not valid.',
+        'category' => 'The asset category is not valid.',
+    ],
+    'assets' => [
+        'reason_required' => 'Give a reason.',
+        'retired_locked' => 'The asset is retired and cannot be changed.',
+    ],
+    'assignments' => [
+        'already_assigned' => 'The asset is already assigned.',
+        'already_signed' => 'The record has already been signed.',
+        'condition_required' => 'State the condition on return.',
+        'employment_inactive' => 'The employment is not active.',
+        'employment_invalid' => 'The employment does not exist or is out of your scope.',
+        'expected_before' => 'The expected return cannot be before the handover.',
+        'full_name_required' => 'Type your full name to sign.',
+        'kind_invalid' => 'The record type is not valid.',
+        'no_active' => 'The asset has no active assignment.',
+        'not_returned' => 'The asset has not been returned yet.',
+        'outcome_invalid' => 'State whether the asset becomes available, goes to maintenance or is retired.',
+        'returned_before' => 'The return cannot be before the handover.',
+        'act_text_delivery' => 'I receive asset :asset (serial :serial) on :date in :condition condition and agree to look after it and return it.',
+        'act_text_return' => 'I return asset :asset (serial :serial) on :date in :condition condition.',
+    ],
+    'ppe' => [
+        'act_text' => 'I receive the personal protective equipment (:items) on :date and agree to use it and request its replacement.',
+        'channel_invalid' => 'The signature channel is not valid.',
+        'document_mismatch' => 'The document does not match the employee.',
+        'items_required' => 'List at least one delivered item.',
+        'kit_task' => 'Deliver the PPE kit: :items',
+        'renewal_task' => 'Replace expiring PPE: :item',
+        'quantity_invalid' => 'The quantity must be a positive integer.',
+        'reason_invalid' => 'The delivery reason is not valid.',
+        'requirement_target' => 'Give a job profile or a site.',
+        'swept' => 'Replacement tasks created: :count',
+        'useful_life_invalid' => 'The useful life must be a positive number of days.',
+    ],
+    'sizes' => [
+        'invalid' => 'The size is not valid for the scale.',
+        'no_employment' => 'You have no active employment.',
+        'unknown_scale' => 'The size scale does not exist.',
+    ],
+];

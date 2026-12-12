@@ -730,6 +730,34 @@
       "permissions": [
         "discipline.cases.submit_defense"
       ]
+    },
+    "people.assets": {
+      "module": "assets",
+      "permissions": [
+        "assets.assets.view",
+        "assets.ppe_deliveries.view"
+      ]
+    },
+    "payroll.expenses": {
+      "module": "expenses",
+      "permissions": [
+        "expenses.reports.approve",
+        "expenses.reports.review",
+        "expenses.policies.view",
+        "expenses.advances.approve"
+      ]
+    },
+    "portal.assets": {
+      "module": "assets",
+      "permissions": [
+        "assets.ppe_deliveries.sign"
+      ]
+    },
+    "portal.expenses": {
+      "module": "expenses",
+      "permissions": [
+        "expenses.reports.create"
+      ]
     }
   }
 }

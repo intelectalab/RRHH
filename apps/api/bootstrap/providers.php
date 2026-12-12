@@ -2,6 +2,7 @@
 
 use App\Modules\Absences\AbsencesServiceProvider;
 use App\Modules\Ai\AiServiceProvider;
+use App\Modules\Assets\AssetsServiceProvider;
 use App\Modules\Attendance\AttendanceServiceProvider;
 use App\Modules\Audit\AuditServiceProvider;
 use App\Modules\Benefits\BenefitsServiceProvider;
@@ -13,6 +14,7 @@ use App\Modules\Contracts\ContractsServiceProvider;
 use App\Modules\CoreHR\CoreHRServiceProvider;
 use App\Modules\Documents\DocumentsServiceProvider;
 use App\Modules\Grievances\GrievancesServiceProvider;
+use App\Modules\Expenses\ExpensesServiceProvider;
 use App\Modules\HelpCenter\HelpCenterServiceProvider;
 use App\Modules\Helpdesk\HelpdeskServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
@@ -75,5 +77,7 @@ return [
     GrievancesServiceProvider::class,
     BenefitsServiceProvider::class,
     SstServiceProvider::class,
+    AssetsServiceProvider::class,
+    ExpensesServiceProvider::class,
     RecognitionsServiceProvider::class,
 ];

@@ -460,6 +460,33 @@ return [
         'recognition.hidden' => [
             'in_app' => ['subject' => 'Tu reconocimiento fue ocultado', 'body' => 'RRHH ocultó tu reconocimiento del muro: «{reason}».'],
         ],
+        'asset.assigned' => [
+            'in_app' => ['subject' => 'Tienes un activo asignado: {asset}', 'body' => 'Firma el acta de entrega de {asset} en Mis activos.'],
+            'email' => ['subject' => 'Tienes un activo asignado: {asset}', 'body' => "Hola {name}:\n\nFirma el acta de entrega de {asset} en Mis activos.\n\nMíralo aquí: {link}"],
+        ],
+        'ppe.delivery_to_sign' => [
+            'in_app' => ['subject' => 'Entrega de EPP por firmar', 'body' => 'Firma la entrega de equipo de protección del {date}.'],
+        ],
+        'expense.submitted' => [
+            'in_app' => ['subject' => 'Informe de gastos {number} por aprobar', 'body' => '{employee} envió el informe de gastos {number}.'],
+            'email' => ['subject' => 'Informe de gastos {number} por aprobar', 'body' => "Hola {name}:\n\n{employee} envió el informe de gastos {number}.\n\nMíralo aquí: {link}"],
+        ],
+        'expense.decided' => [
+            'in_app' => ['subject' => 'Tu informe de gastos {number}: {decision}', 'body' => 'Tu informe de gastos {number} fue {decision}.'],
+            'email' => ['subject' => 'Tu informe de gastos {number}: {decision}', 'body' => "Hola {name}:\n\nTu informe de gastos {number} fue {decision}.\n\nMíralo aquí: {link}"],
+        ],
+        'advance.requested' => [
+            'in_app' => ['subject' => 'Anticipo de viáticos por aprobar', 'body' => '{employee} pidió un anticipo para viajar a {destination}.'],
+            'email' => ['subject' => 'Anticipo de viáticos por aprobar', 'body' => "Hola {name}:\n\n{employee} pidió un anticipo para viajar a {destination}.\n\nMíralo aquí: {link}"],
+        ],
+        'advance.decided' => [
+            'in_app' => ['subject' => 'Tu anticipo de viáticos: {decision}', 'body' => 'Tu anticipo de viáticos fue {decision}.'],
+            'email' => ['subject' => 'Tu anticipo de viáticos: {decision}', 'body' => "Hola {name}:\n\nTu anticipo de viáticos fue {decision}.\n\nMíralo aquí: {link}"],
+        ],
+        'advance.overdue' => [
+            'in_app' => ['subject' => 'Anticipo sin rendir vencido', 'body' => 'El anticipo de {employee} debió rendirse hasta el {date}.'],
+            'email' => ['subject' => 'Anticipo sin rendir vencido', 'body' => "Hola {name}:\n\nEl anticipo de {employee} debió rendirse hasta el {date}.\n\nMíralo aquí: {link}"],
+        ],
     ],
     'subject_types' => [
         'sst_incident' => 'incidente de SST',
@@ -467,6 +494,10 @@ return [
         'occupational_exam' => 'examen médico',
         'sst_committee_meeting' => 'sesión del comité',
         'sst_committee' => 'comité de SST',
+        'asset_assignment' => 'activo',
+        'ppe_delivery' => 'entrega de EPP',
+        'expense_report' => 'informe de gastos',
+        'expense_advance' => 'anticipo de viáticos',
         'benefit_enrollment' => 'beneficio',
         'recognition' => 'reconocimiento',
         'vacation_request' => 'vacaciones',

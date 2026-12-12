@@ -6,6 +6,10 @@ use App\Modules\Absences\Infrastructure\Models\AbsenceRequest;
 use App\Modules\Absences\Infrastructure\Models\AbsenceSubsidyCase;
 use App\Modules\Absences\Infrastructure\Models\AbsenceType;
 use App\Modules\Ai\Infrastructure\Models\AiInteraction;
+use App\Modules\Assets\Infrastructure\Models\Asset;
+use App\Modules\Assets\Infrastructure\Models\AssetAssignment;
+use App\Modules\Assets\Infrastructure\Models\PpeItem;
+use App\Modules\Assets\Infrastructure\Models\PpeRequirement;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceAllowedNetwork;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceCorrectionRequest;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceDevice;
@@ -47,6 +51,9 @@ use App\Modules\Documents\Infrastructure\Models\SignatureRequest;
 use App\Modules\Grievances\Infrastructure\Models\ComplaintChannel;
 use App\Modules\Grievances\Infrastructure\Models\DisciplinaryCase;
 use App\Modules\Grievances\Infrastructure\Models\DisciplinaryFaultType;
+use App\Modules\Expenses\Infrastructure\Models\ExpenseCategory;
+use App\Modules\Expenses\Infrastructure\Models\ExpenseReport;
+use App\Modules\Expenses\Infrastructure\Models\TravelAdvance;
 use App\Modules\HelpCenter\Infrastructure\Models\HelpOrgArticle;
 use App\Modules\HelpCenter\Infrastructure\Models\KbCategory;
 use App\Modules\Helpdesk\Infrastructure\Models\SlaPolicy;
@@ -536,6 +543,32 @@ final class CrossTenantHarness
         '/disciplinary-fault-types/{id}' => DisciplinaryFaultType::class,
         '/me/disciplinary-cases/{id}/defense' => DisciplinaryCase::class,
         '/employments/{employment_id}/disciplinary-history' => Employment::class,
+        // ACT · GAS · Rutas propias de activos, EPP y gastos (sin esquema de recurso).
+        '/assets/{id}/release' => Asset::class,
+        '/assets/{id}/recover' => Asset::class,
+        '/assets/{id}/history' => Asset::class,
+        '/employments/{employment_id}/assets' => Employment::class,
+        '/employments/{employment_id}/sizes' => Employment::class,
+        '/me/asset-assignments/{id}/sign' => AssetAssignment::class,
+        '/ppe-items/{id}' => PpeItem::class,
+        '/ppe-requirements/{id}' => PpeRequirement::class,
+        '/expense-categories/{id}' => ExpenseCategory::class,
+        '/expense-categories/{id}/archive' => ExpenseCategory::class,
+        '/expense-categories/{id}/restore' => ExpenseCategory::class,
+        '/expense-reports/{id}/items' => ExpenseReport::class,
+        '/expense-reports/{id}/items/{item_id}' => ExpenseReport::class,
+        '/expense-reports/{id}/items/{item_id}/receipt' => ExpenseReport::class,
+        '/expense-reports/{id}/observe' => ExpenseReport::class,
+        '/expense-reports/{id}/finance-approve' => ExpenseReport::class,
+        '/expense-reports/{id}/cancel' => ExpenseReport::class,
+        '/travel-advances/{id}/deliver' => TravelAdvance::class,
+        '/travel-advances/{id}/authorize-deduction' => TravelAdvance::class,
+        '/travel-advances/{id}/close' => TravelAdvance::class,
+        '/expense-payment-batches/{id}' => PayrollPaymentBatch::class,
+        '/expense-payment-batches/{id}/generate' => PayrollPaymentBatch::class,
+        '/expense-payment-batches/{id}/file' => PayrollPaymentBatch::class,
+        '/expense-payment-batches/{id}/confirm' => PayrollPaymentBatch::class,
+        '/expense-payment-batches/{id}/cancel' => PayrollPaymentBatch::class,
     ];
 
     /**

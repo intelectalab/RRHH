@@ -419,6 +419,19 @@ final class OffboardingProcesses
         return DB::table('asset_assignments')->where('employment_id', $process->employment_id)->where('status', 'active')->whereNull('returned_on')->count();
     }
 
+    /**
+     * ACT-3 · Activos por devolver en la salida (código, nombre y fecha de entrega), para la tarea de devolución.
+     *
+     * @return list<array{assignment_id: string, asset_id: string, code: string, name: string, assigned_on: string}>
+     */
+    public function assetsToReturn(OffboardingProcess $process): array
+    {
+        return array_values(DB::table('asset_assignments as aa')->join('assets as a', 'a.id', '=', 'aa.asset_id')->where('aa.employment_id', $process->employment_id)
+            ->where('aa.status', 'active')->whereNull('aa.returned_on')->orderBy('aa.assigned_on')->get(['aa.id', 'aa.asset_id', 'a.code', 'a.name', 'aa.assigned_on'])
+            ->map(fn ($r): array => ['assignment_id' => (string) $r->id, 'asset_id' => (string) $r->asset_id, 'code' => (string) $r->code, 'name' => (string) $r->name,
+                'assigned_on' => substr((string) $r->assigned_on, 0, 10)])->all());
+    }
+
     public function directReports(OffboardingProcess $process): int
     {
         $today = CarbonImmutable::now()->toDateString();

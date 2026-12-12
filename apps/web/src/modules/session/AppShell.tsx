@@ -55,6 +55,8 @@ const MENU: NavLink[] = [
   { href: '/personas/solicitudes', key: 'shell.modules_hr_requests', group: 'people', icon: 'inbox', module: 'core', visible: (can) => can('helpdesk.tickets.update') },
   // CIN-1 a CIN-4 · Comunicación interna: publicaciones, lecturas, cumpleaños y eventos.
   { href: '/experiencia/comunicaciones', key: 'shell.modules_communications', group: 'people', icon: 'inbox', module: 'engagement', visible: (can) => can('engagement.announcements.create') || can('engagement.announcements.create_for_team') || can('engagement.announcements.view_reads') || can('engagement.announcements.manage_events') },
+  // ACT-1 a ACT-6 · Activos, EPP y uniformes.
+  { href: '/personas/activos', key: 'shell.modules_assets', group: 'people', icon: 'file', module: 'assets', visible: (can) => can('assets.assets.view') || can('assets.ppe_deliveries.create') },
   { href: '/personas/salidas', key: 'shell.modules_offboarding', group: 'people', icon: 'user', module: 'onboarding', visible: (can) => can('onboarding.offboardings.view'), exact: true },
   { href: '/personas/salidas/plantillas', key: 'shell.modules_offboarding_templates', group: 'people', icon: 'file', module: 'onboarding', visible: (can) => can('onboarding.templates.view') },
   { href: '/calendario', key: 'shell.modules_calendar', group: 'time', icon: 'calendar', module: 'base', visible: (can) => can('time.calendar.view') },
@@ -78,6 +80,8 @@ const MENU: NavLink[] = [
   { href: '/tiempo/horarios', key: 'shell.modules_schedules', group: 'time', icon: 'calendar', module: 'attendance', visible: (can) => can('time.schedules.create') || can('time.schedules.update') },
   { href: '/tiempo/politicas', key: 'shell.modules_time_policies', group: 'time', icon: 'file', module: 'attendance', visible: (can) => can('time.schedules.update') },
   { href: '/tiempo/resumen-periodo', key: 'shell.modules_period_summary', group: 'time', icon: 'calendar', module: 'time_off', visible: (can) => can('time.absences.create_for_others') },
+  // GAS-2 a GAS-6 · Gastos y viáticos: bandejas del jefe y de finanzas, anticipos, reembolso y políticas.
+  { href: '/nomina/gastos', key: 'shell.modules_expenses', group: 'payroll', icon: 'file', module: 'expenses', visible: (can) => can('expenses.reports.approve') || can('expenses.reports.review') || can('expenses.policies.view') || can('expenses.advances.approve') },
   { href: '/nomina/periodos', key: 'shell.modules_payroll_periods', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.periods.view') },
   { href: '/nomina/conceptos', key: 'shell.modules_payroll_concepts', group: 'payroll', icon: 'sliders', module: 'payroll', visible: (can) => can('payroll.concepts.view') },
   { href: '/nomina/parametros', key: 'shell.modules_legal_parameters', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.legal_parameters.view') },

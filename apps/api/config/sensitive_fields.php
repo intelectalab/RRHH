@@ -74,6 +74,8 @@ return [
     // BNF-1 · BNF-3 · Costo del beneficio para la empresa (por persona): solo con el permiso de costo.
     'Benefit' => ['cost_employer' => ['benefits.benefits.cost.view', 'other']],
     'BenefitEnrollment' => ['cost_employer' => ['benefits.benefits.cost.view', 'other']],
+    // ACT-1 · Valor de compra de los activos: solo con el permiso de valor (administración y contabilidad).
+    'Asset' => ['purchase_value' => ['assets.assets.value.view', 'other']],
     'CompensationProposal' => [
         'current' => ['compensation.proposals.view', 'salary'],
         'proposed' => ['compensation.proposals.view', 'salary'],

@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'validation' => [
+        'required' => 'El campo :field es obligatorio.',
+        'reference' => 'El valor de :field no existe en la organización.',
+        'duplicate_code' => 'Ya existe un registro con ese código.',
+        'date' => 'La fecha debe tener el formato AAAA-MM-DD.',
+        'money' => 'El monto debe ser {amount, currency} con un importe no negativo.',
+        'kind' => 'El tipo de categoría no es válido.',
+        'category' => 'La categoría del activo no es válida.',
+    ],
+    'assets' => [
+        'reason_required' => 'Indica el motivo.',
+        'retired_locked' => 'El activo está dado de baja y no se modifica.',
+    ],
+    'assignments' => [
+        'already_assigned' => 'El activo ya está asignado.',
+        'already_signed' => 'El acta ya fue firmada.',
+        'condition_required' => 'Indica el estado en que se devuelve.',
+        'employment_inactive' => 'La relación laboral no está activa.',
+        'employment_invalid' => 'La relación laboral no existe o está fuera de tu alcance.',
+        'expected_before' => 'La devolución prevista no puede ser anterior a la entrega.',
+        'full_name_required' => 'Escribe tu nombre completo para firmar.',
+        'kind_invalid' => 'El tipo de acta no es válido.',
+        'no_active' => 'El activo no tiene una asignación vigente.',
+        'not_returned' => 'El activo aún no fue devuelto.',
+        'outcome_invalid' => 'Indica si el activo queda disponible, en mantenimiento o de baja.',
+        'returned_before' => 'La devolución no puede ser anterior a la entrega.',
+        'act_text_delivery' => 'Recibo el activo :asset (serie :serial) el :date en estado :condition y me comprometo a cuidarlo y devolverlo.',
+        'act_text_return' => 'Devuelvo el activo :asset (serie :serial) el :date en estado :condition.',
+    ],
+    'ppe' => [
+        'act_text' => 'Recibo el equipo de protección personal (:items) el :date, me comprometo a usarlo y a solicitar su reposición.',
+        'channel_invalid' => 'El canal de firma no es válido.',
+        'document_mismatch' => 'El documento no coincide con el del colaborador.',
+        'items_required' => 'Indica al menos un elemento entregado.',
+        'kit_task' => 'Entregar el kit de EPP: :items',
+        'renewal_task' => 'Reponer EPP por vencer: :item',
+        'quantity_invalid' => 'La cantidad debe ser un entero positivo.',
+        'reason_invalid' => 'El motivo de entrega no es válido.',
+        'requirement_target' => 'Indica un puesto o una sede.',
+        'swept' => 'Tareas de reposición creadas: :count',
+        'useful_life_invalid' => 'La vida útil debe ser un número de días positivo.',
+    ],
+    'sizes' => [
+        'invalid' => 'La talla no es válida para la escala.',
+        'no_employment' => 'No tienes una relación laboral activa.',
+        'unknown_scale' => 'La escala de tallas no existe.',
+    ],
+];

@@ -39,6 +39,9 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/beneficios', key: 'portal.nav_benefits', icon: 'checkSquare', exact: true, permission: 'benefits.enrollments.view', module: 'benefits' },
   // SST-1 · SST-10: reportar incidentes (también anónimos) y votar en la elección del comité de SST.
   { href: '/mi/sst', key: 'portal.nav_sst', icon: 'checkSquare', exact: true, permission: 'sst.incidents.create', module: 'sst' },
+  // ACT-2 · ACT-5 · ACT-6: mis activos y EPP con las actas por firmar y mis tallas. GAS-1 · GAS-4: mis gastos y viáticos.
+  { href: '/mi/activos', key: 'portal.nav_assets', icon: 'file', exact: true, permission: 'assets.ppe_deliveries.sign', module: 'assets' },
+  { href: '/mi/gastos', key: 'portal.nav_expenses', icon: 'file', exact: true, permission: 'expenses.reports.create', module: 'expenses' },
   { href: '/mi/reconocimientos', key: 'portal.nav_recognitions', icon: 'user', exact: true, permission: 'engagement.recognitions.view', module: 'engagement' },
   // COM-1 · COM-7: política remunerativa (acuse) y mi compensación total si la organización la publica.
   { href: '/mi/compensacion', key: 'portal.nav_compensation', icon: 'file', exact: true, permission: null, module: 'compensation' },
