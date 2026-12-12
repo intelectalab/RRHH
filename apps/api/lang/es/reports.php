@@ -3,7 +3,7 @@
 return [
     'group' => [
         'unknown_currency' => 'La moneda de reporte no existe en el catálogo.',
-// RPT-1 a RPT-5 · Reportes.
+    ],
     'errors' => [
         'source_invalid' => 'La fuente de datos no está disponible.',
         'field_invalid' => 'El campo :field no existe en la fuente.',

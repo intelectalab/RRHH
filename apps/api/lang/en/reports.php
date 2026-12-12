@@ -3,7 +3,7 @@
 return [
     'group' => [
         'unknown_currency' => 'The reporting currency is not in the catalog.',
-// RPT-1 a RPT-5 · Reportes.
+    ],
     'errors' => [
         'source_invalid' => 'The data source is not available.',
         'field_invalid' => 'The field :field does not exist in the source.',
