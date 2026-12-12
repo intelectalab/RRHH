@@ -2255,8 +2255,7 @@ def build():
             if path == "/platform/pension-fund-rates/import":
                 op["requestBody"] = {"required": True, "content": {"multipart/form-data": {"schema": {
                     "type": "object", "required": ["file"], "properties": {"file": {"type": "string", "format": "binary"}, "source": {"type": "string"}}}}}}
-            if path.endswith("/logo") or path.endswith("/photo") or path in ("/courses/{id}/lessons/{lesson_id}/file", "/training-sessions/{id}/evidence", "/sst/incidents/{id}/files", "/sst/corrective-actions/{id}/evidence", "/sst/medical-exams/{id}/file"):
-            if path.endswith("/logo") or path.endswith("/photo") or path in ("/courses/{id}/lessons/{lesson_id}/file", "/training-sessions/{id}/evidence", "/expense-reports/{id}/items/{item_id}/receipt"):
+            if path.endswith("/logo") or path.endswith("/photo") or path in ("/courses/{id}/lessons/{lesson_id}/file", "/training-sessions/{id}/evidence", "/sst/incidents/{id}/files", "/sst/corrective-actions/{id}/evidence", "/sst/medical-exams/{id}/file", "/expense-reports/{id}/items/{item_id}/receipt"):
                 op["requestBody"] = {"required": True, "content": {"multipart/form-data": {"schema": {
                     "type": "object", "required": ["file"], "properties": {"file": {"type": "string", "format": "binary"}}}}}}
             if path.endswith("/register-signature"):

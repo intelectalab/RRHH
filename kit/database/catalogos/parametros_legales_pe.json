@@ -36,9 +36,9 @@
     }
   ],
   "totales": {
-    "parametros": 214,
+    "parametros": 218,
     "verificados": 142,
-    "sin_verificar": 72
+    "sin_verificar": 76
   },
   "parametros": [
     {
@@ -1893,6 +1893,66 @@
       "verificado": false,
       "base_legal": "Ley 29896",
       "nota": "Umbral no verificado."
+    },
+    {
+      "codigo": "lactario_edad_fertil_min_anios",
+      "nombre": "Edad fértil: edad mínima para el indicador de lactario",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "years",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 001-2016-MIMP",
+      "nota": "CUM-5 · Rango de edad fértil por confirmar con la norma vigente."
+    },
+    {
+      "codigo": "lactario_edad_fertil_max_anios",
+      "nombre": "Edad fértil: edad máxima para el indicador de lactario",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "years",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 001-2016-MIMP",
+      "nota": "CUM-5 · Rango de edad fértil por confirmar con la norma vigente."
+    },
+    {
+      "codigo": "rit_minimo_trabajadores",
+      "nombre": "Trabajadores desde los que se exige reglamento interno de trabajo",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "count",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "DS 039-91-TR",
+      "nota": "CUM-1 · Umbral por confirmar con la norma vigente."
+    },
+    {
+      "codigo": "sindical_licencia_dias_anio",
+      "nombre": "Licencia sindical: días al año por dirigente (salvo convenio más favorable)",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "days",
+      "valor": null,
+      "valor_json": null,
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": false,
+      "verificado": false,
+      "base_legal": "TUO LRCT (DS 010-2003-TR) art. 32",
+      "nota": "SIN-3 · Tope por confirmar; el convenio puede mejorarlo."
     },
     {
       "codigo": "treg_alta_trabajador_dias",
