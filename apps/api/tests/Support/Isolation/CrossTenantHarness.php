@@ -44,6 +44,9 @@ use App\Modules\Documents\Infrastructure\Models\DocumentCategory;
 use App\Modules\Documents\Infrastructure\Models\DocumentRequest;
 use App\Modules\Documents\Infrastructure\Models\DocumentTemplate;
 use App\Modules\Documents\Infrastructure\Models\SignatureRequest;
+use App\Modules\Grievances\Infrastructure\Models\ComplaintChannel;
+use App\Modules\Grievances\Infrastructure\Models\DisciplinaryCase;
+use App\Modules\Grievances\Infrastructure\Models\DisciplinaryFaultType;
 use App\Modules\HelpCenter\Infrastructure\Models\HelpOrgArticle;
 use App\Modules\HelpCenter\Infrastructure\Models\KbCategory;
 use App\Modules\Helpdesk\Infrastructure\Models\SlaPolicy;
@@ -527,6 +530,12 @@ final class CrossTenantHarness
         '/team-announcements/{id}' => Announcement::class,
         // DES-6 · Pestaña de desempeño de la ficha.
         '/employments/{employment_id}/performance-results' => Employment::class,
+        // DEN-1 · DIS-1 · DIS-2 · Canales, tipos de falta y descargos propios (rutas propias sin GET del ítem).
+        '/complaint-channels/{id}' => ComplaintChannel::class,
+        '/complaint-channels/{id}/complaints' => ComplaintChannel::class,
+        '/disciplinary-fault-types/{id}' => DisciplinaryFaultType::class,
+        '/me/disciplinary-cases/{id}/defense' => DisciplinaryCase::class,
+        '/employments/{employment_id}/disciplinary-history' => Employment::class,
     ];
 
     /**

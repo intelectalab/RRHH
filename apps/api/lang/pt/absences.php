@@ -7,6 +7,7 @@ return [
         'archived' => 'O tipo de ausência está arquivado e não pode mais ser alterado.',
     ],
     'requests' => [
+        'suspension_type_missing' => 'A organização não tem um tipo de ausência de suspensão ativo para registrar a medida.',
         'only_draft' => 'Só se edita uma ausência em rascunho.',
         'type_unknown' => 'O tipo de ausência não existe.',
         'type_archived' => 'O tipo de ausência está arquivado e não aceita mais solicitações.',

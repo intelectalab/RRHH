@@ -91,10 +91,14 @@ return [
         'withholding' => ['payroll.contractors.fees.view', 'salary'],
         'net' => ['payroll.contractors.fees.view', 'salary'],
     ],
+    // DIS-1 a DIS-4 · RN-DIS-04 · Hechos, descargos, decisión, medida y bitácora solo con permiso disciplinario.
     'DisciplinaryCase' => [
         'facts' => ['discipline.cases.view', 'disciplinary'],
+        'source_conclusion' => ['discipline.cases.view', 'disciplinary'],
         'statement' => ['discipline.cases.view', 'disciplinary'],
+        'decision' => ['discipline.cases.view', 'disciplinary'],
         'measure' => ['discipline.cases.view', 'disciplinary'],
+        'events' => ['discipline.cases.view', 'disciplinary'],
     ],
     'Employment' => ['base_salary' => ['people.employments.salary.view', 'salary']],
     'ExternalIncomeDeclaration' => [
@@ -140,9 +144,19 @@ return [
         'balance' => ['payroll.fifth_category_refunds.view', 'salary'],
         'compensations' => ['payroll.fifth_category_refunds.view', 'salary'],
     ],
+    // DEN-4 · DEN-5 · Contenido del caso para asignados; la identidad del denunciante y de los mencionados, con su permiso.
     'Grievance' => [
         'description' => ['grievances.cases.view', 'complaint'],
+        'location' => ['grievances.cases.view', 'complaint'],
+        'report' => ['grievances.cases.view', 'complaint'],
+        'decision' => ['grievances.cases.view', 'complaint'],
+        'resolution' => ['grievances.cases.view', 'complaint'],
+        'dismissal_reason' => ['grievances.cases.view', 'complaint'],
         'protection_measures' => ['grievances.cases.view', 'complaint'],
+        'events' => ['grievances.cases.view', 'complaint'],
+        'attachments' => ['grievances.cases.view', 'complaint'],
+        'involved_people' => ['grievances.cases.identity.view', 'complaint'],
+        'reporter' => ['grievances.cases.identity.view', 'complaint'],
     ],
     'JobRequisition' => ['salary_range' => ['people.employments.salary.view', 'salary']],
     // ENT-4 · El monto de la oferta, la banda y la carta (que lo contiene) solo con permiso del monto.

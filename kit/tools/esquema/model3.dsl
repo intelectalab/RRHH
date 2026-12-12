@@ -250,6 +250,7 @@
 @complaint_channels soft lock | Canal de denuncias configurable por empresa, con enlace público propio.
   legal_entity_id ?-> legal_entities ; name ; public_slug text! ; allow_anonymous bool=t ; categories j ; intro_text
   is_active bool=t ; uniq public_slug
+  receiver_user_ids j
 @complaints main lock sens nots | Denuncia (C-06). NO guarda usuario, persona, IP, agente de navegador ni marcas de hora: solo la fecha y huellas del código de seguimiento. Contenido cifrado.
   complaint_channel_id -> complaint_channels ; legal_entity_id ?-> legal_entities ; tracking_code_hash text!
   access_secret_hash text! ; is_anonymous boolean!
@@ -259,12 +260,17 @@
   severity enum(low,medium,high,critical) ; received_on date! ; admitted_on ; due_on ; resolved_on ; resolution_enc
   harassment_committee_id ?-> harassment_committees ; uniq tracking_code_hash
   procedure_stage enum(received,referred_to_committee,investigating,report_issued,decided,closed) ; started_ex_officio bool=f ; ledger_chain_key
+  received_by_third_party bool=f ; report_enc ; report_on ; decided_on ; decision_enc ; closed_on ; dismissal_reason_enc
+  outcome enum(substantiated,partially_substantiated,unsubstantiated,redirected)
+@complaint_involved_people sens nots | Personas mencionadas en la denuncia (denunciado, testigo, afectado) identificadas por los investigadores: no pueden ser asignadas ni ver el caso (RN-DEN-04).
+  complaint_id -> complaints ; employment_id -> employments ; role enum(accused,witness,affected,other)! ; note_enc
+  uniq complaint_id, employment_id
 @complaint_identities sens nots | Identidad del denunciante SOLO en denuncias identificadas, cifrada y sin clave foránea a persona o usuario; un trigger impide insertarla si la denuncia es anónima.
   complaint_id -> complaints ; reporter_name_enc text! ; reporter_contact_enc ; reporter_reference_enc
   consent_to_disclose bool=f ; uniq complaint_id
 @complaint_messages sens nots | Mensajes entre el denunciante (por código de seguimiento) y los investigadores; cifrados y solo con fecha.
   complaint_id -> complaints ; author_kind enum(reporter,investigator,system)! ; investigator_user_id ?-> users
-  body_enc text! ; sent_on date! ; read_by_counterpart bool=f
+  body_enc text! ; sent_on date! ; read_by_counterpart bool=f ; seq integer=0
   check author_kind <> 'reporter' OR investigator_user_id IS NULL
 @complaint_attachments sens nots | Evidencia adjunta; los metadatos del archivo se eliminan antes de guardar.
   complaint_id -> complaints ; complaint_message_id ?-> complaint_messages ; stored_file_id -> stored_files
@@ -275,7 +281,7 @@
 @complaint_events imm sens nots | Trazabilidad inalterable del caso (admisión, asignación, medidas, resolución, accesos) sin datos del denunciante.
   complaint_id -> complaints
   event enum(received,admitted,assigned,status_changed,measure_issued,hearing,report_issued,resolution,notified,closed,accessed)!
-  actor_user_id ?-> users ; detail_enc ; occurred_on date!
+  actor_user_id ?-> users ; detail_enc ; occurred_on date! ; seq integer=0
 @complaint_protection_measures lock sens | Medidas de protección a la persona afectada, con plazo de dictado e implementación (E-15).
   complaint_id -> complaints
   measure enum(rotation,suspension_of_accused,restraining,remote_work,psychological_support,other)!
@@ -283,12 +289,21 @@
   status enum(ordered,implemented,lifted)=ordered
 
 #E DIS | Casos disciplinarios
+@disciplinary_fault_types soft lock | Tipos de falta del reglamento interno, con la norma interna que se infringe y su plazo de descargos (DIS-1, RN-DIS-02).
+  code ; name ; severity enum(minor,serious,very_serious)! ; internal_rule_reference text! ; description ; defense_days smallint
+  is_active bool=t ; uniq code
 @disciplinary_cases main soft lock sens | Caso disciplinario; información altamente confidencial, cifrada.
   employment_id -> employments ; number text! ; opened_on date!
   kind enum(misconduct,performance,attendance,policy_violation,other)! ; summary_enc text!
   severity enum(minor,serious,very_serious)
   status enum(open,charges_notified,defense_received,under_review,sanctioned,dismissed,closed,awaiting_defense,decided)=open
   owner_user_id ?-> users ; defense_due_on ; closed_on ; uniq number
+  disciplinary_fault_type_id ?-> disciplinary_fault_types ; incident_on ; internal_rule_reference
+  origin enum(hr,manager_report,grievance)=hr ; reported_by_user_id ?-> users ; source_conclusion_enc
+  charge_notified_on ; charge_notification_method enum(e_signature,physical_receipt) ; charge_document_id ?-> documents
+  charge_receipt_file_id ?-> stored_files ; charge_signature_request_id ?-> signature_requests ; defense_reminder_sent_on
+  defense_submitted_on ; defense_enc ; defense_file_id ?-> stored_files ; defense_submitted_by enum(employee,hr,none)
+  decided_on ; decided_by_user_id ?-> users ; decision_enc ; archive_reason_enc ; measure_notified_on
 @disciplinary_case_events sens | Hitos del caso: incidente, carta de imputación, descargo, audiencia, pruebas, decisión.
   disciplinary_case_id -> disciplinary_cases
   kind enum(incident,charge_letter,defense,hearing,evidence,decision,appeal,note)! ; occurred_on date! ; detail_enc
@@ -297,7 +312,7 @@
   disciplinary_case_id -> disciplinary_cases ; employment_id -> employments
   kind enum(verbal_warning,written_warning,suspension,dismissal,other)! ; effective_on date! ; suspension_days smallint
   detail_enc ; document_id ?-> documents ; decided_by_user_id -> users ; payroll_incident_id ?-> payroll_incidents
-  expires_on
+  expires_on ; absence_request_id ?-> absence_requests ; notified_on
 
 #E ACT | Activos, EPP y uniformes
 @asset_categories soft | Categorías de activos.
@@ -426,6 +441,7 @@
   legal_entity_id -> legal_entities ; authority enum(mtpe,sunafil,sunat,essalud,other)! ; subject_type text! ; subject_id uuid!
   kind enum(harassment_complaint_received,harassment_decision,work_accident,committee_installation,requirement_response,other)!
   due_at ; sent_at ; channel ; receipt_reference ; receipt_document_id ?-> documents ; contains_identity bool=f
+  receipt_file_id ?-> stored_files
   status enum(pending,sent,acknowledged,overdue,not_required)=pending ; uniq subject_type, subject_id, kind
 @evidence_exports imm | Paquete de expediente exportado: manifiesto con la huella de cada pieza y las cabezas de cadena en el momento de la exportación.
   subject_type text! ; subject_id uuid! ; requested_by_user_id -> users ; purpose text! ; includes_identity bool=f

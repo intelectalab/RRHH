@@ -708,6 +708,28 @@
       "permissions": [
         "sst.incidents.create"
       ]
+    },
+    "compliance.grievances": {
+      "module": "grievances",
+      "permissions": [
+        "grievances.cases.view",
+        "grievances.settings.update",
+        "grievances.harassment_committees.view",
+        "grievances.statistics.view"
+      ]
+    },
+    "compliance.discipline": {
+      "module": "grievances",
+      "permissions": [
+        "discipline.cases.view",
+        "discipline.cases.report"
+      ]
+    },
+    "portal.defense": {
+      "module": "grievances",
+      "permissions": [
+        "discipline.cases.submit_defense"
+      ]
     }
   }
 }

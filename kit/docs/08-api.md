@@ -2040,12 +2040,29 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 |---|---|---|---|
 | GET | `/grievances` | `grievances.cases.view` | 7 |
 | GET | `/grievances/{id}` | `grievances.cases.view` | 7 |
-| POST | `/grievances/{id}/{admit,assign,add-protection-measure,resolve,close,dismiss,offer-care,refer-to-committee,start-investigation,issue-report,decide}` | `grievances.cases.{admit,assign,add_protection_measure,resolve,close,dismiss,offer_care,refer_to_committee,start_investigation,issue_report,decide}` | 7 |
+| POST | `/grievances/{id}/{admit,dismiss,assign,add-protection-measure,offer-care,refer-to-committee,start-investigation,issue-report,decide,resolve,close}` | `grievances.cases.{admit,dismiss,assign,add_protection_measure,offer_care,refer_to_committee,start_investigation,issue_report,decide,resolve,close}` | 7 |
 | GET, POST | `/harassment-committees` | `grievances.harassment_committees.{view,create}` | 7 |
 | GET, PATCH | `/harassment-committees/{id}` | `grievances.harassment_committees.{view,update}` | 7 |
-| POST | `/public/grievances` | público | 7 |
-| GET | `/public/grievances/{tracking_code}` | público | 7 |
-| POST | `/public/grievances/{tracking_code}/messages` | público | 7 |
+| GET | `/public/grievance-channels/{slug}` | público | 7 |
+| POST | `/public/grievance-channels/{slug}/complaints` | público | 7 |
+| POST | `/public/grievance-channels/{slug}/track` | público | 7 |
+| POST | `/public/grievance-channels/{slug}/messages` | público | 7 |
+| GET | `/complaint-channels` | `grievances.settings.update` | 7 |
+| POST | `/complaint-channels` | `grievances.settings.update` | 7 |
+| PATCH | `/complaint-channels/{id}` | `grievances.settings.update` | 7 |
+| POST | `/complaint-channels/{id}/complaints` | `grievances.cases.admit` | 7 |
+| POST | `/grievances/{id}/involved-people` | `grievances.cases.investigate` | 7 |
+| POST | `/grievances/{id}/proceedings` | `grievances.cases.investigate` | 7 |
+| GET | `/grievances/{id}/messages` | `grievances.cases.view` | 7 |
+| POST | `/grievances/{id}/messages` | `grievances.cases.investigate` | 7 |
+| GET | `/grievances/{id}/attachments/{attachment_id}` | `grievances.cases.view` | 7 |
+| POST | `/grievances/{id}/protection-measures/{measure_id}/implement` | `grievances.cases.add_protection_measure` | 7 |
+| GET | `/grievances/{id}/ledger` | `grievances.cases.view` | 7 |
+| GET | `/grievances/{id}/authority-communications/{communication_id}/document` | `grievances.cases.view` | 7 |
+| POST | `/grievances/{id}/authority-communications/{communication_id}/register` | `grievances.cases.investigate` | 7 |
+| GET | `/grievance-statistics` | `grievances.statistics.view` | 7 |
+| GET | `/harassment-committees/requirement` | `grievances.harassment_committees.view` | 7 |
+| GET | `/harassment-prevention-training` | `grievances.harassment_committees.view` | 7 |
 
 **DIS · Casos disciplinarios**
 
@@ -2054,6 +2071,16 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/disciplinary-cases` | `discipline.cases.{view,create}` | 7 |
 | GET, PATCH | `/disciplinary-cases/{id}` | `discipline.cases.{view,update}` | 7 |
 | POST | `/disciplinary-cases/{id}/{notify,record-statement,resolve,close}` | `discipline.cases.{notify,record_statement,resolve,close}` | 7 |
+| GET | `/disciplinary-fault-types` | `discipline.cases.view` | 7 |
+| POST | `/disciplinary-fault-types` | `discipline.cases.update` | 7 |
+| PATCH | `/disciplinary-fault-types/{id}` | `discipline.cases.update` | 7 |
+| POST | `/disciplinary-cases/{id}/archive` | `discipline.cases.update` | 7 |
+| POST | `/disciplinary-cases/{id}/notify-measure` | `discipline.cases.notify` | 7 |
+| GET | `/disciplinary-reports` | `discipline.cases.report` | 7 |
+| POST | `/disciplinary-reports` | `discipline.cases.report` | 7 |
+| GET | `/me/disciplinary-cases` | `discipline.cases.submit_defense` | 7 |
+| POST | `/me/disciplinary-cases/{id}/defense` | `discipline.cases.submit_defense` | 7 |
+| GET | `/employments/{employment_id}/disciplinary-history` | `discipline.cases.view` | 7 |
 
 **ACT · Activos y EPP**
 
