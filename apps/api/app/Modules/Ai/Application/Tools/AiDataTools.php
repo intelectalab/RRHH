@@ -3,6 +3,7 @@
 namespace App\Modules\Ai\Application\Tools;
 
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Labor\MasterData;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Tenancy\TenancyScope;
@@ -25,6 +26,7 @@ final class AiDataTools
         private readonly AiToolRegistry $registry,
         private readonly DataScope $scope,
         private readonly VacationBalances $vacations,
+        private readonly MasterData $masterData,
     ) {}
 
     /**
@@ -129,20 +131,29 @@ final class AiDataTools
      */
     private function averageSalary(string $userId, string $perm, string $asOf): array
     {
-        $q = DB::table('employments as e')->join('employment_compensations as c', 'c.employment_id', '=', 'e.id')
-            ->whereNull('e.deleted_at')->whereNull('c.deleted_at')->whereIn('e.status', ['active', 'suspended', 'terminating'])
-            ->where('c.valid_from', '<=', $asOf)->where(fn ($w) => $w->whereNull('c.valid_to')->orWhere('c.valid_to', '>=', $asOf));
+        // HIS-6 · El sueldo vigente se pide a MasterData, persona por persona de su alcance.
+        $q = DB::table('employments as e')->whereNull('e.deleted_at')->whereIn('e.status', ['active', 'suspended', 'terminating']);
         $restricted = $this->applyScope($q, $userId, $perm);
-        $rows = $q->groupBy('c.currency')->orderBy('c.currency')->get([DB::raw('c.currency'), DB::raw('round(avg(c.base_salary), 2) AS avg'), DB::raw('count(*) AS n')]);
+        $totals = [];
+        foreach ($q->orderBy('e.id')->pluck('e.id') as $id) {
+            $salary = $this->masterData->salaryAt((string) $id, $asOf);
+            if ($salary === null || ! is_numeric($salary['amount'])) {
+                continue;
+            }
+            $totals[$salary['currency']] ??= ['sum' => '0', 'n' => 0];
+            $totals[$salary['currency']]['sum'] = bcadd($totals[$salary['currency']]['sum'], $salary['amount'], 2);
+            $totals[$salary['currency']]['n']++;
+        }
+        ksort($totals);
         DB::table('data_access_logs')->insert([
             'tenant_id' => TenancyScope::requireTenant(), 'user_id' => $userId, 'access_kind' => 'ai', 'data_category' => 'salary',
             'subject_person_id' => null, 'entity_type' => 'AiTool.average_salary', 'entity_id' => null, 'fields' => '{base_salary}',
             'ip' => request()->ip(), 'occurred_at' => now()->format('Y-m-d H:i:s.uP'),
         ]);
-        $value = $rows->map(fn (object $r): string => $r->currency.' '.$r->avg)->implode(' · ');
+        $value = implode(' · ', array_map(fn (string $cur, array $t): string => $cur.' '.bcdiv($t['sum'], (string) $t['n'], 2), array_keys($totals), $totals));
 
         return ['value' => $value === '' ? '—' : $value, 'filters' => ['as_of' => $asOf, 'scope' => $restricted ? 'restricted' : 'organization',
-            'people' => (int) $rows->sum('n')], 'detail_path' => '/compensacion/bandas'];
+            'people' => array_sum(array_column($totals, 'n'))], 'detail_path' => '/compensacion/bandas'];
     }
 
     /**

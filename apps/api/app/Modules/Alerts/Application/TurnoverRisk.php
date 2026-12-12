@@ -3,6 +3,7 @@
 namespace App\Modules\Alerts\Application;
 
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Labor\MasterData;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
@@ -39,6 +40,7 @@ final class TurnoverRisk
     public function __construct(
         private readonly DataScope $scope,
         private readonly ParameterResolver $parameters,
+        private readonly MasterData $masterData,
     ) {}
 
     public function assessmentApproved(): bool
@@ -157,27 +159,30 @@ final class TurnoverRisk
     private function score(\stdClass $r, array $weights, array $context, string $today): array
     {
         $t = Carbon::parse($today);
-        // Tiempo sin aumento: desde el último cambio de sueldo (o el ingreso).
-        $comp = DB::table('employment_compensations')->where('employment_id', $r->id)->whereNull('deleted_at')->where('valid_from', '<=', $today)
-            ->orderByDesc('valid_from')->get(['base_salary', 'salary_band_id', 'valid_from', 'currency']);
-        $current = $comp->first();
+        // Tiempo sin aumento: desde el último cambio de sueldo (o el ingreso). El sueldo se lee de MasterData (HIS-6).
+        $history = array_values(array_filter($this->masterData->salaryHistory((string) $r->id), fn (array $c): bool => $c['valid_from'] <= $today));
+        usort($history, fn (array $a, array $b): int => strcmp($b['valid_from'], $a['valid_from']));
+        $current = $history[0] ?? null;
         $lastChange = $r->hire_date;
-        foreach ($comp as $i => $c) {
-            $prev = $comp[$i + 1] ?? null;
-            if ($prev !== null && (string) $c->base_salary !== (string) $prev->base_salary) {
-                $lastChange = $c->valid_from;
+        foreach ($history as $i => $c) {
+            $prev = $history[$i + 1] ?? null;
+            if ($prev !== null && $c['amount'] !== $prev['amount']) {
+                $lastChange = $c['valid_from'];
                 break;
             }
         }
         $months = (int) Carbon::parse((string) $lastChange)->diffInMonths($t);
         $values = ['months_without_raise' => min(1.0, $months / $context['months_full'])];
         $details = ['months_without_raise' => ['months' => $months]];
-        // Posición en banda: por debajo del punto medio.
-        $band = $current?->salary_band_id === null ? null : DB::table('salary_bands')->where('id', $current->salary_band_id)->first(['min_amount', 'mid_amount']);
+        // Posición en banda: por debajo del punto medio de la banda vigente de su puesto, en su moneda.
+        $assignment = $this->masterData->at((string) $r->id, $today);
+        $band = $current === null || $assignment === null ? null : DB::table('salary_bands')->whereNull('deleted_at')->where('job_profile_id', $assignment['job_profile_id'])
+            ->where('currency', $current['currency'])->where('valid_from', '<=', $today)
+            ->where(fn ($w) => $w->whereNull('valid_to')->orWhere('valid_to', '>=', $today))->orderByDesc('valid_from')->first(['min_amount', 'mid_amount']);
         $values['band_position'] = 0.0;
         $details['band_position'] = ['has_band' => $band !== null];
         if ($band !== null && (float) $band->mid_amount > (float) $band->min_amount) {
-            $values['band_position'] = max(0.0, min(1.0, ((float) $band->mid_amount - (float) $current->base_salary) / ((float) $band->mid_amount - (float) $band->min_amount)));
+            $values['band_position'] = max(0.0, min(1.0, ((float) $band->mid_amount - (float) $current['amount']) / ((float) $band->mid_amount - (float) $band->min_amount)));
         }
         // Ausentismo (solo días).
         $days = (float) DB::table('absence_requests')->where('employment_id', $r->id)->whereNull('deleted_at')

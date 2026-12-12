@@ -206,6 +206,10 @@ test('el Auditor consulta todo y no puede modificar nada en el sistema', functio
     // seguridad obligatorio (RN-CUM-13), que no modifica datos del sistema.
     $readOnlyPosts = [...$readOnlyPosts, 'api/v1/compliance/ledger/verify'];
 
+    // ALE-3: la retroalimentación (útil o no) sobre una alerta que el Auditor puede ver es su opinión, no un dato del
+    // sistema: no cambia el estado de la alerta ni la causa.
+    $readOnlyPosts = [...$readOnlyPosts, 'api/v1/alerts/{id}/feedback'];
+
     $writes = [];
     foreach (Route::getRoutes()->getRoutes() as $route) {
         if (array_diff($route->methods(), ['GET', 'HEAD']) === [] || in_array($route->uri(), $readOnlyPosts, true)) {
