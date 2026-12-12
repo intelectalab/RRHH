@@ -2052,7 +2052,6 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/compliance/evaluations` | `compliance.obligations.reevaluate` | 7 |
 | GET | `/compliance/indicators` | `compliance.obligations.view` | 7 |
 | GET | `/legal-entities/{id}/insurance-gaps` | `compliance.obligations.view` | 7 |
-| POST | `/compliance/ledger/anchors` | `compliance.ledger.verify` | 7 |
 | GET | `/compliance/inspection-files/{id}/download-link` | `compliance.inspection_files.view` | 7 |
 | GET | `/compliance/evidence-exports/{id}/download-link` | `compliance.evidence_exports.view` | 7 |
 

@@ -2,7 +2,7 @@
 
 namespace App\Modules\Unions\Application;
 
-use App\Modules\Compliance\Application\ComplianceAccess as Access;
+use App\Modules\Unions\Application\UnionAccess as Access;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;

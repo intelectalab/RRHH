@@ -37,11 +37,10 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::get('/compliance/deadlines', [C::class, 'deadlinesIndex'])->middleware('permission:compliance.deadlines.view');
     Route::get('/compliance/deadlines/{id}', [C::class, 'deadline'])->middleware('permission:compliance.deadlines.view');
 
-    // CUM-8 · Libro inalterable, verificación, ancla y exportación de evidencia.
+    // CUM-8 · Libro inalterable, verificación y exportación de evidencia (el ancla diaria la hace compliance:daily).
     Route::get('/compliance/ledger-entries', [C::class, 'ledgerEntries'])->middleware('permission:compliance.ledger.view');
     Route::get('/compliance/ledger-entries/{id}', [C::class, 'ledgerEntry'])->middleware('permission:compliance.ledger.view');
     Route::post('/compliance/ledger/verify', [C::class, 'verifyLedger'])->middleware('permission:compliance.ledger.verify');
-    Route::post('/compliance/ledger/anchors', [C::class, 'anchorLedger'])->middleware('permission:compliance.ledger.verify');
     Route::get('/compliance/evidence-exports', [C::class, 'evidenceExports'])->middleware('permission:compliance.evidence_exports.view');
     Route::post('/compliance/evidence-exports', [C::class, 'storeEvidenceExport'])->middleware('permission:compliance.evidence_exports.create');
     Route::get('/compliance/evidence-exports/{id}', [C::class, 'evidenceExport'])->middleware('permission:compliance.evidence_exports.view');

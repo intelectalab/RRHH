@@ -2,6 +2,7 @@
 
 namespace App\Modules\Unions\Application;
 
+use App\Shared\Labor\MasterData;
 use App\Shared\Payroll\UnionPayrollCharges;
 use App\Shared\Permissions\ModuleGate;
 use Brick\Math\BigDecimal;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class UnionCharges implements UnionPayrollCharges
 {
-    public function __construct(private readonly ModuleGate $modules) {}
+    public function __construct(private readonly ModuleGate $modules, private readonly MasterData $master) {}
 
     public function charges(string $employmentId, string $from, string $to): array
     {
@@ -60,13 +61,12 @@ final class UnionCharges implements UnionPayrollCharges
                 continue;
             }
             if ((string) $r->dues_calculation === 'percentage') {
-                $comp = DB::table('employment_compensations')->where('employment_id', $employmentId)->whereNull('deleted_at')->where('valid_from', '<=', $to)
-                    ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', $to))->orderByDesc('valid_from')->first(['base_salary', 'currency']);
-                if ($comp === null || $r->dues_percentage === null) {
+                $salary = $this->master->salaryAt($employmentId, $to);
+                if ($salary === null || $r->dues_percentage === null) {
                     continue;
                 }
-                $monthly = BigDecimal::of((string) $comp->base_salary)->multipliedBy((string) $r->dues_percentage)->dividedBy(100, 4, RoundingMode::HALF_UP);
-                $currency = (string) $comp->currency;
+                $monthly = BigDecimal::of($salary['amount'])->multipliedBy((string) $r->dues_percentage)->dividedBy(100, 4, RoundingMode::HALF_UP);
+                $currency = $salary['currency'];
             } else {
                 if ($r->dues_amount === null) {
                     continue;

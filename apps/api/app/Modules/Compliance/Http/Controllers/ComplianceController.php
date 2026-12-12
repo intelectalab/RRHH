@@ -2,7 +2,6 @@
 
 namespace App\Modules\Compliance\Http\Controllers;
 
-use App\Modules\Compliance\Application\ComplianceLedger;
 use App\Modules\Compliance\Application\Deadlines;
 use App\Modules\Compliance\Application\EvidenceExports;
 use App\Modules\Compliance\Application\InspectionFiles;
@@ -27,7 +26,6 @@ final class ComplianceController
         private readonly MailboxNotices $notices,
         private readonly InspectionFiles $inspections,
         private readonly LedgerEntries $entries,
-        private readonly ComplianceLedger $ledger,
         private readonly EvidenceExports $exports,
         private readonly Deadlines $deadlines,
         private readonly SensitiveFields $sensitive,
@@ -199,13 +197,6 @@ final class ComplianceController
         $chain = $request->input('chain_key');
 
         return $this->one(DB::transaction(fn () => $this->entries->verify(is_string($chain) && $chain !== '' ? $chain : null, $this->userId($request))));
-    }
-
-    public function anchorLedger(Request $request): JsonResponse
-    {
-        $this->userId($request);
-
-        return $this->one(DB::transaction(fn () => $this->ledger->anchor()), 201);
     }
 
     public function evidenceExports(Request $request): JsonResponse

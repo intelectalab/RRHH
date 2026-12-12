@@ -2,7 +2,7 @@
 
 namespace App\Modules\Unions\Application;
 
-use App\Modules\Compliance\Application\ComplianceAccess as Access;
+use App\Modules\Unions\Application\UnionAccess as Access;
 use App\Shared\Tenancy\TenancyScope;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
@@ -19,12 +19,12 @@ final class DuesReport
     /** @return array{union_id: string, union_name: string, period: string, items: list<array<string, mixed>>, total: array{amount: string, currency: string}|null} */
     public function build(string $userId, string $unionId, string $period, ?string $ip): array
     {
-        if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $period) !== 1) {
-            throw Access::invalid('period', (string) trans('unions.errors.period'));
-        }
         $union = DB::table('unions')->where('id', $unionId)->whereNull('deleted_at')->first(['id', 'name', 'legal_entity_id']);
         if ($union === null || ! $this->access->reachesEntity($userId, 'unions.memberships.view', (string) $union->legal_entity_id)) {
             throw Access::notFound();
+        }
+        if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $period) !== 1) {
+            throw Access::invalid('period', (string) trans('unions.errors.period'));
         }
         $rows = DB::table('payroll_incidents as i')->join('payroll_periods as pp', 'pp.id', '=', 'i.payroll_period_id')
             ->join('union_memberships as m', 'm.id', '=', 'i.source_id')->join('employments as e', 'e.id', '=', 'i.employment_id')->join('people as p', 'p.id', '=', 'e.person_id')

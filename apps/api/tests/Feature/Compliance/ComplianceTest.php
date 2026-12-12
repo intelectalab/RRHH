@@ -397,9 +397,11 @@ it('CUM-8 · el libro no admite cambios, detecta una fila alterada y exporta un 
     expect($bad->json('data.valid'))->toBeFalse()->and($bad->json('data.chains.0.broken_seq'))->toBe(1)
         ->and($bad->json('data.chains.0.incident_id'))->not->toBeNull();
 
-    $anchor = cum($this->auditor, 'POST', '/compliance/ledger/anchors');
-    $anchor->assertCreated();
-    $this->assertMatchesOpenApi($anchor, 'post', '/compliance/ledger/anchors', 201);
+    // El ancla diaria sella las cabezas de cadena con el adaptador de sello de tiempo.
+    TenancyScope::runAs(CUM_TENANT, function (): void {
+        $a = DB::transaction(fn () => app(ComplianceLedger::class)->anchor());
+        expect($a['root_hash'])->toHaveLength(64)->and($a['timestamp_authority'])->toBe('fake-tsa');
+    });
 });
 
 it('valida permisos, módulo contratado y aislamiento en las rutas de cumplimiento', function (): void {
