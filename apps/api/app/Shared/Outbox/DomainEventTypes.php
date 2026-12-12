@@ -99,7 +99,6 @@ final class DomainEventTypes
     /** DIS-3 · RN-DIS-06 · Despido decidido y notificado: la salida se inicia con ese motivo. */
     public const DISCIPLINARY_DISMISSAL_DECIDED = 'discipline.dismissal_decided.v1';
 
-
     public const SURVEY_RESULTS_PUBLISHED = 'survey.results_published.v1';
 
     public const SURVEY_ARCHIVED = 'survey.archived.v1';

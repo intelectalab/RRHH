@@ -29,7 +29,7 @@ final class GrievanceAccess
             ->where(function ($w) use ($userId, $isReceiver): void {
                 $w->whereExists(fn ($s) => $s->from('complaint_assignments as a')->whereColumn('a.complaint_id', 'c.id')->where('a.user_id', $userId)->whereNull('a.revoked_at'));
                 if ($isReceiver) {
-                    $w->orWhere(fn ($r) => $r->whereNull('ch.receiver_user_ids')->orWhereRaw("jsonb_array_length(ch.receiver_user_ids) = 0")->orWhereRaw('jsonb_exists(ch.receiver_user_ids, ?)', [$userId]));
+                    $w->orWhere(fn ($r) => $r->whereNull('ch.receiver_user_ids')->orWhereRaw('jsonb_array_length(ch.receiver_user_ids) = 0')->orWhereRaw('jsonb_exists(ch.receiver_user_ids, ?)', [$userId]));
                 }
             });
         if ($employments !== []) {

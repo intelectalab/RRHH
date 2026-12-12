@@ -7,6 +7,7 @@ use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * Tabla complaints. Denuncia del canal (DEN-1 a DEN-8). Sin marcas de tiempo: la denuncia solo guarda fechas (RN-DEN-01).
@@ -34,7 +35,7 @@ class Grievance extends Model
      */
     public function newUniqueId(): string
     {
-        return (string) \Illuminate\Support\Str::uuid();
+        return (string) Str::uuid();
     }
 
     protected static function newFactory(): GrievanceFactory

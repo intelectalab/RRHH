@@ -9,7 +9,6 @@ use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Console\Command;
 
-
 /**
  * DEN-6 · DEN-8 · DIS-2 · Barrido diario por organización con el módulo de denuncias y disciplina: vencimientos del
  * procedimiento, comunicaciones a la autoridad, resúmenes, apertura y vencimiento de descargos.

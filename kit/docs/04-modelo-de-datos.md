@@ -20,27 +20,27 @@ Conteos obtenidos del catálogo de PostgreSQL (16.15 (Ubuntu 16.15-0ubuntu0.24.0
 
 | Medida | Cantidad |
 |---|---:|
-| Tablas | 578 |
-| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 506 |
+| Tablas | 580 |
+| Tablas de organización (con `tenant_id`, RLS activado y forzado, política `tenant_isolation`) | 508 |
 | Tablas de plataforma (sin RLS de organización) | 72 |
-| Políticas RLS | 509 |
-| Claves foráneas | 2016 |
-| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1384 |
-| — simples `tenant_id` → `tenants(id)` | 519 |
+| Políticas RLS | 511 |
+| Claves foráneas | 2029 |
+| — compuestas `(tenant_id, x_id)` → `(tenant_id, id)` entre tablas de organización | 1395 |
+| — simples `tenant_id` → `tenants(id)` | 521 |
 | — resto (hacia catálogos y tablas de plataforma) | 113 |
-| Índices (incluye los de claves primarias, únicas y exclusiones) | 2794 |
-| — creados con `CREATE INDEX` | 1479 |
-| Triggers | 605 |
+| Índices (incluye los de claves primarias, únicas y exclusiones) | 2810 |
+| — creados con `CREATE INDEX` | 1490 |
+| Triggers | 606 |
 | Restricciones de exclusión (vigencias sin solapamiento) | 34 |
-| Restricciones `CHECK` | 741 |
-| Restricciones `UNIQUE` | 703 |
-| Columnas | 8440 |
-| Columnas marcadas `-- SENSIBLE` | 190 |
-| — de ellas, cifradas en la aplicación (`_enc`) | 66 |
+| Restricciones `CHECK` | 747 |
+| Restricciones `UNIQUE` | 706 |
+| Columnas | 8494 |
+| Columnas marcadas `-- SENSIBLE` | 198 |
+| — de ellas, cifradas en la aplicación (`_enc`) | 74 |
 | Tablas con vigencia (`valid_from` / `valid_to`) | 47 |
 | Tablas inalterables (solo inserción, por trigger) | 31 |
-| Tablas con borrado lógico (`deleted_at`) | 188 |
-| Tablas con concurrencia optimista (`lock_version`) | 281 |
+| Tablas con borrado lógico (`deleted_at`) | 189 |
+| Tablas con concurrencia optimista (`lock_version`) | 282 |
 | Funciones | 32 |
 | Vistas | 1 |
 | Permisos en el catálogo | 941 |
@@ -108,8 +108,8 @@ Tablas por épica:
 | 6 | CIN | Comunicación interna | 8 |
 | 6 | HSD | Mesa de ayuda y base de conocimiento | 9 |
 | 7 | SST | Seguridad y salud en el trabajo | 22 |
-| 7 | DEN | Canal de denuncias y hostigamiento | 10 |
-| 7 | DIS | Casos disciplinarios | 3 |
+| 7 | DEN | Canal de denuncias y hostigamiento | 11 |
+| 7 | DIS | Casos disciplinarios | 4 |
 | 7 | ACT | Activos, EPP y uniformes | 9 |
 | 7 | GAS | Gastos, viáticos y reembolsos | 7 |
 | 7 | CUM | Cumplimiento Perú y SUNAFIL | 14 |
@@ -237,7 +237,7 @@ Códigos de error propios del esquema:
 - `-- SENSIBLE` en `schema.sql` y **(S)** en este documento marcan columnas que exigen permiso por campo y cuyo acceso se registra en `data_access_logs`.
 - Las columnas `_enc` guardan texto cifrado por la aplicación (la base nunca ve el dato en claro). Cuando hay que buscar por valor exacto existe una columna `_hash` con una huella con clave (documento de identidad, teléfono, RUC del locador).
 - Los montos de sueldo y de planilla se marcan sensibles pero **no** van cifrados por campo, porque la planilla, las provisiones y la analítica necesitan operar con ellos en SQL; los protege el permiso por campo, RLS y el cifrado del almacenamiento. Es una decisión a confirmar (sección final).
-- Tablas completas tratadas como sensibles: `absence_medical_certificates`, `ai_interactions`, `attrition_risk_scores`, `background_checks`, `biometric_enrollments`, `compensation_review_proposals`, `complaint_attachments`, `complaint_events`, `complaint_identities`, `complaint_messages`, `complaint_protection_measures`, `complaints`, `compliance_ledger_entries`, `cts_deposits`, `disciplinary_case_events`, `disciplinary_cases`, `disciplinary_sanctions`, `employment_compensation_items`, `employment_compensations`, `exit_interviews`, `external_income_declarations`, `fifth_category_ledger`, `fifth_category_refunds`, `insurance_beneficiaries`, `job_offers`, `judicial_withholdings`, `loans`, `occupational_exams`, `pay_equity_report_lines`, `payroll_legacy_results`, `payroll_opening_balances`, `payroll_parallel_differences`, `payroll_payment_items`, `payroll_run_employments`, `payroll_run_lines`, `payslips`, `person_bank_accounts`, `person_sensitive_data`, `peruvian_dependent_profiles`, `peruvian_employee_profiles`, `peruvian_person_addresses`, `preboarding_submissions`, `privacy_incidents`, `profit_sharing_items`, `provision_lines`, `salary_advances`, `salary_bands`, `settlement_lines`, `settlements`, `sst_incident_people`, `sst_incidents`, `talent_assessments`, `talent_reviews`, `union_memberships`, `withholding_certificates`.
+- Tablas completas tratadas como sensibles: `absence_medical_certificates`, `ai_interactions`, `attrition_risk_scores`, `background_checks`, `biometric_enrollments`, `compensation_review_proposals`, `complaint_attachments`, `complaint_events`, `complaint_identities`, `complaint_involved_people`, `complaint_messages`, `complaint_protection_measures`, `complaints`, `compliance_ledger_entries`, `cts_deposits`, `disciplinary_case_events`, `disciplinary_cases`, `disciplinary_sanctions`, `employment_compensation_items`, `employment_compensations`, `exit_interviews`, `external_income_declarations`, `fifth_category_ledger`, `fifth_category_refunds`, `insurance_beneficiaries`, `job_offers`, `judicial_withholdings`, `loans`, `occupational_exams`, `pay_equity_report_lines`, `payroll_legacy_results`, `payroll_opening_balances`, `payroll_parallel_differences`, `payroll_payment_items`, `payroll_run_employments`, `payroll_run_lines`, `payslips`, `person_bank_accounts`, `person_sensitive_data`, `peruvian_dependent_profiles`, `peruvian_employee_profiles`, `peruvian_person_addresses`, `preboarding_submissions`, `privacy_incidents`, `profit_sharing_items`, `provision_lines`, `salary_advances`, `salary_bands`, `settlement_lines`, `settlements`, `sst_incident_people`, `sst_incidents`, `talent_assessments`, `talent_reviews`, `union_memberships`, `withholding_certificates`.
 - **Denuncias (C-06).** `complaints` no tiene columnas de usuario, persona, IP, agente de navegador ni marcas de hora: solo fecha, huellas del código de seguimiento y contenido cifrado. La identidad, cuando la denuncia es identificada, vive cifrada en `complaint_identities`, sin clave foránea a persona, y un trigger impide crearla en una denuncia anónima.
 - **Encuestas (C-06).** `survey_responses` y `survey_answers` no tienen clave foránea a persona ni marcas de hora. Quién respondió se sabe por `survey_participations`, que no enlaza con la respuesta. El umbral mínimo por segmento está en `surveys.min_responses_per_segment` y se aplica al mostrar resultados.
 
@@ -3796,6 +3796,7 @@ erDiagram
   legal_entities |o--o{ complaints : "legal_entity_id"
   employments ||--o{ disciplinary_cases : "employment_id"
   users |o--o{ disciplinary_cases : "owner_user_id"
+  documents |o--o{ disciplinary_cases : "charge_document_id"
   legal_entities |o--o{ assets : "legal_entity_id"
   employments ||--o{ expense_reports : "employment_id"
   legal_entities ||--o{ compliance_obligations : "legal_entity_id"
@@ -3982,16 +3983,23 @@ erDiagram
 #### `complaint_channels`
 
 - **Propósito:** Canal de denuncias configurable por empresa, con enlace público propio.
-- **Columnas clave:** `name`, `public_slug`, `allow_anonymous`, `categories`, `intro_text`, `is_active`.
+- **Columnas clave:** `name`, `public_slug`, `allow_anonymous`, `categories`, `intro_text`, `is_active`, `receiver_user_ids`.
 - **Relaciones:** `legal_entity_id` → `legal_entities` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `public_slug`.
 
 #### `complaints`
 
 - **Propósito:** Denuncia (C-06). NO guarda usuario, persona, IP, agente de navegador ni marcas de hora: solo la fecha y huellas del código de seguimiento. Contenido cifrado.
-- **Columnas clave:** `tracking_code_hash`, `access_secret_hash`, `is_anonymous`, `category`, `description_enc` (S), `involved_people_enc` (S), `incident_period_text`, `location_text_enc` (S), `status`, `severity`, `received_on`, `admitted_on`, `due_on`, `resolved_on`, `resolution_enc` (S), `procedure_stage`, `started_ex_officio`, `ledger_chain_key`.
+- **Columnas clave:** `tracking_code_hash`, `access_secret_hash`, `is_anonymous`, `category`, `description_enc` (S), `involved_people_enc` (S), `incident_period_text`, `location_text_enc` (S), `status`, `severity`, `received_on`, `admitted_on`, `due_on`, `resolved_on`, `resolution_enc` (S), `procedure_stage`, `started_ex_officio`, `ledger_chain_key`, `received_by_third_party`, `report_enc` (S), `report_on`, `decided_on`, `decision_enc` (S), `closed_on`, `dismissal_reason_enc` (S), `outcome`.
 - **Relaciones:** `complaint_channel_id` → `complaint_channels`; `legal_entity_id` → `legal_entities` (opcional); `harassment_committee_id` → `harassment_committees` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; sin `created_at` ni `updated_at`, para no permitir correlación por hora; concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; columnas `_enc` cifradas en la aplicación; único: `tracking_code_hash`; una denuncia anónima no puede volverse identificada (AY003).
+
+#### `complaint_involved_people`
+
+- **Propósito:** Personas mencionadas en la denuncia (denunciado, testigo, afectado) identificadas por los investigadores: no pueden ser asignadas ni ver el caso (RN-DEN-04).
+- **Columnas clave:** `role`, `note_enc` (S).
+- **Relaciones:** `complaint_id` → `complaints`; `employment_id` → `employments`.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; sin `created_at` ni `updated_at`, para no permitir correlación por hora; **sensible**: permiso por campo y acceso registrado; columnas `_enc` cifradas en la aplicación; único: `complaint_id`, `employment_id`.
 
 #### `complaint_identities`
 
@@ -4003,7 +4011,7 @@ erDiagram
 #### `complaint_messages`
 
 - **Propósito:** Mensajes entre el denunciante (por código de seguimiento) y los investigadores; cifrados y solo con fecha.
-- **Columnas clave:** `author_kind`, `body_enc` (S), `sent_on`, `read_by_counterpart`.
+- **Columnas clave:** `author_kind`, `body_enc` (S), `sent_on`, `read_by_counterpart`, `seq`.
 - **Relaciones:** `complaint_id` → `complaints`; `investigator_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; sin `created_at` ni `updated_at`, para no permitir correlación por hora; **sensible**: permiso por campo y acceso registrado; columnas `_enc` cifradas en la aplicación; `CHECK (author_kind <> 'reporter' OR investigator_user_id IS NULL)`.
 
@@ -4024,7 +4032,7 @@ erDiagram
 #### `complaint_events`
 
 - **Propósito:** Trazabilidad inalterable del caso (admisión, asignación, medidas, resolución, accesos) sin datos del denunciante.
-- **Columnas clave:** `event`, `detail_enc` (S), `occurred_on`.
+- **Columnas clave:** `event`, `detail_enc` (S), `occurred_on`, `seq`.
 - **Relaciones:** `complaint_id` → `complaints`; `actor_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; **inalterable**: solo inserción; UPDATE, DELETE y TRUNCATE fallan (AY001); sin `created_at` ni `updated_at`, para no permitir correlación por hora; **sensible**: permiso por campo y acceso registrado; columnas `_enc` cifradas en la aplicación.
 
@@ -4038,11 +4046,18 @@ erDiagram
 
 ### DIS · Casos disciplinarios
 
+#### `disciplinary_fault_types`
+
+- **Propósito:** Tipos de falta del reglamento interno, con la norma interna que se infringe y su plazo de descargos (DIS-1, RN-DIS-02).
+- **Columnas clave:** `code`, `name`, `severity`, `internal_rule_reference`, `description`, `defense_days`, `is_active`.
+- **Relaciones:** ninguna además de la organización.
+- **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); único: `code`.
+
 #### `disciplinary_cases`
 
 - **Propósito:** Caso disciplinario; información altamente confidencial, cifrada.
-- **Columnas clave:** `number`, `opened_on`, `kind`, `summary_enc` (S), `severity`, `status`, `defense_due_on`, `closed_on`.
-- **Relaciones:** `employment_id` → `employments`; `owner_user_id` → `users` (opcional).
+- **Columnas clave:** `number`, `opened_on`, `kind`, `summary_enc` (S), `severity`, `status`, `defense_due_on`, `closed_on`, `incident_on`, `internal_rule_reference`, `origin`, `source_conclusion_enc` (S), `charge_notified_on`, `charge_notification_method`, `defense_reminder_sent_on`, `defense_submitted_on`, `defense_enc` (S), `defense_submitted_by`, `decided_on`, `decision_enc` (S), `archive_reason_enc` (S), `measure_notified_on`.
+- **Relaciones:** `employment_id` → `employments`; `owner_user_id` → `users` (opcional); `disciplinary_fault_type_id` → `disciplinary_fault_types` (opcional); `reported_by_user_id` → `users` (opcional); `charge_document_id` → `documents` (opcional); `charge_receipt_file_id` → `stored_files` (opcional); `charge_signature_request_id` → `signature_requests` (opcional); `defense_file_id` → `stored_files` (opcional); `decided_by_user_id` → `users` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; borrado lógico (`deleted_at`, papelera); concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; columnas `_enc` cifradas en la aplicación; único: `number`.
 
 #### `disciplinary_case_events`
@@ -4055,8 +4070,8 @@ erDiagram
 #### `disciplinary_sanctions`
 
 - **Propósito:** Medida disciplinaria aplicada; siempre decidida por una persona identificada (regla 9).
-- **Columnas clave:** `kind`, `effective_on`, `suspension_days`, `detail_enc` (S), `expires_on`.
-- **Relaciones:** `disciplinary_case_id` → `disciplinary_cases`; `employment_id` → `employments`; `document_id` → `documents` (opcional); `decided_by_user_id` → `users`; `payroll_incident_id` → `payroll_incidents` (opcional).
+- **Columnas clave:** `kind`, `effective_on`, `suspension_days`, `detail_enc` (S), `expires_on`, `notified_on`.
+- **Relaciones:** `disciplinary_case_id` → `disciplinary_cases`; `employment_id` → `employments`; `document_id` → `documents` (opcional); `decided_by_user_id` → `users`; `payroll_incident_id` → `payroll_incidents` (opcional); `absence_request_id` → `absence_requests` (opcional).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); **sensible**: permiso por campo y acceso registrado; columnas `_enc` cifradas en la aplicación.
 
 
@@ -4268,7 +4283,7 @@ erDiagram
 
 - **Propósito:** Comunicaciones obligatorias a la autoridad (MTPE, SUNAFIL) con su plazo, cargo de presentación y estado.
 - **Columnas clave:** `authority`, `subject_type`, `subject_id`, `kind`, `due_at`, `sent_at`, `channel`, `receipt_reference`, `contains_identity`, `status`.
-- **Relaciones:** `legal_entity_id` → `legal_entities`; `receipt_document_id` → `documents` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
+- **Relaciones:** `legal_entity_id` → `legal_entities`; `receipt_document_id` → `documents` (opcional); `receipt_file_id` → `stored_files` (opcional); `subject_type` + `subject_id`: referencia polimórfica sin clave foránea (la valida la aplicación).
 - **Reglas:** tabla de organización: `tenant_id`, RLS forzado y claves foráneas compuestas; concurrencia optimista (`lock_version`); único: `subject_type`, `subject_id`, `kind`.
 
 #### `evidence_exports`
