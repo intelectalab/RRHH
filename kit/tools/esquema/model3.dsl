@@ -528,7 +528,21 @@
 #E ANA | People analytics y tableros
 @metric_definitions P cat | Catálogo de indicadores con la descripción de su fórmula y el permiso que exigen.
   code ; name ; description ; module_code ?~> modules.code ; unit ; formula_description text! ; is_sensitive
-  required_permission_code ?~> permissions.code ; uniq code
+  required_permission_code ?~> permissions.code ; category ; source_description ; sort_order smallint=0 ; uniq code
+@analytics_headcount_facts | ANA-1 · Capa analítica: foto de cada relación laboral vigente a una fecha (fin de mes y hoy) con su estructura de esa fecha (RN-ANA-05). Se reconstruye desde las tablas operativas; nunca es fuente de verdad.
+  snapshot_date date! ; employment_id -> employments ; person_id -> people ; legal_entity_id -> legal_entities
+  site_id ?-> sites ; org_unit_id ?-> org_units ; job_profile_id ?-> job_profiles ; manager_employment_id ?-> employments
+  employment_kind ; worker_category ; hire_date date! ; sex #S ; birth_year smallint #S ; base_salary money #S ; currency cur?
+  uniq snapshot_date, employment_id ; idx snapshot_date, legal_entity_id
+@analytics_event_facts | ANA-1 · Capa analítica: hechos con fecha (altas, bajas, traslados, promociones, días de ausencia, tardanzas, horas extra, costo de planilla, capacitaciones, accidentes, vacantes) con la estructura vigente a esa fecha.
+  fact_date date! ; kind text! ; employment_id ?-> employments ; legal_entity_id ?-> legal_entities ; site_id ?-> sites
+  org_unit_id ?-> org_units ; job_profile_id ?-> job_profiles ; manager_employment_id ?-> employments
+  quantity numeric(18,4)=1 ; currency cur? ; source_type ; source_id uuid ; uniq kind, source_type, source_id, fact_date ; idx kind, fact_date
+@analytics_load_runs ao | ANA-1 · Cada carga de la capa analítica con su hora, alcance y resultado.
+  mode enum(full,incremental)! ; trigger enum(schedule,event,manual,on_demand)! ; employment_id ?-> employments
+  started_at ts! ; finished_at ts ; status enum(running,succeeded,failed)=running ; rows_written integer=0 ; error
+@analytics_saved_views soft lock | ANA-4 · Combinación de filtros guardada como vista por un usuario.
+  owner_user_id -> users ; name ; filters j!
 @metric_snapshots | Valores agregados de un indicador por periodo y segmento; guarda el tamaño de muestra para no exponer grupos pequeños.
   metric_code ~> metric_definitions.code ; period_code text! ; legal_entity_id ?-> legal_entities
   site_id ?-> sites ; org_unit_id ?-> org_units ; dimension_key text= ; value numeric(18,4)!
@@ -546,15 +560,23 @@
   required_permission_codes text[] ; system_code
 @report_schedules lock | Programación de entrega automática de un reporte.
   report_definition_id -> report_definitions ; cron text! ; timezone ; format enum(xlsx,csv,pdf)! ; recipients j!
-  is_active bool=t ; last_run_at ; next_run_at
+  is_active bool=t ; last_run_at ; next_run_at ; owner_user_id ?-> users
+  frequency enum(daily,weekly,monthly)=weekly ; run_time text=07:00 ; weekday smallint ; day_of_month smallint
+  channel enum(email,notification)=email ; parameters j
+@report_shares lock | RPT-4 · Reporte compartido con una persona o un rol; puede ser de solo ejecución.
+  report_definition_id -> report_definitions ; user_id ?-> users ; role_id ?-> roles ; can_edit bool=f
+  shared_by_user_id ?-> users ; check (user_id IS NULL) <> (role_id IS NULL)
+@report_favorites | RPT-1 · Reportes marcados como favoritos por cada usuario (predefinidos por código o guardados por id).
+  user_id -> users ; report_key text! ; uniq user_id, report_key
 @export_jobs lock | Exportación masiva en cola (hoja de cálculo, CSV, PDF, comprimido) que respeta permisos y marca si lleva datos sensibles.
   resource text! ; format enum(xlsx,csv,pdf,zip)! ; filters j ; columns j ; requested_by_user_id -> users
   status enum(queued,running,completed,failed,expired)=queued ; stored_file_id ?-> stored_files ; row_count integer
   contains_sensitive ; expires_at ; download_count integer=0 ; error
 @report_runs ao | Ejecuciones de reportes.
-  report_definition_id -> report_definitions ; report_schedule_id ?-> report_schedules ; requested_by_user_id ?-> users
-  parameters j ; status enum(queued,running,completed,failed)=queued ; row_count integer
-  export_job_id ?-> export_jobs ; started_at ; finished_at ; error
+  report_definition_id ?-> report_definitions ; report_schedule_id ?-> report_schedules ; requested_by_user_id ?-> users
+  parameters j ; status enum(queued,running,completed,failed,cancelled)=queued ; row_count integer
+  export_job_id ?-> export_jobs ; started_at ; finished_at ; error ; executed_as_user_id ?-> users
+  predefined_code ; deliveries j ; result j
 
 #E ALE | Alertas explicadas
 @alert_rules soft lock | Regla de alerta con su plantilla de explicación y audiencia.

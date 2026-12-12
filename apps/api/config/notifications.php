@@ -66,6 +66,16 @@ return [
         // UI-11 · Exportación grande generada en segundo plano: lista para descargar o fallida (a quien la pidió).
         'exports.ready' => ['variables' => ['resource', 'rows'], 'link' => '/exportaciones', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
         'exports.failed' => ['variables' => ['resource'], 'link' => '/exportaciones', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
+        // RPT-2 · RN-RPT-07 · Reporte grande ejecutado en segundo plano: listo o fallido (a quien lo pidió).
+        'reports.run_ready' => ['variables' => ['report', 'rows'], 'link' => '/analitica/reportes/ejecuciones/{run_id}', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
+        'reports.run_failed' => ['variables' => ['report'], 'link' => '/analitica/reportes/ejecuciones/{run_id}', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
+        // RPT-5 · Entrega programada: solo un enlace, nunca los datos (RN-RPT-03); por correo o por notificación según la programación.
+        'reports.scheduled_ready' => ['variables' => ['report', 'owner', 'rows'], 'link' => '/analitica/reportes/ejecuciones/{run_id}', 'channels' => ['in_app', 'email'], 'mandatory' => false, 'urgent' => false],
+        'reports.scheduled_ready_in_app' => ['variables' => ['report', 'owner', 'rows'], 'link' => '/analitica/reportes/ejecuciones/{run_id}', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
+        // RPT-5 · Destinatario sin acceso al reporte: solo el aviso, sin enlace a los datos.
+        'reports.scheduled_no_access' => ['variables' => ['report', 'owner'], 'link' => '/analitica/reportes', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
+        // RPT-5 · RN-RPT-04 · Entrega cancelada porque el destinatario cesó o está inactivo (al dueño).
+        'reports.delivery_cancelled' => ['variables' => ['report', 'recipient'], 'link' => '/analitica/reportes', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
         // MSS-4 · Cumpleaños y aniversario de ingreso de alguien del equipo (al jefe; solo el día, nunca la edad).
         'team.birthday' => ['variables' => ['employee', 'date'], 'link' => '/mi-equipo/fechas', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],
         'team.anniversary' => ['variables' => ['employee', 'date', 'years'], 'link' => '/mi-equipo/fechas', 'channels' => ['in_app'], 'mandatory' => false, 'urgent' => false],

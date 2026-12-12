@@ -3014,8 +3014,38 @@
       "alcances": [
         "organization"
       ],
-      "descripcion": "No se muestran indicadores de segmentos más pequeños.",
+      "descripcion": "ANA-6 · RN-ANA-03 · Mínimo de confidencialidad: un segmento con menos personas no muestra indicadores sensibles (costo, distribución salarial, diversidad); se agrupa en «otros».",
       "opciones": null
+    },
+    {
+      "codigo": "analitica.meses_historia",
+      "modulo": "analytics",
+      "nombre": "Meses de historia de la capa analítica",
+      "tipo": "integer",
+      "valor_por_defecto": 24,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "ANA-1 · Meses hacia atrás que la carga completa reconstruye con la estructura vigente a cada cierre de mes (RN-ANA-05).",
+      "opciones": {
+        "min": 3,
+        "max": 120
+      }
+    },
+    {
+      "codigo": "reportes.limite_filas",
+      "modulo": "analytics",
+      "nombre": "Límite de filas de un reporte en línea",
+      "tipo": "integer",
+      "valor_por_defecto": 2000,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "RPT-2 · RN-RPT-07 · Un reporte con más filas se ejecuta en segundo plano y avisa con un enlace cuando termina.",
+      "opciones": {
+        "min": 100,
+        "max": 100000
+      }
     },
     {
       "codigo": "ia.habilitada",

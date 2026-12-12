@@ -1218,6 +1218,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/dashboard-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ANA-5 · Plantillas de tablero por rol (RRHH, dirección, Payroll, manager) con los indicadores que el usuario puede usar */
+        get: operations["getAnalyticsDashboardTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/default-dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ANA-5 · Tablero por defecto del usuario (propio, de su rol o la plantilla de su rol) con los datos de cada widget que puede ver */
+        get: operations["getAnalyticsDefaultDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/drill-down": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ANA-3 · Listado que explica un indicador (personas o vacantes), con el alcance del permiso de desglose; los indicadores sensibles solo se muestran agregados */
+        post: operations["postAnalyticsDrillDown"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/executive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ANA-3 · Tablero ejecutivo: indicadores principales del alcance con tendencia y comparación con el periodo anterior (calculados sobre la capa analítica) */
+        get: operations["getAnalyticsExecutive"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ANA-4 · Opciones de filtro dentro del alcance del usuario (empresas, sedes, unidades, puestos y jefes) */
+        get: operations["getAnalyticsFilters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/load-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ANA-1 · Cargas de la capa analítica con su hora y resultado */
+        get: operations["getAnalyticsLoadRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/metrics": {
         parameters: {
             query?: never;
@@ -1252,6 +1354,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ANA-1 · Recargar ahora la capa analítica de la organización (queda en el registro de cargas) */
+        post: operations["postAnalyticsRefresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/turnover-risk": {
         parameters: {
             query?: never;
@@ -1264,6 +1383,41 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ANA-4 · Vistas de filtros guardadas del usuario */
+        get: operations["getAnalyticsViews"];
+        put?: never;
+        /** ANA-4 · Guardar una combinación de filtros como vista */
+        post: operations["postAnalyticsViews"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/views/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** ANA-4 · Eliminar una vista guardada propia */
+        delete: operations["deleteAnalyticsViewsId"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6767,6 +6921,23 @@ export interface paths {
         head?: never;
         /** Actualizar Dashboard */
         patch: operations["patchDashboardsId"];
+        trace?: never;
+    };
+    "/dashboards/{id}/render": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ANA-5 · Tablero con los datos de sus widgets; se omite el widget que quien lo mira no puede ver */
+        get: operations["getDashboardsIdRender"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/declaration-files": {
@@ -23788,6 +23959,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/report-catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** RPT-1 · Centro de reportes predefinidos con buscador, categorías y favoritos (solo de módulos contratados y con permiso) */
+        get: operations["getReportCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-catalog/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RPT-1 · RPT-4 · Exportar un reporte predefinido a Excel, CSV o PDF (servicio común de exportación) */
+        post: operations["postReportCatalogExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-catalog/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RPT-1 · Ejecutar un reporte predefinido con sus parámetros */
+        post: operations["postReportCatalogRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RPT-1 · Marcar o quitar un reporte de favoritos */
+        post: operations["postReportFavorites"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** RPT-2 · RPT-5 · Ejecuciones propias y entregas programadas recibidas */
+        get: operations["getReportRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** RPT-2 · RPT-5 · Resultado de una ejecución; un destinatario de una entrega ve solo lo que sus permisos vigentes permiten */
+        get: operations["getReportRunsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** RPT-2 · Fuentes de datos del constructor y sus campos (módulos contratados y con permiso; los sensibles se marcan y sin su permiso no se pueden elegir) */
+        get: operations["getReportSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reports": {
         parameters: {
             query?: never;
@@ -23823,6 +24113,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RPT-2 · Vista previa de una definición sin guardar (un campo sensible sin permiso responde 422) */
+        post: operations["postReportsPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reports/{id}": {
         parameters: {
             query?: never;
@@ -23842,6 +24149,23 @@ export interface paths {
         patch: operations["patchReportsId"];
         trace?: never;
     };
+    "/reports/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RPT-4 · Exportar un reporte guardado a Excel, CSV o PDF (queda registrada con la definición usada) */
+        post: operations["postReportsIdExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reports/{id}/run": {
         parameters: {
             query?: never;
@@ -23851,11 +24175,60 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «run» sobre Report
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
+        /** RPT-2 · RPT-3 · Ejecutar un reporte guardado con los permisos y el alcance de quien ejecuta; sobre el límite de filas pasa a segundo plano */
         post: operations["postReportsIdRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/{id}/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RPT-5 · Programar la entrega automática de un reporte (periodicidad, destinatarios, formato y canal) */
+        post: operations["postReportsIdSchedules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/{id}/schedules/{schedule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** RPT-5 · Desactivar una programación propia */
+        delete: operations["deleteReportsIdSchedulesScheduleId"];
+        options?: never;
+        head?: never;
+        /** RPT-5 · Cambiar una programación propia */
+        patch: operations["patchReportsIdSchedulesScheduleId"];
+        trace?: never;
+    };
+    "/reports/{id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** RPT-4 · Compartir un reporte con personas o roles (de solo ejecución o con edición) */
+        put: operations["putReportsIdShares"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -33881,11 +34254,21 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             name: string;
-            role_ids: string[];
+            /** @description Identificador opaco */
+            owner_user_id?: string | null;
+            owner_name?: string | null;
+            /** @description Identificador opaco */
+            role_id?: string | null;
+            role_code?: string | null;
+            is_default: boolean;
+            is_shared: boolean;
+            layout?: {
+                [key: string]: unknown;
+            } | null;
             widgets: {
                 [key: string]: unknown;
-            };
-            shared: boolean;
+            }[];
+            can_edit: boolean;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -33893,11 +34276,20 @@ export interface components {
         };
         DashboardInput: {
             name?: string;
-            role_ids?: string[];
+            /** @description Identificador opaco */
+            owner_user_id?: string | null;
+            /** @description Identificador opaco */
+            role_id?: string | null;
+            role_code?: string | null;
+            is_default?: boolean;
+            is_shared?: boolean;
+            layout?: {
+                [key: string]: unknown;
+            } | null;
             widgets?: {
                 [key: string]: unknown;
-            };
-            shared?: boolean;
+            }[];
+            can_edit?: boolean;
         };
         DeclarationFile: {
             /** @description Identificador opaco */
@@ -37851,20 +38243,34 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             name: string;
+            description?: string | null;
+            /** @enum {string} */
+            kind: "predefined" | "custom";
             source: string;
             fields: string[];
-            filters: {
+            filters?: {
                 [key: string]: unknown;
-            };
-            group_by: string[];
-            metrics: {
+            }[] | null;
+            group_by?: string[] | null;
+            metrics?: {
                 [key: string]: unknown;
-            };
-            visualization: string;
-            schedule?: {
+            }[] | null;
+            /** @enum {string} */
+            visualization: "table" | "bar" | "line" | "donut";
+            /** @description Identificador opaco */
+            owner_user_id?: string | null;
+            owner_name?: string | null;
+            is_owner: boolean;
+            is_shared: boolean;
+            contains_sensitive: boolean;
+            can_edit: boolean;
+            is_favorite: boolean;
+            shares?: {
                 [key: string]: unknown;
-            } | null;
-            shared: boolean;
+            }[] | null;
+            schedules?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -37872,20 +38278,33 @@ export interface components {
         };
         ReportInput: {
             name?: string;
+            description?: string | null;
+            /** @enum {string} */
+            kind?: "predefined" | "custom";
             source?: string;
             fields?: string[];
             filters?: {
                 [key: string]: unknown;
-            };
-            group_by?: string[];
+            }[] | null;
+            group_by?: string[] | null;
             metrics?: {
                 [key: string]: unknown;
-            };
-            visualization?: string;
-            schedule?: {
+            }[] | null;
+            /** @enum {string} */
+            visualization?: "table" | "bar" | "line" | "donut";
+            /** @description Identificador opaco */
+            owner_user_id?: string | null;
+            is_owner?: boolean;
+            is_shared?: boolean;
+            contains_sensitive?: boolean;
+            can_edit?: boolean;
+            is_favorite?: boolean;
+            shares?: {
                 [key: string]: unknown;
-            } | null;
-            shared?: boolean;
+            }[] | null;
+            schedules?: {
+                [key: string]: unknown;
+            }[] | null;
         };
         RetentionPolicy: {
             /** @description Identificador opaco */
@@ -44142,6 +44561,182 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getAnalyticsDashboardTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAnalyticsDefaultDashboard: {
+        parameters: {
+            query?: {
+                /** @description Primer mes (AAAA-MM) */
+                from?: string;
+                /** @description Último mes (AAAA-MM) */
+                to?: string;
+                /** @description Empresa */
+                legal_entity_id?: string;
+                /** @description Sede */
+                site_id?: string;
+                /** @description Unidad (incluye sus descendientes) */
+                org_unit_id?: string;
+                /** @description Puesto */
+                job_profile_id?: string;
+                /** @description Jefe (incluye subordinados indirectos) */
+                manager_employment_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postAnalyticsDrillDown: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAnalyticsExecutive: {
+        parameters: {
+            query?: {
+                /** @description Primer mes (AAAA-MM) */
+                from?: string;
+                /** @description Último mes (AAAA-MM) */
+                to?: string;
+                /** @description Empresa */
+                legal_entity_id?: string;
+                /** @description Sede */
+                site_id?: string;
+                /** @description Unidad (incluye sus descendientes) */
+                org_unit_id?: string;
+                /** @description Puesto */
+                job_profile_id?: string;
+                /** @description Jefe (incluye subordinados indirectos) */
+                manager_employment_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getAnalyticsFilters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAnalyticsLoadRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getAnalyticsMetrics: {
         parameters: {
             query?: never;
@@ -44196,6 +44791,38 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    postAnalyticsRefresh: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getAnalyticsTurnoverRisk: {
         parameters: {
             query?: never;
@@ -44216,6 +44843,85 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getAnalyticsViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postAnalyticsViews: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteAnalyticsViewsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     postAnnouncementAudiencePreview: {
@@ -57321,6 +58027,48 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getDashboardsIdRender: {
+        parameters: {
+            query?: {
+                /** @description Primer mes (AAAA-MM) */
+                from?: string;
+                /** @description Último mes (AAAA-MM) */
+                to?: string;
+                /** @description Empresa */
+                legal_entity_id?: string;
+                /** @description Sede */
+                site_id?: string;
+                /** @description Unidad (incluye sus descendientes) */
+                org_unit_id?: string;
+                /** @description Puesto */
+                job_profile_id?: string;
+                /** @description Jefe (incluye subordinados indirectos) */
+                manager_employment_id?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
         };
     };
@@ -95658,6 +96406,199 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getReportCatalog: {
+        parameters: {
+            query?: {
+                /** @description Buscar por nombre o descripción */
+                q?: string;
+                /** @description Categoría (people, compensation, time, talent, recruiting) */
+                category?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postReportCatalogExport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postReportCatalogRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postReportFavorites: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getReportRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getReportRunsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getReportSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getReports: {
         parameters: {
             query?: {
@@ -95764,6 +96705,38 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postReportsPreview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getReportsId: {
         parameters: {
             query?: {
@@ -95857,6 +96830,41 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postReportsIdExport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postReportsIdRun: {
         parameters: {
             query?: never;
@@ -95871,7 +96879,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -95881,16 +96889,141 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["Report"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postReportsIdSchedules: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteReportsIdSchedulesScheduleId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
+        };
+    };
+    patchReportsIdSchedulesScheduleId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    putReportsIdShares: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getReviewCycleParticipantsId: {

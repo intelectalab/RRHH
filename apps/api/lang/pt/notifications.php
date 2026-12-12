@@ -118,6 +118,30 @@ return [
             'in_app' => ['subject' => 'Não foi possível gerar a exportação de {resource}', 'body' => 'A exportação de {resource} não foi concluída. Peça novamente; se continuar, avise o suporte.'],
             'email' => ['subject' => 'Não foi possível gerar a exportação de {resource}', 'body' => "Olá {name}:\n\nEm {organization}, a exportação de {resource} não foi concluída. Peça novamente aqui: {link}"],
         ],
+        'reports.run_ready' => [
+            'in_app' => ['subject' => 'O relatório {report} está pronto', 'body' => 'O relatório {report} ({rows} linhas) terminou de ser executado.'],
+            'email' => ['subject' => 'O relatório {report} está pronto', 'body' => "Olá {name}:\n\nEm {organization}, o relatório {report} ({rows} linhas) terminou de ser executado. Veja aqui: {link}"],
+        ],
+        'reports.run_failed' => [
+            'in_app' => ['subject' => 'Não foi possível executar o relatório {report}', 'body' => 'O relatório {report} não foi concluído. Execute novamente; se repetir, avise o suporte.'],
+            'email' => ['subject' => 'Não foi possível executar o relatório {report}', 'body' => "Olá {name}:\n\nEm {organization}, o relatório {report} não foi concluído. Execute novamente aqui: {link}"],
+        ],
+        'reports.scheduled_ready' => [
+            'in_app' => ['subject' => 'Novo envio do relatório {report}', 'body' => '{owner} programou o relatório {report} ({rows} linhas), executado com as permissões dele. Ao abrir, você verá só o que suas permissões permitem.'],
+            'email' => ['subject' => 'Novo envio do relatório {report}', 'body' => "Olá {name}:\n\nEm {organization}, {owner} programou o relatório {report}, executado com as permissões dele. Por segurança não anexamos dados: abra aqui e você verá só o que suas permissões permitem: {link}"],
+        ],
+        'reports.scheduled_ready_in_app' => [
+            'in_app' => ['subject' => 'Novo envio do relatório {report}', 'body' => '{owner} programou o relatório {report} ({rows} linhas), executado com as permissões dele. Ao abrir, você verá só o que suas permissões permitem.'],
+            'email' => ['subject' => 'Novo envio do relatório {report}', 'body' => "Olá {name}:\n\nEm {organization}, {owner} programou o relatório {report}. Abra aqui: {link}"],
+        ],
+        'reports.scheduled_no_access' => [
+            'in_app' => ['subject' => 'Há um envio do relatório {report}', 'body' => '{owner} incluiu você no envio do relatório {report}, mas você não tem acesso aos dados. Peça acesso a {owner} ou ao RH.'],
+            'email' => ['subject' => 'Há um envio do relatório {report}', 'body' => "Olá {name}:\n\nEm {organization}, {owner} incluiu você no envio do relatório {report}, mas você não tem acesso aos dados. Peça acesso a {owner} ou ao RH."],
+        ],
+        'reports.delivery_cancelled' => [
+            'in_app' => ['subject' => 'Um envio do relatório {report} foi cancelado', 'body' => 'O relatório {report} não foi enviado a {recipient} porque essa pessoa não tem mais acesso (desligada ou usuário inativo). Revise os destinatários.'],
+            'email' => ['subject' => 'Um envio do relatório {report} foi cancelado', 'body' => "Olá {name}:\n\nEm {organization}, o relatório {report} não foi enviado a {recipient} porque essa pessoa não tem mais acesso. Revise os destinatários aqui: {link}"],
+        ],
         'team.birthday' => [
             'in_app' => ['subject' => 'Aniversário de {employee}', 'body' => 'Em {date} é o aniversário de {employee}, da sua equipe.'],
             'email' => ['subject' => 'Aniversário de {employee}', 'body' => "Olá {name}:\n\nEm {organization}, {date} é o aniversário de {employee}, da sua equipe.\n\nVeja as datas da sua equipe aqui: {link}"],
@@ -513,6 +537,8 @@ return [
         ],
     ],
     'subject_types' => [
+        'report_run' => 'execução de relatório',
+        'report_definition' => 'relatório',
         'sst_incident' => 'incidente de SST',
         'corrective_action' => 'medida corretiva',
         'occupational_exam' => 'exame médico',

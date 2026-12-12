@@ -93,6 +93,7 @@ return [
     'resource_invalid' => 'Este listado no se puede exportar.',
     'format_invalid' => 'Elige CSV, Excel o PDF.',
     'resources' => [
+        'reports' => 'Reportes',
         'union_dues' => 'Relación de aportes sindicales',
         'announcement_reads' => 'Seguimiento de lectura de comunicados',
         'succession_matrix' => 'Matriz de sucesión',

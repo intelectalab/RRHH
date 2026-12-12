@@ -814,6 +814,24 @@
       "permissions": [
         "partner.portal.approve_payroll"
       ]
+    },
+    "analytics": {
+      "module": "analytics",
+      "permissions": [
+        "analytics.metrics.view"
+      ]
+    },
+    "analytics.dashboards": {
+      "module": "analytics",
+      "permissions": [
+        "analytics.dashboards.view"
+      ]
+    },
+    "reports": {
+      "module": "analytics",
+      "permissions": [
+        "reports.reports.view"
+      ]
     }
   }
 }

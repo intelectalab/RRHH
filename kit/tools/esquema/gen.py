@@ -283,6 +283,12 @@ def seeds():
         rows.append(f"  ({q(code)}, {q(mod)}, {q(name)}, {q(desc)}, {q(typ)}, {q(json.dumps(dflt, ensure_ascii=False))}::jsonb, ARRAY[{','.join(q(s) for s in scopes)}], {('NULL' if opts is None else q(json.dumps(opts, ensure_ascii=False)) + '::jsonb')})")
     o.append(',\n'.join(rows) + ';')
     o.append(M.seed_sql(q))  # CFG-10 · catálogos maestros
+    # ANA-2 · catálogo de indicadores (fórmula única publicada por indicador).
+    o.append('INSERT INTO metric_definitions (code, name, description, module_code, unit, formula_description, is_sensitive, required_permission_code, category, source_description, sort_order) VALUES')
+    o.append(',\n'.join(f"  ({q(c)}, {q(n)}, {q(f)}, {q(m)}, {q(u)}, {q(f)}, {'true' if p else 'false'}, {('NULL' if p is None else q(p))}, {q(cat)}, {q(src)}, {i + 1})" for i, (c, m, u, cat, p, n, f, src) in enumerate(C.METRICS)) + ';')
+    # ANA-6 · RN-ANA-06: los indicadores de diversidad se activan por país con una bandera (por validar con el especialista por país).
+    o.append("INSERT INTO feature_flags (code, name, description, default_enabled, is_beta) VALUES ('analytics_diversity', 'Indicadores de diversidad', 'ANA-6 · Muestra indicadores de diversidad agregados donde la norma del país permite tratar el dato para esa finalidad (RN-ANA-06). Por validar por país.', false, false);")
+    o.append("INSERT INTO feature_flag_rules (feature_flag_id, target_kind, target_value, enabled) SELECT id, 'country', 'PE', true FROM feature_flags WHERE code = 'analytics_diversity';")
     # CPT-7 · Tabla 22 de la Planilla Electrónica: los códigos cotejados que valida pe_param_ok(22, …).
     o.append("INSERT INTO pe_parametric_tables (table_number, name, source_annex) VALUES (22, 'Ingresos, tributos y descuentos', 'Anexo 2');")
     o.append('INSERT INTO pe_parametric_items (table_number, code, description, private_sector, source, verified, valid_from) VALUES')

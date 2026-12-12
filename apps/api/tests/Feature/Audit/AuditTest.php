@@ -206,6 +206,11 @@ test('el Auditor consulta todo y no puede modificar nada en el sistema', functio
     // seguridad obligatorio (RN-CUM-13), que no modifica datos del sistema.
     $readOnlyPosts = [...$readOnlyPosts, 'api/v1/compliance/ledger/verify'];
 
+    // ANA-3 · ANA-4 · RPT-1 a RPT-4: consultar indicadores y ejecutar o exportar un reporte son lecturas (la ejecución
+    // queda en report_runs como historial); las vistas de filtros y los favoritos son preferencias propias del usuario.
+    $readOnlyPosts = [...$readOnlyPosts, 'api/v1/analytics/query', 'api/v1/analytics/views', 'api/v1/analytics/views/{id}', 'api/v1/report-catalog/run',
+        'api/v1/report-catalog/export', 'api/v1/report-favorites', 'api/v1/reports/{id}/run', 'api/v1/reports/{id}/export'];
+
     $writes = [];
     foreach (Route::getRoutes()->getRoutes() as $route) {
         if (array_diff($route->methods(), ['GET', 'HEAD']) === [] || in_array($route->uri(), $readOnlyPosts, true)) {

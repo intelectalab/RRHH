@@ -2,6 +2,7 @@
 
 use App\Modules\Absences\AbsencesServiceProvider;
 use App\Modules\Ai\AiServiceProvider;
+use App\Modules\Analytics\AnalyticsServiceProvider;
 use App\Modules\Assets\AssetsServiceProvider;
 use App\Modules\Attendance\AttendanceServiceProvider;
 use App\Modules\Audit\AuditServiceProvider;
@@ -53,6 +54,7 @@ return [
     SettingsServiceProvider::class,
     ContractsServiceProvider::class,
     ReportsServiceProvider::class,
+    AnalyticsServiceProvider::class,
     PlatformServiceProvider::class,
     AbsencesServiceProvider::class,
     ImportsServiceProvider::class,

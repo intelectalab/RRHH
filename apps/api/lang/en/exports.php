@@ -93,6 +93,7 @@ return [
     'resource_invalid' => 'This list cannot be exported.',
     'format_invalid' => 'Choose CSV, Excel or PDF.',
     'resources' => [
+        'reports' => 'Reports',
         'union_dues' => 'Union dues report',
         'announcement_reads' => 'Announcement read tracking',
         'succession_matrix' => 'Succession matrix',
