@@ -2,7 +2,7 @@
 
 Lista de trabajo para el especialista laboral (decisiones D-15 y D-36). Se genera con `kit/tools/esquema/gen_pendientes.py` desde `database/catalogos/parametros_legales_pe.json`; no se edita a mano.
 
-Hay **70 parámetros sin valor verificado**; **64** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
+Hay **79 parámetros sin valor verificado**; **73** afectan al primer corte comercial (régimen general, micro y pequeña empresa) y bloquean su salida (QA-17). Mientras un parámetro no tenga valor, la regla RN-PAR-03 impide cerrar una planilla que lo use.
 
 Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y la norma oficial (no una fuente secundaria). Luego se carga en `catalogos.py` con `verified=True` y se regenera.
 
@@ -14,6 +14,9 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `afp_comision_mixta_pct` | Comisión mixta por AFP | Todos | percent | SBS | Sí | Varía por AFP; cargar en pension_fund_rates cada periodo. | |
 | `afp_prima_seguro_pct` | Prima de seguro previsional | Todos | percent | SBS | Sí | Cargar desde la fuente oficial cada periodo. | |
 | `afp_remuneracion_maxima_asegurable` | Remuneración máxima asegurable | Todos | amount | SBS | Sí | Cargar desde la fuente oficial cada periodo. | |
+| `arco_plazo_acceso_dias_habiles` | Plazo de respuesta al derecho de acceso (días hábiles) | Todos | business_days | Ley 29733 · DS 016-2024-JUS | Sí | PRI-2 · Por confirmar con el texto vigente del reglamento. | |
+| `arco_plazo_informacion_dias_habiles` | Plazo de respuesta al derecho de información (días hábiles) | Todos | business_days | Ley 29733 · DS 016-2024-JUS | Sí | PRI-2 · Por confirmar con el texto vigente del reglamento. | |
+| `arco_plazo_otros_dias_habiles` | Plazo de respuesta a rectificación, cancelación, oposición y portabilidad (días hábiles) | Todos | business_days | Ley 29733 · DS 016-2024-JUS | Sí | PRI-2 · Por confirmar con el texto vigente del reglamento. | |
 | `asignacion_familiar_edad_max_estudios` | Asignación familiar: edad máxima del hijo que cursa estudios superiores | Todos | years | Ley 25129 art. 2 | Sí | Hijos mayores de edad que cursan estudios superiores hasta los 24 años; por confirmar. Sin valor, los hijos mayores que estudian no dan asignación familiar. | |
 | `boletas_conservacion_anios` | Conservación de documentos de pago | Todos | years | DL 1310 | Sí | Citado de memoria en la investigación; validar con el texto vigente. | |
 | `contrato_modalidad_tope_acumulado_anios` | Tope acumulado de contratos a modalidad | Todos | years | DS 003-97-TR | Sí | El tope general no consta en la investigación. | |
@@ -24,10 +27,14 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `descanso_minimo_entre_jornadas_horas` | Descanso mínimo entre el fin de una jornada y el inicio de la siguiente | Todos | hours | DS 007-2002-TR | Sí | TUR-4 · RN-TUR-02 · No consta en la investigación; por validar. | |
 | `discapacidad_cuota_minimo_trabajadores` | Trabajadores desde los que aplica la cuota | Todos | count | Ley 29973 | Sí | No confirmado en el texto. | |
 | `discapacidad_cuota_pct` | Cuota de empleo de personas con discapacidad | Todos | percent | Ley 29973 | Sí | No confirmado en el texto. | |
+| `disciplina_descargos_falta_grave_dias` | Plazo mínimo de descargos ante una falta grave (días naturales) | Todos | days | TUO DL 728 (DS 003-97-TR) art. 31 | Sí | DIS-2 · RN-DIS-02: el empleador otorga un plazo razonable no menor de seis días naturales para los descargos antes del despido por falta grave. Por validar con el especialista. | |
+| `disciplina_descargos_falta_leve_dias` | Plazo de descargos ante una falta leve (días naturales) | Todos | days | Reglamento interno de trabajo | Sí | DIS-2 · RN-DIS-02: la norma no fija un plazo para faltas leves; lo define el reglamento interno o el tipo de falta. Por confirmar. | |
 | `eps_credito_pct` | Crédito por EPS contra el aporte de salud | Todos | percent | Ley 26790 | Sí | Porcentaje no verificado. | |
 | `gratificacion_bonificacion_extraordinaria_eps_pct` | Bonificación extraordinaria para afiliados a EPS | Todos | percent | Ley 30334 | Sí | Porcentaje no verificado. | |
 | `host_alegatos_dias` | Hostigamiento: plazo interno de alegatos | Todos | days | DS 014-2019-MIMP art. 29.6 | Sí | Dentro de los 10 días de la decisión; por confirmar. | |
 | `host_descargos_dias` | Hostigamiento: plazo interno de descargos | Todos | days | DS 014-2019-MIMP art. 29.5 | Sí | Lo fija el comité dentro de sus 15 días; por confirmar. | |
+| `hostigamiento_comite_representantes_empleador` | Comité de intervención: representantes del empleador (uno de ellos de Recursos Humanos) | Todos | count | DS 014-2019-MIMP art. 27.1 | Sí | DEN-7 · RN-DEN-08: con paridad de género entre todos los miembros. Por validar con el especialista. | |
+| `hostigamiento_comite_representantes_trabajadores` | Comité de intervención: representantes de los trabajadores | Todos | count | DS 014-2019-MIMP art. 27.1 | Sí | DEN-7 · RN-DEN-08: elegidos por los trabajadores. Por validar con el especialista. | |
 | `igv_tasa_pct` | Tasa del impuesto general a las ventas del comprobante del SaaS (%) | Todos | percent | TUO de la Ley del IGV (DS 055-99-EF) art. 17 | Sí | SAS-11: tasa total que se aplica al emitir el comprobante del SaaS a una organización peruana. Por confirmar con el contador (IGV más IPM) antes del primer cobro real; sin valor validado no se emite ningún comprobante. | |
 | `jornada_maxima_diaria_horas` | Jornada máxima diaria | Todos | hours | DS 007-2002-TR | Sí | TUR-1 · RN-TUR-01 · No consta en la investigación; por validar. | |
 | `jornada_maxima_semanal_horas` | Jornada máxima semanal | Todos | hours | DS 007-2002-TR | Sí | No consta en la investigación. | |
@@ -61,6 +68,8 @@ Para cada fila, el especialista anota el valor, la fecha de inicio de vigencia y
 | `sobretiempo_tasa_tramo2_pct` | Sobretasa de las horas extra siguientes | Todos | percent | DS 007-2002-TR | Sí | No consta en la investigación. | |
 | `sobretiempo_tramo1_horas` | Horas extra del día que llevan la sobretasa del primer tramo | Todos | hours | DS 007-2002-TR art. 10 | Sí | BHO-2 · RN-BHO-02 · Se esperan las dos primeras horas; por validar. Sin valor, todo el sobretiempo del día se califica en el primer tramo y el cálculo lo advierte. | |
 | `sst_capacitaciones_anuales_min` | Capacitaciones mínimas al año | Todos | count | Ley 29783 art. 35 | Sí | Por confirmar. | |
+| `sst_notificacion_incidente_peligroso_horas` | Notificación a la autoridad de un incidente peligroso | Todos | hours | DS 005-2012-TR art. 110 | Sí | SST-1 · RN-SST-03: plazo desde el incidente. Por validar con la norma vigente. | |
+| `sst_notificacion_mortal_horas` | Notificación a la autoridad de un accidente mortal | Todos | hours | DS 005-2012-TR art. 110 | Sí | SST-1 · RN-SST-03: plazo desde el accidente. Por validar con la norma vigente. | |
 | `subsidio_reembolso_plazo_meses` | Plazo para solicitar el reembolso de un subsidio a la seguridad social | Todos | months | Ley 26790 · Acuerdo de EsSalud | Sí | Por confirmar el plazo vigente y desde cuándo se cuenta (fin del descanso). | |
 | `sunafil_actuaciones_dias_habiles` | Duración de las actuaciones inspectivas | Todos | business_days | Ley 28806 | Sí | Por confirmar. | |
 | `sunafil_pas_apelacion_dias_habiles` | Procedimiento sancionador: apelación | Todos | business_days | DS 019-2006-TR | Sí | Por confirmar. | |

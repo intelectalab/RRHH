@@ -4,6 +4,7 @@ namespace App\Shared\Integrations;
 
 use App\Shared\Integrations\DevInbox\DevInboxEmailAdapter;
 use App\Shared\Integrations\DevInbox\DevInboxMessagingAdapter;
+use App\Shared\Integrations\Dns\SystemDnsAdapter;
 use App\Shared\Integrations\Email\SmtpEmailAdapter;
 use App\Shared\Integrations\Fake\FakeAccountingErpAdapter;
 use App\Shared\Integrations\Fake\FakeAiAdapter;
@@ -12,6 +13,7 @@ use App\Shared\Integrations\Fake\FakeBankingAdapter;
 use App\Shared\Integrations\Fake\FakeBiometricAdapter;
 use App\Shared\Integrations\Fake\FakeCalendarAdapter;
 use App\Shared\Integrations\Fake\FakeCaptchaAdapter;
+use App\Shared\Integrations\Fake\FakeDnsAdapter;
 use App\Shared\Integrations\Fake\FakeEInvoicingAdapter;
 use App\Shared\Integrations\Fake\FakeEmailAdapter;
 use App\Shared\Integrations\Fake\FakeExchangeRatesAdapter;
@@ -30,6 +32,7 @@ use App\Shared\Integrations\Ports\BankingPort;
 use App\Shared\Integrations\Ports\BiometricPort;
 use App\Shared\Integrations\Ports\CalendarPort;
 use App\Shared\Integrations\Ports\CaptchaPort;
+use App\Shared\Integrations\Ports\DnsPort;
 use App\Shared\Integrations\Ports\EInvoicingPort;
 use App\Shared\Integrations\Ports\EmailPort;
 use App\Shared\Integrations\Ports\ExchangeRatesPort;
@@ -72,6 +75,8 @@ final class IntegrationManager
     private ?PaymentGatewayPort $paymentsAdapter = null;
 
     private ?CaptchaPort $captchaAdapter = null;
+
+    private ?DnsPort $dnsAdapter = null;
 
     private ?LivenessPort $livenessAdapter = null;
 
@@ -412,6 +417,21 @@ final class IntegrationManager
     public function setCaptchaAdapter(CaptchaPort $adapter): void
     {
         $this->captchaAdapter = $adapter;
+    }
+
+    /** WLB-2 · Registros DNS para verificar dominios propios (el del sistema en producción; el falso fuera de ella). */
+    public function dns(): DnsPort
+    {
+        if ($this->dnsAdapter === null) {
+            $this->dnsAdapter = app()->isProduction() ? new SystemDnsAdapter($this->recorder) : new FakeDnsAdapter($this->recorder);
+        }
+
+        return $this->dnsAdapter;
+    }
+
+    public function setDnsAdapter(DnsPort $adapter): void
+    {
+        $this->dnsAdapter = $adapter;
     }
 
     public function setPaymentsAdapter(PaymentGatewayPort $adapter): void

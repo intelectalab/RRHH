@@ -667,6 +667,22 @@ final class DomainEventTypes
 
     public const UNION_MEMBERSHIP_ENDED = 'union.membership_ended.v1';
 
+    public const PRIVACY_CONSENT_GRANTED = 'privacy.consent_granted.v1';
+
+    public const PRIVACY_CONSENT_REVOKED = 'privacy.consent_revoked.v1';
+
+    public const PRIVACY_REQUEST_RECEIVED = 'privacy.request_received.v1';
+
+    public const PRIVACY_REQUEST_RESOLVED = 'privacy.request_resolved.v1';
+
+    public const PRIVACY_INCIDENT_OPENED = 'privacy.incident_opened.v1';
+
+    public const PRIVACY_RETENTION_BATCH_EXECUTED = 'privacy.retention_batch_executed.v1';
+
+    public const BRANDING_UPDATED = 'branding.updated.v1';
+
+    public const DOMAIN_VERIFIED = 'domain.verified.v1';
+
     public const COLLECTIVE_AGREEMENT_REGISTERED = 'collective_agreement.registered.v1';
 
     public const COLLECTIVE_AGREEMENT_CLAUSE_ADDED = 'collective_agreement.clause_added.v1';
@@ -1386,6 +1402,14 @@ final class DomainEventTypes
         self::AUTHORITY_REQUEST_DUE => ['version' => 1, 'required_fields' => ['notice_id', 'due_on'], 'description' => 'Requerimiento de la autoridad próximo a vencer (CUM-7)'],
         self::UNION_MEMBERSHIP_STARTED => ['version' => 1, 'required_fields' => ['membership_id', 'employment_id', 'valid_from'], 'description' => 'Afiliación sindical vigente; el sindicato no viaja en el evento (SIN-1)'],
         self::UNION_MEMBERSHIP_ENDED => ['version' => 1, 'required_fields' => ['membership_id', 'employment_id', 'valid_to'], 'description' => 'Afiliación sindical terminada; deja de descontarse la cuota (SIN-1, SIN-2)'],
+        self::PRIVACY_CONSENT_GRANTED => ['version' => 1, 'required_fields' => ['consent_id', 'purpose_code'], 'description' => 'Consentimiento otorgado sobre una versión publicada del texto (PRI-1)'],
+        self::PRIVACY_CONSENT_REVOKED => ['version' => 1, 'required_fields' => ['consent_id', 'purpose_code'], 'description' => 'Consentimiento revocado: el tratamiento asociado se detiene (PRI-1, RN-PRI-02)'],
+        self::PRIVACY_REQUEST_RECEIVED => ['version' => 1, 'required_fields' => ['request_id', 'kind', 'due_on'], 'description' => 'Solicitud de derechos recibida con su plazo (PRI-2)'],
+        self::PRIVACY_REQUEST_RESOLVED => ['version' => 1, 'required_fields' => ['request_id', 'kind', 'status'], 'description' => 'Solicitud de derechos atendida o denegada (PRI-2)'],
+        self::PRIVACY_INCIDENT_OPENED => ['version' => 1, 'required_fields' => ['incident_id', 'notification_due_at'], 'description' => 'Incidente de seguridad de datos registrado con su plazo de notificación (PRI-4)'],
+        self::PRIVACY_RETENTION_BATCH_EXECUTED => ['version' => 1, 'required_fields' => ['run_id', 'policy_id', 'affected_count'], 'description' => 'Corrida de retención ejecutada con su informe (PRI-6)'],
+        self::BRANDING_UPDATED => ['version' => 1, 'required_fields' => ['branding_id'], 'description' => 'Marca de la organización publicada (WLB-1)'],
+        self::DOMAIN_VERIFIED => ['version' => 1, 'required_fields' => ['domain_id', 'domain'], 'description' => 'Dominio propio verificado por DNS (WLB-2)'],
         self::COLLECTIVE_AGREEMENT_REGISTERED => ['version' => 1, 'required_fields' => ['agreement_id', 'valid_from', 'valid_to'], 'description' => 'Convenio colectivo vigente con sus cláusulas (SIN-4)'],
         self::COLLECTIVE_AGREEMENT_CLAUSE_ADDED => ['version' => 1, 'required_fields' => ['agreement_id', 'clause_id', 'kind'], 'description' => 'Cláusula agregada a un convenio vigente (SIN-4)'],
         self::COLLECTIVE_AGREEMENT_EXPIRING => ['version' => 1, 'required_fields' => ['agreement_id', 'valid_to'], 'description' => 'Convenio colectivo próximo a vencer; se decide su continuidad (SIN-4)'],

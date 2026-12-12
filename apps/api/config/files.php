@@ -25,6 +25,11 @@ return [
         'text/csv',
         'text/plain',
         'application/zip',
+        // PRI-2 · PRI-7 · Exportación estructurada de los datos personales del titular.
+        'application/json',
+        // WLB-1 · Favicon de la marca.
+        'image/x-icon',
+        'image/vnd.microsoft.icon',
         // LMS-2 · Lecciones en video (se entregan por URL firmada de corta vida, sin enlace público).
         'video/mp4',
         'video/webm',

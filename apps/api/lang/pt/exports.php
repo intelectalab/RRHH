@@ -2,6 +2,16 @@
 
 return [
     'columns' => [
+        'legal_entity' => 'Empresa',
+        'data_bank' => 'Banco de dados',
+        'registry_code' => 'Código de inscrição',
+        'purpose' => 'Finalidade',
+        'legal_basis' => 'Base legal',
+        'data_categories' => 'Categorias de dados',
+        'contains_sensitive' => 'Dados sensíveis',
+        'hosting_country' => 'País de hospedagem',
+        'cross_border_transfer' => 'Transferência internacional',
+        'processors' => 'Operadores e transferências',
         'union' => 'Sindicato',
         'period' => 'Período',
         'amount' => 'Valor',
@@ -93,6 +103,7 @@ return [
     'resource_invalid' => 'Esta lista não pode ser exportada.',
     'format_invalid' => 'Escolha CSV, Excel ou PDF.',
     'resources' => [
+        'privacy_inventory' => 'Inventário de bancos de dados pessoais',
         'union_dues' => 'Relação de contribuições sindicais',
         'announcement_reads' => 'Acompanhamento de leitura de comunicados',
         'succession_matrix' => 'Matriz de sucessão',

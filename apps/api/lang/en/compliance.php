@@ -74,6 +74,7 @@ return [
     ],
     'ledger' => [
         'integrity_incident' => 'Compliance ledger chain :chain does not match at entry :seq (:reason).',
+        'integrity_incident_title' => 'Integrity failure in the compliance ledger',
     ],
     'evidence' => [
         'readme' => "GestiaHR evidence package.\n\nmanifiesto.json: compliance ledger entries (canonical content and hashes) and chain heads.\nmanifiesto.sha256: SHA-256 hash of the manifest.\nsello_de_tiempo.txt: authority and timestamp of the manifest hash.\nverificar.py: recomputes every hash and the chaining without system access (python3 verificar.py manifiesto.json).\n",

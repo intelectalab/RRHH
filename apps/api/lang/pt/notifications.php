@@ -30,6 +30,14 @@ return [
             'in_app' => ['subject' => 'Acordo coletivo a vencer', 'body' => 'O acordo «{agreement}» com {union} vence em {valid_to}. Registre a decisão de continuidade.'],
             'email' => ['subject' => 'Um acordo coletivo está a vencer', 'body' => "Olá {name}:\n\nO acordo «{agreement}» com {union} vence em {valid_to}. Registre a decisão de continuidade.\n\nVeja aqui: {link}"],
         ],
+        'privacy.request_due' => [
+            'in_app' => ['subject' => 'Solicitação de dados pessoais a vencer', 'body' => 'Uma solicitação de {kind} vence em {due_on} ({days} dias úteis).'],
+            'email' => ['subject' => 'Uma solicitação de dados pessoais está a vencer', 'body' => "Olá {name}:\n\nUma solicitação de {kind} vence em {due_on}. Atenda antes do prazo.\n\nVeja aqui: {link}"],
+        ],
+        'privacy.incident_due' => [
+            'in_app' => ['subject' => 'Incidente de dados a notificar', 'body' => 'O incidente «{incident}» deve ser notificado à autoridade antes de {due_at}.'],
+            'email' => ['subject' => 'Um incidente de dados deve ser notificado', 'body' => "Olá {name}:\n\nO incidente «{incident}» deve ser notificado à autoridade antes de {due_at}.\n\nVeja aqui: {link}"],
+        ],
         'approval.pending' => [
             'in_app' => ['subject' => 'Solicitação para aprovar', 'body' => '{requester} enviou uma solicitação de {type} (nível {level}).'],
             'email' => ['subject' => 'Você tem uma solicitação para aprovar', 'body' => "Olá {name},\n\nVocê tem uma solicitação de {type} aguardando sua decisão em {organization}.\n\nVeja aqui: {link}\n\nPor segurança, o detalhe só aparece após entrar."],

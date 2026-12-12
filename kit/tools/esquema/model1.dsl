@@ -12,6 +12,7 @@
   beta_groups text[] ; uniq slug
 @tenant_domains P | Dominios y subdominios por los que se resuelve la organización (incluye dominio propio de marca blanca).
   tenant_id => tenants ; domain text! ; kind enum(subdomain,custom)=subdomain ; verified_at ; is_primary ; uniq domain
+  verification_token ; last_checked_at
 @tenant_status_events P imm | Historial inalterable de cambios de estado de la organización (pruebas, suspensiones, bloqueos, reactivaciones).
   tenant_id => tenants ; from_status ; to_status text! ; reason ; platform_user_id ?=> platform_users ; occurred_at ts=now
 

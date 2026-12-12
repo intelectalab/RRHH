@@ -42,10 +42,10 @@
     "La matriz se carga en system_role_permissions y seed_tenant_defaults la copia a cada organización."
   ],
   "totales": {
-    "permisos": 941,
+    "permisos": 945,
     "permisos_por_campo": 28,
     "sensibles": 108,
-    "fuera_del_contrato_api": 120,
+    "fuera_del_contrato_api": 115,
     "roles": 11
   },
   "permisos": [
@@ -10173,9 +10173,9 @@
       "accion": "configure",
       "tipo": "accion",
       "sensible": false,
-      "en_contrato_api": false,
+      "en_contrato_api": true,
       "ambito": "organizacion",
-      "descripcion": "Configurar textos y versiones de consentimiento"
+      "descripcion": "Configurar textos y versiones de consentimiento, y registrar o revocar consentimientos en papel"
     },
     {
       "codigo": "privacy.subject_requests.view",
@@ -10358,6 +10358,30 @@
       "descripcion": "Anonimizar datos de personas"
     },
     {
+      "codigo": "privacy.people.view_access_log",
+      "epica": "PRI",
+      "modulo": "compliance",
+      "recurso": "people",
+      "accion": "view_access_log",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Ver el historial de accesos a los datos de una persona"
+    },
+    {
+      "codigo": "privacy.retention_policies.execute",
+      "epica": "PRI",
+      "modulo": "compliance",
+      "recurso": "retention_policies",
+      "accion": "execute",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Simular y aprobar corridas de retención"
+    },
+    {
       "codigo": "privacy.processing_register.view",
       "epica": "PRI",
       "modulo": "compliance",
@@ -10365,7 +10389,7 @@
       "accion": "view",
       "tipo": "accion",
       "sensible": false,
-      "en_contrato_api": false,
+      "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Ver tratamientos, bancos de datos y finalidades"
     },
@@ -10377,9 +10401,21 @@
       "accion": "update",
       "tipo": "accion",
       "sensible": false,
-      "en_contrato_api": false,
+      "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Administrar tratamientos, bancos de datos y finalidades"
+    },
+    {
+      "codigo": "privacy.impact_assessments.view",
+      "epica": "PRI",
+      "modulo": "compliance",
+      "recurso": "impact_assessments",
+      "accion": "view",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Ver evaluaciones de impacto"
     },
     {
       "codigo": "privacy.impact_assessments.update",
@@ -10389,9 +10425,21 @@
       "accion": "update",
       "tipo": "accion",
       "sensible": false,
-      "en_contrato_api": false,
+      "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Registrar evaluaciones de impacto"
+    },
+    {
+      "codigo": "privacy.impact_assessments.approve",
+      "epica": "PRI",
+      "modulo": "compliance",
+      "recurso": "impact_assessments",
+      "accion": "approve",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Aprobar o rechazar evaluaciones de impacto"
     },
     {
       "codigo": "unions.unions.view",
@@ -11277,7 +11325,7 @@
       "accion": "manage_domain",
       "tipo": "accion",
       "sensible": false,
-      "en_contrato_api": false,
+      "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Configurar dominio y remitente propios"
     },
@@ -14617,7 +14665,7 @@
         },
         {
           "codigo": "privacy.subject_requests.create",
-          "alcance": "assigned"
+          "alcance": "organization"
         },
         {
           "codigo": "privacy.subject_requests.reject",
@@ -14672,6 +14720,14 @@
           "alcance": "organization"
         },
         {
+          "codigo": "privacy.people.view_access_log",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "privacy.retention_policies.execute",
+          "alcance": "organization"
+        },
+        {
           "codigo": "privacy.processing_register.view",
           "alcance": "organization"
         },
@@ -14680,7 +14736,15 @@
           "alcance": "organization"
         },
         {
+          "codigo": "privacy.impact_assessments.view",
+          "alcance": "organization"
+        },
+        {
           "codigo": "privacy.impact_assessments.update",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "privacy.impact_assessments.approve",
           "alcance": "organization"
         },
         {
@@ -17182,7 +17246,7 @@
         },
         {
           "codigo": "privacy.subject_requests.create",
-          "alcance": "assigned"
+          "alcance": "organization"
         },
         {
           "codigo": "privacy.subject_requests.reject",
@@ -17202,6 +17266,10 @@
         },
         {
           "codigo": "privacy.processing_register.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "privacy.impact_assessments.view",
           "alcance": "organization"
         },
         {
@@ -21026,7 +21094,15 @@
           "alcance": "organization"
         },
         {
+          "codigo": "privacy.people.view_access_log",
+          "alcance": "organization"
+        },
+        {
           "codigo": "privacy.processing_register.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "privacy.impact_assessments.view",
           "alcance": "organization"
         },
         {

@@ -637,3 +637,81 @@ INSERT INTO tenants (id, slug, name, status, country_code, default_currency, def
 SELECT '019a0000-0000-7000-8000-00000000c0a7'::uuid, 'sistema-simulador-costo-laboral', 'Simulador de costo laboral (sistema)', 'suspended', 'PE', 'PEN', 'es', 'America/Lima', true, now(),
        'Organización de sistema del simulador público: sin usuarios; cada simulación se revierte.'
 WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE id = '019a0000-0000-7000-8000-00000000c0a7'::uuid);
+
+-- WLB-4 · Funcionalidades del plan de la organización activa (plan_features y complementos de tipo funcionalidad
+-- vigentes). La aplicación no ve los planes: solo recibe los códigos habilitados.
+CREATE FUNCTION current_plan_features() RETURNS TABLE (feature_code text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT DISTINCT f.feature_code
+    FROM subscriptions s JOIN plan_features f ON f.plan_id = s.plan_id
+   WHERE s.tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+     AND s.status NOT IN ('cancelled', 'expired') AND f.enabled
+  UNION
+  SELECT a.code
+    FROM subscriptions s JOIN subscription_addons sa ON sa.subscription_id = s.id JOIN addons a ON a.id = sa.addon_id
+   WHERE s.tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+     AND s.status NOT IN ('cancelled', 'expired') AND a.kind = 'feature' AND a.deleted_at IS NULL
+     AND sa.starts_on <= current_date AND (sa.ends_on IS NULL OR sa.ends_on >= current_date)
+$$;
+REVOKE ALL ON FUNCTION current_plan_features() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION current_plan_features() TO gestia_app;
+
+-- WLB-2 · Dominios de la organización activa. La aplicación no escribe tenant_domains (tabla de plataforma): lo hace
+-- solo por estas funciones, que nunca tocan dominios de otra organización. Un dominio propio nace sin verificar y
+-- solo resuelve la organización cuando se verifica (RN-WLB-03).
+CREATE FUNCTION current_tenant_domains() RETURNS TABLE (id uuid, domain text, kind text, verified_at timestamptz, is_primary boolean, verification_token text, last_checked_at timestamptz)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT d.id, d.domain, d.kind, d.verified_at, d.is_primary, d.verification_token, d.last_checked_at
+    FROM tenant_domains d WHERE d.tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+   ORDER BY d.is_primary DESC NULLS LAST, d.domain
+$$;
+CREATE FUNCTION add_current_tenant_domain(p_domain text, p_token text) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+DECLARE v_tenant uuid := NULLIF(current_setting('app.tenant_id', true), '')::uuid; v_id uuid;
+BEGIN
+  IF v_tenant IS NULL THEN RAISE EXCEPTION 'Sin organización activa'; END IF;
+  INSERT INTO tenant_domains (tenant_id, domain, kind, is_primary, verification_token)
+  VALUES (v_tenant, lower(p_domain), 'custom', false, p_token) RETURNING id INTO v_id;
+  RETURN v_id;
+END $$;
+CREATE FUNCTION check_current_tenant_domain(p_id uuid, p_verified boolean) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+BEGIN
+  UPDATE tenant_domains SET last_checked_at = now(), verified_at = CASE WHEN p_verified THEN COALESCE(verified_at, now()) ELSE verified_at END
+   WHERE id = p_id AND tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid AND kind = 'custom';
+END $$;
+CREATE FUNCTION set_current_tenant_primary_domain(p_id uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+DECLARE v_tenant uuid := NULLIF(current_setting('app.tenant_id', true), '')::uuid;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM tenant_domains WHERE id = p_id AND tenant_id = v_tenant AND (kind = 'subdomain' OR verified_at IS NOT NULL)) THEN
+    RAISE EXCEPTION 'Dominio no verificado o de otra organización';
+  END IF;
+  UPDATE tenant_domains SET is_primary = (id = p_id) WHERE tenant_id = v_tenant;
+END $$;
+CREATE FUNCTION remove_current_tenant_domain(p_id uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+BEGIN
+  DELETE FROM tenant_domains WHERE id = p_id AND tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+     AND kind = 'custom' AND is_primary IS NOT TRUE;
+END $$;
+REVOKE ALL ON FUNCTION current_tenant_domains(), add_current_tenant_domain(text, text), check_current_tenant_domain(uuid, boolean),
+  set_current_tenant_primary_domain(uuid), remove_current_tenant_domain(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION current_tenant_domains(), add_current_tenant_domain(text, text), check_current_tenant_domain(uuid, boolean),
+  set_current_tenant_primary_domain(uuid), remove_current_tenant_domain(uuid) TO gestia_app;
+
+-- WLB-2 · Dominio principal de la organización dueña de un dominio (para redirigir los anteriores). Solo nombres de dominio.
+CREATE FUNCTION primary_domain_for(p_domain text) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT p.domain FROM tenant_domains d JOIN tenant_domains p ON p.tenant_id = d.tenant_id AND p.is_primary
+   WHERE d.domain = lower(p_domain) LIMIT 1
+$$;
+REVOKE ALL ON FUNCTION primary_domain_for(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION primary_domain_for(text) TO gestia_app;

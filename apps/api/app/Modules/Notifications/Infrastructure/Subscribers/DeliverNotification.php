@@ -6,6 +6,7 @@ use App\Modules\Notifications\Application\Email\EmailSenderSettings;
 use App\Modules\Notifications\Application\Push\PushDevices;
 use App\Modules\Notifications\Application\TemplateRenderer;
 use App\Modules\Notifications\Infrastructure\Models\NotificationDelivery;
+use App\Shared\Branding\BrandingResolver;
 use App\Shared\Integrations\IntegrationManager;
 use App\Shared\Outbox\Contracts\DomainEventSubscriber;
 use App\Shared\Outbox\DomainEventTypes;
@@ -19,7 +20,7 @@ use Throwable;
 /**
  * NOT-1 · NOT-3 · Entrega por canal externo a través del puerto (regla 8). Cada entrega guarda su
  * estado y error; una entrega ya enviada no se repite aunque el evento se reprocese. Sale con el
- * remitente propio verificado de la organización (o el de la plataforma) y nunca a una dirección que
+ * remitente propio verificado de la organización (o el de la plataforma), con su marca si la publicó (WLB-3), y nunca a una dirección que
  * rebotó mientras esperaba (queda «suprimida»).
  */
 final class DeliverNotification implements DomainEventSubscriber
@@ -29,6 +30,7 @@ final class DeliverNotification implements DomainEventSubscriber
         private readonly TemplateRenderer $renderer,
         private readonly EmailSenderSettings $sender,
         private readonly PushDevices $push,
+        private readonly BrandingResolver $branding,
     ) {}
 
     public function consumerName(): string
@@ -70,7 +72,9 @@ final class DeliverNotification implements DomainEventSubscriber
             $text = $this->renderer->render($payload['category'], $delivery->channel, $payload['locale'], $payload['variables']);
             $port = $this->integrations->email();
             try {
-                $messageId = $port->send($address, $text['subject'], $text['body'], [], $this->sender->fromAddress());
+                // WLB-3 · Con marca publicada, el correo sale con el logo, el color y el pie de la organización.
+                $body = $this->branding->emailHtml($text['subject'], $text['body']) ?? $text['body'];
+                $messageId = $port->send($address, $text['subject'], $body, [], $this->sender->fromAddress());
                 $delivery->forceFill(['status' => 'sent', 'provider' => $port->providerName(), 'provider_message_id' => $messageId, 'sent_at' => now(), 'attempts' => $delivery->attempts + 1, 'error' => null])->save();
             } catch (Throwable $e) {
                 // RN-NOT-06: el outbox reintenta con espera creciente; el aviso en la aplicación ya existe.

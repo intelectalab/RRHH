@@ -2949,6 +2949,66 @@
       "opciones": null
     },
     {
+      "codigo": "privacidad.plazo_interno_dias_habiles",
+      "modulo": "compliance",
+      "nombre": "Plazo interno de respuesta a solicitudes de derechos (días hábiles)",
+      "tipo": "integer",
+      "valor_por_defecto": 10,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "PRI-2 · RN-PRI-03 · Plazo que se usa mientras el plazo legal del tipo de derecho no esté confirmado en el paquete de país. Por validar con el especialista en datos personales.",
+      "opciones": null
+    },
+    {
+      "codigo": "privacidad.aviso_vencimiento_dias",
+      "modulo": "compliance",
+      "nombre": "Aviso antes del vencimiento de una solicitud de derechos (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 3,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "PRI-2 · Días antes de la fecha límite en que se avisa al responsable de la solicitud.",
+      "opciones": null
+    },
+    {
+      "codigo": "privacidad.incidente_aviso_horas",
+      "modulo": "compliance",
+      "nombre": "Aviso antes del plazo de notificación de un incidente (horas)",
+      "tipo": "integer",
+      "valor_por_defecto": 12,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "PRI-4 · Horas antes del vencimiento del plazo de notificación a la autoridad en que se alerta al responsable.",
+      "opciones": null
+    },
+    {
+      "codigo": "privacidad.retencion_excolaboradores_anios",
+      "modulo": "compliance",
+      "nombre": "Conservación de datos de contacto de ex colaboradores (años)",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "PRI-6 · Años desde el cese tras los que se anonimizan los datos de contacto que no exige la ley (dirección, teléfono, correo personal). No toca planilla, asistencia ni SST, que se conservan por su plazo legal. Por validar con el especialista en datos personales.",
+      "opciones": null
+    },
+    {
+      "codigo": "marca.contraste_minimo",
+      "modulo": "white_label",
+      "nombre": "Contraste mínimo del color de marca",
+      "tipo": "decimal",
+      "valor_por_defecto": 4.5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "WLB-1 · RN-WLB-02 · Relación de contraste mínima (WCAG 2.1 AA) del color principal frente al texto blanco del armazón y al fondo oscuro. Valor de accesibilidad, no legal.",
+      "opciones": null
+    },
+    {
       "codigo": "analitica.tamano_minimo_segmento",
       "modulo": "analytics",
       "nombre": "Tamaño mínimo de segmento",

@@ -30,6 +30,14 @@ return [
             'in_app' => ['subject' => 'Collective agreement expiring', 'body' => 'The agreement “{agreement}” with {union} expires on {valid_to}. Record the continuity decision.'],
             'email' => ['subject' => 'A collective agreement is expiring', 'body' => "Hi {name}:\n\nThe agreement “{agreement}” with {union} expires on {valid_to}. Record the continuity decision.\n\nSee it here: {link}"],
         ],
+        'privacy.request_due' => [
+            'in_app' => ['subject' => 'Personal data request due soon', 'body' => 'A {kind} request is due on {due_on} ({days} business days).'],
+            'email' => ['subject' => 'A personal data request is due soon', 'body' => "Hi {name}:\n\nA {kind} request is due on {due_on}. Handle it before the deadline.\n\nSee it here: {link}"],
+        ],
+        'privacy.incident_due' => [
+            'in_app' => ['subject' => 'Data incident to notify', 'body' => 'Incident «{incident}» must be notified to the authority before {due_at}.'],
+            'email' => ['subject' => 'A data incident must be notified', 'body' => "Hi {name}:\n\nIncident «{incident}» must be notified to the authority before {due_at}.\n\nSee it here: {link}"],
+        ],
         'approval.pending' => [
             'in_app' => ['subject' => 'Request to approve', 'body' => '{requester} sent a {type} request (level {level}).'],
             'email' => ['subject' => 'You have a request to approve', 'body' => "Hi {name},\n\nYou have a {type} request waiting for your decision at {organization}.\n\nReview it here: {link}\n\nFor security, details are only shown after signing in."],

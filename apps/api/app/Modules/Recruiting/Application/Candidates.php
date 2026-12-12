@@ -8,6 +8,7 @@ use App\Shared\Files\FileService;
 use App\Shared\Files\Models\StoredFile;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Privacy\LegalHolds;
 use App\Shared\Security\BlindIndex;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
@@ -44,6 +45,7 @@ final class Candidates
         private readonly FileService $files,
         private readonly AuditLogger $audit,
         private readonly OutboxService $outbox,
+        private readonly LegalHolds $holds,
     ) {}
 
     /**
@@ -288,7 +290,13 @@ final class Candidates
             ->whereNotExists(fn (Builder $q) => $q->from('applications AS a')->whereColumn('a.candidate_id', 'c.id')->whereNull('a.deleted_at')
                 ->whereIn('a.status', ['new', 'active', 'offer', 'hired']))
             ->limit(500)->get(['c.*']);
+        $count = 0;
         foreach ($rows as $c) {
+            // PRI-6 · Una retención por litigio vigente suspende la anonimización.
+            if ($this->holds->isHeld($c->person_id === null ? null : (string) $c->person_id, self::SUBJECT, (string) $c->id)) {
+                continue;
+            }
+            $count++;
             DB::transaction(function () use ($c): void {
                 $this->wipe($c);
                 $this->audit->record('candidate.anonymized', 'candidate', (string) $c->id, null, ['reason' => 'retention_expired'], 'retention_expired');
@@ -296,7 +304,42 @@ final class Candidates
             });
         }
 
-        return $rows->count();
+        return $count;
+    }
+
+    /**
+     * PRI-6 · Anonimización pedida por una política de retención aprobada (el módulo de privacidad ya excluyó las
+     * retenciones por litigio). Devuelve false si ya no procede: anonimizada, contratada o con postulación abierta.
+     */
+    public function anonymizeForRetention(string $id, string $reason): bool
+    {
+        $c = DB::table('candidates')->where('id', $id)->lockForUpdate()->first();
+        if ($c === null || $c->deleted_at !== null || $c->anonymized_at !== null || $c->employment_id !== null
+            || DB::table('applications')->where('candidate_id', $id)->whereNull('deleted_at')->whereIn('status', ['new', 'active', 'offer', 'hired'])->exists()) {
+            return false;
+        }
+        $this->wipe($c);
+        $this->audit->record('candidate.anonymized', 'candidate', $id, null, ['reason' => $reason], $reason);
+        $this->outbox->record(DomainEventTypes::CANDIDATE_ANONYMIZED, 'candidate', $id, ['candidate_id' => $id]);
+
+        return true;
+    }
+
+    /**
+     * PRI-1 · Revocar el consentimiento de selección saca al candidato de la base de talento y adelanta su plazo de
+     * conservación a hoy: el barrido diario lo anonimiza si no tiene postulaciones abiertas.
+     */
+    public function consentRevoked(string $id): void
+    {
+        $c = DB::table('candidates')->where('id', $id)->whereNull('anonymized_at')->first();
+        if ($c === null) {
+            return;
+        }
+        $today = CarbonImmutable::now()->toDateString();
+        DB::table('candidates')->where('id', $id)->update(['talent_pool_opt_in' => false,
+            'retention_until' => $c->retention_until !== null && (string) $c->retention_until < $today ? $c->retention_until : $today]);
+        DB::table('talent_pool_members')->where('candidate_id', $id)->delete();
+        $this->audit->record('candidate.consent_revoked', 'candidate', $id, ['talent_pool_opt_in' => (bool) $c->talent_pool_opt_in], ['talent_pool_opt_in' => false]);
     }
 
     private function wipe(\stdClass $c): void
