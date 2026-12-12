@@ -285,6 +285,10 @@ final class Consents
     /** @return array<string, mixed> */
     public function revokeMine(string $userId, string $id, ?string $reason): array
     {
+        // Un consentimiento que no se ve (de otra organización o de otra persona) no existe: 404 antes que cualquier otra regla.
+        if (! DB::table('consents')->where('id', $id)->exists()) {
+            throw Access::notFound();
+        }
         $person = $this->personOf($userId);
         if (! DB::table('consents')->where('id', $id)->where('person_id', $person)->exists()) {
             throw Access::notFound();

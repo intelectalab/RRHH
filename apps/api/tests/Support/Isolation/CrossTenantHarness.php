@@ -42,6 +42,7 @@ use App\Modules\CoreHR\Infrastructure\Models\InsuranceCoverage;
 use App\Modules\CoreHR\Infrastructure\Models\InsurancePolicy;
 use App\Modules\CoreHR\Infrastructure\Models\LifeInsuranceBeneficiary;
 use App\Modules\CoreHR\Infrastructure\Models\PensionAffiliation;
+use App\Modules\CoreHR\Infrastructure\Models\Person;
 use App\Modules\CoreHR\Infrastructure\Models\PersonnelAction;
 use App\Modules\Documents\Infrastructure\Models\Document;
 use App\Modules\Documents\Infrastructure\Models\DocumentCategory;
@@ -111,6 +112,15 @@ use App\Modules\Performance\Infrastructure\Models\FeedbackRequest;
 use App\Modules\Performance\Infrastructure\Models\GoalCycle;
 use App\Modules\Performance\Infrastructure\Models\OneOnOneItem;
 use App\Modules\Performance\Infrastructure\Models\OneOnOneMeeting;
+use App\Modules\Privacy\Infrastructure\Models\Consent;
+use App\Modules\Privacy\Infrastructure\Models\ConsentText;
+use App\Modules\Privacy\Infrastructure\Models\DataBank;
+use App\Modules\Privacy\Infrastructure\Models\DataProcessor;
+use App\Modules\Privacy\Infrastructure\Models\ImpactAssessment;
+use App\Modules\Privacy\Infrastructure\Models\LegalHold;
+use App\Modules\Privacy\Infrastructure\Models\PrivacyOfficer;
+use App\Modules\Privacy\Infrastructure\Models\ProcessingPurpose;
+use App\Modules\Privacy\Infrastructure\Models\RetentionRun;
 use App\Modules\Recognitions\Infrastructure\Models\CompanyValue;
 use App\Modules\Recognitions\Infrastructure\Models\Recognition;
 use App\Modules\Recognitions\Infrastructure\Models\RecognitionBadge;
@@ -127,6 +137,7 @@ use App\Modules\Sst\Infrastructure\Models\SstProgramActivity;
 use App\Modules\Surveys\Infrastructure\Models\Survey;
 use App\Modules\Timesheets\Infrastructure\Models\Timesheet;
 use App\Modules\Vacations\Infrastructure\Models\VacationScheduleLine;
+use App\Modules\WhiteLabel\Infrastructure\Models\TenantDomain;
 use App\Modules\Workflow\Infrastructure\Models\AutomationRule;
 use App\Modules\Workflow\Infrastructure\Models\AutomationRun;
 use App\Shared\Tenancy\TenancyScope;
@@ -178,6 +189,30 @@ final class CrossTenantHarness
         '/recognition-badges/{id}/deactivate' => RecognitionBadge::class,
         '/recognitions/{id}/reactions' => Recognition::class,
         '/recognitions/{id}/reactions/{kind}' => Recognition::class,
+        // PRI · WLB · Rutas de privacidad y marca blanca sin GET propio del recurso.
+        '/branding/domains/{id}' => TenantDomain::class,
+        '/branding/domains/{id}/make-primary' => TenantDomain::class,
+        '/branding/domains/{id}/verify' => TenantDomain::class,
+        '/me/privacy/consents/{id}/revoke' => Consent::class,
+        '/privacy/consent-texts/{id}' => ConsentText::class,
+        '/privacy/consent-texts/{id}/publish' => ConsentText::class,
+        '/privacy/data-banks/{id}' => DataBank::class,
+        '/privacy/data-banks/{id}/cancel' => DataBank::class,
+        '/privacy/data-banks/{id}/register' => DataBank::class,
+        '/privacy/impact-assessments/{id}' => ImpactAssessment::class,
+        '/privacy/impact-assessments/{id}/approve' => ImpactAssessment::class,
+        '/privacy/impact-assessments/{id}/new-version' => ImpactAssessment::class,
+        '/privacy/impact-assessments/{id}/reject' => ImpactAssessment::class,
+        '/privacy/impact-assessments/{id}/submit' => ImpactAssessment::class,
+        '/privacy/legal-holds/{id}/release' => LegalHold::class,
+        '/privacy/officers/{id}/end' => PrivacyOfficer::class,
+        '/privacy/processors/{id}' => DataProcessor::class,
+        '/privacy/processors/{id}/end' => DataProcessor::class,
+        '/privacy/purposes/{id}' => ProcessingPurpose::class,
+        '/privacy/retention-runs/{id}' => RetentionRun::class,
+        '/privacy/retention-runs/{id}/approve' => RetentionRun::class,
+        '/privacy/people/{person_id}/access-log' => Person::class,
+        '/privacy/people/{person_id}/anonymize' => Person::class,
         '/recognitions/{id}/comments' => Recognition::class,
         '/recognition-comments/{id}/hide' => RecognitionComment::class,
         '/employments/{employment_id}/recognitions' => Employment::class,
