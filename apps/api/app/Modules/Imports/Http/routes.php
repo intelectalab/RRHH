@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Imports\Http\Controllers\CountryPackController;
 use App\Modules\Imports\Http\Controllers\ImportController;
 use App\Modules\Imports\Http\Controllers\ImportProfileController;
 use App\Modules\Imports\Http\Controllers\SetupController;
@@ -29,4 +30,8 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::post('/setup-checklist/{code}/reopen', [SetupController::class, 'reopen'])->middleware('permission:imports.setup.use');
     Route::get('/setup/country-packs', [SetupController::class, 'packs'])->middleware('permission:imports.setup.use');
     Route::post('/setup/country-packs/{code}/apply', [SetupController::class, 'apply'])->middleware('permission:imports.setup.use');
+    // PAI-1 · Contrato del paquete de país: catálogo, detalle y activación por empresa (RN-PAI-02).
+    Route::get('/country-packs', [CountryPackController::class, 'index'])->middleware('permission:platform.country_packs.view');
+    Route::get('/country-packs/{code}', [CountryPackController::class, 'show'])->middleware('permission:platform.country_packs.view');
+    Route::post('/country-packs/{code}/activate', [CountryPackController::class, 'activate'])->middleware('permission:platform.country_packs.activate');
 });

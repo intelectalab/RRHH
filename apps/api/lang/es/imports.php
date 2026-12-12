@@ -189,7 +189,11 @@ return [
     'no_errors' => 'Esta importación no tiene filas con error.',
     'failed_unexpected' => 'Ocurrió un error inesperado al importar; no se guardó ningún registro.',
     'packs' => [
-        'names' => ['pe-base' => 'Perú · configuración inicial'],
+        'invalid' => 'El paquete no cumple el contrato: :errors.',
+        'unknown_entity' => 'La empresa no existe en la organización.',
+        'country_mismatch' => 'El paquete es de otro país: se activa solo en empresas de su mismo país.',
+        'payroll_unavailable' => 'La nómina no está disponible para empresas de :country: su paquete de país no incluye la planilla. Core HR, tiempo y los módulos no legales sí funcionan.',
+        'names' => ['pe-base' => 'Perú · configuración inicial', 'co-base' => 'Colombia · esqueleto (prueba de arquitectura)'],
         'components' => [
             'contract_types' => 'Tipos de contrato y modalidades',
             'absence_types' => 'Tipos de ausencia y licencias de ley',

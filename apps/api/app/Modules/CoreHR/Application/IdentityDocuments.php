@@ -3,6 +3,7 @@
 namespace App\Modules\CoreHR\Application;
 
 use App\Shared\Security\BlindIndex;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -13,7 +14,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class IdentityDocuments
 {
-    public const TYPES = ['dni', 'ce', 'passport', 'ptp', 'cpp', 'other'];
+    public const TYPES = ['dni', 'ce', 'passport', 'ptp', 'cpp', 'national_id', 'foreign_id', 'other'];
 
     /** @var array<string, array<string, array{pattern: string, example: string, to_validate: bool}>> */
     private array $formats = [];
@@ -26,11 +27,13 @@ final class IdentityDocuments
     /**
      * Devuelve el número normalizado o responde 422 en `$field` si no tiene el formato de su tipo.
      */
-    public function assertValid(string $type, string $number, string $country = 'PE', string $field = 'document_number'): string
+    public function assertValid(string $type, string $number, ?string $country = null, string $field = 'document_number'): string
     {
         $normalized = self::normalize($number);
-        $format = $this->formats($country)[$type] ?? null;
-        if (! in_array($type, self::TYPES, true)) {
+        $formats = $this->formats($country ?? CountryPackData::tenantCountry());
+        $format = $formats[$type] ?? null;
+        // PAI-3 · Con paquete de país, solo valen los tipos que ese paquete declara (cédula, DNI, etc.).
+        if (! in_array($type, self::TYPES, true) || ($formats !== [] && $format === null)) {
             throw ValidationException::withMessages(['document_type' => [(string) trans('people.document_type_invalid')]]);
         }
         if ($normalized === '' || ($format !== null && preg_match($format['pattern'], $normalized) !== 1)) {

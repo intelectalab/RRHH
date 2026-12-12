@@ -1461,6 +1461,7 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `partner.clients.enter` | Entrar a la cartera de clientes del estudio |  | ✓ |  | ✓ |  |  |  |  |  |  | ✓ |
 | `partner.clients.run_batch` **(+)** | Ejecutar acciones en lote sobre varios clientes |  | ✓ |  | ✓ |  |  |  |  |  |  |  |
 | `partner.clients.grant_access` **(+)** | (Cliente) otorgar y revocar el acceso del estudio |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `partner.portal.approve_payroll` **(+)** | (Cliente) aprobar la planilla del periodo preparada por el estudio |  | ✓ |  |  |  |  |  |  |  |  |  |
 
 #### Épicas sin permisos propios
 

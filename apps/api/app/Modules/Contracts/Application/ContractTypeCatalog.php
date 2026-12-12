@@ -19,9 +19,10 @@ final class ContractTypeCatalog implements ContractTypeSource
     /**
      * Siembra (idempotente) los tipos del paquete del país de la organización activa.
      */
-    public function ensureCountryTypes(): void
+    public function ensureCountryTypes(?string $country = null): void
     {
-        $country = (string) (DB::table('current_tenant')->value('country_code') ?? '');
+        // PAI-3 · Con varias empresas de distintos países, se siembra el país del paquete que se activa.
+        $country ??= (string) (DB::table('current_tenant')->value('country_code') ?? '');
         $types = self::countryTypes($country);
         if ($types === []) {
             return;

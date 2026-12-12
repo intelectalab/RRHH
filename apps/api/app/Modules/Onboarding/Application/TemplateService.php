@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -32,15 +33,6 @@ final class TemplateService
     public const TASK_KINDS = ['task', 'document_request', 'document_signature', 'course', 'form', 'asset_delivery', 'access_grant', 'meeting', 'survey', 'review'];
 
     /** RN-ONB-09 · Tareas de cumplimiento del ingreso en Perú (el texto vive en lang/onboarding.compliance). */
-    public const PE_COMPLIANCE = [
-        ['code' => 'reglamento_interno', 'milestone' => 'day_1', 'assignee_kind' => 'hr', 'task_kind' => 'document_signature'],
-        ['code' => 'politica_salarial', 'milestone' => 'day_1', 'assignee_kind' => 'hr', 'task_kind' => 'document_signature'],
-        ['code' => 'induccion_sst', 'milestone' => 'day_1', 'assignee_kind' => 'hr', 'task_kind' => 'course'],
-        ['code' => 'capacitacion_hostigamiento', 'milestone' => 'day_30', 'assignee_kind' => 'hr', 'task_kind' => 'course'],
-        ['code' => 'vida_ley', 'milestone' => 'week_1', 'assignee_kind' => 'new_hire', 'task_kind' => 'form'],
-        ['code' => 't_registro', 'milestone' => 'day_1', 'assignee_kind' => 'hr', 'task_kind' => 'task'],
-    ];
-
     public function __construct(
         private readonly OnboardingTemplateStateMachine $machine,
         private readonly AssigneeResolver $assignees,
@@ -67,7 +59,7 @@ final class TemplateService
     public function create(array $input, ?string $userId): OnboardingTemplate
     {
         $tasks = $this->normalizeTasks((array) ($input['tasks'] ?? []), $input['legal_entity_id'] ?? null);
-        if (($input['is_default'] ?? false) === true && $this->isPeru($input['legal_entity_id'] ?? null)) {
+        if (($input['is_default'] ?? false) === true && $this->complianceTasks($input['legal_entity_id'] ?? null) !== []) {
             $tasks = $this->withCompliance($tasks, $input['legal_entity_id'] ?? null);
         }
 
@@ -344,7 +336,7 @@ final class TemplateService
     private function withCompliance(array $tasks, mixed $legalEntityId): array
     {
         $present = array_filter(array_map(fn (array $t): ?string => is_array($t['config']) ? ($t['config']['compliance_code'] ?? null) : null, $tasks));
-        foreach (self::PE_COMPLIANCE as $c) {
+        foreach ($this->complianceTasks($legalEntityId) as $c) {
             if (in_array($c['code'], $present, true)) {
                 continue;
             }
@@ -384,13 +376,17 @@ final class TemplateService
         }
     }
 
-    private function isPeru(mixed $legalEntityId): bool
+    /**
+     * PAI-2 · Tareas de cumplimiento que el paquete del país de la empresa agrega a la plantilla por defecto.
+     *
+     * @return list<array{code: string, milestone: string, assignee_kind: string, task_kind: string}>
+     */
+    private function complianceTasks(mixed $legalEntityId): array
     {
-        $country = is_string($legalEntityId)
-            ? DB::table('legal_entities')->where('id', $legalEntityId)->value('country_code')
-            : DB::table('current_tenant')->value('country_code');
+        $country = CountryPackData::entityCountry(is_string($legalEntityId) ? $legalEntityId : null);
 
-        return $country === 'PE';
+        /** @var list<array{code: string, milestone: string, assignee_kind: string, task_kind: string}> */
+        return array_values((array) (CountryPackData::file($country, 'onboarding')['tareas_cumplimiento'] ?? []));
     }
 
     /**

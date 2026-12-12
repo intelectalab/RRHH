@@ -25,6 +25,7 @@ use App\Modules\Notifications\NotificationsServiceProvider;
 use App\Modules\Offboarding\OffboardingServiceProvider;
 use App\Modules\Onboarding\OnboardingServiceProvider;
 use App\Modules\Organization\OrganizationServiceProvider;
+use App\Modules\Partners\PartnersServiceProvider;
 use App\Modules\Payroll\PayrollServiceProvider;
 use App\Modules\Performance\PerformanceServiceProvider;
 use App\Modules\Platform\PlatformServiceProvider;
@@ -60,6 +61,7 @@ return [
     SelfServiceServiceProvider::class,
     CertificatesServiceProvider::class,
     HelpdeskServiceProvider::class,
+    PartnersServiceProvider::class,
     HelpCenterServiceProvider::class,
     AiServiceProvider::class,
     DocumentsServiceProvider::class,

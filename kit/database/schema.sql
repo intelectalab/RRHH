@@ -1898,7 +1898,7 @@ CREATE TABLE audit_events (
   id uuid NOT NULL DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
   actor_user_id uuid,
-  actor_kind text NOT NULL DEFAULT 'user' CHECK (actor_kind IN ('user','api_token','system','platform_support','ai_assistant')),
+  actor_kind text NOT NULL DEFAULT 'user' CHECK (actor_kind IN ('user','api_token','system','platform_support','ai_assistant','partner')),
   action text NOT NULL,
   entity_type text NOT NULL,
   entity_id uuid,
@@ -3405,7 +3405,7 @@ CREATE TABLE person_documents (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
   person_id uuid NOT NULL,
-  doc_type text NOT NULL CHECK (doc_type IN ('dni','ce','passport','ptp','cpp','ruc','refugee_card','foreign_affairs_id','foreign_id','other')),
+  doc_type text NOT NULL CHECK (doc_type IN ('dni','ce','passport','ptp','cpp','ruc','refugee_card','foreign_affairs_id','foreign_id','national_id','other')),
   issuing_country text NOT NULL,
   number_enc text NOT NULL,  -- SENSIBLE (cifrado en la aplicación)
   number_hash text NOT NULL,
@@ -17404,11 +17404,15 @@ CREATE TABLE partner_firms (
   country_code text,
   contact_email text,
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended')),
+  owner_tenant_id uuid,
+  max_clients integer,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  deleted_at timestamptz
+  deleted_at timestamptz,
+  CONSTRAINT fk_partner_firms_owner_tenant_id FOREIGN KEY (owner_tenant_id) REFERENCES tenants (id)
 );
-COMMENT ON TABLE partner_firms IS 'Estudio contable o socio que administra las planillas de varias organizaciones (E-24).';
+COMMENT ON TABLE partner_firms IS 'Estudio contable o socio que administra las planillas de varias organizaciones (E-24). Su organización propia (owner_tenant_id) es la consola del estudio; max_clients refleja el parámetro estudio.max_clientes de esa organización (RN-EST-07).';
+CREATE INDEX ix_partner_firms_owner_tenant_id ON partner_firms (owner_tenant_id);
 CREATE TRIGGER trg_partner_firms_touch BEFORE UPDATE ON partner_firms FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE partner_firm_users (
@@ -17434,6 +17438,8 @@ CREATE TABLE partner_firm_tenants (
   tenant_id uuid NOT NULL,
   status text NOT NULL DEFAULT 'invited' CHECK (status IN ('invited','active','revoked')),
   since date,
+  ended_on date,
+  created_by_firm boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_partner_firm_tenants_partner_firm_id_tenant_id UNIQUE (partner_firm_id, tenant_id),
@@ -17455,6 +17461,8 @@ CREATE TABLE partner_access_grants (
   granted_by_user_id uuid NOT NULL,
   granted_at timestamptz NOT NULL DEFAULT now(),
   revoked_at timestamptz,
+  revoked_by_user_id uuid,
+  firm_name text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -17464,7 +17472,8 @@ CREATE TABLE partner_access_grants (
   CONSTRAINT fk_partner_access_grants_role_id FOREIGN KEY (tenant_id, role_id) REFERENCES roles (tenant_id, id),
   CONSTRAINT fk_partner_access_grants_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_partner_access_grants_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_partner_access_grants_granted_by_user_id FOREIGN KEY (tenant_id, granted_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_partner_access_grants_granted_by_user_id FOREIGN KEY (tenant_id, granted_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_partner_access_grants_revoked_by_user_id FOREIGN KEY (tenant_id, revoked_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE partner_access_grants IS 'Autorización de la organización a un estudio: con qué rol y sobre qué empresa actúa.';
 CREATE INDEX ix_partner_access_grants_partner_firm_id ON partner_access_grants (tenant_id, partner_firm_id);
@@ -17473,10 +17482,100 @@ CREATE INDEX ix_partner_access_grants_role_id ON partner_access_grants (tenant_i
 CREATE INDEX ix_partner_access_grants_legal_entity_id ON partner_access_grants (tenant_id, legal_entity_id);
 CREATE INDEX ix_partner_access_grants_user_id ON partner_access_grants (tenant_id, user_id);
 CREATE INDEX ix_partner_access_grants_granted_by_user_id ON partner_access_grants (tenant_id, granted_by_user_id);
+CREATE INDEX ix_partner_access_grants_revoked_by_user_id ON partner_access_grants (tenant_id, revoked_by_user_id);
 ALTER TABLE partner_access_grants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE partner_access_grants FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON partner_access_grants USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_partner_access_grants_touch BEFORE UPDATE ON partner_access_grants FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE partner_delegated_users (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  partner_access_grant_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  firm_user_id uuid NOT NULL,
+  firm_user_name text NOT NULL,
+  firm_user_email text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_partner_delegated_users_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_partner_delegated_users_partner_access_grant_id_firm_user_id UNIQUE (tenant_id, partner_access_grant_id, firm_user_id),
+  CONSTRAINT fk_partner_delegated_users_partner_access_grant_id FOREIGN KEY (tenant_id, partner_access_grant_id) REFERENCES partner_access_grants (tenant_id, id),
+  CONSTRAINT fk_partner_delegated_users_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE partner_delegated_users IS 'Usuario de la organización cliente con el que actúa cada persona del estudio (RN-EST-01, RN-EST-06): rol y alcance de la delegación, nombre y correo reales de la persona del estudio. Se desactiva al revocar.';
+CREATE INDEX ix_partner_delegated_users_user_id ON partner_delegated_users (tenant_id, user_id);
+ALTER TABLE partner_delegated_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE partner_delegated_users FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON partner_delegated_users USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_partner_delegated_users_touch BEFORE UPDATE ON partner_delegated_users FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE partner_sessions (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  partner_access_grant_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  firm_user_id uuid NOT NULL,
+  entry_token_hash text,  -- SENSIBLE
+  entry_used_at timestamptz,
+  user_session_id uuid,
+  expires_at timestamptz NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','ended','expired')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_partner_sessions_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_partner_sessions_partner_access_grant_id FOREIGN KEY (tenant_id, partner_access_grant_id) REFERENCES partner_access_grants (tenant_id, id),
+  CONSTRAINT fk_partner_sessions_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE partner_sessions IS 'Ingreso del estudio a una organización cliente por enlace de un solo uso (EST-1): vence solo y termina al revocar la delegación.';
+CREATE INDEX ix_partner_sessions_partner_access_grant_id ON partner_sessions (tenant_id, partner_access_grant_id);
+CREATE INDEX ix_partner_sessions_user_id ON partner_sessions (tenant_id, user_id);
+CREATE INDEX ix_partner_sessions_expires_at ON partner_sessions (tenant_id, expires_at);
+CREATE INDEX ix_partner_sessions_user_session_id ON partner_sessions (tenant_id, user_session_id);
+ALTER TABLE partner_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE partner_sessions FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON partner_sessions USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_partner_sessions_touch BEFORE UPDATE ON partner_sessions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE partner_payroll_approvals (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  payroll_period_id uuid NOT NULL,
+  decision text NOT NULL CHECK (decision IN ('approved','rejected')),
+  decided_by_user_id uuid NOT NULL,
+  comment text,
+  decided_at timestamptz NOT NULL DEFAULT now(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_partner_payroll_approvals_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_partner_payroll_approvals_payroll_period_id FOREIGN KEY (tenant_id, payroll_period_id) REFERENCES payroll_periods (tenant_id, id),
+  CONSTRAINT fk_partner_payroll_approvals_decided_by_user_id FOREIGN KEY (tenant_id, decided_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE partner_payroll_approvals IS 'Aprobación o rechazo de la planilla del periodo por la empresa cliente del estudio (EST-5), registrada antes del cierre.';
+CREATE INDEX ix_partner_payroll_approvals_decided_by_user_id ON partner_payroll_approvals (tenant_id, decided_by_user_id);
+CREATE INDEX ix_partner_payroll_approvals_payroll_period_id ON partner_payroll_approvals (tenant_id, payroll_period_id);
+ALTER TABLE partner_payroll_approvals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE partner_payroll_approvals FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON partner_payroll_approvals USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+
+CREATE TABLE partner_batch_runs (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  action text NOT NULL CHECK (action IN ('open_period','calculate','generate_files')),
+  requested_by_user_id uuid NOT NULL,
+  params jsonb,
+  results jsonb,
+  succeeded integer NOT NULL DEFAULT 0,
+  failed integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_partner_batch_runs_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT fk_partner_batch_runs_requested_by_user_id FOREIGN KEY (tenant_id, requested_by_user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE partner_batch_runs IS 'Acciones en lote del estudio sobre sus clientes (EST-3, RN-EST-03): una fila por ejecución con el resultado separado de cada cliente.';
+CREATE INDEX ix_partner_batch_runs_requested_by_user_id ON partner_batch_runs (tenant_id, requested_by_user_id);
+ALTER TABLE partner_batch_runs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE partner_batch_runs FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON partner_batch_runs USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 
 -- ==================================================================================================
 -- CLAVES FORÁNEAS DIFERIDAS (referencias hacia tablas definidas más abajo en el archivo)
@@ -17839,8 +17938,8 @@ COMMENT ON FUNCTION verify_compliance_chain(uuid, text) IS 'Verifica la integrid
 -- Los parámetros legales y los conceptos de planilla NO se cargan aquí: los instala el paquete de país
 -- desde parametros_legales_pe.json y conceptos_pe.json, una vez verificados.
 -- ====================================================================================================
-INSERT INTO countries (code, name, default_currency, default_locale) VALUES ('PE', 'Perú', 'PEN', 'es');
-INSERT INTO currencies (code, name, symbol) VALUES ('PEN', 'Sol', 'S/'), ('USD', 'Dólar estadounidense', '$'), ('EUR', 'Euro', '€');
+INSERT INTO countries (code, name, default_currency, default_locale) VALUES ('PE', 'Perú', 'PEN', 'es'), ('CO', 'Colombia', 'COP', 'es');
+INSERT INTO currencies (code, name, symbol) VALUES ('PEN', 'Sol', 'S/'), ('USD', 'Dólar estadounidense', '$'), ('EUR', 'Euro', '€'), ('COP', 'Peso colombiano', '$');
 INSERT INTO modules (code, name, phase, is_core, epic_codes, description) VALUES
   ('base', 'Plataforma base', 0, true, ARRAY['PLT','TEN','SEG','AUD','UI','WFL','NOT','CFG'], 'Cimientos: multiempresa, identidad, permisos, auditoría, aprobaciones, notificaciones y configuración.'),
   ('core', 'Core HR', 1, true, ARRAY['ORG','POS','COL','HIS','CON','DOC','ESS','MSS','IMP','AYU'], 'Estructura, posiciones, colaboradores y ficha 360, historia con vigencia, contratos, documentos y firma, portales e importador.'),
@@ -18012,8 +18111,9 @@ INSERT INTO labor_regimes (code, country_code, name, kind) VALUES
   ('pe_pequena', 'PE', 'Pequeña empresa', 'small'),
   ('pe_construccion', 'PE', 'Construcción civil', 'construction'),
   ('pe_agrario', 'PE', 'Agrario', 'agrarian'),
-  ('pe_formativo', 'PE', 'Modalidades formativas', 'training');
-INSERT INTO country_packs (country_code, code, name, status, current_version) VALUES ('PE', 'pe-base', 'Perú · configuración inicial', 'available', '1.0.0');
+  ('pe_formativo', 'PE', 'Modalidades formativas', 'training'),
+  ('co_general', 'CO', 'Régimen general (por validar)', 'general');
+INSERT INTO country_packs (country_code, code, name, status, current_version) VALUES ('PE', 'pe-base', 'Perú · configuración inicial', 'available', '1.0.0'), ('CO', 'co-base', 'Colombia · esqueleto (prueba de arquitectura)', 'draft', '0.1.0');
 INSERT INTO pension_funds (code, country_code, name, kind, afpnet_code, status) VALUES
   ('pe_onp', 'PE', 'Oficina de Normalización Previsional (ONP)', 'public', NULL, 'active'),
   ('pe_afp_habitat', 'PE', 'AFP Habitat', 'private', 'HA', 'active'),
@@ -18973,7 +19073,8 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('partner.clients.create', 'partner', 'clients', 'create', 'action', false, 'Crear la cartera de clientes del estudio'),
   ('partner.clients.enter', 'partner', 'clients', 'enter', 'action', false, 'Entrar a la cartera de clientes del estudio'),
   ('partner.clients.run_batch', 'partner', 'clients', 'run_batch', 'action', false, 'Ejecutar acciones en lote sobre varios clientes'),
-  ('partner.clients.grant_access', 'partner', 'clients', 'grant_access', 'action', false, '(Cliente) otorgar y revocar el acceso del estudio');
+  ('partner.clients.grant_access', 'base', 'clients', 'grant_access', 'action', false, '(Cliente) otorgar y revocar el acceso del estudio'),
+  ('partner.portal.approve_payroll', 'payroll', 'portal', 'approve_payroll', 'action', false, '(Cliente) aprobar la planilla del periodo preparada por el estudio');
 INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('superadmin_saas', 'platform.tenants.view', 'platform'),
   ('superadmin_saas', 'platform.tenants.cancel', 'platform'),
@@ -19882,7 +19983,8 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'partner.clients.create', 'organization'),
   ('admin_empresa', 'partner.clients.enter', 'organization'),
   ('admin_empresa', 'partner.clients.run_batch', 'organization'),
-  ('admin_empresa', 'partner.clients.grant_access', 'organization');
+  ('admin_empresa', 'partner.clients.grant_access', 'organization'),
+  ('admin_empresa', 'partner.portal.approve_payroll', 'organization');
 INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('rrhh', 'audit.trash.view', 'organization'),
   ('rrhh', 'audit.trash.restore', 'organization'),
@@ -21915,6 +22017,10 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('gastos.cuenta_por_pagar_personal', 'expenses', 'Cuenta contable por pagar al personal (gastos)', 'GAS-6: código de la cuenta del haber en el asiento de reembolsos de gastos (el debe es la cuenta de cada categoría). Sin valor, el asiento queda con regla faltante. Plan contable de la organización.', 'text', 'null'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('gastos.tope_viatico_diario_referencial', 'expenses', 'Tope diario referencial de viáticos (tributario)', 'GAS-4 · Por validar: monto diario que la norma tributaria admite como gasto de viaje sustentado (se compara la sugerencia de la política y se avisa si la supera). Sin valor no se compara. No es un tope de la política interna.', 'decimal', 'null'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0}'::jsonb),
   ('activos.aviso_reposicion_epp_dias', 'assets', 'Aviso de reposición de EPP (días antes)', 'ACT-5 · RN-ACT-06: días antes del fin de la vida útil en que se crea la tarea de reposición del EPP entregado. Política de la organización.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0, "max": 180}'::jsonb),
+  ('estudio.max_clientes', 'partner', 'Clientes que puede vincular el estudio', 'RN-EST-07 · Organizaciones cliente que el estudio puede tener vinculadas a la vez según su plan. Superado, no puede vincular otra.', 'integer', '25'::jsonb, ARRAY['organization'], '{"min": 1, "max": 2000}'::jsonb),
+  ('estudio.ingreso_minutos', 'partner', 'Duración del enlace de ingreso del estudio (minutos)', 'EST-1 · Minutos que vale el enlace de un solo uso con el que una persona del estudio entra a una organización cliente.', 'integer', '10'::jsonb, ARRAY['organization'], '{"min": 1, "max": 60}'::jsonb),
+  ('estudio.sesion_horas', 'partner', 'Duración de la sesión del estudio en el cliente (horas)', 'EST-1 · Horas que dura la sesión de una persona del estudio dentro de una organización cliente; vence sola y termina al revocar la delegación.', 'integer', '8'::jsonb, ARRAY['organization'], '{"min": 1, "max": 24}'::jsonb),
+  ('estudio.aprobacion_cliente_obligatoria', 'partner', 'Aprobación de la empresa cliente antes del cierre', 'EST-5 · Con un estudio vinculado, el periodo de planilla no se cierra sin la aprobación registrada de la empresa cliente.', 'boolean', 'true'::jsonb, ARRAY['organization'], NULL),
   ('cumplimiento.aviso_vencimiento_dias', 'compliance', 'Aviso de obligación por vencer', 'Días de anticipación del semáforo en ámbar.', 'integer', '15'::jsonb, ARRAY['organization','legal_entity'], NULL),
   ('cumplimiento.casilla_aviso_dias_habiles', 'compliance', 'Aviso previo al vencimiento de un requerimiento (días hábiles)', 'CUM-7 · RN-CUM-08 · Días hábiles antes del vencimiento de un requerimiento de la casilla en que se alerta al responsable. Política de la organización.', 'integer', '2'::jsonb, ARRAY['organization','legal_entity'], '{"min": 0, "max": 30}'::jsonb),
   ('cumplimiento.casilla_plazo_respuesta_dias_habiles', 'compliance', 'Plazo de respuesta por defecto de un requerimiento (días hábiles)', 'CUM-7 · RN-CUM-15 · Plazo por defecto cuando el documento de la autoridad no fija otro; el que fija el documento prevalece. Por validar con el especialista.', 'integer', '3'::jsonb, ARRAY['organization','legal_entity'], '{"min": 1, "max": 60}'::jsonb),
@@ -22633,6 +22739,69 @@ CREATE OR REPLACE FUNCTION current_tenant_billing() RETURNS jsonb
 $$;
 REVOKE ALL ON FUNCTION current_tenant_billing() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION current_tenant_billing() TO gestia_app;
+
+-- EST-1/EST-2 · Modo estudio contable. Estudios y vínculos estudio–cliente son tablas de la plataforma (el rol de
+-- aplicación no las toca): estas funciones exponen solo lo de la organización activa. Desde la organización del
+-- estudio: su ficha y la lista de clientes que lo autorizaron. Desde la organización cliente: vincular o desvincular
+-- un estudio. Los datos de cada cliente se leen siempre dentro del contexto de ese cliente, nunca desde aquí.
+CREATE OR REPLACE FUNCTION partner_firm_sync(p_name text, p_tax_id text, p_country text, p_email text, p_max integer) RETURNS uuid
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE t uuid := app_tenant_id(); v uuid;
+BEGIN
+  IF t IS NULL THEN
+    RAISE EXCEPTION 'sin organización activa';
+  END IF;
+  SELECT id INTO v FROM partner_firms WHERE owner_tenant_id = t AND deleted_at IS NULL LIMIT 1;
+  IF v IS NULL THEN
+    INSERT INTO partner_firms (name, tax_id, country_code, contact_email, owner_tenant_id, max_clients)
+      VALUES (left(p_name, 200), p_tax_id, p_country, p_email, t, p_max) RETURNING id INTO v;
+  ELSE
+    UPDATE partner_firms SET name = left(p_name, 200), tax_id = COALESCE(p_tax_id, tax_id), country_code = COALESCE(p_country, country_code),
+      contact_email = COALESCE(p_email, contact_email), max_clients = p_max, updated_at = now() WHERE id = v;
+  END IF;
+  RETURN v;
+END
+$$;
+CREATE OR REPLACE FUNCTION partner_firm_clients() RETURNS TABLE (tenant_id uuid, slug text, name text, status text, since date, ended_on date, created_by_firm boolean)
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT l.tenant_id, t.slug, t.name, l.status, l.since, l.ended_on, l.created_by_firm
+    FROM partner_firm_tenants l JOIN partner_firms f ON f.id = l.partner_firm_id JOIN tenants t ON t.id = l.tenant_id
+   WHERE f.owner_tenant_id = app_tenant_id() AND f.deleted_at IS NULL AND f.status = 'active' AND t.deleted_at IS NULL
+   ORDER BY t.name
+$$;
+CREATE OR REPLACE FUNCTION partner_link_firm(p_firm_tax_id text, p_on date) RETURNS jsonb
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE t uuid := app_tenant_id(); f partner_firms%ROWTYPE; n integer;
+BEGIN
+  IF t IS NULL THEN
+    RAISE EXCEPTION 'sin organización activa';
+  END IF;
+  SELECT * INTO f FROM partner_firms WHERE tax_id = p_firm_tax_id AND deleted_at IS NULL AND status = 'active' AND owner_tenant_id IS NOT NULL LIMIT 1;
+  IF f.id IS NULL OR f.owner_tenant_id = t THEN
+    RETURN NULL;
+  END IF;
+  SELECT count(*) INTO n FROM partner_firm_tenants WHERE partner_firm_id = f.id AND status = 'active' AND tenant_id <> t;
+  IF f.max_clients IS NOT NULL AND n >= f.max_clients THEN
+    RAISE EXCEPTION 'partner_client_limit' USING ERRCODE = 'P0001';
+  END IF;
+  INSERT INTO partner_firm_tenants (partner_firm_id, tenant_id, status, since) VALUES (f.id, t, 'active', p_on)
+    ON CONFLICT (partner_firm_id, tenant_id) DO UPDATE SET status = 'active', since = CASE WHEN partner_firm_tenants.status = 'active' THEN partner_firm_tenants.since ELSE p_on END, ended_on = NULL, updated_at = now();
+  RETURN jsonb_build_object('firm_id', f.id, 'name', f.name, 'tax_id', f.tax_id);
+END
+$$;
+CREATE OR REPLACE FUNCTION partner_unlink_firm(p_firm_id uuid, p_on date) RETURNS void
+  LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  UPDATE partner_firm_tenants SET status = 'revoked', ended_on = p_on, updated_at = now()
+   WHERE partner_firm_id = p_firm_id AND tenant_id = app_tenant_id() AND status <> 'revoked'
+$$;
+REVOKE ALL ON FUNCTION partner_firm_sync(text, text, text, text, integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION partner_firm_clients() FROM PUBLIC;
+REVOKE ALL ON FUNCTION partner_link_firm(text, date) FROM PUBLIC;
+REVOKE ALL ON FUNCTION partner_unlink_firm(uuid, date) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION partner_firm_sync(text, text, text, text, integer) TO gestia_app;
+GRANT EXECUTE ON FUNCTION partner_firm_clients() TO gestia_app;
+GRANT EXECUTE ON FUNCTION partner_link_firm(text, date) TO gestia_app;
+GRANT EXECUTE ON FUNCTION partner_unlink_firm(uuid, date) TO gestia_app;
 
 -- IAR-2 · Retención de la bitácora de IA (parámetro ia.retencion_bitacora_dias). La bitácora es de solo
 -- inserción; pasado el plazo solo se vacía el contenido cifrado (pregunta, respuesta y entidades citadas) y se

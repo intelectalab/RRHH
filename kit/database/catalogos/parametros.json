@@ -2864,6 +2864,63 @@
       }
     },
     {
+      "codigo": "estudio.max_clientes",
+      "modulo": "partner",
+      "nombre": "Clientes que puede vincular el estudio",
+      "tipo": "integer",
+      "valor_por_defecto": 25,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "RN-EST-07 · Organizaciones cliente que el estudio puede tener vinculadas a la vez según su plan. Superado, no puede vincular otra.",
+      "opciones": {
+        "min": 1,
+        "max": 2000
+      }
+    },
+    {
+      "codigo": "estudio.ingreso_minutos",
+      "modulo": "partner",
+      "nombre": "Duración del enlace de ingreso del estudio (minutos)",
+      "tipo": "integer",
+      "valor_por_defecto": 10,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "EST-1 · Minutos que vale el enlace de un solo uso con el que una persona del estudio entra a una organización cliente.",
+      "opciones": {
+        "min": 1,
+        "max": 60
+      }
+    },
+    {
+      "codigo": "estudio.sesion_horas",
+      "modulo": "partner",
+      "nombre": "Duración de la sesión del estudio en el cliente (horas)",
+      "tipo": "integer",
+      "valor_por_defecto": 8,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "EST-1 · Horas que dura la sesión de una persona del estudio dentro de una organización cliente; vence sola y termina al revocar la delegación.",
+      "opciones": {
+        "min": 1,
+        "max": 24
+      }
+    },
+    {
+      "codigo": "estudio.aprobacion_cliente_obligatoria",
+      "modulo": "partner",
+      "nombre": "Aprobación de la empresa cliente antes del cierre",
+      "tipo": "boolean",
+      "valor_por_defecto": true,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "EST-5 · Con un estudio vinculado, el periodo de planilla no se cierra sin la aprobación registrada de la empresa cliente.",
+      "opciones": null
+    },
+    {
       "codigo": "cumplimiento.aviso_vencimiento_dias",
       "modulo": "compliance",
       "nombre": "Aviso de obligación por vencer",

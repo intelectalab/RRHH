@@ -59,6 +59,10 @@ return [
         'device_label' => 'GestiaHR support session',
         'grant_not_active' => 'The authorization is no longer active.',
     ],
+    'partner' => [
+        'link_invalid' => 'The firm sign-in link is invalid, already used, expired, or the company revoked access.',
+        'device_label' => 'Session from firm :firm',
+    ],
     'quick_unlock' => [
         'disabled' => 'PIN sign-in is turned off in your organization.',
         'unavailable' => 'This phone no longer has PIN sign-in. Sign in with your password or a code.',

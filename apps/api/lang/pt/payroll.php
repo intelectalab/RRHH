@@ -91,6 +91,7 @@ return [
         'exists' => 'Esse período já está aberto para o grupo.',
         'previous_open' => 'O período anterior :code do mesmo tipo ainda não está fechado.',
         'previous_not_closed' => 'Não é possível fechar: o período anterior :code ainda não está fechado.',
+        'client_approval_required' => 'Não é possível fechar: a empresa cliente do escritório ainda não aprovou a folha do período.',
         'reason_required' => 'Informe o motivo.',
         'with_errors' => 'Há trabalhadores com erro no último cálculo: corrija-os antes de enviar para aprovação.',
         'segregation' => 'Quem calculou, enviou ou lançou ocorrências deste período não pode aprová-lo.',

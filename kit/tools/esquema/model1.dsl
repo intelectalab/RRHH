@@ -246,7 +246,7 @@
 
 #E AUD | Auditoría, actividad y accesos a datos sensibles
 @audit_events imm main part | Auditoría de negocio de solo inserción (C-07): quién, qué, cuándo, desde dónde, valor anterior y nuevo.
-  actor_user_id ?-> users ; actor_kind enum(user,api_token,system,platform_support,ai_assistant)=user ; action text!
+  actor_user_id ?-> users ; actor_kind enum(user,api_token,system,platform_support,ai_assistant,partner)=user ; action text!
   entity_type text! ; entity_id uuid ; before_data j #S ; after_data j #S ; changed_fields text[] ; reason ; ip inet ; user_agent
   request_id uuid ; occurred_at ts=now ; chain_seq bigint ; prev_hash ; row_hash ; idx entity_type, entity_id ; idx occurred_at ; idx chain_seq
 @audit_chain_heads | Cabeza de la cadena de hash de la auditoría por organización (AUD-5): último número de secuencia y último hash. Solo la escribe el trigger.
@@ -445,7 +445,7 @@
   photo_file_id ?-> stored_files ; personal_email text #S ; mobile_phone text #S ; anonymized_at
   show_birthday bool
 @person_documents soft | Documentos de identidad de la persona; el número se guarda cifrado y con huella para búsqueda exacta.
-  person_id -> people ; doc_type enum(dni,ce,passport,ptp,cpp,ruc,refugee_card,foreign_affairs_id,foreign_id,other)! ; issuing_country text! ; number_enc text! ; number_hash text!
+  person_id -> people ; doc_type enum(dni,ce,passport,ptp,cpp,ruc,refugee_card,foreign_affairs_id,foreign_id,national_id,other)! ; issuing_country text! ; number_enc text! ; number_hash text!
   expires_on ; is_primary ; file_id ?-> stored_files ; uniq doc_type, issuing_country, number_hash
 @person_addresses soft | Direcciones de la persona.
   person_id -> people ; kind enum(home,mailing,other)=home ; address_enc text! ; district_code ; country_code ; valid_from date

@@ -719,14 +719,27 @@
   email_footer ; login_message ; theme_tokens j ; raw UNIQUE NULLS NOT DISTINCT (tenant_id, legal_entity_id)
 
 #E EST | Modo estudio contable
-@partner_firms P soft | Estudio contable o socio que administra las planillas de varias organizaciones (E-24).
-  name ; tax_id ; country_code ; contact_email ; status enum(active,suspended)=active
+@partner_firms P soft | Estudio contable o socio que administra las planillas de varias organizaciones (E-24). Su organización propia (owner_tenant_id) es la consola del estudio; max_clients refleja el parámetro estudio.max_clientes de esa organización (RN-EST-07).
+  name ; tax_id ; country_code ; contact_email ; status enum(active,suspended)=active ; owner_tenant_id ?=> tenants ; max_clients integer
+  idx owner_tenant_id
 @partner_firm_users P | Usuarios del estudio en la consola de socio.
   partner_firm_id => partner_firms ; email text! ; full_name ; password_hash text #S
   role enum(owner,accountant,assistant)=accountant ; status ; uniq email
 @partner_firm_tenants P | Organizaciones que administra un estudio.
-  partner_firm_id => partner_firms ; tenant_id => tenants ; status enum(invited,active,revoked)=invited ; since date
-  uniq partner_firm_id, tenant_id
+  partner_firm_id => partner_firms ; tenant_id => tenants ; status enum(invited,active,revoked)=invited ; since date ; ended_on date
+  created_by_firm bool=f ; uniq partner_firm_id, tenant_id
 @partner_access_grants lock | Autorización de la organización a un estudio: con qué rol y sobre qué empresa actúa.
   partner_firm_id => partner_firms ; partner_firm_user_id ?=> partner_firm_users ; role_id -> roles
   legal_entity_id ?-> legal_entities ; user_id ?-> users ; granted_by_user_id -> users ; granted_at ts=now ; revoked_at
+  revoked_by_user_id ?-> users ; firm_name text!
+@partner_delegated_users lock | Usuario de la organización cliente con el que actúa cada persona del estudio (RN-EST-01, RN-EST-06): rol y alcance de la delegación, nombre y correo reales de la persona del estudio. Se desactiva al revocar.
+  partner_access_grant_id -> partner_access_grants ; user_id -> users ; firm_user_id uuid! ; firm_user_name text! ; firm_user_email
+  uniq partner_access_grant_id, firm_user_id ; idx user_id
+@partner_sessions | Ingreso del estudio a una organización cliente por enlace de un solo uso (EST-1): vence solo y termina al revocar la delegación.
+  partner_access_grant_id -> partner_access_grants ; user_id -> users ; firm_user_id uuid! ; entry_token_hash text #S ; entry_used_at ts
+  user_session_id uuid ; expires_at ts! ; status enum(pending,active,ended,expired)=pending ; idx expires_at ; idx user_session_id
+@partner_payroll_approvals ao | Aprobación o rechazo de la planilla del periodo por la empresa cliente del estudio (EST-5), registrada antes del cierre.
+  payroll_period_id -> payroll_periods ; decision enum(approved,rejected)! ; decided_by_user_id -> users ; comment ; decided_at ts=now
+  idx payroll_period_id
+@partner_batch_runs ao | Acciones en lote del estudio sobre sus clientes (EST-3, RN-EST-03): una fila por ejecución con el resultado separado de cada cliente.
+  action enum(open_period,calculate,generate_files)! ; requested_by_user_id -> users ; params j ; results j ; succeeded integer=0 ; failed integer=0

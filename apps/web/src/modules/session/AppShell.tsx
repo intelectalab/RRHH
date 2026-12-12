@@ -94,6 +94,9 @@ const MENU: NavLink[] = [
   { href: '/nomina/retenciones-quinta', key: 'shell.modules_fifth_ledger', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.fifth_category_ledger.view') && can('payroll.periods.view') },
   { href: '/nomina/paralelo', key: 'shell.modules_parallel_payroll', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.periods.view') && can('payroll.results.view') },
   { href: '/nomina/obligaciones', key: 'shell.modules_payroll_obligations', group: 'payroll', icon: 'calendar', module: 'payroll', visible: (can) => can('payroll.periods.view') },
+  // EST · Consola del estudio contable (organización del estudio) y portal de su empresa cliente.
+  { href: '/estudio-contable', key: 'shell.modules_partner', group: 'payroll', icon: 'building', module: 'partner', visible: (can) => can('partner.clients.view') },
+  { href: '/portal-estudio', key: 'shell.modules_partner_portal', group: 'payroll', icon: 'checkSquare', module: 'payroll', visible: (can) => can('partner.portal.approve_payroll') },
   { href: '/nomina/contabilidad', key: 'shell.modules_accounting', group: 'payroll', icon: 'file', module: 'payroll', visible: (can) => can('payroll.accounting_entries.view') || can('payroll.provisions.view') },
   { href: '/nomina/prestamos', key: 'shell.modules_loans', group: 'payroll', icon: 'file', module: 'advances', visible: (can) => can('payroll.loans.view') || can('payroll.salary_advances.view') },
   // ATS-1 a ATS-3 · Vacantes, aprobación, publicación y portal de empleos.

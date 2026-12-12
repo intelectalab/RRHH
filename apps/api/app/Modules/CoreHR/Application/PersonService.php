@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -30,7 +31,7 @@ final class PersonService
         private readonly ParameterResolver $parameters,
     ) {}
 
-    public function findByDocument(string $type, string $number, string $country = 'PE'): ?Person
+    public function findByDocument(string $type, string $number, ?string $country = null): ?Person
     {
         $normalized = IdentityDocuments::normalize($number);
         if ($normalized === '') {
@@ -38,7 +39,7 @@ final class PersonService
         }
         $personId = PersonDocument::query()
             ->where('doc_type', $type)
-            ->where('issuing_country', strtoupper($country))
+            ->where('issuing_country', strtoupper($country ?? CountryPackData::tenantCountry()))
             ->where('number_hash', IdentityDocuments::hash($type, $normalized))
             ->value('person_id');
 
@@ -52,7 +53,7 @@ final class PersonService
     public function create(array $input): Person
     {
         $type = (string) $input['document_type'];
-        $country = strtoupper((string) ($input['document_country'] ?? 'PE'));
+        $country = strtoupper((string) ($input['document_country'] ?? CountryPackData::entityCountry(isset($input['legal_entity_id']) ? (string) $input['legal_entity_id'] : null)));
         $number = $this->documents->assertValid($type, (string) $input['document_number'], $country);
         $this->assertSexAllowed($input);
 

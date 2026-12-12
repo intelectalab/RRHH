@@ -15,10 +15,25 @@
  */
 return [
     'code' => 'pe-base',
-    'version' => '1.5.0',
-    'released_on' => '2026-12-11',
+    // PAI-1 · Contrato del paquete (docs/contrato-paquete-de-pais.md): país, versión semántica, nómina incluida y
+    // la norma de cada parte.
+    'country' => 'PE',
+    'version' => '1.6.0',
+    'released_on' => '2026-12-13',
+    'payroll' => true,
     'components' => ['contract_types', 'absence_types', 'holidays', 'document_templates', 'vacation_policies', 'termination_reasons', 'roles', 'payroll_concepts'],
+    'norms' => [
+        'contract_types' => 'TUO del D. Leg. 728 (DS 003-97-TR), arts. 4 y 53 a 74; Ley 31110 (agrario); D. Leg. 1086 (MYPE)',
+        'absence_types' => 'D. Leg. 713; Ley 26644 (descanso pre y posnatal); Ley 29409 (paternidad); Ley 30012 (familiar grave)',
+        'holidays' => 'D. Leg. 713, art. 6, y leyes que declaran feriados',
+        'document_templates' => 'TUO del D. Leg. 728, art. 54 (certificado de trabajo) · redacción por validar',
+        'vacation_policies' => 'D. Leg. 713 y DS 012-92-TR; regímenes MYPE (D. Leg. 1086) · días por parámetro legal',
+        'termination_reasons' => 'Tabla 17 de la Planilla Electrónica (RS 183-2011/SUNAT)',
+        'roles' => 'Sin norma: roles de sistema del producto',
+        'payroll_concepts' => 'Tabla 22 de la Planilla Electrónica; afectaciones por validar (ADR 0021)',
+    ],
     'changelog' => [
+        '1.6.0' => 'Contrato del paquete de país (PAI-1): el manifiesto declara país, si trae la nómina y la norma de cada parte; se puede activar por empresa. El contenido instalado no cambia.',
         '1.5.0' => 'Beneficios con efecto en planilla (BNF-5): descuento por el copago del trabajador y beneficio otorgado por la empresa, alimentados por las inscripciones activas como novedades del periodo. Sus afectaciones y su código de la Tabla 22 están por validar. Los conceptos ya instalados no cambian.',
         '1.4.0' => 'Beneficios sociales (BSO-1 a BSO-3): gratificación con bonificación extraordinaria por meses completos del semestre y factor del régimen, CTS semestral con la fracción de la última gratificación y la proporción del régimen, y participación en utilidades desde la distribución aprobada. Cada concepto declara en qué procesos corre (los del mes no entran a la gratificación, la CTS ni las utilidades). Los conceptos ya instalados no cambian: la organización publica la nueva versión desde Conceptos.',
         '1.3.0' => 'Asignación familiar solo con hijos con sustento vigente y en los regímenes que corresponde (BSO-4); remuneración vacacional, venta de días e indemnización por vacaciones no gozadas calculadas desde el libro de vacaciones, y básica sin los días de descanso vacacional (BSO-5). Los conceptos ya instalados no cambian: la organización publica la nueva versión desde Conceptos.',

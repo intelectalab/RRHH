@@ -189,7 +189,11 @@ return [
     'no_errors' => 'This import has no rows with errors.',
     'failed_unexpected' => 'An unexpected error occurred while importing; no records were saved.',
     'packs' => [
-        'names' => ['pe-base' => 'Peru · starter configuration'],
+        'invalid' => 'The pack does not meet the contract: :errors.',
+        'unknown_entity' => 'The company does not exist in the organization.',
+        'country_mismatch' => 'The pack belongs to another country: it can only be activated for companies in that country.',
+        'payroll_unavailable' => 'Payroll is not available for companies in :country: its country pack does not include payroll. Core HR, time and non-legal modules do work.',
+        'names' => ['pe-base' => 'Peru · starter configuration', 'co-base' => 'Colombia · skeleton (architecture test)'],
         'components' => [
             'contract_types' => 'Contract types and modalities',
             'absence_types' => 'Absence types and statutory leave',

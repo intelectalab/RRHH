@@ -38,7 +38,7 @@ final class TerminationReasonsPackComponent implements CountryPackComponent
 
     public function apply(string $country, ?string $userId): void
     {
-        $this->catalog->ensureCountryReasons();
+        $this->catalog->ensureCountryReasons(strtoupper($country));
     }
 
     public function link(): string

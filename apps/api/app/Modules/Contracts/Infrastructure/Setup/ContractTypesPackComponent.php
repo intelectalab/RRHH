@@ -36,7 +36,7 @@ final class ContractTypesPackComponent implements CountryPackComponent
 
     public function apply(string $country, ?string $userId): void
     {
-        $this->catalog->ensureCountryTypes();
+        $this->catalog->ensureCountryTypes(strtoupper($country));
     }
 
     public function link(): string

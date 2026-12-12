@@ -91,6 +91,7 @@ return [
         'exists' => 'That period is already open for the group.',
         'previous_open' => 'The previous period :code of the same kind is not closed yet.',
         'previous_not_closed' => 'Cannot close: the previous period :code is not closed yet.',
+        'client_approval_required' => 'Cannot close: the client company of the accounting firm has not approved this period payroll yet.',
         'reason_required' => 'Enter the reason.',
         'with_errors' => 'Some employees have errors in the last calculation: fix them before sending for approval.',
         'segregation' => 'Whoever calculated, submitted or loaded incidents for this period cannot approve it.',

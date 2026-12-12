@@ -6,6 +6,7 @@ use App\Modules\Identity\Http\Controllers\CodeSignInController;
 use App\Modules\Identity\Http\Controllers\MeController;
 use App\Modules\Identity\Http\Controllers\MePreferencesController;
 use App\Modules\Identity\Http\Controllers\MfaController;
+use App\Modules\Identity\Http\Controllers\PartnerEntryController;
 use App\Modules\Identity\Http\Controllers\PermissionCatalogController;
 use App\Modules\Identity\Http\Controllers\QuickUnlockController;
 use App\Modules\Identity\Http\Controllers\RoleController;
@@ -35,6 +36,8 @@ Route::prefix('api/v1')->middleware('api')->group(function (): void {
     Route::post('/auth/quick-unlock/sign-in', [QuickUnlockController::class, 'signIn'])->middleware('throttle:ayni-login');
     Route::post('/auth/quick-unlock/forget', [QuickUnlockController::class, 'forget']);
     Route::post('/auth/support/enter', [SupportAccessController::class, 'enter'])->middleware('throttle:ayni-login');
+    // EST-1 · Enlace de un solo uso con el que una persona del estudio contable entra a la organización cliente.
+    Route::post('/auth/partner/enter', [PartnerEntryController::class, 'enter'])->middleware('throttle:ayni-login');
 
     Route::middleware('auth:ayni')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);

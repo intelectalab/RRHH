@@ -234,8 +234,8 @@ EPILOGUE = open(os.path.join(HERE, 'epilogue.sql'), encoding='utf-8').read()
 
 def seeds():
     o = []
-    o.append("INSERT INTO countries (code, name, default_currency, default_locale) VALUES ('PE', 'Perú', 'PEN', 'es');")
-    o.append("INSERT INTO currencies (code, name, symbol) VALUES ('PEN', 'Sol', 'S/'), ('USD', 'Dólar estadounidense', '$'), ('EUR', 'Euro', '€');")
+    o.append("INSERT INTO countries (code, name, default_currency, default_locale) VALUES ('PE', 'Perú', 'PEN', 'es'), ('CO', 'Colombia', 'COP', 'es');")  # PAI-3 · segundo país de prueba
+    o.append("INSERT INTO currencies (code, name, symbol) VALUES ('PEN', 'Sol', 'S/'), ('USD', 'Dólar estadounidense', '$'), ('EUR', 'Euro', '€'), ('COP', 'Peso colombiano', '$');")
     o.append('INSERT INTO modules (code, name, phase, is_core, epic_codes, description) VALUES')
     o.append(',\n'.join(f"  ({q(c)}, {q(n)}, {ph}, {str(core).lower()}, ARRAY[{','.join(q(e) for e in ep)}], {q(d)})" for c, n, ph, core, ep, req, rec, d in C.MODULES) + ';')
     # WEB-2 · módulos a la venta al primer corte comercial (docs/01 §5.1); después los publica la consola.
@@ -261,9 +261,9 @@ def seeds():
     o.append('INSERT INTO addon_modules (addon_id, module_code) VALUES')
     o.append(',\n'.join(f"  ((SELECT id FROM addons WHERE code = {q(k)}), {q(m)})" for k, n, pr, mods in C.ADDONS for m in mods) + ';')
     o.append('INSERT INTO labor_regimes (code, country_code, name, kind) VALUES')
-    o.append(',\n'.join(f"  ({q(c)}, 'PE', {q(n)}, {q(k)})" for c, n, k in C.REGIMES_PE) + ';')
+    o.append(',\n'.join([f"  ({q(c)}, 'PE', {q(n)}, {q(k)})" for c, n, k in C.REGIMES_PE] + [f"  ({q(c)}, 'CO', {q(n)}, {q(k)})" for c, n, k in C.REGIMES_CO]) + ';')
     # IMP-4 · Paquete de configuración inicial del país (su contenido vive en packages/country-pe/data/paquete.php).
-    o.append("INSERT INTO country_packs (country_code, code, name, status, current_version) VALUES ('PE', 'pe-base', 'Perú · configuración inicial', 'available', '1.0.0');")
+    o.append("INSERT INTO country_packs (country_code, code, name, status, current_version) VALUES ('PE', 'pe-base', 'Perú · configuración inicial', 'available', '1.0.0'), ('CO', 'co-base', 'Colombia · esqueleto (prueba de arquitectura)', 'draft', '0.1.0');")
     o.append('INSERT INTO pension_funds (code, country_code, name, kind, afpnet_code, status) VALUES')  # COL-7 · DEC-4
     o.append(',\n'.join(f"  ({q(c)}, 'PE', {q(n)}, {q(k)}, {q(C.AFPNET_CODES_PE[c]) if c in C.AFPNET_CODES_PE else 'NULL'}, 'active')" for c, n, k in C.PENSION_FUNDS_PE) + ';')
     o.append('INSERT INTO system_roles (code, name, description, realm, mfa_required_default) VALUES')

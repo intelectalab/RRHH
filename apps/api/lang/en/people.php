@@ -3,7 +3,7 @@
 // COL-1 · COL-2 · COL-9 · People and employees.
 return [
     'document_types' => [
-        'dni' => 'National ID (DNI)', 'ce' => 'Foreigner ID card', 'passport' => 'Passport', 'ptp' => 'PTP',
+        'national_id' => 'National ID', 'foreign_id' => 'Foreign ID', 'dni' => 'National ID (DNI)', 'ce' => 'Foreigner ID card', 'passport' => 'Passport', 'ptp' => 'PTP',
         'cpp' => 'Temporary stay permit card', 'other' => 'Other document',
     ],
     'document_type_invalid' => 'Choose a valid document type.',

@@ -592,6 +592,69 @@ $$;
 REVOKE ALL ON FUNCTION current_tenant_billing() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION current_tenant_billing() TO gestia_app;
 
+-- EST-1/EST-2 · Modo estudio contable. Estudios y vínculos estudio–cliente son tablas de la plataforma (el rol de
+-- aplicación no las toca): estas funciones exponen solo lo de la organización activa. Desde la organización del
+-- estudio: su ficha y la lista de clientes que lo autorizaron. Desde la organización cliente: vincular o desvincular
+-- un estudio. Los datos de cada cliente se leen siempre dentro del contexto de ese cliente, nunca desde aquí.
+CREATE OR REPLACE FUNCTION partner_firm_sync(p_name text, p_tax_id text, p_country text, p_email text, p_max integer) RETURNS uuid
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE t uuid := app_tenant_id(); v uuid;
+BEGIN
+  IF t IS NULL THEN
+    RAISE EXCEPTION 'sin organización activa';
+  END IF;
+  SELECT id INTO v FROM partner_firms WHERE owner_tenant_id = t AND deleted_at IS NULL LIMIT 1;
+  IF v IS NULL THEN
+    INSERT INTO partner_firms (name, tax_id, country_code, contact_email, owner_tenant_id, max_clients)
+      VALUES (left(p_name, 200), p_tax_id, p_country, p_email, t, p_max) RETURNING id INTO v;
+  ELSE
+    UPDATE partner_firms SET name = left(p_name, 200), tax_id = COALESCE(p_tax_id, tax_id), country_code = COALESCE(p_country, country_code),
+      contact_email = COALESCE(p_email, contact_email), max_clients = p_max, updated_at = now() WHERE id = v;
+  END IF;
+  RETURN v;
+END
+$$;
+CREATE OR REPLACE FUNCTION partner_firm_clients() RETURNS TABLE (tenant_id uuid, slug text, name text, status text, since date, ended_on date, created_by_firm boolean)
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT l.tenant_id, t.slug, t.name, l.status, l.since, l.ended_on, l.created_by_firm
+    FROM partner_firm_tenants l JOIN partner_firms f ON f.id = l.partner_firm_id JOIN tenants t ON t.id = l.tenant_id
+   WHERE f.owner_tenant_id = app_tenant_id() AND f.deleted_at IS NULL AND f.status = 'active' AND t.deleted_at IS NULL
+   ORDER BY t.name
+$$;
+CREATE OR REPLACE FUNCTION partner_link_firm(p_firm_tax_id text, p_on date) RETURNS jsonb
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE t uuid := app_tenant_id(); f partner_firms%ROWTYPE; n integer;
+BEGIN
+  IF t IS NULL THEN
+    RAISE EXCEPTION 'sin organización activa';
+  END IF;
+  SELECT * INTO f FROM partner_firms WHERE tax_id = p_firm_tax_id AND deleted_at IS NULL AND status = 'active' AND owner_tenant_id IS NOT NULL LIMIT 1;
+  IF f.id IS NULL OR f.owner_tenant_id = t THEN
+    RETURN NULL;
+  END IF;
+  SELECT count(*) INTO n FROM partner_firm_tenants WHERE partner_firm_id = f.id AND status = 'active' AND tenant_id <> t;
+  IF f.max_clients IS NOT NULL AND n >= f.max_clients THEN
+    RAISE EXCEPTION 'partner_client_limit' USING ERRCODE = 'P0001';
+  END IF;
+  INSERT INTO partner_firm_tenants (partner_firm_id, tenant_id, status, since) VALUES (f.id, t, 'active', p_on)
+    ON CONFLICT (partner_firm_id, tenant_id) DO UPDATE SET status = 'active', since = CASE WHEN partner_firm_tenants.status = 'active' THEN partner_firm_tenants.since ELSE p_on END, ended_on = NULL, updated_at = now();
+  RETURN jsonb_build_object('firm_id', f.id, 'name', f.name, 'tax_id', f.tax_id);
+END
+$$;
+CREATE OR REPLACE FUNCTION partner_unlink_firm(p_firm_id uuid, p_on date) RETURNS void
+  LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  UPDATE partner_firm_tenants SET status = 'revoked', ended_on = p_on, updated_at = now()
+   WHERE partner_firm_id = p_firm_id AND tenant_id = app_tenant_id() AND status <> 'revoked'
+$$;
+REVOKE ALL ON FUNCTION partner_firm_sync(text, text, text, text, integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION partner_firm_clients() FROM PUBLIC;
+REVOKE ALL ON FUNCTION partner_link_firm(text, date) FROM PUBLIC;
+REVOKE ALL ON FUNCTION partner_unlink_firm(uuid, date) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION partner_firm_sync(text, text, text, text, integer) TO gestia_app;
+GRANT EXECUTE ON FUNCTION partner_firm_clients() TO gestia_app;
+GRANT EXECUTE ON FUNCTION partner_link_firm(text, date) TO gestia_app;
+GRANT EXECUTE ON FUNCTION partner_unlink_firm(uuid, date) TO gestia_app;
+
 -- IAR-2 · Retención de la bitácora de IA (parámetro ia.retencion_bitacora_dias). La bitácora es de solo
 -- inserción; pasado el plazo solo se vacía el contenido cifrado (pregunta, respuesta y entidades citadas) y se
 -- conserva quién, cuándo, para qué y cuánto consumió. El único camino es purge_ai_interactions(), que corre con

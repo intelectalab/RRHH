@@ -2823,6 +2823,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/partner/enter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** EST-1 · Ingresar a la organización cliente con el enlace de un solo uso de la consola del estudio: abre una sesión de la cuenta delegada que vence sola (estudio.sesion_horas); 422 partner_link_invalid si el enlace no vale o la empresa revocó el acceso */
+        post: operations["postAuthPartnerEnter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/password/forgot": {
         parameters: {
             query?: never;
@@ -6317,7 +6334,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listar CountryPack */
+        /** PAI-1 · Paquetes de país disponibles (contrato del paquete: código, país, versión semántica, fecha, partes, norma de cada regla, por validar) y en qué empresas de la organización está activo cada uno */
         get: operations["getCountryPacks"];
         put?: never;
         post?: never;
@@ -6327,15 +6344,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/country-packs/{id}": {
+    "/country-packs/{code}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Ver CountryPack */
-        get: operations["getCountryPacksId"];
+        /** PAI-1 · Detalle de un paquete de país: manifiesto validado, normas por regla, historial de versiones y empresas donde está activo */
+        get: operations["getCountryPacksCode"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6344,7 +6361,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/country-packs/{id}/activate": {
+    "/country-packs/{code}/activate": {
         parameters: {
             query?: never;
             header?: never;
@@ -6353,11 +6370,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «activate» sobre CountryPack
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
-        post: operations["postCountryPacksIdActivate"];
+        /** PAI-1 · RN-PAI-02 · Activar el paquete para una empresa del mismo país (legal_entity_id): instala lo que falta sin pisar lo editado (RN-PAI-04) y registra la versión; 422 si el país de la empresa no coincide o el manifiesto no cumple el contrato */
+        post: operations["postCountryPacksCodeActivate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -16462,6 +16476,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partner-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** EST-2 · (Cliente) Estudios con acceso a la organización: rol, empresa, vigencia, personas del estudio que entraron y su último ingreso */
+        get: operations["getPartnerAccess"];
+        put?: never;
+        /** EST-2 · (Cliente) Otorgar acceso a un estudio por su RUC con un rol y, opcionalmente, una sola empresa; 409 si ya tiene acceso vigente o si el estudio no tiene cupo (RN-EST-07) */
+        post: operations["postPartnerAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-access/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** EST-2 · (Cliente) Revocar el acceso del estudio: termina de inmediato (cuentas desactivadas, sesiones y enlaces cerrados) y los datos quedan en la organización (RN-EST-02); 409 invalid_transition si ya estaba revocado */
+        post: operations["postPartnerAccessIdRevoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-portal/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** EST-5 · (Cliente) Periodos de planilla con el estado de la aprobación de la empresa cliente */
+        get: operations["getPartnerPortalPeriods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/batch-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** EST-3 · Acciones en lote ejecutadas por el estudio con el resultado de cada cliente */
+        get: operations["getPartnerBatchRuns"];
+        put?: never;
+        /** EST-3 · Acción en lote sobre varios clientes (open_period, calculate o generate_files del mes AAAA-MM): corre por separado en cada organización con la cuenta delegada y responde el resultado por cliente (RN-EST-03) */
+        post: operations["postPartnerBatchRuns"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner/clients": {
         parameters: {
             query?: never;
@@ -16469,10 +16553,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listar PartnerClient */
+        /** EST-1 · Cartera del estudio: organizaciones que lo autorizaron con su vigencia, acceso (activo o revocado) y, del cliente, solo estados, conteos y fechas (dotación, periodo y estado de planilla, declaraciones pendientes, próximo vencimiento, semáforo de cumplimiento; RN-EST-05) */
         get: operations["getPartnerClients"];
         put?: never;
-        /** Crear PartnerClient */
+        /** EST-2 · Crear una organización cliente con las plantillas del país del estudio y la delegación al estudio ya registrada; 409 partner_client_limit si supera estudio.max_clientes (RN-EST-07) */
         post: operations["postPartnerClients"];
         delete?: never;
         options?: never;
@@ -16487,7 +16571,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Ver PartnerClient */
+        /** EST-1 · Ficha de un cliente de la cartera (id = organización); 404 si no autorizó al estudio */
         get: operations["getPartnerClientsId"];
         put?: never;
         post?: never;
@@ -16506,11 +16590,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Acción «enter» sobre PartnerClient
-         * @description Transición explícita; valida la máquina de estados y deja auditoría.
-         */
+        /** EST-1 · Cambio rápido de cliente: enlace de un solo uso (entry_url, vence en estudio.ingreso_minutos) para entrar a la organización cliente con el rol y el alcance que ella delegó; 403 partner_access_revoked si ya revocó (RN-EST-01) */
         post: operations["postPartnerClientsIdEnter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/obligations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** EST-4 · Vencimientos de cumplimiento y declaraciones pendientes de todos los clientes, ordenados por el más próximo; cada elemento trae la organización, la empresa y el enlace a la obligación */
+        get: operations["getPartnerObligations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/payroll-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** EST-3 · Planilla de cada cliente por grupo: último periodo regular, estado y fechas, sin montos */
+        get: operations["getPartnerPayrollOverview"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -17333,6 +17448,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postPayrollPeriodsIdCalculate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll-periods/{id}/client-approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** EST-5 · (Cliente) Aprobar o devolver la planilla del periodo preparada por el estudio; queda registrada y, con estudio.aprobacion_cliente_obligatoria, el cierre la exige (409 client_approval_required). Aprueba una persona distinta de quien calculó y nunca una cuenta del estudio (RN-EST-04) */
+        post: operations["postPayrollPeriodsIdClientApproval"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23668,6 +23800,23 @@ export interface paths {
         put?: never;
         /** Crear Report */
         post: operations["postReports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/group-consolidation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PAI-4 · Consolidado del grupo por empresa: país, paquete activo, dotación y costo de la última planilla cerrada convertido a la moneda de reporte, con el tipo de cambio y su fecha (CFG-7); el costo solo viaja con permiso de planilla */
+        get: operations["getReportsGroupConsolidation"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -33564,21 +33713,6 @@ export interface components {
             /** Format: date */
             closed_on?: string | null;
         };
-        CountryPack: {
-            /** @description Identificador opaco */
-            id: string;
-            country: string;
-            version: string;
-            contents: {
-                [key: string]: unknown;
-            };
-            /** @enum {string} */
-            status: "available" | "active" | "retired";
-            /** Format: date-time */
-            created_at?: string;
-            /** Format: date-time */
-            updated_at?: string;
-        };
         Course: {
             /** @description Identificador opaco */
             id: string;
@@ -36593,32 +36727,6 @@ export interface components {
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
-        };
-        PartnerClient: {
-            /** @description Identificador opaco */
-            id: string;
-            /** @description Identificador opaco */
-            tenant_id: string;
-            name: string;
-            tax_id: string;
-            headcount: number;
-            /** Format: date */
-            next_deadline?: string | null;
-            /** @enum {string} */
-            status: "active" | "paused";
-            /** Format: date-time */
-            created_at?: string;
-            /** Format: date-time */
-            updated_at?: string;
-        };
-        PartnerClientInput: {
-            /** @description Identificador opaco */
-            tenant_id?: string;
-            name?: string;
-            tax_id?: string;
-            headcount?: number;
-            /** Format: date */
-            next_deadline?: string | null;
         };
         PayEquityCategory: {
             /** @description Identificador opaco */
@@ -47625,6 +47733,36 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    postAuthPartnerEnter: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postAuthPasswordForgot: {
         parameters: {
             query?: never;
@@ -55959,22 +56097,7 @@ export interface operations {
     };
     getCountryPacks: {
         parameters: {
-            query?: {
-                page?: components["parameters"]["Page"];
-                per_page?: components["parameters"]["PerPage"];
-                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
-                cursor?: components["parameters"]["Cursor"];
-                /** @description Campos separados por coma; prefijo - para descendente. */
-                sort?: components["parameters"]["Sort"];
-                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
-                filter?: components["parameters"]["Filter"];
-                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
-                q?: components["parameters"]["Q"];
-                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
-                as_of?: components["parameters"]["AsOf"];
-                /** @description Lista de campos a devolver. */
-                fields?: components["parameters"]["Fields"];
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -55987,29 +56110,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CountryPack"][];
-                        meta: components["schemas"]["PageMeta"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            429: components["responses"]["TooManyRequests"];
         };
     };
-    getCountryPacksId: {
+    getCountryPacksCode: {
         parameters: {
-            query?: {
-                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
-                as_of?: components["parameters"]["AsOf"];
-                /** @description Lista de campos a devolver. */
-                fields?: components["parameters"]["Fields"];
-            };
+            query?: never;
             header?: never;
             path: {
-                id: string;
+                code: string;
             };
             cookie?: never;
         };
@@ -56021,9 +56134,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CountryPack"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -56031,7 +56142,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    postCountryPacksIdActivate: {
+    postCountryPacksCodeActivate: {
         parameters: {
             query?: never;
             header?: {
@@ -56039,13 +56150,13 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
-                id: string;
+                code: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -56055,16 +56166,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CountryPack"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getCourseAssignmentRules: {
@@ -79076,24 +79186,9 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    getPartnerClients: {
+    getPartnerAccess: {
         parameters: {
-            query?: {
-                page?: components["parameters"]["Page"];
-                per_page?: components["parameters"]["PerPage"];
-                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
-                cursor?: components["parameters"]["Cursor"];
-                /** @description Campos separados por coma; prefijo - para descendente. */
-                sort?: components["parameters"]["Sort"];
-                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
-                filter?: components["parameters"]["Filter"];
-                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
-                q?: components["parameters"]["Q"];
-                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
-                as_of?: components["parameters"]["AsOf"];
-                /** @description Lista de campos a devolver. */
-                fields?: components["parameters"]["Fields"];
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -79106,16 +79201,178 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["PartnerClient"][];
-                        meta: components["schemas"]["PageMeta"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postPartnerAccess: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postPartnerAccessIdRevoke: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPartnerPortalPeriods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getPartnerBatchRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postPartnerBatchRuns: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPartnerClients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     postPartnerClients: {
@@ -79130,7 +79387,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PartnerClientInput"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -79140,9 +79397,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["PartnerClient"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -79155,12 +79410,7 @@ export interface operations {
     };
     getPartnerClientsId: {
         parameters: {
-            query?: {
-                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
-                as_of?: components["parameters"]["AsOf"];
-                /** @description Lista de campos a devolver. */
-                fields?: components["parameters"]["Fields"];
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -79175,9 +79425,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["PartnerClient"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -79199,7 +79447,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": components["schemas"]["GenericInput"];
             };
         };
         responses: {
@@ -79209,16 +79457,63 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["PartnerClient"];
-                    };
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPartnerObligations: {
+        parameters: {
+            query?: {
+                /** @description Solo los vencimientos de esta organización cliente (uuid) */
+                tenant_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getPartnerPayrollOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
                 };
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["Unprocessable"];
         };
     };
     getPayEquityCategories: {
@@ -81125,6 +81420,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    postPayrollPeriodsIdClientApproval: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postPayrollPeriodsIdClose: {
@@ -95402,6 +95733,34 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getReportsGroupConsolidation: {
+        parameters: {
+            query?: {
+                /** @description Moneda de reporte ISO 4217 (por defecto, la de la organización) */
+                currency?: string;
+                /** @description Fecha del tipo de cambio (AAAA-MM-DD; por defecto, hoy) */
+                as_of?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getReportsId: {

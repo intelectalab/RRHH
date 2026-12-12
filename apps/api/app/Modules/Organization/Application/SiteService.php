@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Exceptions\VersionConflictException;
+use App\Shared\Setup\CountryPackData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -205,14 +206,14 @@ final class SiteService
         if (($v['geofence_radius_m'] ?? null) !== null && $lat === null) {
             $errors['geofence_radius_m'] = [(string) trans('organization.sites.radius_needs_coordinates')];
         }
+        // PAI-2 · RN-PAI-01: los formatos propios del país (ubigeo, establecimiento) los declara su paquete.
         $country = $v['country_code'] ?? null;
-        $district = $v['district_code'] ?? null;
-        if ($country === 'PE' && is_string($district) && preg_match('/^\d{6}$/', $district) !== 1) {
-            $errors['district_code'] = [(string) trans('organization.sites.invalid_ubigeo')];
-        }
-        $establishment = $v['establishment_code'] ?? null;
-        if ($country === 'PE' && is_string($establishment) && preg_match('/^\d{4}$/', $establishment) !== 1) {
-            $errors['establishment_code'] = [(string) trans('organization.sites.invalid_establishment')];
+        $rules = is_string($country) ? (array) (CountryPackData::file($country, 'validaciones')['sites'] ?? []) : [];
+        foreach ($rules as $field => $rule) {
+            $value = $v[$field] ?? null;
+            if (is_array($rule) && is_string($value) && preg_match((string) $rule['pattern'], $value) !== 1) {
+                $errors[(string) $field] = [(string) trans((string) $rule['message'])];
+            }
         }
         $calendar = $v['holiday_calendar_id'] ?? null;
         if (is_string($calendar) && ! DB::table('holiday_calendars')->where('id', $calendar)->whereNull('deleted_at')->exists()) {

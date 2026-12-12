@@ -22,9 +22,9 @@ final class TerminationReasonCatalog
     /** Códigos de la Tabla 17 que no describen un cese («sin vínculo laboral»). */
     private const NOT_A_TERMINATION = ['no_link_plame'];
 
-    public function ensureCountryReasons(): void
+    public function ensureCountryReasons(?string $country = null): void
     {
-        $country = (string) (DB::table('current_tenant')->value('country_code') ?? '');
+        $country ??= (string) (DB::table('current_tenant')->value('country_code') ?? '');
         if (preg_match('/^[A-Z]{2}$/', $country) !== 1) {
             return;
         }

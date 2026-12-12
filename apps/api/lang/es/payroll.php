@@ -91,6 +91,7 @@ return [
         'exists' => 'Ese periodo ya está abierto para el grupo.',
         'previous_open' => 'El periodo anterior :code del mismo tipo aún no está cerrado.',
         'previous_not_closed' => 'No se puede cerrar: el periodo anterior :code aún no está cerrado.',
+        'client_approval_required' => 'No se puede cerrar: la empresa cliente del estudio aún no aprobó la planilla del periodo.',
         'reason_required' => 'Indica el motivo.',
         'with_errors' => 'Hay trabajadores con error en el último cálculo: corrígelos antes de enviar a aprobación.',
         'segregation' => 'Quien calculó, envió o cargó incidencias de este periodo no puede aprobarlo.',

@@ -16,6 +16,7 @@ use App\Modules\Payroll\Infrastructure\Imports\LegacyPayrollResultsImporter;
 use App\Modules\Payroll\Infrastructure\Imports\PayrollBalancesImporter;
 use App\Modules\Payroll\Infrastructure\Imports\PayrollConceptsImporter;
 use App\Modules\Payroll\Infrastructure\Imports\PayrollIncidentsImporter;
+use App\Modules\Payroll\Infrastructure\Partners\PayrollPartnerOperations;
 use App\Modules\Payroll\Infrastructure\Setup\PayrollConceptsPackComponent;
 use App\Modules\Payroll\Infrastructure\Subscribers\AccountForClosedPeriod;
 use App\Modules\Payroll\Infrastructure\Subscribers\GeneratePayslips;
@@ -31,6 +32,7 @@ use App\Modules\Payroll\Infrastructure\Workflow\SettlementOutcome;
 use App\Shared\Exports\ExportRegistry;
 use App\Shared\Imports\ImportRegistry;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Partners\PartnerPayrollOperations;
 use App\Shared\Payroll\ConceptAccounts;
 use App\Shared\Payroll\JournalEntryViews;
 use App\Shared\Payroll\OpeningBalances;
@@ -57,6 +59,8 @@ final class PayrollServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ConceptAccounts::class, ConceptAccounting::class);
+        // EST-3 · Pasos de planilla que un estudio contable ejecuta en lote dentro de cada organización cliente.
+        $this->app->bind(PartnerPayrollOperations::class, PayrollPartnerOperations::class);
         $this->app->bind(OpeningBalances::class, PayrollOpeningBalances::class);
         // GAS-6 · Lote de pagos y asiento para los módulos con pagos propios (gastos).
         $this->app->bind(PaymentBatches::class, PayrollPayments::class);

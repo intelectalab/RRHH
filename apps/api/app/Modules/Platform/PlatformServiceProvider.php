@@ -3,6 +3,7 @@
 namespace App\Modules\Platform;
 
 use App\Modules\Platform\Application\Console\ConsoleSessions;
+use App\Modules\Platform\Application\Tenants\PartnerTenantCreator;
 use App\Modules\Platform\Console\CreatePlatformAdminCommand;
 use App\Modules\Platform\Console\ImportPensionFundRatesCommand;
 use App\Modules\Platform\Console\ResetPlatformMfaCommand;
@@ -21,6 +22,7 @@ use App\Modules\Platform\Infrastructure\Subscribers\DeliverSaasInvoice;
 use App\Modules\Platform\Infrastructure\Web\FakeSiteKnowledge;
 use App\Modules\Platform\Infrastructure\Web\HttpSiteKnowledge;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Tenancy\Provisioning\TenantCreator;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
@@ -39,6 +41,8 @@ final class PlatformServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ConsoleSessions::class);
+        // EST-2 · Un estudio contable crea organizaciones cliente por este puerto; solo la plataforma crea organizaciones.
+        $this->app->bind(TenantCreator::class, PartnerTenantCreator::class);
         // WEB-10 · Contenido público del sitio para el chatbot: falso en desarrollo y pruebas, HTTP al sitio en producción.
         $this->app->singleton(SiteKnowledge::class, function (): SiteKnowledge {
             $url = config('platform.site_knowledge.url');

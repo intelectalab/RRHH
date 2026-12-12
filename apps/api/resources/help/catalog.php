@@ -113,6 +113,12 @@ return [
     'pantalla-casilla-electronica' => ['kind' => 'screen', 'module' => 'compliance', 'roles' => [], 'screens' => ['compliance.mailbox']],
     'pantalla-expedientes-inspeccion' => ['kind' => 'screen', 'module' => 'compliance', 'roles' => [], 'screens' => ['compliance.inspections']],
     'pantalla-relaciones-laborales' => ['kind' => 'screen', 'module' => 'compliance', 'roles' => [], 'screens' => ['unions']],
+    // EST · Modo estudio contable.
+    'pantalla-cartera-estudio' => ['kind' => 'screen', 'module' => 'partner', 'roles' => [], 'screens' => ['partner.portfolio']],
+    'pantalla-lote-estudio' => ['kind' => 'screen', 'module' => 'partner', 'roles' => [], 'screens' => ['partner.batch']],
+    'pantalla-obligaciones-estudio' => ['kind' => 'screen', 'module' => 'partner', 'roles' => [], 'screens' => ['partner.obligations']],
+    'pantalla-acceso-estudio' => ['kind' => 'screen', 'module' => 'base', 'roles' => [], 'screens' => ['settings.partner_access']],
+    'pantalla-portal-estudio' => ['kind' => 'screen', 'module' => 'payroll', 'roles' => [], 'screens' => ['partner.client_portal']],
     'pantalla-reconocimientos' => ['kind' => 'screen', 'module' => 'engagement', 'roles' => [], 'screens' => ['engagement.recognitions', 'portal.recognitions']],
     'pantalla-bandas-salariales' => ['kind' => 'screen', 'module' => 'compensation', 'roles' => [], 'screens' => ['compensation.bands']],
     'pantalla-revision-salarial' => ['kind' => 'screen', 'module' => 'compensation', 'roles' => [], 'screens' => ['compensation.review']],

@@ -59,6 +59,10 @@ return [
         'device_label' => 'Sessão de suporte do GestiaHR',
         'grant_not_active' => 'A autorização não está mais vigente.',
     ],
+    'partner' => [
+        'link_invalid' => 'O link de acesso do escritório é inválido, já foi usado, expirou ou a empresa revogou o acesso.',
+        'device_label' => 'Sessão do escritório :firm',
+    ],
     'quick_unlock' => [
         'disabled' => 'O reingresso com PIN está desativado na sua organização.',
         'unavailable' => 'Este celular não tem mais reingresso com PIN. Entre com sua senha ou um código.',

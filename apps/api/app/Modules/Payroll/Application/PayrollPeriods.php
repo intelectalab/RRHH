@@ -11,6 +11,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Partners\ClientApprovalGate;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Workflow\ApprovalRequests;
 use Carbon\CarbonImmutable;
@@ -295,6 +296,10 @@ final class PayrollPeriods
                 $previous = $this->previous($p->payroll_group_id, $p->kind, (string) $p->day('starts_on'));
                 if ($previous !== null && ! in_array($previous->status, self::CLOSED, true)) {
                     throw new AyniException('previous_period_open', 409, (string) trans('payroll.periods.previous_not_closed', ['code' => $this->label($previous)]));
+                }
+                // EST-5 · Con un estudio contable vinculado, la empresa cliente aprueba antes del cierre.
+                if (app(ClientApprovalGate::class)->blocksClose($p->id)) {
+                    throw new AyniException('client_approval_required', 409, (string) trans('payroll.periods.client_approval_required'));
                 }
                 // PER-8 · No se cierra con anomalías críticas sin revisar ni con parámetros «por validar» sin confirmar (RN-PAR-03).
                 if ($this->review->openCounts($p->id)['critical'] > 0) {

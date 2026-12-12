@@ -3,6 +3,7 @@
 namespace App\Modules\Identity;
 
 use App\Modules\Identity\Application\FormerEmployeeAccessService;
+use App\Modules\Identity\Application\Partners\DelegatedAccountsService;
 use App\Modules\Identity\Application\SessionManager;
 use App\Modules\Identity\Application\Support\SupportAccess;
 use App\Modules\Identity\Infrastructure\Exports\UsersExportSource;
@@ -17,6 +18,7 @@ use App\Modules\Identity\Infrastructure\Subscribers\SendPasswordResetLink;
 use App\Modules\Identity\Infrastructure\Trash\RoleTrashSource;
 use App\Modules\Identity\Infrastructure\Usage\AdminsUsageSource;
 use App\Shared\Exports\ExportRegistry;
+use App\Shared\Identity\DelegatedAccounts;
 use App\Shared\Identity\FormerEmployeeAccess;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Search\SearchRegistry;
@@ -42,6 +44,8 @@ final class IdentityServiceProvider extends ServiceProvider
         $this->app->bind(StepUpCodes::class, MessageStepUpCodes::class);
         // OFF-4 · Paso a ex colaborador al hacerse efectivo el cese (lo usa la salida por el puerto compartido).
         $this->app->bind(FormerEmployeeAccess::class, FormerEmployeeAccessService::class);
+        // EST-1/EST-2 · Cuentas con las que actúan las personas de un estudio contable en la organización cliente.
+        $this->app->bind(DelegatedAccounts::class, DelegatedAccountsService::class);
     }
 
     public function boot(): void

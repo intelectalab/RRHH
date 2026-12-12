@@ -566,6 +566,16 @@ final class DomainEventTypes
     // Puesta en marcha (IMP-3, IMP-4)
     public const COUNTRY_PACK_APPLIED = 'country_pack.applied.v1';
 
+    // PAI-1 · Paquete de país activado para una empresa
+    public const COUNTRY_PACK_ACTIVATED = 'country_pack.activated.v1';
+
+    // Modo estudio contable (EST-2, EST-3)
+    public const PARTNER_CLIENT_LINKED = 'partner.client_linked.v1';
+
+    public const PARTNER_DELEGATION_REVOKED = 'partner.delegation_revoked.v1';
+
+    public const PARTNER_BATCH_EXECUTED = 'partner.batch_executed.v1';
+
     public const ONBOARDING_SETUP_COMPLETED = 'onboarding_setup.completed.v1';
 
     // ONB-1 a ONB-4 · Pre-ingreso y onboarding (ME-08).
@@ -1336,6 +1346,10 @@ final class DomainEventTypes
             'required_fields' => ['country_pack_code', 'version', 'created'],
             'description' => 'Paquete de país aplicado a la organización con lo que creó cada parte (IMP-4)',
         ],
+        self::COUNTRY_PACK_ACTIVATED => ['version' => 1, 'required_fields' => ['country_pack_code', 'version', 'legal_entity_id'], 'description' => 'Paquete de país activado para una empresa de la organización (PAI-1, RN-PAI-02)'],
+        self::PARTNER_CLIENT_LINKED => ['version' => 1, 'required_fields' => ['partner_firm_id', 'grant_id', 'role_id'], 'description' => 'La organización autorizó a un estudio contable con un rol y alcance (EST-2)'],
+        self::PARTNER_DELEGATION_REVOKED => ['version' => 1, 'required_fields' => ['partner_firm_id', 'grant_id'], 'description' => 'La organización revocó el acceso del estudio contable; sus cuentas y sesiones quedaron cerradas (EST-2, RN-EST-02)'],
+        self::PARTNER_BATCH_EXECUTED => ['version' => 1, 'required_fields' => ['batch_run_id', 'action', 'succeeded', 'failed'], 'description' => 'Acción en lote del estudio contable sobre sus clientes, con resultado separado por cliente (EST-3, RN-EST-03)'],
         self::ONBOARDING_SETUP_COMPLETED => [
             'version' => 1,
             'required_fields' => ['steps'],

@@ -2,9 +2,11 @@
 
 namespace App\Modules\Imports;
 
+use App\Modules\Imports\Application\CountryPackService;
 use App\Modules\Imports\Infrastructure\Setup\DataStep;
 use App\Modules\Imports\Infrastructure\Subscribers\RunImport;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Setup\CountryPackInstaller;
 use App\Shared\Setup\SetupStepRegistry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -15,6 +17,12 @@ use Illuminate\Support\ServiceProvider;
  */
 final class ImportsServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // PAI-1 · Otros módulos instalan el paquete de país por este puerto (por ejemplo, el estudio contable, EST-2).
+        $this->app->bind(CountryPackInstaller::class, CountryPackService::class);
+    }
+
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');

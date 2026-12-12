@@ -3,7 +3,7 @@
 // COL-1 · COL-2 · COL-9 · Pessoas e colaboradores.
 return [
     'document_types' => [
-        'dni' => 'DNI', 'ce' => 'Carteira de estrangeiro', 'passport' => 'Passaporte', 'ptp' => 'PTP',
+        'national_id' => 'Documento nacional de identidade', 'foreign_id' => 'Documento de estrangeiro', 'dni' => 'DNI', 'ce' => 'Carteira de estrangeiro', 'passport' => 'Passaporte', 'ptp' => 'PTP',
         'cpp' => 'Carteira de permissão temporária de permanência', 'other' => 'Outro documento',
     ],
     'document_type_invalid' => 'Escolha um tipo de documento válido.',

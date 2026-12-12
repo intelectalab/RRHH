@@ -2306,8 +2306,9 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
 | GET | `/country-packs` | `platform.country_packs.view` | 9 |
-| GET | `/country-packs/{id}` | `platform.country_packs.view` | 9 |
-| POST | `/country-packs/{id}/activate` | `platform.country_packs.activate` | 9 |
+| GET | `/country-packs/{code}` | `platform.country_packs.view` | 9 |
+| POST | `/country-packs/{code}/activate` | `platform.country_packs.activate` | 9 |
+| GET | `/reports/group-consolidation` | `org.legal_entities.view_consolidated` | 9 |
 
 **WLB · Marca blanca**
 
@@ -2320,9 +2321,20 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
-| GET, POST | `/partner/clients` | `partner.clients.{view,create}` | 9 |
+| GET | `/partner/clients` | `partner.clients.view` | 9 |
+| POST | `/partner/clients` | `partner.clients.create` | 9 |
 | GET | `/partner/clients/{id}` | `partner.clients.view` | 9 |
 | POST | `/partner/clients/{id}/enter` | `partner.clients.enter` | 9 |
+| GET | `/partner/payroll-overview` | `partner.clients.view` | 9 |
+| GET | `/partner/batch-runs` | `partner.clients.view` | 9 |
+| POST | `/partner/batch-runs` | `partner.clients.run_batch` | 9 |
+| GET | `/partner/obligations` | `partner.clients.view` | 9 |
+| GET | `/partner-access` | `partner.clients.grant_access` | 9 |
+| POST | `/partner-access` | `partner.clients.grant_access` | 9 |
+| POST | `/partner-access/{id}/revoke` | `partner.clients.grant_access` | 9 |
+| GET | `/partner-portal/periods` | `partner.portal.approve_payroll` | 9 |
+| POST | `/payroll-periods/{id}/client-approval` | `partner.portal.approve_payroll` | 9 |
+| POST | `/auth/partner/enter` | público | 9 |
 
 <!-- ENDPOINTS:FIN -->
 

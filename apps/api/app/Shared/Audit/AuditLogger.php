@@ -2,9 +2,11 @@
 
 namespace App\Shared\Audit;
 
+use App\Shared\Security\PartnerContext;
 use App\Shared\Security\SupportContext;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
@@ -30,6 +32,10 @@ final class AuditLogger
         // Solo el usuario de la organización (guard «ayni»): en la consola, el autor queda en su propia auditoría.
         $user = $request->user('ayni');
         $actorId = $user instanceof Authenticatable ? (string) $user->getAuthIdentifier() : null;
+        // Un usuario de otra organización (p. ej. el estudio contable mientras crea a su cliente) no es actor aquí.
+        if ($user instanceof Model && $user->getAttribute('tenant_id') !== null && (string) $user->getAttribute('tenant_id') !== TenancyScope::current()) {
+            $actorId = null;
+        }
         $requestId = (string) $request->header('X-Request-Id', '');
 
         $changed = $this->changedFields($before, $after);
@@ -39,7 +45,9 @@ final class AuditLogger
             'tenant_id' => TenancyScope::requireTenant(),
             'actor_user_id' => $actorId,
             // SAS-8 · RN-SAS-08: lo que hace el soporte de GestiaHR queda marcado «soporte».
-            'actor_kind' => app(SupportContext::class)->active() ? 'platform_support' : ($actorId === null ? 'system' : 'user'),
+            // EST-2 · RN-EST-06: lo que hace una persona de un estudio contable queda marcado «partner».
+            'actor_kind' => app(SupportContext::class)->active() ? 'platform_support'
+                : ($actorId === null ? 'system' : (app(PartnerContext::class)->isDelegate($actorId) ? 'partner' : 'user')),
             'action' => $action,
             'entity_type' => $entityType,
             'entity_id' => $entityId,

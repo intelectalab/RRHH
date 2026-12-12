@@ -84,6 +84,7 @@ use App\Modules\Organization\Infrastructure\Models\OrgUnit;
 use App\Modules\Organization\Infrastructure\Models\OrgUnitType;
 use App\Modules\Organization\Infrastructure\Models\Position;
 use App\Modules\Organization\Infrastructure\Models\PositionRequest;
+use App\Modules\Partners\Infrastructure\Models\PartnerAccessGrant;
 use App\Modules\Payroll\Infrastructure\Models\AccountingAccount;
 use App\Modules\Payroll\Infrastructure\Models\AccountingExport;
 use App\Modules\Payroll\Infrastructure\Models\AccountingExportTemplate;
@@ -431,6 +432,10 @@ final class CrossTenantHarness
         '/ticket-categories/{id}' => TicketCategory::class,
         // SAS-8 · Autorizaciones al soporte de la organización A: B no las revoca.
         '/support-access/grants/{id}/revoke' => SupportAccessGrant::class,
+        // EST-1 · EST-2: B no revoca la delegación de A ni ve ni entra a A como cliente de su estudio.
+        '/partner-access/{id}/revoke' => PartnerAccessGrant::class,
+        '/partner/clients/{id}' => PartnerAccessGrant::class,
+        '/partner/clients/{id}/enter' => PartnerAccessGrant::class,
         'Ticket' => Ticket::class,
         // AYU-5 · Valorar un artículo propio de otra organización: 404 (la ayuda del producto es compartida).
         '/help/articles/{id}/feedback' => HelpOrgArticle::class,
@@ -592,7 +597,9 @@ final class CrossTenantHarness
      * @var array<int, string>
      */
     public const SHARED_PRODUCT_CONTENT = ['/statutory-file-layouts', '/statutory-file-layouts/{id}', '/help/articles/{id}', '/help/screens/{screen_key}', '/help/tours/{tour_key}/complete', '/payroll-regimes', '/payroll-regimes/{id}', '/payroll-regimes/{id}/parameters',
-        '/legal-parameters/{id}', '/legal-parameters/{id}/add-value', '/legal-parameters/{id}/confirm', '/wage-tables/{id}', '/wage-tables/{id}/verify'];
+        '/legal-parameters/{id}', '/legal-parameters/{id}/add-value', '/legal-parameters/{id}/confirm', '/wage-tables/{id}', '/wage-tables/{id}/verify',
+        // PAI-1 · Los paquetes de país son del producto; activar uno solo toca empresas de la organización activa (probado en tests/Feature/Imports/CountryPackContractTest).
+        '/country-packs/{code}', '/country-packs/{code}/activate'];
 
     /** @var array<int, string> Permisos de operaciones que no requieren aislamiento por id */
     private const EXEMPT_PERMISSIONS = ['public', 'platform'];

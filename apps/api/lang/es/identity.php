@@ -59,6 +59,10 @@ return [
         'device_label' => 'Sesión de soporte de GestiaHR',
         'grant_not_active' => 'La autorización ya no está vigente.',
     ],
+    'partner' => [
+        'link_invalid' => 'El enlace de ingreso del estudio no es válido, ya se usó, venció o la empresa revocó el acceso.',
+        'device_label' => 'Sesión del estudio :firm',
+    ],
     'quick_unlock' => [
         'disabled' => 'El reingreso con PIN está desactivado en tu organización.',
         'unavailable' => 'Este teléfono ya no tiene reingreso con PIN. Ingresa con tu clave o un código.',

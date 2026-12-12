@@ -784,6 +784,36 @@
       "permissions": [
         "unions.unions.view"
       ]
+    },
+    "settings.partner_access": {
+      "module": "base",
+      "permissions": [
+        "partner.clients.grant_access"
+      ]
+    },
+    "partner.portfolio": {
+      "module": "partner",
+      "permissions": [
+        "partner.clients.view"
+      ]
+    },
+    "partner.batch": {
+      "module": "partner",
+      "permissions": [
+        "partner.clients.view"
+      ]
+    },
+    "partner.obligations": {
+      "module": "partner",
+      "permissions": [
+        "partner.clients.view"
+      ]
+    },
+    "partner.client_portal": {
+      "module": "payroll",
+      "permissions": [
+        "partner.portal.approve_payroll"
+      ]
     }
   }
 }

@@ -124,6 +124,9 @@ MFA_REQUIRED_ROLES = {'superadmin_saas', 'admin_empresa', 'payroll', 'investigad
 
 # Permisos que valen para toda la organización aunque el rol tenga otro alcance por defecto.
 ORG_WIDE_PERMS = {'people.directory.view'}
+# EST-2 · EST-5: lo que hace la empresa cliente de un estudio no exige que ella contrate el módulo del estudio
+# («partner» es de la organización del estudio): delegar es de la base y aprobar la planilla, de la planilla.
+PERM_MODULE = {'partner.clients.grant_access': 'base', 'partner.portal.approve_payroll': 'payroll'}
 
 def _parse_perm_doc():
     perms, grants, seen = [], {c[1]: {} for c in ROLE_COLS}, {}
@@ -139,7 +142,7 @@ def _parse_perm_doc():
         only_platform = bool(cells[0]) and not any(cells[1:])
         realm = 'plataforma' if (epic == 'SAS' or only_platform) else 'organizacion'
         if code not in seen:
-            seen[code] = dict(codigo=code, epica=epic, modulo=EPIC_MODULE[epic], recurso='.'.join(parts[1:-1]), accion=parts[-1],
+            seen[code] = dict(codigo=code, epica=epic, modulo=PERM_MODULE.get(code, EPIC_MODULE[epic]), recurso='.'.join(parts[1:-1]), accion=parts[-1],
                               tipo='campo' if len(parts) > 3 else 'accion', sensible='(S)' in marks,
                               en_contrato_api='(+)' not in marks, ambito=realm, descripcion=desc.strip())
             perms.append(seen[code])
@@ -365,6 +368,10 @@ PARAMS = [
  ('gastos.cuenta_por_pagar_personal', 'expenses', 'Cuenta contable por pagar al personal (gastos)', 'text', None, [O, E], 'GAS-6: código de la cuenta del haber en el asiento de reembolsos de gastos (el debe es la cuenta de cada categoría). Sin valor, el asiento queda con regla faltante. Plan contable de la organización.', None),
  ('gastos.tope_viatico_diario_referencial', 'expenses', 'Tope diario referencial de viáticos (tributario)', 'decimal', None, [O, E], 'GAS-4 · Por validar: monto diario que la norma tributaria admite como gasto de viaje sustentado (se compara la sugerencia de la política y se avisa si la supera). Sin valor no se compara. No es un tope de la política interna.', {'min': 0}),
  ('activos.aviso_reposicion_epp_dias', 'assets', 'Aviso de reposición de EPP (días antes)', 'integer', 15, [O, E], 'ACT-5 · RN-ACT-06: días antes del fin de la vida útil en que se crea la tarea de reposición del EPP entregado. Política de la organización.', {'min': 0, 'max': 180}),
+ ('estudio.max_clientes', 'partner', 'Clientes que puede vincular el estudio', 'integer', 25, [O], 'RN-EST-07 · Organizaciones cliente que el estudio puede tener vinculadas a la vez según su plan. Superado, no puede vincular otra.', {'min': 1, 'max': 2000}),
+ ('estudio.ingreso_minutos', 'partner', 'Duración del enlace de ingreso del estudio (minutos)', 'integer', 10, [O], 'EST-1 · Minutos que vale el enlace de un solo uso con el que una persona del estudio entra a una organización cliente.', {'min': 1, 'max': 60}),
+ ('estudio.sesion_horas', 'partner', 'Duración de la sesión del estudio en el cliente (horas)', 'integer', 8, [O], 'EST-1 · Horas que dura la sesión de una persona del estudio dentro de una organización cliente; vence sola y termina al revocar la delegación.', {'min': 1, 'max': 24}),
+ ('estudio.aprobacion_cliente_obligatoria', 'partner', 'Aprobación de la empresa cliente antes del cierre', 'boolean', True, [O], 'EST-5 · Con un estudio vinculado, el periodo de planilla no se cierra sin la aprobación registrada de la empresa cliente.', None),
  ('cumplimiento.aviso_vencimiento_dias', 'compliance', 'Aviso de obligación por vencer', 'integer', 15, [O, E], 'Días de anticipación del semáforo en ámbar.', None),
  ('cumplimiento.casilla_aviso_dias_habiles', 'compliance', 'Aviso previo al vencimiento de un requerimiento (días hábiles)', 'integer', 2, [O, E], 'CUM-7 · RN-CUM-08 · Días hábiles antes del vencimiento de un requerimiento de la casilla en que se alerta al responsable. Política de la organización.', {'min': 0, 'max': 30}),
  ('cumplimiento.casilla_plazo_respuesta_dias_habiles', 'compliance', 'Plazo de respuesta por defecto de un requerimiento (días hábiles)', 'integer', 3, [O, E], 'CUM-7 · RN-CUM-15 · Plazo por defecto cuando el documento de la autoridad no fija otro; el que fija el documento prevalece. Por validar con el especialista.', {'min': 1, 'max': 60}),
@@ -740,6 +747,9 @@ REGIMES_PE = [
  ('pe_construccion', 'Construcción civil', 'construction'), ('pe_agrario', 'Agrario', 'agrarian'),
  ('pe_formativo', 'Modalidades formativas', 'training'),
 ]
+
+# PAI-3 · Segundo país de prueba (esqueleto, sin nómina): un régimen por validar con especialista local.
+REGIMES_CO = [('co_general', 'Régimen general (por validar)', 'general')]
 
 BASES = ['essalud', 'pension', 'quinta', 'cts', 'gratificacion', 'vacaciones', 'utilidades']
 # CPT-5 · formula_motor / condicion_motor: la fórmula en el lenguaje del motor (NOM-3, docs/formulas-de-planilla.md)

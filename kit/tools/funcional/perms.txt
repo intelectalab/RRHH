@@ -250,3 +250,4 @@ INT,ASI | integrations.biometric | marcas enviadas por relojes |  | — |
 WHA | integrations.whatsapp | el canal de WhatsApp | AD RH | AD RH | +use#Usar el autoservicio por WhatsApp:EM MG; +view_conversations#Ver conversaciones derivadas a un agente:AD RH
 WLB | settings.branding | la marca de la organización | AD | AD | +manage_domain#Configurar dominio y remitente propios:AD
 EST | partner.clients | la cartera de clientes del estudio | AD PY CT | AD | enter:AD PY CT; +run_batch#Ejecutar acciones en lote sobre varios clientes:AD PY; +grant_access#(Cliente) otorgar y revocar el acceso del estudio:AD
+EST | partner.portal | el portal de la empresa cliente del estudio |  |  | +approve_payroll#(Cliente) aprobar la planilla del periodo preparada por el estudio:AD

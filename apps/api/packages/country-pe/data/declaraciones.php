@@ -35,4 +35,6 @@ return [
     // condición de domiciliado (1 domiciliado, 2 no domiciliado). Por validar (AR-11).
     'comprobante_cuarta' => ['receipt' => 'R', 'credit_note' => 'N', 'allowance' => 'D', 'other' => 'O'],
     'domiciliado' => ['1' => '1', '0' => '2'],
+    // EST-3 · Archivos de declaración que se generan cada mes al cerrar la planilla (lote del estudio contable).
+    'archivos_mensuales' => ['plame', 'afpnet'],
 ];
