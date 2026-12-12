@@ -875,6 +875,9 @@ assert all(p[1] in {m[0] for m in MODULES} for p in PARAMS)
 # parámetros legales con vigencia; aquí no hay números.
 OBLIGACIONES_PE = [
     # código, nombre, base legal, periodicidad, regla, evidencia esperada, módulo
+    # SST-11 · RN-SST-17 · La evalúa el control mensual de sesiones del comité (módulo SST), no el tablero.
+    ('sst_monthly_session', 'Sesión ordinaria mensual del comité de SST', 'DS 005-2012-TR (por validar)', 'monthly',
+     {'requires': 'sst_committee'}, 'Acta de la sesión firmada por los asistentes', 'sst'),
     ('sst_committee', 'Comité o supervisor de seguridad y salud en el trabajo', 'Ley 29783 art. 29; DS 005-2012-TR art. 38-39', 'continuous',
      {'kind': 'data', 'evaluator': 'sst_committee', 'threshold_parameter': 'sst_comite_minimo_trabajadores'}, 'Acta de instalación y mandato vigente del comité o del supervisor.', 'compliance'),
     ('sst_regulations', 'Reglamento interno de seguridad y salud en el trabajo', 'Ley 29783 art. 34', 'continuous',

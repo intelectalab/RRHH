@@ -21701,6 +21701,7 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('contador', 'partner.clients.view', 'organization'),
   ('contador', 'partner.clients.enter', 'organization');
 INSERT INTO compliance_obligation_templates (country_code, code, name, legal_basis, frequency, applicability_rule, evidence_hint, module_code) VALUES
+  ('PE', 'sst_monthly_session', 'Sesión ordinaria mensual del comité de SST', 'DS 005-2012-TR (por validar)', 'monthly', '{"requires": "sst_committee"}'::jsonb, 'Acta de la sesión firmada por los asistentes', 'sst'),
   ('PE', 'sst_committee', 'Comité o supervisor de seguridad y salud en el trabajo', 'Ley 29783 art. 29; DS 005-2012-TR art. 38-39', 'continuous', '{"kind": "data", "evaluator": "sst_committee", "threshold_parameter": "sst_comite_minimo_trabajadores"}'::jsonb, 'Acta de instalación y mandato vigente del comité o del supervisor.', 'compliance'),
   ('PE', 'sst_regulations', 'Reglamento interno de seguridad y salud en el trabajo', 'Ley 29783 art. 34', 'continuous', '{"kind": "evidence", "threshold_parameter": "sst_comite_minimo_trabajadores"}'::jsonb, 'Reglamento aprobado por el comité y entregado al personal.', 'compliance'),
   ('PE', 'sst_records', 'Registros obligatorios de seguridad y salud', 'Ley 29783 art. 28; DS 005-2012-TR art. 33', 'continuous', '{"kind": "evidence"}'::jsonb, 'Registros de accidentes, exámenes, inspecciones, capacitaciones, equipos y auditorías al día.', 'compliance'),
