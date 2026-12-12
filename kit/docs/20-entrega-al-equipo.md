@@ -116,18 +116,18 @@ Todas las épicas tienen especificación, tablas, operaciones de API e historias
 | 7 | [ACT](../prompts/ACT.md) · Activos, EPP y uniformes | Activos y EPP | 6 | 0 | 0 | 37 | — | — |
 | 7 | [GAS](../prompts/GAS.md) · Gastos, viáticos y reembolsos | Gastos y viáticos | 6 | 0 | 0 | 44 | — | — |
 | 7 | [CUM](../prompts/CUM.md) · Cumplimiento Perú y SUNAFIL | Cumplimiento Perú | 7 | 2 | 1 | 39 | — | — |
-| 7 | [PRI](../prompts/PRI.md) · Privacidad y retención | Cumplimiento Perú | 6 | 1 | 0 | 22 | — | — |
+| 7 | [PRI](../prompts/PRI.md) · Privacidad y retención | Cumplimiento Perú | 6 | 1 | 0 | 73 | — | — |
 | 7 | [SIN](../prompts/SIN.md) · Sindicatos y convenios | Cumplimiento Perú | 3 | 1 | 0 | 16 | — | — |
-| 8 | [ANA](../prompts/ANA.md) · People analytics y tableros | Analítica y reportes | 4 | 2 | 0 | 7 | — | — |
-| 8 | [RPT](../prompts/RPT.md) · Reportes y constructor | Analítica y reportes | 4 | 1 | 0 | 10 | — | — |
-| 8 | [ALE](../prompts/ALE.md) · Alertas explicadas | Analítica y reportes | 3 | 1 | 0 | 12 | — | — |
-| 8 | [IAR](../prompts/IAR.md) · Asistente de IA y gobierno | Asistente de IA | 7 | 5 | 5 | 13 | — | — |
+| 8 | [ANA](../prompts/ANA.md) · People analytics y tableros | Analítica y reportes | 4 | 2 | 0 | 18 | — | — |
+| 8 | [RPT](../prompts/RPT.md) · Reportes y constructor | Analítica y reportes | 4 | 1 | 0 | 23 | — | — |
+| 8 | [ALE](../prompts/ALE.md) · Alertas explicadas | Analítica y reportes | 3 | 1 | 0 | 15 | — | — |
+| 8 | [IAR](../prompts/IAR.md) · Asistente de IA y gobierno | Asistente de IA | 7 | 5 | 5 | 26 | — | — |
 | 9 | [API](../prompts/API.md) · API pública, webhooks y MCP | API e integraciones | 3 | 2 | 0 | 14 | — | — |
 | 9 | [INT](../prompts/INT.md) · Integraciones | API e integraciones | 7 | 0 | 0 | 9 | — | — |
 | 9 | [WHA](../prompts/WHA.md) · Autoservicio por WhatsApp | WhatsApp | 4 | 1 | 0 | 3 | — | — |
-| 9 | [PAI](../prompts/PAI.md) · Paquetes de país | — | 1 | 3 | 0 | 3 | Sí | — |
-| 9 | [WLB](../prompts/WLB.md) · Marca blanca | Marca blanca | 3 | 1 | 0 | 2 | — | — |
-| 9 | [EST](../prompts/EST.md) · Modo estudio contable | Estudio contable | 5 | 0 | 0 | 4 | — | — |
+| 9 | [PAI](../prompts/PAI.md) · Paquetes de país | — | 1 | 3 | 0 | 4 | Sí | — |
+| 9 | [WLB](../prompts/WLB.md) · Marca blanca | Marca blanca | 3 | 1 | 0 | 10 | — | — |
+| 9 | [EST](../prompts/EST.md) · Modo estudio contable | Estudio contable | 5 | 0 | 0 | 14 | — | — |
 | T | [QA](../prompts/QA.md) · Calidad, seguridad y salida a producción | — | 0 | 17 | 3 | 0 | — | — |
 
 ## 6. Lo que el kit ya trae construido
@@ -159,7 +159,7 @@ El MVP puede empezar con todas: se aplica la recomendación detrás de un parám
 
 ## 8. Lo que aporta el negocio
 
-- **Parámetros legales:** 70 sin valor verificado, 64 de ellos del MVP (`kit/docs/19`). Los valida el especialista laboral y se cargan en `kit/tools/esquema/catalogos.py`.
+- **Parámetros legales:** 79 sin valor verificado, 73 de ellos del MVP (`kit/docs/19`). Los valida el especialista laboral y se cargan en `kit/tools/esquema/catalogos.py`.
 - **Textos legales:** revisión del abogado de lo marcado [validar] y datos de la empresa marcados [por definir] (`kit/tools/sitio/legales.py`).
 - **Precios definitivos**, razón social, RUC, dominio `gestiahr.com` y registro de la marca.
 - **Clientes, logos y testimonios reales**, con su permiso.

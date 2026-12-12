@@ -3,7 +3,7 @@
 Capa analítica con indicadores definidos, tablero ejecutivo y tableros personalizables por rol.
 
 - **Fase:** Fase 8 · Inteligencia. **Módulo comercial:** Analítica y reportes.
-- **Actividades:** 6 (4 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 7.
+- **Actividades:** 6 (4 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 18.
 - **Especificación:** `kit/docs/modulos/M-ANA.md`.
 
 ## Prompt para una sesión nueva de Claude Code

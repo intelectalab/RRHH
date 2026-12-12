@@ -3,7 +3,7 @@
 Estructura de paquetes de país para extender el producto a Latinoamérica sin tocar el núcleo.
 
 - **Fase:** Fase 9 · Ecosistema y expansión. **Módulo comercial:** —.
-- **Actividades:** 4 (1 historias y 3 tareas); 0 del MVP. **Operaciones de API:** 3.
+- **Actividades:** 4 (1 historias y 3 tareas); 0 del MVP. **Operaciones de API:** 4.
 - **Especificación:** `kit/docs/modulos/M-PAI.md`.
 - **Ya avanzado en el kit:** Paquete Perú: parámetros y conceptos en `kit/database/catalogos/`.
 

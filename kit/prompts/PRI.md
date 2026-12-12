@@ -3,7 +3,7 @@
 Consentimientos, derechos del titular, banco de datos, incidentes, evaluación de impacto y retención.
 
 - **Fase:** Fase 7 · Operación y cumplimiento. **Módulo comercial:** Cumplimiento Perú.
-- **Actividades:** 7 (6 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 22.
+- **Actividades:** 7 (6 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 73.
 - **Especificación:** `kit/docs/modulos/M-PRI.md`.
 
 ## Prompt para una sesión nueva de Claude Code

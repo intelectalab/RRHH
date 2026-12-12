@@ -3,7 +3,7 @@
 Motor de alertas con explicación obligatoria y riesgo de rotación con factores visibles.
 
 - **Fase:** Fase 8 · Inteligencia. **Módulo comercial:** Analítica y reportes.
-- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 12.
+- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 15.
 - **Especificación:** `kit/docs/modulos/M-ALE.md`.
 
 ## Prompt para una sesión nueva de Claude Code

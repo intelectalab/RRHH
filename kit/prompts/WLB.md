@@ -3,7 +3,7 @@
 Personalización de marca por organización según plan.
 
 - **Fase:** Fase 9 · Ecosistema y expansión. **Módulo comercial:** Marca blanca.
-- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 2.
+- **Actividades:** 4 (3 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 10.
 - **Especificación:** `kit/docs/modulos/M-WLB.md`.
 
 ## Prompt para una sesión nueva de Claude Code

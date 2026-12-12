@@ -1,13 +1,13 @@
 # AVANCE — GestiaHR
 
-Actualizado el **2026-12-11** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
+Actualizado el **2026-12-12** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
 
 > **Leyenda de estado:** `pendiente` · `en_curso` · `hecha` · `bloqueada`. La columna MVP marca el primer corte comercial (`kit/backlog/ruta-mvp.md`).
 
 | Medida | Actividades | Hechas | En curso | Avance |
 |---|---|---|---|---|
 | Primer corte comercial (MVP) | 241 | 240 | 1 | 99,6 % |
-| Backlog completo | 512 | 438 | 1 | 85,5 % |
+| Backlog completo | 512 | 479 | 1 | 93,6 % |
 
 <!-- TABLE_START -->
 | Código | Título | Épica | Fase | Tipo | MVP | Estado | Fecha | Nota |
@@ -439,44 +439,44 @@ Actualizado el **2026-12-11** con `python3 scripts/gen_avance.py` desde `kit/bac
 | CUM-7 | Bandeja de casilla electrónica | CUM | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Casilla electrónica con plazos en días hábiles, alertas y proveedor por puerto. |
 | CUM-8 | Libro inalterable de cumplimiento encadenado por huella | CUM | Fase 7 · Operación y cumplimiento | Task | — | hecha | 2026-12-12 | Libro inalterable de cumplimiento con cadena de huellas y sello diario. |
 | CUM-9 | Tablero mínimo de obligaciones de planilla | CUM | Fase 7 · Operación y cumplimiento | Story | sí | hecha | 2026-11-20 | Tablero de obligaciones de planilla con vencimientos por parámetro, responsable, evidencia y avisos; Nómina → Obligaciones. |
-| PRI-1 | Consentimientos y finalidades | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| PRI-2 | Solicitudes de derechos del titular | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| PRI-3 | Banco de datos y registro de tratamientos | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| PRI-4 | Registro de incidentes de seguridad | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| PRI-5 | Evaluación de impacto | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
-| PRI-6 | Políticas de retención, anonimización y eliminación | PRI | Fase 7 · Operación y cumplimiento | Task | — | pendiente | — |  |
-| PRI-7 | Registro de accesos y descargas de datos personales | PRI | Fase 7 · Operación y cumplimiento | Story | — | pendiente | — |  |
+| PRI-1 | Consentimientos y finalidades | PRI | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| PRI-2 | Solicitudes de derechos del titular | PRI | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| PRI-3 | Banco de datos y registro de tratamientos | PRI | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| PRI-4 | Registro de incidentes de seguridad | PRI | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| PRI-5 | Evaluación de impacto | PRI | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| PRI-6 | Políticas de retención, anonimización y eliminación | PRI | Fase 7 · Operación y cumplimiento | Task | — | hecha | 2026-12-12 | Tanda 32 |
+| PRI-7 | Registro de accesos y descargas de datos personales | PRI | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Tanda 32 |
 | SIN-1 | Sindicatos y afiliación | SIN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Sindicatos y afiliación sensible con registro de accesos. |
 | SIN-2 | Cuota sindical en planilla | SIN | Fase 7 · Operación y cumplimiento | Task | — | hecha | 2026-12-12 | Cuota sindical en planilla con autorización firmada. |
 | SIN-3 | Licencias sindicales | SIN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Licencias sindicales con tope anual. |
 | SIN-4 | Convenios colectivos y cláusulas | SIN | Fase 7 · Operación y cumplimiento | Story | — | hecha | 2026-12-12 | Convenios colectivos y cláusulas con alcance y vigencia. |
-| ANA-1 | Capa de datos analítica | ANA | Fase 8 · Inteligencia | Task | — | pendiente | — |  |
-| ANA-2 | Catálogo de indicadores | ANA | Fase 8 · Inteligencia | Task | — | pendiente | — |  |
-| ANA-3 | Tablero ejecutivo | ANA | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| ANA-4 | Filtros analíticos | ANA | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| ANA-5 | Tableros personalizables por rol | ANA | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| ANA-6 | Diversidad y distribución salarial con resguardo | ANA | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| RPT-1 | Centro de reportes predefinidos | RPT | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| RPT-2 | Constructor de reportes | RPT | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| RPT-3 | Permisos sobre datos sensibles en reportes | RPT | Fase 8 · Inteligencia | Task | — | pendiente | — |  |
-| RPT-4 | Guardar, compartir y exportar | RPT | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| RPT-5 | Programación de reportes | RPT | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| ALE-1 | Motor de alertas | ALE | Fase 8 · Inteligencia | Task | — | pendiente | — |  |
-| ALE-2 | Catálogo de alertas | ALE | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| ALE-3 | Explicación obligatoria y gestión de la alerta | ALE | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| ALE-4 | Riesgo de rotación explicable | ALE | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
+| ANA-1 | Capa de datos analítica | ANA | Fase 8 · Inteligencia | Task | — | hecha | 2026-12-12 | Tanda 32 |
+| ANA-2 | Catálogo de indicadores | ANA | Fase 8 · Inteligencia | Task | — | hecha | 2026-12-12 | Tanda 32 |
+| ANA-3 | Tablero ejecutivo | ANA | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| ANA-4 | Filtros analíticos | ANA | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| ANA-5 | Tableros personalizables por rol | ANA | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| ANA-6 | Diversidad y distribución salarial con resguardo | ANA | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| RPT-1 | Centro de reportes predefinidos | RPT | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| RPT-2 | Constructor de reportes | RPT | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| RPT-3 | Permisos sobre datos sensibles en reportes | RPT | Fase 8 · Inteligencia | Task | — | hecha | 2026-12-12 | Tanda 32 |
+| RPT-4 | Guardar, compartir y exportar | RPT | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| RPT-5 | Programación de reportes | RPT | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| ALE-1 | Motor de alertas | ALE | Fase 8 · Inteligencia | Task | — | hecha | 2026-12-12 | Tanda 32 |
+| ALE-2 | Catálogo de alertas | ALE | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| ALE-3 | Explicación obligatoria y gestión de la alerta | ALE | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| ALE-4 | Riesgo de rotación explicable | ALE | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
 | IAR-1 | Capa de proveedor de IA | IAR | Fase 8 · Inteligencia | Task | sí | hecha | 2026-11-20 | Puerto de proveedor de IA con adaptador simulado determinista; proveedor real pendiente (A-09). |
 | IAR-2 | Registro de uso de IA | IAR | Fase 8 · Inteligencia | Task | sí | hecha | 2026-11-20 | Bitácora de IA de solo inserción con usuario, propósito, tokens y citas; contenido cifrado con retención y purga. |
-| IAR-3 | La IA respeta los permisos del usuario | IAR | Fase 8 · Inteligencia | Task | — | pendiente | — |  |
-| IAR-4 | Redacción asistida | IAR | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| IAR-5 | Resúmenes de CV y de encuestas | IAR | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| IAR-6 | Consulta en lenguaje natural | IAR | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| IAR-7 | Explicación de métricas y detección de anomalías | IAR | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
-| IAR-8 | Salvaguardas contra decisiones automáticas | IAR | Fase 8 · Inteligencia | Task | — | pendiente | — |  |
+| IAR-3 | La IA respeta los permisos del usuario | IAR | Fase 8 · Inteligencia | Task | — | hecha | 2026-12-12 | Tanda 32 |
+| IAR-4 | Redacción asistida | IAR | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| IAR-5 | Resúmenes de CV y de encuestas | IAR | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| IAR-6 | Consulta en lenguaje natural | IAR | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| IAR-7 | Explicación de métricas y detección de anomalías | IAR | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| IAR-8 | Salvaguardas contra decisiones automáticas | IAR | Fase 8 · Inteligencia | Task | — | hecha | 2026-12-12 | Tanda 32 |
 | IAR-9 | Asistente de ayuda documental | IAR | Fase 8 · Inteligencia | Story | sí | hecha | 2026-11-20 | Asistente de ayuda que responde solo con artículos visibles y cita fuentes; sin fuente ofrece derivar a RRHH; no consulta datos de colaboradores. |
 | IAR-10 | Activación del asistente de ayuda desde la administración | IAR | Fase 8 · Inteligencia | Story | sí | hecha | 2026-11-20 | Activación del asistente por plan, organización, roles y límite, auditada; Configuración → Asistente. |
 | IAR-11 | Calidad de las respuestas del asistente de ayuda | IAR | Fase 8 · Inteligencia | Task | sí | hecha | 2026-11-20 | Valoración de respuestas, tablero de calidad y casos de evaluación por rol en CI. |
-| IAR-12 | Asistente de ayuda con los datos del propio usuario | IAR | Fase 8 · Inteligencia | Story | — | pendiente | — |  |
+| IAR-12 | Asistente de ayuda con los datos del propio usuario | IAR | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
 | API-1 | API pública con tokens y scopes | API | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
 | API-2 | Portal de desarrolladores | API | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
 | API-3 | Límites de uso y versionado | API | Fase 9 · Ecosistema y expansión | Task | — | pendiente | — |  |
@@ -494,19 +494,19 @@ Actualizado el **2026-12-11** con `python3 scripts/gen_avance.py` desde `kit/bac
 | WHA-3 | Boletas y constancias por WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
 | WHA-4 | Solicitud de vacaciones por WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
 | WHA-5 | Marcación por WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| PAI-1 | Contrato del paquete de país | PAI | Fase 9 · Ecosistema y expansión | Task | — | pendiente | — |  |
-| PAI-2 | Conformidad del paquete Perú | PAI | Fase 9 · Ecosistema y expansión | Task | — | pendiente | — |  |
-| PAI-3 | Paquete de un segundo país como prueba | PAI | Fase 9 · Ecosistema y expansión | Task | — | pendiente | — |  |
-| PAI-4 | Grupos con empresas en varios países | PAI | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| WLB-1 | Marca de la organización | WLB | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| WLB-2 | Dominio personalizado | WLB | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| WLB-3 | Correos con la marca del cliente | WLB | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| WLB-4 | Marca blanca según plan | WLB | Fase 9 · Ecosistema y expansión | Task | — | pendiente | — |  |
-| EST-1 | Consola de socio | EST | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| EST-2 | Alta de empresas cliente y delegación | EST | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| EST-3 | Procesos de planilla en lote | EST | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| EST-4 | Tablero de obligaciones por cliente | EST | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| EST-5 | Portal de la empresa cliente | EST | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
+| PAI-1 | Contrato del paquete de país | PAI | Fase 9 · Ecosistema y expansión | Task | — | hecha | 2026-12-12 | Tanda 32 |
+| PAI-2 | Conformidad del paquete Perú | PAI | Fase 9 · Ecosistema y expansión | Task | — | parcial | 2026-12-12 | Tanda 32 · el núcleo ya no supone Perú; el cálculo legal de planilla sigue en Modules/Payroll |
+| PAI-3 | Paquete de un segundo país como prueba | PAI | Fase 9 · Ecosistema y expansión | Task | — | hecha | 2026-12-12 | Tanda 32 |
+| PAI-4 | Grupos con empresas en varios países | PAI | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| WLB-1 | Marca de la organización | WLB | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| WLB-2 | Dominio personalizado | WLB | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| WLB-3 | Correos con la marca del cliente | WLB | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| WLB-4 | Marca blanca según plan | WLB | Fase 9 · Ecosistema y expansión | Task | — | hecha | 2026-12-12 | Tanda 32 |
+| EST-1 | Consola de socio | EST | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| EST-2 | Alta de empresas cliente y delegación | EST | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| EST-3 | Procesos de planilla en lote | EST | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| EST-4 | Tablero de obligaciones por cliente | EST | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
+| EST-5 | Portal de la empresa cliente | EST | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
 | QA-1 | Estrategia de pruebas y definición de hecho | QA | Transversal · Calidad | Task | sí | hecha | 2026-11-20 | Estrategia de pruebas y definición de hecho; CI sin cobertura y cobertura semanal aparte con mínimo 70 %. |
 | QA-2 | Recorrido de extremo a extremo de cimientos y Core HR | QA | Transversal · Calidad | Task | sí | hecha | 2026-11-21 | Recorridos e2e Playwright en CI sobre base limpia: consola crea organización y su admin entra por su subdominio; ingreso con correo y con documento; alta con contrato firmado; vacaciones aprobadas por jefe y RR.HH. con saldo; firma por /mi/firmas; un rol sin permiso de sueldos no los ve en pantalla, API ni exportación (docs/estrategia-de-pruebas.md §5). |
 | QA-3 | Recorrido de extremo a extremo de tiempo | QA | Transversal · Calidad | Task | — | pendiente | — |  |

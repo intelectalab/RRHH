@@ -5,6 +5,7 @@ namespace App\Modules\Privacy\Application;
 use App\Modules\Privacy\Application\PrivacyAccess as Access;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Setup\CountryPackData;
 use App\Shared\Time\WorkingDays;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -103,8 +104,6 @@ final class Deadlines
 
     private function country(?string $legalEntityId): string
     {
-        $c = DB::table('legal_entities')->where('id', $legalEntityId ?? $this->defaultEntity())->value('country_code');
-
-        return $c === null ? 'PE' : (string) $c;
+        return CountryPackData::entityCountry($legalEntityId ?? $this->defaultEntity());
     }
 }

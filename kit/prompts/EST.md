@@ -3,7 +3,7 @@
 Consola de socio para que un estudio contable administre las planillas de muchas empresas pequeñas.
 
 - **Fase:** Fase 9 · Ecosistema y expansión. **Módulo comercial:** Estudio contable.
-- **Actividades:** 5 (5 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 4.
+- **Actividades:** 5 (5 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 14.
 - **Especificación:** `kit/docs/modulos/M-EST.md`.
 
 ## Prompt para una sesión nueva de Claude Code
