@@ -152,22 +152,7 @@ final class PayrollPayments implements PaymentBatches
                 [['field' => 'format', 'rule' => 'in', 'message' => (string) trans('payroll.payments.unknown_format')]]);
         }
         $entity = DB::table('legal_entities')->where('id', $b->legal_entity_id)->first(['tax_id', 'legal_name']);
-        $items = $b->kind === 'contractor' ? $this->contractors->bankItems($batchId) : [];
-        $rows = $b->kind === 'contractor' ? collect() : DB::table('payroll_payment_items AS i')->join('employments AS e', 'e.id', '=', 'i.employment_id')->join('people AS pp', 'pp.id', '=', 'e.person_id')
-            ->where('i.payroll_payment_batch_id', $batchId)->orderBy('pp.paternal_surname')->orderBy('i.id')
-            ->get(['i.id', 'i.employment_id', 'i.amount', 'i.currency', 'e.employee_code', 'pp.first_names', 'pp.paternal_surname', 'pp.maternal_surname']);
-        foreach ($rows as $r) {
-            $account = $this->accounts->accountAt((string) $r->employment_id, substr((string) $b->payment_date, 0, 10));
-            if ($account === null) {
-                throw new AyniException('account_changed', 409, (string) trans('payroll.payments.account_changed'));
-            }
-            $items[] = [
-                'employee_code' => $r->employee_code === null ? null : (string) $r->employee_code, 'document_number' => null,
-                'name' => trim($r->paternal_surname.' '.($r->maternal_surname ?? '').' '.$r->first_names),
-                'account_type' => $account['account_type'], 'account_number' => $account['account_number'], 'interbank_code' => $account['interbank_code'],
-                'amount' => (string) BigDecimal::of((string) $r->amount)->toScale(2), 'currency' => (string) $r->currency, 'reference' => (string) $r->id,
-            ];
-        }
+        $items = $this->bankItems($b);
         if ($writer instanceof TemplateBankFile && ($invalid = $writer->invalidAccounts($items)) !== []) {
             throw new AyniException('validation_failed', 422, (string) trans('payroll.declarations.accounts_invalid'),
                 array_map(fn (array $i): array => ['field' => 'items.'.$i['reference'], 'rule' => $i['rule'], 'message' => $i['name']], $invalid));
@@ -200,6 +185,35 @@ final class PayrollPayments implements PaymentBatches
         $this->audit->record('payroll_payment_batch.downloaded', 'payroll_payment_batch', $batchId, null, ['file_id' => (string) $b->file_id]);
 
         return $this->files->contentsForDownload((string) $b->file_id, null, $userId);
+    }
+
+    /**
+     * Abonos del lote con la cuenta de haberes vigente a la fecha de pago (los usa el archivo bancario y el envío por
+     * la conexión directa del banco, INT-3). «reference» es el id del abono.
+     *
+     * @return list<array{employee_code: string|null, document_number: string|null, name: string, account_type: string, account_number: string, interbank_code: string|null, amount: string, currency: string, reference: string}>
+     */
+    public function bankItems(\stdClass $b): array
+    {
+        $batchId = (string) $b->id;
+        $items = $b->kind === 'contractor' ? $this->contractors->bankItems($batchId) : [];
+        $rows = $b->kind === 'contractor' ? collect() : DB::table('payroll_payment_items AS i')->join('employments AS e', 'e.id', '=', 'i.employment_id')->join('people AS pp', 'pp.id', '=', 'e.person_id')
+            ->where('i.payroll_payment_batch_id', $batchId)->orderBy('pp.paternal_surname')->orderBy('i.id')
+            ->get(['i.id', 'i.employment_id', 'i.amount', 'i.currency', 'e.employee_code', 'pp.first_names', 'pp.paternal_surname', 'pp.maternal_surname']);
+        foreach ($rows as $r) {
+            $account = $this->accounts->accountAt((string) $r->employment_id, substr((string) $b->payment_date, 0, 10));
+            if ($account === null) {
+                throw new AyniException('account_changed', 409, (string) trans('payroll.payments.account_changed'));
+            }
+            $items[] = [
+                'employee_code' => $r->employee_code === null ? null : (string) $r->employee_code, 'document_number' => null,
+                'name' => trim($r->paternal_surname.' '.($r->maternal_surname ?? '').' '.$r->first_names),
+                'account_type' => $account['account_type'], 'account_number' => $account['account_number'], 'interbank_code' => $account['interbank_code'],
+                'amount' => (string) BigDecimal::of((string) $r->amount)->toScale(2), 'currency' => (string) $r->currency, 'reference' => (string) $r->id,
+            ];
+        }
+
+        return $items;
     }
 
     /**
@@ -350,7 +364,7 @@ final class PayrollPayments implements PaymentBatches
         }, $rows);
     }
 
-    private function batch(string $batchId): \stdClass
+    public function batch(string $batchId): \stdClass
     {
         /** @var \stdClass|null $b */
         $b = DB::table('payroll_payment_batches')->where('id', $batchId)->first();

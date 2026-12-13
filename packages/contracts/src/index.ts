@@ -3335,6 +3335,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/sso/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** INT-5 · Según el correo, indica si su dominio usa SSO (y si lo obliga) y devuelve la URL de autorización del proveedor con un state de un solo uso */
+        post: operations["postAuthSsoDiscover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sso/{connection_id}/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** INT-5 · Respuesta del proveedor de identidad (code y state): abre la sesión; aprovisiona al usuario si la conexión lo permite; 422 sso_user_not_found o sso_invalid_response */
+        post: operations["postAuthSsoConnectionIdCallback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/support/enter": {
         parameters: {
             query?: never;
@@ -3979,6 +4013,24 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postCandidatesIdAnonymize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/candidates/{id}/external-assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** INT-7 · Evaluaciones externas y verificaciones de antecedentes del candidato con su estado y resultado (dato sensible: su lectura queda registrada) */
+        get: operations["getCandidatesIdExternalAssessments"];
+        put?: never;
+        /** INT-7 · Pedir una evaluación externa o verificación (integration_id, kind, application_id; consent_confirmed obligatorio para antecedentes penales y crediticios); sale por la bandeja de salida */
+        post: operations["postCandidatesIdExternalAssessments"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12310,6 +12362,23 @@ export interface paths {
         patch: operations["patchInsurancePoliciesId"];
         trace?: never;
     };
+    "/integration-connectors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** INT-1 · Catálogo de conectores por categoría con los campos de configuración y credenciales, qué datos lee y escribe y qué recursos sincroniza; installed indica cuántas veces está instalado */
+        get: operations["getIntegrationConnectors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrations": {
         parameters: {
             query?: never;
@@ -12352,7 +12421,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Salud de todos los conectores */
+        /** INT-1 · Salud de todos los conectores (ok, degradado, caído o sin datos) con su último error y fallos seguidos */
         get: operations["getIntegrationsHealth"];
         put?: never;
         post?: never;
@@ -12380,6 +12449,43 @@ export interface paths {
         patch: operations["patchIntegrationsId"];
         trace?: never;
     };
+    "/integrations/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «activate» sobre IntegrationConnection
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postIntegrationsIdActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integrations/{id}/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** INT-4 · Relojes vinculados a la integración con su estado, última sincronización, trabajadores habilitados y marcas sin mapear */
+        get: operations["getIntegrationsIdDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrations/{id}/disconnect": {
         parameters: {
             query?: never;
@@ -12400,6 +12506,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/integrations/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «pause» sobre IntegrationConnection
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postIntegrationsIdPause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrations/{id}/sync": {
         parameters: {
             query?: never;
@@ -12414,6 +12540,23 @@ export interface paths {
          * @description Transición explícita; valida la máquina de estados y deja auditoría.
          */
         post: operations["postIntegrationsIdSync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integrations/{id}/sync-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** INT-1 · Ejecuciones de sincronización de la integración (más recientes primero) con resultado, registros, fallidos y errores */
+        get: operations["getIntegrationsIdSyncRuns"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13915,6 +14058,41 @@ export interface paths {
         get: operations["getMeBenefits"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/calendar-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** INT-6 · Calendarios corporativos conectados por el usuario y las integraciones de calendario activas de la organización */
+        get: operations["getMeCalendarLinks"];
+        put?: never;
+        /** INT-6 · Conectar (o reconectar) el calendario propio a una integración de calendario activa (integration_id, account_email, block_absences, sync_meetings) */
+        post: operations["postMeCalendarLinks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/calendar-links/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** INT-6 · Desconectar el calendario propio; 409 si ya estaba desconectado */
+        post: operations["postMeCalendarLinksIdRevoke"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17877,6 +18055,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payroll-payment-batches/{id}/approve-transmission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** INT-3 · Aprobar el envío (segunda persona: 409 same_approver si es quien lo pidió); el lote pasa a enviado y sale por la bandeja de salida sin duplicarse en un reintento */
+        post: operations["postPayrollPaymentBatchesIdApproveTransmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payroll-payment-batches/{id}/cancel": {
         parameters: {
             query?: never;
@@ -17911,6 +18106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payroll-payment-batches/{id}/fetch-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** INT-3 · Leer el resultado del banco y conciliar el lote pago por pago (pagados y rechazados con motivo); confirma el lote */
+        post: operations["postPayrollPaymentBatchesIdFetchResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payroll-payment-batches/{id}/file": {
         parameters: {
             query?: never;
@@ -17939,6 +18151,23 @@ export interface paths {
         put?: never;
         /** Generar el archivo bancario del lote en el formato indicado (format, por defecto generic_csv); 409 si una cuenta cambió */
         post: operations["postPayrollPaymentBatchesIdGenerate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll-payment-batches/{id}/request-transmission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** INT-3 · Pedir el envío del lote generado por la conexión directa del banco (integration_id); queda pendiente de la aprobación de otra persona. El archivo sigue disponible como alternativa */
+        post: operations["postPayrollPaymentBatchesIdRequestTransmission"];
         delete?: never;
         options?: never;
         head?: never;
@@ -27507,6 +27736,102 @@ export interface paths {
         patch: operations["patchSlaPoliciesId"];
         trace?: never;
     };
+    "/sso-connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar SsoConnection */
+        get: operations["getSsoConnections"];
+        put?: never;
+        /** Crear SsoConnection */
+        post: operations["postSsoConnections"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sso-connections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver SsoConnection */
+        get: operations["getSsoConnectionsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Actualizar SsoConnection */
+        patch: operations["patchSsoConnectionsId"];
+        trace?: never;
+    };
+    "/sso-connections/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «activate» sobre SsoConnection
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postSsoConnectionsIdActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sso-connections/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «deactivate» sobre SsoConnection
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postSsoConnectionsIdDeactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sso-connections/{id}/sync-directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acción «sync-directory» sobre SsoConnection
+         * @description Transición explícita; valida la máquina de estados y deja auditoría.
+         */
+        post: operations["postSsoConnectionsIdSyncDirectory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sst/agent-monitorings": {
         parameters: {
             query?: never;
@@ -37033,30 +37358,56 @@ export interface components {
         IntegrationConnection: {
             /** @description Identificador opaco */
             id: string;
-            port: string;
-            driver: string;
-            config: {
+            connector_code: string;
+            connector_name?: string | null;
+            category?: string | null;
+            name: string;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
+            config?: {
                 [key: string]: unknown;
-            };
+            } | null;
+            credentials?: {
+                [key: string]: unknown;
+            } | null;
+            credential_keys: string[];
+            use_fake_adapter: boolean;
+            /** @enum {string} */
+            status: "draft" | "active" | "error" | "paused";
             /** @enum {string} */
             health: "ok" | "degraded" | "down" | "unknown";
+            consecutive_failures: number;
             /** Format: date-time */
-            last_checked_at?: string | null;
-            /** @enum {string} */
-            status: "connected" | "disconnected" | "error";
+            last_sync_at?: string | null;
+            last_error?: string | null;
+            /** Format: date-time */
+            last_test_at?: string | null;
+            last_test_ok?: boolean | null;
+            paused_reason?: string | null;
+            reads?: string[] | null;
+            writes?: string[] | null;
+            resources?: string[] | null;
+            last_runs?: {
+                [key: string]: unknown;
+            }[] | null;
+            allowed_actions: string[];
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
         };
         IntegrationConnectionInput: {
-            port?: string;
-            driver?: string;
+            connector_code?: string;
+            name?: string;
+            /** @description Identificador opaco */
+            legal_entity_id?: string | null;
             config?: {
                 [key: string]: unknown;
-            };
-            /** @enum {string} */
-            health?: "ok" | "degraded" | "down" | "unknown";
+            } | null;
+            credentials?: {
+                [key: string]: unknown;
+            } | null;
+            use_fake_adapter?: boolean;
         };
         Interview: {
             /** @description Identificador opaco */
@@ -39108,6 +39459,10 @@ export interface components {
             timezone?: string | null;
             /** @enum {string} */
             connector: "generic_csv" | "zk_attlog" | "api_json";
+            /** @description Identificador opaco */
+            integration_id?: string | null;
+            integration_name?: string | null;
+            integration_status?: string | null;
             /** @enum {string} */
             status: "active" | "inactive" | "lost";
             /** Format: date-time */
@@ -39133,6 +39488,10 @@ export interface components {
             timezone?: string | null;
             /** @enum {string} */
             connector?: "generic_csv" | "zk_attlog" | "api_json";
+            /** @description Identificador opaco */
+            integration_id?: string | null;
+            integration_name?: string | null;
+            integration_status?: string | null;
             /** Format: date-time */
             last_sync_at?: string | null;
             /** Format: date-time */
@@ -40466,6 +40825,55 @@ export interface components {
             kind?: "skill" | "certification";
             max_level?: number;
             validity_months?: number | null;
+        };
+        SsoConnection: {
+            /** @description Identificador opaco */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            protocol: "saml" | "oidc";
+            issuer?: string | null;
+            metadata_url?: string | null;
+            client_id?: string | null;
+            client_secret?: string | null;
+            has_client_secret: boolean;
+            certificate?: string | null;
+            domains: string[];
+            enforced: boolean;
+            auto_provision: boolean;
+            /** @description Identificador opaco */
+            default_role_id?: string | null;
+            group_role_map?: {
+                [key: string]: unknown;
+            } | null;
+            /** @enum {string} */
+            status: "draft" | "active" | "inactive";
+            /** Format: date-time */
+            last_directory_sync_at?: string | null;
+            users_count?: number | null;
+            allowed_actions: string[];
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        SsoConnectionInput: {
+            name?: string;
+            /** @enum {string} */
+            protocol?: "saml" | "oidc";
+            issuer?: string | null;
+            metadata_url?: string | null;
+            client_id?: string | null;
+            client_secret?: string | null;
+            certificate?: string | null;
+            domains?: string[];
+            enforced?: boolean;
+            auto_provision?: boolean;
+            /** @description Identificador opaco */
+            default_role_id?: string | null;
+            group_role_map?: {
+                [key: string]: unknown;
+            } | null;
         };
         SstChecklistTemplate: {
             /** @description Identificador opaco */
@@ -50352,6 +50760,69 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    postAuthSsoDiscover: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postAuthSsoConnectionIdCallback: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postAuthSupportEnter: {
         parameters: {
             query?: never;
@@ -51919,6 +52390,66 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getCandidatesIdExternalAssessments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postCandidatesIdExternalAssessments: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     postCandidatesIdNotes: {
@@ -71675,6 +72206,28 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getIntegrationConnectors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getIntegrations: {
         parameters: {
             query?: {
@@ -71890,7 +72443,104 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    postIntegrationsIdActivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IntegrationConnection"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getIntegrationsIdDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     postIntegrationsIdDisconnect: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IntegrationConnection"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postIntegrationsIdPause: {
         parameters: {
             query?: never;
             header?: {
@@ -71960,6 +72610,31 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getIntegrationsIdSyncRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     postIntegrationsIdTest: {
@@ -75518,6 +76193,96 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getMeCalendarLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postMeCalendarLinks: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postMeCalendarLinksIdRevoke: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getMeCareerPaths: {
@@ -83924,6 +84689,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    postPayrollPaymentBatchesIdApproveTransmission: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postPayrollPaymentBatchesIdCancel: {
         parameters: {
             query?: never;
@@ -83996,6 +84797,42 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    postPayrollPaymentBatchesIdFetchResults: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getPayrollPaymentBatchesIdFile: {
         parameters: {
             query?: never;
@@ -84025,6 +84862,42 @@ export interface operations {
         };
     };
     postPayrollPaymentBatchesIdGenerate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postPayrollPaymentBatchesIdRequestTransmission: {
         parameters: {
             query?: never;
             header?: {
@@ -106060,6 +106933,260 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSsoConnections: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                per_page?: components["parameters"]["PerPage"];
+                /** @description Cursor opaco; sustituye a page en colecciones de solo inserción. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Campos separados por coma; prefijo - para descendente. */
+                sort?: components["parameters"]["Sort"];
+                /** @description filter[campo]=valor, filter[campo][gte]=valor. Operadores: eq, ne, in, gte, lte, like, null. */
+                filter?: components["parameters"]["Filter"];
+                /** @description Búsqueda de texto sobre los campos indexados del recurso. */
+                q?: components["parameters"]["Q"];
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SsoConnection"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postSsoConnections: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoConnectionInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SsoConnection"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getSsoConnectionsId: {
+        parameters: {
+            query?: {
+                /** @description Fecha de vigencia con la que se resuelven los datos (por defecto hoy en la zona horaria de la empresa). */
+                as_of?: components["parameters"]["AsOf"];
+                /** @description Lista de campos a devolver. */
+                fields?: components["parameters"]["Fields"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SsoConnection"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchSsoConnectionsId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versión del registro (ETag) para control de concurrencia. */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoConnectionInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SsoConnection"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSsoConnectionsIdActivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SsoConnection"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSsoConnectionsIdDeactivate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SsoConnection"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    postSsoConnectionsIdSyncDirectory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SsoConnection"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     getSstAgentMonitorings: {

@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $name
  * @property string $kind
  * @property string|null $site_id
+ * @property string|null $integration_id
  * @property string|null $serial_number
  * @property string|null $device_token_hash
  * @property string|null $timezone

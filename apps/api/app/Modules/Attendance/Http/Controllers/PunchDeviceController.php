@@ -160,8 +160,15 @@ final class PunchDeviceController
             'serial_number' => ['sometimes', 'nullable', 'string', 'max:80'],
             'timezone' => ['sometimes', 'nullable', 'timezone:all'],
             'connector' => ['sometimes', Rule::in(AttendanceDevice::CONNECTORS)],
+            'integration_id' => ['sometimes', 'nullable', 'uuid'],
             'status' => ['prohibited'],
         ]);
+        // INT-4 · El reloj se conecta a la integración de su fabricante desde la configuración, sin programar.
+        if (isset($input['integration_id']) && ! DB::table('integrations AS i')->join('integration_connectors AS c', 'c.code', '=', 'i.connector_code')
+            ->where('i.id', $input['integration_id'])->where('c.category', 'biometric')->whereNull('i.deleted_at')->exists()) {
+            throw new AyniException('validation_failed', 422, (string) trans('integrations.errors.integration_unknown'),
+                [['field' => 'integration_id', 'rule' => 'exists', 'message' => (string) trans('integrations.errors.integration_unknown')]]);
+        }
         if (isset($input['site_id']) && ! DB::table('sites')->where('id', $input['site_id'])->whereNull('deleted_at')->exists()) {
             throw new AyniException('validation_failed', 422, (string) trans('attendance.devices.site_unknown'));
         }
@@ -193,6 +200,7 @@ final class PunchDeviceController
     private function view(Request $request, AttendanceDevice $d): array
     {
         $site = $d->site_id === null ? null : DB::table('sites')->where('id', $d->site_id)->value('name');
+        $integration = $d->integration_id === null ? null : DB::table('integrations')->where('id', $d->integration_id)->first(['name', 'status']);
         $actions = [];
         $perms = $request->attributes->get('effective_permissions');
         $can = fn (string $p): bool => $perms instanceof EffectivePermissions && $perms->has($p);
@@ -216,6 +224,9 @@ final class PunchDeviceController
             'serial_number' => $d->serial_number,
             'timezone' => $d->timezone,
             'connector' => $d->connector,
+            'integration_id' => $d->integration_id,
+            'integration_name' => $integration?->name,
+            'integration_status' => $integration?->status,
             'status' => $d->status,
             'last_sync_at' => $d->last_sync_at === null ? null : CarbonImmutable::parse($d->last_sync_at)->toIso8601String(),
             'token_rotated_at' => $d->token_rotated_at === null ? null : CarbonImmutable::parse($d->token_rotated_at)->toIso8601String(),

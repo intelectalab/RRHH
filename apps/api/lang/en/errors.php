@@ -37,4 +37,12 @@ return [
     'invalid_signature' => 'The request signature is not valid.',
     'dual_control_required' => 'Someone else must publish what you edited (dual control).',
     'concept_invalid' => 'The concept has errors and cannot be published.',
+    'integration_not_active' => 'The integration is not active.',
+    'nothing_to_sync' => 'This connector has no data to synchronize on demand.',
+    'same_approver' => 'It must be approved by someone other than the requester.',
+    'bank_results_pending' => 'The bank does not return results yet.',
+    'sso_required' => 'This email signs in with your organization single sign-on.',
+    'sso_invalid_response' => 'The sign-in with the identity provider could not be validated.',
+    'sso_user_not_found' => 'You do not have a user in this organization.',
+    'sso_user_disabled' => 'Your user is deactivated.',
 ];

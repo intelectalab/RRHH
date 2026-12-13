@@ -368,6 +368,8 @@
   bank_code ; status enum(draft,generated,sent,confirmed,rejected,cancelled)=draft ; total_amount money ; currency cur
   file_id ?-> stored_files ; payment_date date ; external_reference
   file_format ; generated_by_user_id ?-> users ; generated_at ; confirmed_by_user_id ?-> users ; confirmed_at ; cancel_reason ; items_count integer=0
+  integration_id ?-> integrations ; transmission_status enum(pending_approval,approved,sent,failed,reconciled)
+  transmission_requested_by_user_id ?-> users ; transmission_requested_at ; transmission_approved_by_user_id ?-> users ; transmission_approved_at ; transmission_error
 @payroll_payment_items sens | Pago individual dentro de un lote.
   payroll_payment_batch_id -> payroll_payment_batches ; employment_id ?-> employments
   person_bank_account_id ?-> person_bank_accounts ; amount money! #S ; currency cur

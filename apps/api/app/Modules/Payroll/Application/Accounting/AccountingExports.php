@@ -6,6 +6,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Files\FileService;
 use App\Shared\Integrations\IntegrationManager;
+use App\Shared\Integrations\Sync\ConnectorGateway;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
@@ -39,6 +40,7 @@ final class AccountingExports
         private readonly IntegrationManager $integrations,
         private readonly AuditLogger $audit,
         private readonly OutboxService $outbox,
+        private readonly ConnectorGateway $gateway,
     ) {}
 
     /**
@@ -221,8 +223,17 @@ final class AccountingExports
             return;
         }
         $entry = $this->entries->show((string) $x->journal_entry_id);
+        // INT-2 · Con un ERP o sistema contable conectado (de la empresa o de toda la organización) el asiento va por su
+        // conector y la exportación queda marcada con la integración; sin conexión, el adaptador por defecto.
+        $integration = $this->gateway->active(['erp', 'accounting'], $x->legal_entity_id === null ? null : (string) $x->legal_entity_id);
         try {
-            $r = $this->integrations->accountingErp()->send($entry, 'journal-export-'.$exportId);
+            if ($integration !== null) {
+                DB::table('accounting_exports')->where('id', $exportId)->update(['integration_id' => $integration]);
+                $res = $this->gateway->context($integration)->push('journal_entries', [['key' => $exportId] + $entry], 'journal-export-'.$exportId)[0] ?? null;
+                $r = ['accepted' => $res !== null && $res['ok'], 'reference' => $res['external_id'] ?? null, 'message' => (string) ($res['error'] ?? 'ok')];
+            } else {
+                $r = $this->integrations->accountingErp()->send($entry, 'journal-export-'.$exportId);
+            }
         } catch (Throwable $e) {
             DB::table('accounting_exports')->where('id', $exportId)->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 500)]);
 
@@ -311,7 +322,7 @@ final class AccountingExports
             'channel' => (string) $x->channel, 'format' => (string) $x->format, 'status' => (string) $x->status,
             'template_id' => $x->accounting_export_template_id === null ? null : (string) $x->accounting_export_template_id,
             'stored_file_id' => $x->stored_file_id === null ? null : (string) $x->stored_file_id, 'external_reference' => $x->external_reference,
-            'error' => $x->error, 'exported_by_user_id' => $x->exported_by_user_id === null ? null : (string) $x->exported_by_user_id,
+            'integration_id' => $x->integration_id === null ? null : (string) $x->integration_id, 'error' => $x->error, 'exported_by_user_id' => $x->exported_by_user_id === null ? null : (string) $x->exported_by_user_id,
             'created_at' => CarbonImmutable::parse((string) $x->created_at)->toIso8601String()];
     }
 

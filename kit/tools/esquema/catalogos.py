@@ -400,6 +400,7 @@ PARAMS = [
  ('alertas.rotacion_peso_ausentismo', 'careers', 'Riesgo de rotación: peso del ausentismo', 'integer', 20, [O], 'ALE-4 · Peso del factor «días de ausencia en los últimos 90 días».', {'min': 0, 'max': 100}),
  ('alertas.rotacion_peso_clima', 'careers', 'Riesgo de rotación: peso del clima del área', 'integer', 15, [O], 'ALE-4 · Peso del factor «eNPS bajo en la última medición del área» (solo con respuestas sobre el umbral de anonimato).', {'min': 0, 'max': 100}),
  ('alertas.rotacion_peso_cambio_jefe', 'careers', 'Riesgo de rotación: peso de los cambios de jefe', 'integer', 15, [O], 'ALE-4 · Peso del factor «cambios de jefe en los últimos 12 meses».', {'min': 0, 'max': 100}),
+ ('integraciones.fallos_para_pausar', 'integrations', 'Fallos seguidos antes de pausar una integración', 'integer', 5, [O], 'RN-INT-06 · Número de sincronizaciones fallidas seguidas tras el cual la integración se pausa y se avisa al administrador.', {'min': 1, 'max': 50}),
  ('api.limite_por_minuto', 'integrations', 'Límite de llamadas por minuto', 'integer', 120, [O], 'Límite por token.', None),
  ('whatsapp.acciones_permitidas', 'whatsapp', 'Acciones por WhatsApp', 'list', ['boleta', 'vacaciones', 'constancia'], [O], 'Trámites habilitados en el canal.', ['boleta', 'vacaciones', 'constancia', 'marcacion']),
 ]
@@ -968,3 +969,28 @@ METRICS = [
  ('diversity_sex', 'core', 'distribution', 'diversity', 'analytics.metrics.diversity.view', 'Diversidad por sexo', 'Distribución de la dotación al cierre por sexo registrado; solo agregado, con el mínimo de confidencialidad y donde la bandera analytics_diversity lo permite (RN-ANA-06).', 'people.sex (capa analítica).'),
  ('diversity_age', 'core', 'distribution', 'diversity', 'analytics.metrics.diversity.view', 'Diversidad por edad', 'Distribución de la dotación al cierre por tramo de edad (menos de 30, 30 a 44, 45 a 59, 60 o más); solo agregado y con el mínimo de confidencialidad (RN-ANA-06).', 'people.birth_date (año, capa analítica).'),
 ]
+
+# INT-1 · Catálogo de conectores. Todos tienen adaptador falso (RN-INT-05); el proveedor real se registra en la
+# configuración de la API (integrations.connectors) sin tocar a quien lo usa. config_schema declara los campos de
+# configuración y credenciales (secret: se cifra y no vuelve por la API), qué datos lee y escribe y los recursos que
+# sincroniza. Los nombres de proveedor son referencias de catálogo: la conexión real se valida con cada proveedor.
+def _cx(fields, reads, writes, resources):
+    return {'fields': [dict(key=k, label=l, secret=sec, required=req) for k, l, sec, req in fields], 'reads': reads, 'writes': writes, 'resources': resources}
+_API = [('base_url', 'URL de la API', False, True), ('api_key', 'Clave de API', True, True)]
+_ERP = _cx(_API + [('company_code', 'Código de empresa en el ERP', False, False)], ['plan de cuentas', 'centros de costo', 'respuesta del asiento'], ['asientos de planilla y gastos'], ['accounts', 'cost_centers'])
+_BANK = _cx([('client_id', 'Identificador del cliente', False, True), ('client_secret', 'Secreto del cliente', True, True), ('debit_account', 'Cuenta de cargo', False, True)], ['resultado del pago por abono'], ['lotes de pago (cuenta, monto y titular)'], ['payment_results'])
+_BIO = _cx([('host', 'Dirección del reloj o del servidor del fabricante', False, True), ('port', 'Puerto', False, False), ('comm_key', 'Clave de comunicación', True, False)], ['marcaciones'], ['trabajadores habilitados en el reloj (código y nombre)'], ['workers', 'punches'])
+_CAL = _cx([('tenant_domain', 'Dominio de la organización en el proveedor', False, True), ('client_id', 'Identificador de la aplicación', False, True), ('client_secret', 'Secreto de la aplicación', True, True)], ['disponibilidad'], ['entrevistas, reuniones 1:1, capacitaciones y bloqueos por ausencia'], [])
+_ATS = _cx(_API, ['resultado de la evaluación o verificación'], ['datos del candidato necesarios para la evaluación'], ['assessment_results'])
+_LMS = _cx(_API, ['catálogo de cursos', 'avance y finalización'], ['inscripciones (correo y nombre del colaborador)'], ['course_catalog', 'enrollments', 'course_completions'])
+INTEGRATION_CONNECTORS = [
+    ('sap_business_one', 'SAP Business One', 'erp', _ERP), ('odoo', 'Odoo', 'erp', _ERP),
+    ('contabilidad_api', 'Sistema contable por API', 'accounting', _ERP),
+    ('bcp_conexion_directa', 'BCP · conexión directa', 'bank', _BANK), ('bbva_conexion_directa', 'BBVA · conexión directa', 'bank', _BANK),
+    ('interbank_conexion_directa', 'Interbank · conexión directa', 'bank', _BANK),
+    ('zkteco', 'ZKTeco', 'biometric', _BIO), ('hikvision', 'Hikvision', 'biometric', _BIO), ('suprema', 'Suprema', 'biometric', _BIO), ('anviz', 'Anviz', 'biometric', _BIO),
+    ('google_calendar', 'Google Calendar', 'calendar', _CAL), ('microsoft_365', 'Microsoft 365 (Outlook)', 'calendar', _CAL),
+    ('evaluaciones_psicometricas', 'Evaluaciones psicométricas', 'ats', _ATS), ('verificacion_antecedentes', 'Verificación de antecedentes', 'ats', _ATS),
+    ('catalogo_cursos_externo', 'Catálogo de cursos externo', 'lms', _LMS),
+]
+

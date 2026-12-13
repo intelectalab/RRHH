@@ -694,6 +694,24 @@ final class DomainEventTypes
 
     public const BRANDING_UPDATED = 'branding.updated.v1';
 
+    /** INT-1 · Integración instalada por la organización. */
+    public const INTEGRATION_INSTALLED = 'integration.installed.v1';
+
+    /** INT-1 · Sincronización pedida (a mano o por programación): la ejecuta el suscriptor del marco de integraciones. */
+    public const INTEGRATION_SYNC_REQUESTED = 'integration.sync_requested.v1';
+
+    /** INT-1 · Sincronización terminada con su resultado. */
+    public const INTEGRATION_SYNC_COMPLETED = 'integration.sync_completed.v1';
+
+    /** INT-1 · RN-INT-06 · Cambió la salud de una integración (p. ej. se pausó por fallos seguidos). */
+    public const INTEGRATION_HEALTH_CHANGED = 'integration.health_changed.v1';
+
+    /** INT-3 · Envío de un lote de pago aprobado por la segunda persona: sale al banco por la conexión directa. */
+    public const PAYMENT_BATCH_TRANSMISSION_APPROVED = 'payment_batch.transmission_approved.v1';
+
+    /** INT-7 · Evaluación externa o verificación de antecedentes pedida para un candidato. */
+    public const EXTERNAL_ASSESSMENT_REQUESTED = 'external_assessment.requested.v1';
+
     public const DOMAIN_VERIFIED = 'domain.verified.v1';
 
     public const COLLECTIVE_AGREEMENT_REGISTERED = 'collective_agreement.registered.v1';
@@ -1435,6 +1453,12 @@ final class DomainEventTypes
         self::PRIVACY_INCIDENT_OPENED => ['version' => 1, 'required_fields' => ['incident_id', 'notification_due_at'], 'description' => 'Incidente de seguridad de datos registrado con su plazo de notificación (PRI-4)'],
         self::PRIVACY_RETENTION_BATCH_EXECUTED => ['version' => 1, 'required_fields' => ['run_id', 'policy_id', 'affected_count'], 'description' => 'Corrida de retención ejecutada con su informe (PRI-6)'],
         self::BRANDING_UPDATED => ['version' => 1, 'required_fields' => ['branding_id'], 'description' => 'Marca de la organización publicada (WLB-1)'],
+        self::INTEGRATION_INSTALLED => ['version' => 1, 'required_fields' => ['integration_id', 'connector_code'], 'description' => 'Integración instalada por la organización (INT-1); no lleva credenciales'],
+        self::INTEGRATION_SYNC_REQUESTED => ['version' => 1, 'required_fields' => ['integration_id', 'run_id'], 'description' => 'Sincronización pedida: la ejecuta el marco de integraciones fuera de la solicitud (INT-1)'],
+        self::INTEGRATION_SYNC_COMPLETED => ['version' => 1, 'required_fields' => ['integration_id', 'run_id', 'status'], 'description' => 'Sincronización terminada con su resultado (INT-1)'],
+        self::INTEGRATION_HEALTH_CHANGED => ['version' => 1, 'required_fields' => ['integration_id', 'status'], 'description' => 'Cambió el estado de una integración, p. ej. pausada por fallos seguidos (RN-INT-06)'],
+        self::PAYMENT_BATCH_TRANSMISSION_APPROVED => ['version' => 1, 'required_fields' => ['payroll_payment_batch_id', 'integration_id'], 'description' => 'Envío del lote al banco aprobado por una segunda persona (INT-3); no lleva cuentas ni montos'],
+        self::EXTERNAL_ASSESSMENT_REQUESTED => ['version' => 1, 'required_fields' => ['background_check_id', 'integration_id'], 'description' => 'Evaluación externa o verificación de antecedentes pedida (INT-7); no lleva el resultado'],
         self::DOMAIN_VERIFIED => ['version' => 1, 'required_fields' => ['domain_id', 'domain'], 'description' => 'Dominio propio verificado por DNS (WLB-2)'],
         self::COLLECTIVE_AGREEMENT_REGISTERED => ['version' => 1, 'required_fields' => ['agreement_id', 'valid_from', 'valid_to'], 'description' => 'Convenio colectivo vigente con sus cláusulas (SIN-4)'],
         self::COLLECTIVE_AGREEMENT_CLAUSE_ADDED => ['version' => 1, 'required_fields' => ['agreement_id', 'clause_id', 'kind'], 'description' => 'Cláusula agregada a un convenio vigente (SIN-4)'],

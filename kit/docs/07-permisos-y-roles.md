@@ -1432,7 +1432,19 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 | `integrations.connections.sync` | Sincronizar conectores |  | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
 | `integrations.connections.test` | Probar conectores |  | ✓ |  |  |  |  |  |  |  |  |  |
 | `integrations.connections.update` | Editar conectores |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `integrations.connections.activate` | Activar o reanudar conectores |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `integrations.connections.pause` | Pausar conectores |  | ✓ |  |  |  |  |  |  |  |  |  |
 | `integrations.biometric.push` | Recibir marcas enviadas por relojes (credencial de dispositivo, sin rol) |  |  |  |  |  |  |  |  |  |  |  |
+| `integrations.sso.view` | Ver conexiones de inicio de sesión único |  | ✓ |  |  |  |  |  | ✓ |  |  |  |
+| `integrations.sso.create` | Crear conexiones de inicio de sesión único |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `integrations.sso.update` | Editar conexiones de inicio de sesión único (dominios obligados, aprovisionamiento y mapeo de grupos) |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `integrations.sso.activate` | Activar conexiones de inicio de sesión único |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `integrations.sso.deactivate` | Desactivar conexiones de inicio de sesión único |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `integrations.sso.sync_directory` | Sincronizar el directorio del proveedor de identidad (bajas) |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `integrations.bank.request_transmission` | Pedir el envío de un lote de pago por la conexión directa del banco |  | ✓ |  | ✓ |  |  |  |  |  |  |  |
+| `integrations.bank.approve_transmission` | Aprobar el envío de un lote de pago al banco (segunda persona, distinta de quien lo pidió) |  | ✓ |  | ✓ |  |  |  |  |  |  |  |
+| `integrations.assessments.view` **(S)** | Ver evaluaciones externas y verificaciones de antecedentes del candidato con su resultado |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
+| `integrations.assessments.request` | Pedir evaluaciones externas y verificaciones de antecedentes de un candidato |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
 
 #### WHA · Autoservicio por WhatsApp
 

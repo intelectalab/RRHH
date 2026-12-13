@@ -47,6 +47,8 @@ return [
         'person_cost' => ['time.timesheets.cost.view', 'salary'],
         'hourly_cost' => ['time.timesheets.cost.view', 'salary'],
     ],
+    // INT-7 · Resultado de evaluaciones externas y verificaciones de antecedentes del candidato.
+    'ExternalAssessment' => ['result' => ['integrations.assessments.view', 'other']],
     'TimePunchEvidence' => [
         'latitude' => ['time.punches.biometric.view', 'biometric'],
         'longitude' => ['time.punches.biometric.view', 'biometric'],

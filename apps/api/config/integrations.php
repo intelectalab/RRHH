@@ -22,6 +22,20 @@ return [
     'messaging_providers' => [],
 
     /*
+     * INT-1 · Conectores reales del catálogo: código (integration_connectors.code) → clase que implementa
+     * App\Shared\Integrations\Ports\ConnectorPort. Sin registro, fuera de producción responde el conector falso.
+     */
+    'connectors' => [],
+
+    /* INT-1 · Minutos entre sincronizaciones programadas de una integración activa. */
+    'sync_interval_minutes' => (int) env('INTEGRATIONS_SYNC_INTERVAL_MINUTES', 60),
+
+    /*
+     * INT-5 · Proveedores de identidad reales por protocolo (saml, oidc) → clase que implementa SsoPort.
+     */
+    'sso_providers' => [],
+
+    /*
      * NOT-3 · Secreto con el que se firman los avisos de rebote del proveedor de correo que llegan a
      * POST /api/v1/webhooks/email (adaptadores de desarrollo y pruebas; un proveedor real usa su firma).
      */

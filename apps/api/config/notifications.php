@@ -53,6 +53,7 @@ return [
         'unions.agreement_expiring' => ['variables' => ['agreement', 'union', 'valid_to'], 'link' => '/relaciones-laborales', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
         // PRI-2 · PRI-4 · Solicitud de derechos por vencer; plazo de notificación de un incidente por vencer.
         'privacy.request_due' => ['variables' => ['kind', 'due_on', 'days'], 'link' => '/cumplimiento/privacidad', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
+        'integration.paused' => ['variables' => ['integration', 'failures'], 'link' => '/configuracion/integraciones', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
         'privacy.incident_due' => ['variables' => ['incident', 'due_at'], 'link' => '/cumplimiento/privacidad', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
         'payroll.obligation_due' => ['variables' => ['obligation', 'company', 'due_on'], 'link' => '/nomina/obligaciones', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => false],
         'payroll.obligation_overdue' => ['variables' => ['obligation', 'company', 'due_on'], 'link' => '/nomina/obligaciones', 'channels' => ['in_app', 'email'], 'mandatory' => true, 'urgent' => true],
