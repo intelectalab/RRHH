@@ -34816,6 +34816,52 @@ paths:
       x-phase: 5
       x-permission: authenticated
       operationId: getMeTotalCompensation
+  /me/whatsapp:
+    get:
+      summary: WHA-1 · Mi número de WhatsApp vinculado (solo los últimos cuatro dígitos) y si el canal está activo
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+      tags:
+      - WHA
+      x-phase: 9
+      x-permission: integrations.whatsapp.use
+      operationId: getMeWhatsapp
+  /me/whatsapp/unlink:
+    post:
+      summary: WHA-1 · Desvincular mi número de WhatsApp (pérdida o cambio de teléfono); 409 si no está vinculado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WHA
+      x-phase: 9
+      x-permission: integrations.whatsapp.use
+      operationId: postMeWhatsappUnlink
   /message-channels/email:
     get:
       summary: Remitente de correo de la organización (el de la plataforma o uno propio), su verificación y la dirección para
@@ -55100,6 +55146,39 @@ paths:
       x-permission: public
       operationId: getPublicTestimonials
       security: []
+  /public/whatsapp-links/{token}/file:
+    get:
+      summary: WHA-3 · RN-WHA-03 · Abrir la boleta o constancia con el enlace de un solo uso enviado por WhatsApp (404 si
+        venció o ya se usó)
+      responses:
+        '200':
+          description: Archivo
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '404': *id004
+      tags:
+      - WHA
+      x-phase: 9
+      x-permission: public
+      operationId: getPublicWhatsappLinksTokenFile
+      security: []
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
   /punch-devices:
     get:
       summary: Listar PunchDevice
@@ -74523,6 +74602,110 @@ paths:
       x-permission: public
       operationId: postWebhooksEmail
       security: []
+  /whatsapp/contacts:
+    get:
+      summary: WHA-1 · Números vinculados al autoservicio por WhatsApp (enmascarados)
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+      tags:
+      - WHA
+      x-phase: 9
+      x-permission: integrations.whatsapp.view
+      operationId: getWhatsappContacts
+  /whatsapp/contacts/{id}/revoke:
+    post:
+      summary: WHA-1 · RN-WHA-06 · RRHH revoca un número vinculado (pérdida, robo o cambio); 409 si no está vinculado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WHA
+      x-phase: 9
+      x-permission: integrations.whatsapp.update
+      operationId: postWhatsappContactsIdRevoke
+  /whatsapp/conversations:
+    get:
+      summary: WHA-2 · RN-WHA-07 · Conversaciones derivadas a RRHH con su contexto y últimos mensajes
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '401': *id001
+        '403': *id002
+      tags:
+      - WHA
+      x-phase: 9
+      x-permission: integrations.whatsapp.view_conversations
+      operationId: getWhatsappConversations
+  /whatsapp/conversations/{id}/close:
+    post:
+      summary: WHA-2 · Cerrar una conversación derivada ya atendida; 409 si ya está cerrada
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericInput'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericEnvelope'
+        '400': *id003
+        '401': *id001
+        '403': *id002
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      tags:
+      - WHA
+      x-phase: 9
+      x-permission: integrations.whatsapp.view_conversations
+      operationId: postWhatsappConversationsIdClose
   /withholding-certificates:
     get:
       summary: DEC-6 · Certificados de rentas y retenciones de quinta emitidos (filter[employment_id], filter[fiscal_year]);
@@ -93265,6 +93448,12 @@ components:
           - advance
           - sale
           nullable: true
+        channel: &id1705
+          type: string
+          enum:
+          - portal
+          - whatsapp
+          nullable: true
         status:
           type: string
           enum:
@@ -93276,10 +93465,10 @@ components:
           - taken
           - rejected
           - cancelled
-        notes: &id1705
+        notes: &id1706
           type: string
           nullable: true
-        exception_reason: &id1706
+        exception_reason: &id1707
           type: string
           nullable: true
         requested_by_user_id:
@@ -93311,7 +93500,7 @@ components:
           type: string
           format: date-time
           nullable: true
-        completed_at: &id1707
+        completed_at: &id1708
           type: string
           format: date-time
           nullable: true
@@ -93347,9 +93536,10 @@ components:
         advance_days: *id1702
         advance: *id1703
         kind: *id1704
-        notes: *id1705
-        exception_reason: *id1706
-        completed_at: *id1707
+        channel: *id1705
+        notes: *id1706
+        exception_reason: *id1707
+        completed_at: *id1708
     VacationSchedule:
       type: object
       required:
@@ -93409,12 +93599,12 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1708
+        name: &id1709
           type: string
-        description: &id1709
+        description: &id1710
           type: string
           nullable: true
-        graph: &id1710
+        graph: &id1711
           type: object
           additionalProperties: true
         issues:
@@ -93451,9 +93641,9 @@ components:
     VisualFlowInput:
       type: object
       properties:
-        name: *id1708
-        description: *id1709
-        graph: *id1710
+        name: *id1709
+        description: *id1710
+        graph: *id1711
         created_at:
           type: string
           format: date-time
@@ -93565,25 +93755,25 @@ components:
         id:
           type: string
           description: Identificador opaco
-        web_lead_id: &id1711
+        web_lead_id: &id1712
           type: string
           description: Identificador opaco
-        starts_at: &id1712
+        starts_at: &id1713
           type: string
           format: date-time
-        ends_at: &id1713
+        ends_at: &id1714
           type: string
           format: date-time
-        channel: &id1714
+        channel: &id1715
           type: string
           enum:
           - video
           - phone
-        host_platform_user_id: &id1715
+        host_platform_user_id: &id1716
           type: string
           description: Identificador opaco
           nullable: true
-        meeting_url: &id1716
+        meeting_url: &id1717
           type: string
           nullable: true
         status:
@@ -93603,12 +93793,12 @@ components:
     WebDemoBookingInput:
       type: object
       properties:
-        web_lead_id: *id1711
-        starts_at: *id1712
-        ends_at: *id1713
-        channel: *id1714
-        host_platform_user_id: *id1715
-        meeting_url: *id1716
+        web_lead_id: *id1712
+        starts_at: *id1713
+        ends_at: *id1714
+        channel: *id1715
+        host_platform_user_id: *id1716
+        meeting_url: *id1717
     WebLead:
       type: object
       required:
@@ -93620,7 +93810,7 @@ components:
         id:
           type: string
           description: Identificador opaco
-        kind: &id1717
+        kind: &id1718
           type: string
           enum:
           - demo
@@ -93633,27 +93823,27 @@ components:
         full_name:
           type: string
           nullable: true
-        email: &id1718
+        email: &id1719
           type: string
-        phone: &id1719
-          type: string
-          nullable: true
-        company_name: &id1720
+        phone: &id1720
           type: string
           nullable: true
-        ruc: &id1721
+        company_name: &id1721
           type: string
           nullable: true
-        product_code: &id1722
+        ruc: &id1722
           type: string
           nullable: true
-        module_code: &id1723
+        product_code: &id1723
           type: string
           nullable: true
-        source_page: &id1724
+        module_code: &id1724
           type: string
           nullable: true
-        utm: &id1725
+        source_page: &id1725
+          type: string
+          nullable: true
+        utm: &id1726
           type: object
           additionalProperties: true
           nullable: true
@@ -93665,14 +93855,14 @@ components:
           - qualified
           - converted
           - discarded
-        assigned_platform_user_id: &id1726
+        assigned_platform_user_id: &id1727
           type: string
           description: Identificador opaco
           nullable: true
-        notes: &id1727
+        notes: &id1728
           type: string
           nullable: true
-        notified_at: &id1728
+        notified_at: &id1729
           type: string
           format: date-time
           nullable: true
@@ -93685,18 +93875,18 @@ components:
     WebLeadInput:
       type: object
       properties:
-        kind: *id1717
-        email: *id1718
-        phone: *id1719
-        company_name: *id1720
-        ruc: *id1721
-        product_code: *id1722
-        module_code: *id1723
-        source_page: *id1724
-        utm: *id1725
-        assigned_platform_user_id: *id1726
-        notes: *id1727
-        notified_at: *id1728
+        kind: *id1718
+        email: *id1719
+        phone: *id1720
+        company_name: *id1721
+        ruc: *id1722
+        product_code: *id1723
+        module_code: *id1724
+        source_page: *id1725
+        utm: *id1726
+        assigned_platform_user_id: *id1727
+        notes: *id1728
+        notified_at: *id1729
     WebProduct:
       type: object
       required:
@@ -93713,23 +93903,23 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id1729
+        code: &id1730
           type: string
-        name: &id1730
+        name: &id1731
           type: string
-        acronym: &id1731
+        acronym: &id1732
           type: string
-        slug: &id1732
+        slug: &id1733
           type: string
-        tagline: &id1733
+        tagline: &id1734
           type: string
           nullable: true
-        module_codes: &id1734
+        module_codes: &id1735
           type: array
           items: *id013
-        is_suite: &id1735
+        is_suite: &id1736
           type: boolean
-        sort_order: &id1736
+        sort_order: &id1737
           type: integer
         status:
           type: string
@@ -93746,14 +93936,14 @@ components:
     WebProductInput:
       type: object
       properties:
-        code: *id1729
-        name: *id1730
-        acronym: *id1731
-        slug: *id1732
-        tagline: *id1733
-        module_codes: *id1734
-        is_suite: *id1735
-        sort_order: *id1736
+        code: *id1730
+        name: *id1731
+        acronym: *id1732
+        slug: *id1733
+        tagline: *id1734
+        module_codes: *id1735
+        is_suite: *id1736
+        sort_order: *id1737
     WebhookDelivery:
       type: object
       required:
@@ -93809,12 +93999,12 @@ components:
         id:
           type: string
           description: Identificador opaco
-        url: &id1737
+        url: &id1738
           type: string
-        events: &id1738
+        events: &id1739
           type: array
           items: *id013
-        secret_hint: &id1739
+        secret_hint: &id1740
           type: string
         status:
           type: string
@@ -93831,9 +94021,9 @@ components:
     WebhookEndpointInput:
       type: object
       properties:
-        url: *id1737
-        events: *id1738
-        secret_hint: *id1739
+        url: *id1738
+        events: *id1739
+        secret_hint: *id1740
     WorkSchedule:
       type: object
       required:
@@ -93853,11 +94043,11 @@ components:
         id:
           type: string
           description: Identificador opaco
-        code: &id1740
+        code: &id1741
           type: string
-        name: &id1741
+        name: &id1742
           type: string
-        kind: &id1742
+        kind: &id1743
           type: string
           enum:
           - fixed
@@ -93865,24 +94055,24 @@ components:
           - rotating
           - shift_based
           - atypical
-        weekly_hours: &id1743
+        weekly_hours: &id1744
           type: string
-        tolerance_minutes: &id1744
+        tolerance_minutes: &id1745
           type: integer
-        break_minutes: &id1745
+        break_minutes: &id1746
           type: integer
-        break_is_paid: &id1746
+        break_is_paid: &id1747
           type: boolean
-        flex_window_minutes: &id1747
+        flex_window_minutes: &id1748
           type: integer
           nullable: true
-        holiday_calendar_id: &id1748
+        holiday_calendar_id: &id1749
           type: string
           description: Identificador opaco
           nullable: true
-        is_night: &id1749
+        is_night: &id1750
           type: boolean
-        cycle_days: &id1750
+        cycle_days: &id1751
           type: integer
           nullable: true
         days:
@@ -93915,17 +94105,17 @@ components:
     WorkScheduleInput:
       type: object
       properties:
-        code: *id1740
-        name: *id1741
-        kind: *id1742
-        weekly_hours: *id1743
-        tolerance_minutes: *id1744
-        break_minutes: *id1745
-        break_is_paid: *id1746
-        flex_window_minutes: *id1747
-        holiday_calendar_id: *id1748
-        is_night: *id1749
-        cycle_days: *id1750
+        code: *id1741
+        name: *id1742
+        kind: *id1743
+        weekly_hours: *id1744
+        tolerance_minutes: *id1745
+        break_minutes: *id1746
+        break_is_paid: *id1747
+        flex_window_minutes: *id1748
+        holiday_calendar_id: *id1749
+        is_night: *id1750
+        cycle_days: *id1751
     Workflow:
       type: object
       required:
@@ -93943,14 +94133,14 @@ components:
         id:
           type: string
           description: Identificador opaco
-        name: &id1751
+        name: &id1752
           type: string
-        trigger_event: &id1752
+        trigger_event: &id1753
           type: string
-        conditions: &id1753
+        conditions: &id1754
           type: object
           additionalProperties: true
-        actions: &id1754
+        actions: &id1755
           type: array
           items: *id012
         status:
@@ -93963,7 +94153,7 @@ components:
         allowed_actions:
           type: array
           items: *id013
-        last_run_at: &id1755
+        last_run_at: &id1756
           type: string
           format: date-time
           nullable: true
@@ -93971,7 +94161,7 @@ components:
           type: string
           format: date-time
           nullable: true
-        owner_user_id: &id1756
+        owner_user_id: &id1757
           type: string
           description: Identificador opaco
           nullable: true
@@ -94002,12 +94192,12 @@ components:
     WorkflowInput:
       type: object
       properties:
-        name: *id1751
-        trigger_event: *id1752
-        conditions: *id1753
-        actions: *id1754
-        last_run_at: *id1755
-        owner_user_id: *id1756
+        name: *id1752
+        trigger_event: *id1753
+        conditions: *id1754
+        actions: *id1755
+        last_run_at: *id1756
+        owner_user_id: *id1757
     WorkflowRun:
       type: object
       required:

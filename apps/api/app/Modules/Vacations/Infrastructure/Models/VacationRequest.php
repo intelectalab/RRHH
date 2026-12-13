@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $employment_id
  * @property string $starts_on
  * @property string $ends_on
+ * @property string|null $channel
  * @property string $days
  * @property string|null $calendar_days
  * @property string|null $advance_days

@@ -142,6 +142,8 @@ use App\Modules\Sst\Infrastructure\Models\SstProgramActivity;
 use App\Modules\Surveys\Infrastructure\Models\Survey;
 use App\Modules\Timesheets\Infrastructure\Models\Timesheet;
 use App\Modules\Vacations\Infrastructure\Models\VacationScheduleLine;
+use App\Modules\WhatsApp\Infrastructure\Models\WhatsAppContact;
+use App\Modules\WhatsApp\Infrastructure\Models\WhatsAppConversation;
 use App\Modules\WhiteLabel\Infrastructure\Models\TenantDomain;
 use App\Modules\Workflow\Infrastructure\Models\AutomationRule;
 use App\Modules\Workflow\Infrastructure\Models\AutomationRun;
@@ -427,6 +429,8 @@ final class CrossTenantHarness
         '/me/salary-policy-communications/{id}/acknowledge' => SalaryPolicyCommunication::class,
         // ANA-4 · RPT-2 · Vistas guardadas y ejecuciones de reportes (rutas sin GET del recurso).
         '/analytics/views/{id}' => AnalyticsSavedView::class,
+        '/whatsapp/contacts/{id}/revoke' => WhatsAppContact::class,
+        '/whatsapp/conversations/{id}/close' => WhatsAppConversation::class,
         '/report-runs/{id}' => ReportRun::class,
         '/pay-equity-reports/{id}' => PayEquityReport::class,
         '/pay-equity-reports/{id}/finalize' => PayEquityReport::class,

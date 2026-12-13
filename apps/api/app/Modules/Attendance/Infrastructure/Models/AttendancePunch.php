@@ -52,7 +52,7 @@ class AttendancePunch extends Model
 
     public const KINDS = ['in', 'out', 'break_start', 'break_end'];
 
-    public const METHODS = ['web', 'app', 'qr', 'kiosk', 'pin', 'biometric', 'crew', 'api', 'import', 'manual'];
+    public const METHODS = ['web', 'app', 'qr', 'kiosk', 'pin', 'biometric', 'crew', 'api', 'import', 'manual', 'whatsapp'];
 
     protected $table = 'attendance_punches';
 

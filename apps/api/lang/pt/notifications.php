@@ -592,6 +592,10 @@ return [
             'sms' => 'GestiaHR: seu código para ativar a conta é {code}. Vence em {hours} horas. Entre com seu documento e este código.',
             'whatsapp' => 'GestiaHR: seu código para ativar a conta é {code}. Vence em {hours} horas. Entre com seu documento e este código.',
         ],
+        'whatsapp.approval_requested' => [
+            'sms' => '{organization}: {requester} pede férias de {from} a {to} ({days} dias). Responda SIM {code} para aprovar ou NÃO {code} e o motivo para rejeitar.',
+            'whatsapp' => '{organization}: {requester} pede férias de {from} a {to} ({days} dias). Responda SIM {code} para aprovar ou NÃO {code} e o motivo para rejeitar.',
+        ],
         'notifications.notice' => [
             'sms' => '{organization}: {title}. Entre para ver: {link}',
             'whatsapp' => '{organization}: {title}. Entre para ver: {link}',

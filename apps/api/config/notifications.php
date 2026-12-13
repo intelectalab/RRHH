@@ -220,6 +220,8 @@ return [
         // COL-8 · RN-COL-11: aviso al celular del titular por un canal distinto al de la solicitud.
         'people.bank_account_requested' => ['variables' => ['last4']],
         'people.bank_account_changed' => ['variables' => ['last4']],
+        // WHA-4 · Aviso al aprobador con WhatsApp vinculado: responde SI/NO con el código (sin datos sensibles).
+        'whatsapp.approval_requested' => ['variables' => ['requester', 'from', 'to', 'days', 'code']],
     ],
 
     // Variables comunes disponibles en todas las plantillas.

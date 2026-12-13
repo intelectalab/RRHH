@@ -28,4 +28,25 @@ interface ApprovalRequests
      * @return array{id: string, status: string, level: int|null, pending_approvers: list<string>}|null
      */
     public function summary(string $approvalRequestId): ?array;
+
+    /**
+     * WHA-4 · Aprobaciones abiertas de un tipo de trámite con una tarea pendiente para el usuario (las mismas que ve en
+     * su centro de aprobaciones).
+     *
+     * @return list<array{approval_request_id: string, subject_id: string}>
+     */
+    public function pendingFor(string $userId, string $subjectType): array;
+
+    /**
+     * WHA-4 · Usuarios que hoy pueden decidir el paso en curso (asignados o con el rol asignado), para avisarles.
+     *
+     * @return list<string>
+     */
+    public function pendingApprovers(string $approvalRequestId): array;
+
+    /**
+     * WHA-4 · El usuario decide su tarea pendiente (approve | reject; rechazar exige motivo, RN-WFL-04) con las mismas
+     * validaciones y auditoría que el centro de aprobaciones. Devuelve el estado resultante de la aprobación.
+     */
+    public function decide(string $approvalRequestId, string $userId, string $decision, ?string $comment): string;
 }

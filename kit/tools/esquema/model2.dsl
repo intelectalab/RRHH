@@ -30,7 +30,7 @@
   uniq client_batch_id
 @attendance_punches imm main | Marcación de asistencia inalterable (C-07, DS 004-2006-TR). Una corrección es una fila nueva que apunta a la original e indica el motivo. client_id deduplica las marcaciones sin conexión.
   employment_id -> employments ; punched_at ts! ; kind enum(in,out,break_start,break_end)!
-  method enum(web,app,qr,kiosk,pin,biometric,crew,api,import,manual)! ; attendance_device_id ?-> attendance_devices
+  method enum(web,app,qr,kiosk,pin,biometric,crew,api,import,manual,whatsapp)! ; attendance_device_id ?-> attendance_devices
   site_id ?-> sites ; latitude numeric(9,6) #S ; longitude numeric(9,6) #S ; accuracy_m numeric(8,2)
   geofence_id ?-> attendance_geofences ; within_geofence boolean ; selfie_file_id ?-> stored_files #S ; liveness_score numeric(5,4)
   registered_by_user_id ?-> users ; is_offline ; device_recorded_at ts ; sync_batch_id ?-> attendance_sync_batches ; client_id ; source_hash
@@ -127,7 +127,7 @@
   status enum(draft,pending,approved,rejected,cancelled,taken,hr_review,in_progress)=draft ; workflow_instance_id ?-> workflow_instances ; notes
   requested_by_user_id ?-> users ; approved_at ; check ends_on >= starts_on ; idx employment_id, starts_on
   calendar_days numeric(6,2) ; advance_days numeric(6,2) ; exception_reason ; submitted_at ts ; decided_at ts ; decision_reason
-  cancelled_at ts ; cancelled_by_user_id ?-> users ; cancellation_reason ; started_at ts ; completed_at ts ; idx status, starts_on
+  cancelled_at ts ; cancelled_by_user_id ?-> users ; cancellation_reason ; started_at ts ; completed_at ts ; idx status, starts_on ; channel enum(portal,whatsapp)=portal
   raw EXCLUDE USING gist (tenant_id WITH =, employment_id WITH =, daterange(starts_on, ends_on, '[]') WITH &&) WHERE (deleted_at IS NULL AND kind IN ('leave','advance') AND status IN ('pending','hr_review','approved','in_progress','taken')) DEFERRABLE INITIALLY IMMEDIATE
 @vacation_ledger_entries imm | Libro de movimientos de vacaciones, de solo inserción. El saldo es la suma de movimientos (C-11); un error se corrige con un contraasiento. Los días llevan signo: suman el devengo, el saldo inicial y los ajustes a favor; restan la reserva (programadas), el goce, la venta y la liquidación.
   employment_id -> employments ; vacation_accrual_period_id ?-> vacation_accrual_periods

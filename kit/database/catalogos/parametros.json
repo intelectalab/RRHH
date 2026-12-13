@@ -1089,7 +1089,7 @@
         "site",
         "org_unit"
       ],
-      "descripcion": "Métodos de marcación habilitados.",
+      "descripcion": "Métodos de marcación habilitados (whatsapp: WHA-5, con ubicación compartida).",
       "opciones": [
         "web",
         "app",
@@ -1098,7 +1098,8 @@
         "pin",
         "biometric",
         "crew",
-        "api"
+        "api",
+        "whatsapp"
       ]
     },
     {
@@ -3329,6 +3330,66 @@
         "constancia",
         "marcacion"
       ]
+    },
+    {
+      "codigo": "whatsapp.reverificacion_minutos",
+      "modulo": "whatsapp",
+      "nombre": "Reverificación por WhatsApp (minutos)",
+      "tipo": "integer",
+      "valor_por_defecto": 15,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "WHA-1 · RN-WHA-02 · Minutos que vale la última verificación con código: pasado ese tiempo se pide un código nuevo antes de entregar una boleta o constancia, crear una solicitud o aprobar.",
+      "opciones": {
+        "min": 1,
+        "max": 1440
+      }
+    },
+    {
+      "codigo": "whatsapp.sesion_minutos",
+      "modulo": "whatsapp",
+      "nombre": "Sesión de conversación por WhatsApp (minutos)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "WHA-1 · Minutos sin mensajes tras los que se olvida el paso en curso del menú (fechas por confirmar, tipo de marca) y se vuelve al menú.",
+      "opciones": {
+        "min": 5,
+        "max": 1440
+      }
+    },
+    {
+      "codigo": "whatsapp.entrega_documentos",
+      "modulo": "whatsapp",
+      "nombre": "Entrega de boletas y constancias por WhatsApp",
+      "tipo": "select",
+      "valor_por_defecto": "link",
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "WHA-3 · RN-WHA-03 · link: enlace de un solo uso que caduca; portal: solo se indica que el documento está en el portal, sin enlace. Nunca se envían montos ni el archivo en el chat.",
+      "opciones": [
+        "link",
+        "portal"
+      ]
+    },
+    {
+      "codigo": "whatsapp.enlace_minutos",
+      "modulo": "whatsapp",
+      "nombre": "Caducidad del enlace de documentos (minutos)",
+      "tipo": "integer",
+      "valor_por_defecto": 30,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "WHA-3 · Minutos que dura el enlace de un solo uso a una boleta o constancia.",
+      "opciones": {
+        "min": 5,
+        "max": 1440
+      }
     }
   ]
 }

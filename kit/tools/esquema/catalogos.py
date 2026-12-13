@@ -241,7 +241,7 @@ PARAMS = [
  ('firma.vigencia_dias', 'core', 'Días para firmar', 'integer', 15, [O], 'DOC-6 · Días que tiene un envío a firma antes de vencer; vencido, se reenvía como un envío nuevo.', None),
  ('firma.recordatorio_dias', 'core', 'Recordatorio de firma pendiente', 'integer', 3, [O], 'DOC-6 · Cada cuántos días se recuerda al firmante de turno que tiene un documento por firmar (0: sin recordatorios automáticos).', None),
  ('documentos.aviso_vencimiento_dias', 'core', 'Aviso de vencimiento de documentos', 'integer', 30, [O, E], 'DOC-2 · RN-DOC-09: días de anticipación con que se avisa al responsable y al titular que un documento vence, cuando su tipo no fija los suyos.', None),
- ('asistencia.metodos_permitidos', 'attendance', 'Métodos de marcación', 'list', ['web', 'app'], [O, E, S, U], 'Métodos de marcación habilitados.', ['web', 'app', 'qr', 'kiosk', 'pin', 'biometric', 'crew', 'api']),
+ ('asistencia.metodos_permitidos', 'attendance', 'Métodos de marcación', 'list', ['web', 'app'], [O, E, S, U], 'Métodos de marcación habilitados (whatsapp: WHA-5, con ubicación compartida).', ['web', 'app', 'qr', 'kiosk', 'pin', 'biometric', 'crew', 'api', 'whatsapp']),
  ('asistencia.tolerancia_minutos', 'attendance', 'Tolerancia de ingreso (min)', 'integer', 5, [O, E, S, U], 'Minutos de tolerancia antes de contar tardanza.', None),
  ('asistencia.exigir_geocerca', 'attendance', 'Exigir geocerca', 'boolean', False, [O, E, S, U], 'Solo acepta marcaciones de la app dentro de una geocerca.', None),
  ('asistencia.exigir_selfie', 'attendance', 'Exigir selfie', 'boolean', False, [O, E, S, U], 'Pide foto al marcar desde la app. Requiere evaluación de impacto aprobada.', None),
@@ -402,6 +402,10 @@ PARAMS = [
  ('alertas.rotacion_peso_cambio_jefe', 'careers', 'Riesgo de rotación: peso de los cambios de jefe', 'integer', 15, [O], 'ALE-4 · Peso del factor «cambios de jefe en los últimos 12 meses».', {'min': 0, 'max': 100}),
  ('api.limite_por_minuto', 'integrations', 'Límite de llamadas por minuto', 'integer', 120, [O], 'Límite por token.', None),
  ('whatsapp.acciones_permitidas', 'whatsapp', 'Acciones por WhatsApp', 'list', ['boleta', 'vacaciones', 'constancia'], [O], 'Trámites habilitados en el canal.', ['boleta', 'vacaciones', 'constancia', 'marcacion']),
+ ('whatsapp.reverificacion_minutos', 'whatsapp', 'Reverificación por WhatsApp (minutos)', 'integer', 15, [O], 'WHA-1 · RN-WHA-02 · Minutos que vale la última verificación con código: pasado ese tiempo se pide un código nuevo antes de entregar una boleta o constancia, crear una solicitud o aprobar.', {'min': 1, 'max': 1440}),
+ ('whatsapp.sesion_minutos', 'whatsapp', 'Sesión de conversación por WhatsApp (minutos)', 'integer', 30, [O], 'WHA-1 · Minutos sin mensajes tras los que se olvida el paso en curso del menú (fechas por confirmar, tipo de marca) y se vuelve al menú.', {'min': 5, 'max': 1440}),
+ ('whatsapp.entrega_documentos', 'whatsapp', 'Entrega de boletas y constancias por WhatsApp', 'select', 'link', [O], 'WHA-3 · RN-WHA-03 · link: enlace de un solo uso que caduca; portal: solo se indica que el documento está en el portal, sin enlace. Nunca se envían montos ni el archivo en el chat.', ['link', 'portal']),
+ ('whatsapp.enlace_minutos', 'whatsapp', 'Caducidad del enlace de documentos (minutos)', 'integer', 30, [O], 'WHA-3 · Minutos que dura el enlace de un solo uso a una boleta o constancia.', {'min': 5, 'max': 1440}),
 ]
 
 PE = 'docs/00-analisis-de-competencia.md §5.4'

@@ -4,6 +4,7 @@ namespace App\Shared\Integrations\DevInbox;
 
 use App\Shared\Integrations\Logging\IntegrationCallRecorder;
 use App\Shared\Integrations\Ports\MessagingPort;
+use App\Shared\Messaging\HubSignature;
 use App\Shared\Messaging\InboundMessage;
 use App\Shared\Messaging\OutboundMessage;
 use App\Shared\Messaging\TemplateDecision;
@@ -53,6 +54,14 @@ final class DevInboxMessagingAdapter implements MessagingPort
         $from = $payload['from'] ?? null;
         $body = $payload['body'] ?? null;
 
-        return is_string($from) && is_string($body) ? new InboundMessage('whatsapp', $from, $body, 'dev_in_'.Str::uuid()) : null;
+        $id = $payload['id'] ?? null;
+
+        return is_string($from) && is_string($body) ? new InboundMessage('whatsapp', $from, $body, is_string($id) ? $id : 'dev_in_'.Str::uuid(),
+            to: is_string($payload['to'] ?? null) ? $payload['to'] : null) : null;
+    }
+
+    public function verifyInboundSignature(string $rawBody, ?string $signature, string $secret): bool
+    {
+        return HubSignature::verify($rawBody, $signature, $secret);
     }
 }

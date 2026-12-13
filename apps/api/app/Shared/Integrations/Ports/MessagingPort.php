@@ -29,6 +29,12 @@ interface MessagingPort
      */
     public function parseInbound(array $payload): ?InboundMessage;
 
+    /**
+     * WHA-1 · Comprueba la firma del webhook entrante con el secreto de la organización (cada proveedor tiene su
+     * esquema; el cuerpo es el crudo, antes de decodificar).
+     */
+    public function verifyInboundSignature(string $rawBody, ?string $signature, string $secret): bool;
+
     public function providerName(): string;
 
     public function isFake(): bool;

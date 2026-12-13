@@ -544,6 +544,18 @@ final class DomainEventTypes
     /** NOT-5: mensaje entrante de un colaborador por SMS/WhatsApp (lo consume M-WHA). */
     public const MESSAGE_RECEIVED = 'message.received.v1';
 
+    /** WHA-2: respuesta de la conversación de autoservicio por WhatsApp, lista para enviarse por el proveedor. */
+    public const WHATSAPP_REPLY_REQUESTED = 'whatsapp.reply_requested.v1';
+
+    /** WHA-1: un número de WhatsApp quedó vinculado a una persona tras verificar documento y código. */
+    public const WHATSAPP_LINKED = 'whatsapp.linked.v1';
+
+    /** WHA-1: un número de WhatsApp se desvinculó (portal, RRHH o cese, RN-WHA-06). */
+    public const WHATSAPP_UNLINKED = 'whatsapp.unlinked.v1';
+
+    /** WHA-2: la conversación se derivó a RRHH (consulta no entendida o sensible, RN-WHA-07). */
+    public const WHATSAPP_HANDOFF_REQUESTED = 'whatsapp.handoff_requested.v1';
+
     /** NOT-3: verificar en el proveedor el remitente de correo propio de la organización. */
     public const EMAIL_SENDER_VERIFICATION_REQUESTED = 'message_channel.sender_verification_requested.v1';
 
@@ -1318,6 +1330,26 @@ final class DomainEventTypes
             'version' => 1,
             'required_fields' => ['channel', 'from_enc', 'body_enc', 'provider', 'provider_message_id'],
             'description' => 'Mensaje entrante por SMS/WhatsApp (remitente y texto cifrados)',
+        ],
+        self::WHATSAPP_REPLY_REQUESTED => [
+            'version' => 1,
+            'required_fields' => ['message_id'],
+            'description' => 'Respuesta de la conversación de WhatsApp por enviar (el texto va cifrado en el mensaje, no en el evento)',
+        ],
+        self::WHATSAPP_LINKED => [
+            'version' => 1,
+            'required_fields' => ['contact_id', 'person_id'],
+            'description' => 'Número de WhatsApp vinculado a una persona',
+        ],
+        self::WHATSAPP_UNLINKED => [
+            'version' => 1,
+            'required_fields' => ['contact_id', 'reason'],
+            'description' => 'Número de WhatsApp desvinculado (portal, RRHH o cese)',
+        ],
+        self::WHATSAPP_HANDOFF_REQUESTED => [
+            'version' => 1,
+            'required_fields' => ['conversation_id'],
+            'description' => 'Conversación de WhatsApp derivada a RRHH',
         ],
         self::EMAIL_SENDER_VERIFICATION_REQUESTED => [
             'version' => 1,

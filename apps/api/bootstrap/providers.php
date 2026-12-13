@@ -43,6 +43,7 @@ use App\Modules\Surveys\SurveysServiceProvider;
 use App\Modules\Timesheets\TimesheetsServiceProvider;
 use App\Modules\Unions\UnionsServiceProvider;
 use App\Modules\Vacations\VacationsServiceProvider;
+use App\Modules\WhatsApp\WhatsAppServiceProvider;
 use App\Modules\WhiteLabel\WhiteLabelServiceProvider;
 use App\Modules\Workflow\WorkflowServiceProvider;
 use App\Providers\AppServiceProvider;
@@ -94,4 +95,5 @@ return [
     UnionsServiceProvider::class,
     PrivacyServiceProvider::class,
     WhiteLabelServiceProvider::class,
+    WhatsAppServiceProvider::class,
 ];

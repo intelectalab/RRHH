@@ -11,6 +11,7 @@ use App\Modules\Payroll\Console\AlertSettlementDeadlines;
 use App\Modules\Payroll\Console\NotifyPayrollObligations;
 use App\Modules\Payroll\Console\ReconcileWalletPayouts;
 use App\Modules\Payroll\Console\RemindPayslipAcknowledgement;
+use App\Modules\Payroll\Infrastructure\Channels\ServicePayslipDelivery;
 use App\Modules\Payroll\Infrastructure\Exports\FifthCategoryLedgerExportSource;
 use App\Modules\Payroll\Infrastructure\Imports\LegacyPayrollResultsImporter;
 use App\Modules\Payroll\Infrastructure\Imports\PayrollBalancesImporter;
@@ -37,6 +38,7 @@ use App\Shared\Payroll\ConceptAccounts;
 use App\Shared\Payroll\JournalEntryViews;
 use App\Shared\Payroll\OpeningBalances;
 use App\Shared\Payroll\PaymentBatches;
+use App\Shared\Payroll\PayslipDelivery;
 use App\Shared\Setup\CountryPackRegistry;
 use App\Shared\Signatures\SignatureSubjectRegistry;
 use App\Shared\Workflow\ApprovalOutcomeRegistry;
@@ -65,6 +67,8 @@ final class PayrollServiceProvider extends ServiceProvider
         // GAS-6 · Lote de pagos y asiento para los módulos con pagos propios (gastos).
         $this->app->bind(PaymentBatches::class, PayrollPayments::class);
         $this->app->bind(JournalEntryViews::class, JournalEntries::class);
+        // WHA-3 · Entrega de la boleta por WhatsApp con enlace de un solo uso.
+        $this->app->bind(PayslipDelivery::class, ServicePayslipDelivery::class);
     }
 
     public function boot(): void

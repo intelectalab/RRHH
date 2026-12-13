@@ -4,6 +4,7 @@ namespace App\Shared\Integrations\Fake;
 
 use App\Shared\Integrations\Logging\IntegrationCallRecorder;
 use App\Shared\Integrations\Ports\MessagingPort;
+use App\Shared\Messaging\HubSignature;
 use App\Shared\Messaging\InboundMessage;
 use App\Shared\Messaging\OutboundMessage;
 use App\Shared\Messaging\TemplateDecision;
@@ -92,17 +93,36 @@ class FakeMessagingAdapter implements MessagingPort
         return new TemplateDecision('approved', 'fake_tpl_'.str_replace('.', '_', $code).'_'.$locale);
     }
 
+    /**
+     * Formato del proveedor falso: {id, from, to, type: text|location, body, latitude, longitude, channel}.
+     */
     public function parseInbound(array $payload): ?InboundMessage
     {
         $from = $payload['from'] ?? null;
-        $body = $payload['body'] ?? null;
-        if (! is_string($from) || ! is_string($body)) {
+        if (! is_string($from)) {
             return null;
         }
         $channel = ($payload['channel'] ?? 'whatsapp') === 'sms' ? 'sms' : 'whatsapp';
         $id = $payload['id'] ?? null;
+        $id = is_string($id) ? $id : 'in_'.str()->uuid();
+        $to = is_string($payload['to'] ?? null) ? $payload['to'] : null;
+        if (($payload['type'] ?? 'text') === 'location') {
+            $lat = $payload['latitude'] ?? null;
+            $lon = $payload['longitude'] ?? null;
+            if (! is_numeric($lat) || ! is_numeric($lon)) {
+                return null;
+            }
 
-        return new InboundMessage($channel, $from, $body, is_string($id) ? $id : 'in_'.str()->uuid());
+            return new InboundMessage($channel, $from, '', $id, InboundMessage::KIND_LOCATION, (float) $lat, (float) $lon, $to);
+        }
+        $body = $payload['body'] ?? null;
+
+        return is_string($body) ? new InboundMessage($channel, $from, $body, $id, to: $to) : null;
+    }
+
+    public function verifyInboundSignature(string $rawBody, ?string $signature, string $secret): bool
+    {
+        return HubSignature::verify($rawBody, $signature, $secret);
     }
 
     /**

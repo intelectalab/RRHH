@@ -8,6 +8,7 @@ use App\Modules\Vacations\Console\AccrueVacations;
 use App\Modules\Vacations\Console\AdvanceVacations;
 use App\Modules\Vacations\Console\NotifyVacationAccumulation;
 use App\Modules\Vacations\Infrastructure\Calendar\VacationCalendarSource;
+use App\Modules\Vacations\Infrastructure\Channels\ServiceVacationRequestChannel;
 use App\Modules\Vacations\Infrastructure\Exports\VacationScheduleExportSource;
 use App\Modules\Vacations\Infrastructure\Home\VacationsCard;
 use App\Modules\Vacations\Infrastructure\Imports\VacationBalancesImporter;
@@ -24,6 +25,7 @@ use App\Shared\SelfService\HomeCardRegistry;
 use App\Shared\Setup\CountryPackRegistry;
 use App\Shared\Time\VacationBalances;
 use App\Shared\Time\VacationPayrollIncidents;
+use App\Shared\Time\VacationRequestChannel;
 use App\Shared\Workflow\ApprovalOutcomeRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
@@ -40,6 +42,8 @@ final class VacationsServiceProvider extends ServiceProvider
         $this->app->bind(VacationBalances::class, VacationLedger::class);
         // VAC-6 · La planilla lee las ventas de días con acuerdo firmado.
         $this->app->bind(VacationPayrollIncidents::class, VacationAgreements::class);
+        // WHA-4 · Solicitudes desde WhatsApp con el mismo servicio que el portal.
+        $this->app->bind(VacationRequestChannel::class, ServiceVacationRequestChannel::class);
     }
 
     public function boot(): void

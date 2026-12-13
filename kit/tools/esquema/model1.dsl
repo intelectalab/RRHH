@@ -209,7 +209,7 @@
 @password_history | Hashes de claves anteriores para impedir reutilizarlas (SEG-5, parámetro seguridad.clave_historial).
   user_id -> users ; password_hash text! #S
 @user_tokens | Tokens de un solo uso: invitación, clave temporal (OTP), restablecimiento, verificación y OTP de firma.
-  user_id -> users ; purpose enum(invite,otp_login,password_reset,email_verify,phone_verify,signature_otp)! ; token_hash text!
+  user_id -> users ; purpose enum(invite,otp_login,password_reset,email_verify,phone_verify,signature_otp,whatsapp_link,whatsapp_step_up)! ; token_hash text!
   channel enum(email,sms,whatsapp,in_app) ; expires_at ts! ; consumed_at ; attempts integer=0 ; uniq token_hash
 @user_sessions | Sesiones activas, revocables, con marca de suplantación por soporte.
   user_id -> users ; session_hash text! ; ip inet ; user_agent ; device_label ; mfa_passed bool=f ; last_seen_at

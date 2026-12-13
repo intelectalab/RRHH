@@ -679,17 +679,22 @@
   auto_provision bool=f ; default_role_id ?-> roles ; status enum(draft,active,inactive)=draft
 
 #E WHA | Autoservicio por WhatsApp
-@whatsapp_contacts lock | Número de WhatsApp verificado de una persona, con consentimiento (E-11).
+@whatsapp_contacts lock | Número de WhatsApp de una persona (E-11). WHA-1: el número queda vinculado (linked) solo tras verificar el documento y un código enviado por otro medio; sin vincular no recibe ningún dato (RN-WHA-01). Desvincular desde el portal, por RRHH o por cese lo deja revocado (RN-WHA-06); el mismo número puede volver a vincularse con una verificación nueva.
   person_id ?-> people ; user_id ?-> users ; phone_hash text! ; phone_enc text! ; opted_in_at ; opted_out_at
   verified_at ; consent_id ?-> consents ; uniq phone_hash
-@whatsapp_conversations | Conversación de autoservicio.
+  status enum(pending,linked,revoked)=pending ; revoked_at ts ; revoke_reason ; revoked_by_user_id ?-> users ; idx person_id, status
+@whatsapp_conversations | Conversación de autoservicio. WHA-2: intent y context guardan el paso del menú guiado en curso (fechas por confirmar, tipo de marca); step_up_at es la última reverificación con código (RN-WHA-02); handoff_requested_at marca la derivación a RRHH (RN-WHA-07).
   whatsapp_contact_id -> whatsapp_contacts ; status enum(open,closed)=open ; intent ; last_message_at
   session_expires_at ; ticket_id ?-> tickets
-@whatsapp_messages ao | Mensajes entrantes y salientes y la acción que ejecutaron (boleta, vacaciones, constancia, marcación).
+  context j ; step_up_at ts ; handoff_requested_at ts ; failed_attempts integer=0
+@whatsapp_messages ao | Mensajes entrantes y salientes y la acción que ejecutaron (boleta, vacaciones, constancia, marcación). El id del proveedor es único: un mensaje entregado dos veces por el webhook se procesa una sola vez.
   whatsapp_conversation_id -> whatsapp_conversations ; direction enum(inbound,outbound)!
   kind enum(text,template,document,image,location,interactive)! ; body_enc ; template_code
   stored_file_id ?-> stored_files ; provider_message_id ; status enum(queued,sent,delivered,read,failed)=queued
-  action_type ; action_ref uuid ; error ; occurred_at ts=now
+  action_type ; action_ref uuid ; error ; occurred_at ts=now ; uniq provider_message_id
+@whatsapp_document_links ao | WHA-3 · Enlace de un solo uso para abrir una boleta o una constancia pedida por WhatsApp (RN-WHA-03): solo se guarda el hash del token; caduca (parámetro whatsapp.enlace_minutos) y al usarse queda registrado como acceso del trabajador. Nunca viajan montos por el chat.
+  whatsapp_contact_id -> whatsapp_contacts ; user_id -> users ; kind enum(payslip,certificate)! ; ref_id uuid!
+  token_hash text! ; expires_at ts! ; used_at ts ; used_ip ; uniq token_hash ; idx user_id
 @whatsapp_templates soft | Plantillas de mensaje aprobadas por el proveedor.
   code ; locale text=es ; category ; body text! ; provider_status enum(draft,submitted,approved,rejected)=draft
   variables j ; uniq code, locale

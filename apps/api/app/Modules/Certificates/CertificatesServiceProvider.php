@@ -2,9 +2,11 @@
 
 namespace App\Modules\Certificates;
 
+use App\Modules\Certificates\Infrastructure\Channels\ServiceCertificateRequestChannel;
 use App\Modules\Certificates\Infrastructure\Inbox\CertificateInboxSource;
 use App\Modules\Certificates\Infrastructure\SelfService\CertificatesHomeCard;
 use App\Modules\Certificates\Infrastructure\Workflow\CertificateRequestOutcome;
+use App\Shared\Documents\CertificateRequestChannel;
 use App\Shared\Documents\CertificateTemplates;
 use App\Shared\Documents\NoCertificateTemplates;
 use App\Shared\Inbox\InboxRegistry;
@@ -23,6 +25,8 @@ final class CertificatesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bindIf(CertificateTemplates::class, NoCertificateTemplates::class);
+        // WHA-3 · Constancias desde WhatsApp con el mismo servicio que el portal.
+        $this->app->bind(CertificateRequestChannel::class, ServiceCertificateRequestChannel::class);
     }
 
     public function boot(): void

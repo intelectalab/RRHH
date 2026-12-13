@@ -71,7 +71,9 @@ final class AppPunchCapture
 
     /**
      * @param  array{kind: string, client_id?: string|null, latitude?: float|null, longitude?: float|null, accuracy_m?: float|null, selfie?: string|null, selfie_mime?: string|null}  $input
-     * @param  array{offline?: bool, recorded_at?: CarbonImmutable|null, observations?: list<string>, ip?: string|null, user_id?: string|null, source_ref?: string}  $options
+     *                                                                                                                                                                                        WHA-5 · method = whatsapp: la misma captura con la ubicación compartida en la conversación; como el canal no
+     *                                                                                                                                                                                        toma foto, la selfie exigida no bloquea y la marca queda observada («selfie_missing»).
+     * @param  array{offline?: bool, recorded_at?: CarbonImmutable|null, observations?: list<string>, ip?: string|null, user_id?: string|null, source_ref?: string, method?: string}  $options
      * @return array{punch: AttendancePunch, created: bool}
      */
     public function capture(string $employmentId, array $input, array $options = []): array
@@ -113,8 +115,9 @@ final class AppPunchCapture
         if ($selfie !== null && ! $consent) {
             throw new AyniException('selfie_consent_required', 422, (string) trans('attendance.app.selfie_consent_required'));
         }
+        $method = ($options['method'] ?? 'app') === 'whatsapp' ? 'whatsapp' : 'app';
         if ($selfie === null && $consent && (bool) $this->parameters->value('asistencia.exigir_selfie', $entity)) {
-            if (! $offline) {
+            if (! $offline && $method === 'app') {
                 throw new AyniException('selfie_required', 422, (string) trans('attendance.app.selfie_required'));
             }
             $observations[] = 'selfie_missing';
@@ -141,7 +144,7 @@ final class AppPunchCapture
             $result = $this->recorder->record([
                 'employment_id' => $employmentId,
                 'kind' => $input['kind'],
-                'method' => 'app',
+                'method' => $method,
                 'punched_at' => $at,
                 'device_recorded_at' => $offline ? $at : null,
                 'is_offline' => $offline,

@@ -8,6 +8,7 @@ use App\Modules\Attendance\Application\TimeBank;
 use App\Modules\Attendance\Console\CloseAttendanceDays;
 use App\Modules\Attendance\Console\ExpireTimeBank;
 use App\Modules\Attendance\Console\PurgeExpiredSelfies;
+use App\Modules\Attendance\Infrastructure\Channels\CaptureChannelPunches;
 use App\Modules\Attendance\Infrastructure\Exports\AttendanceLegalRegisterExportSource;
 use App\Modules\Attendance\Infrastructure\Exports\OvertimeReportExportSource;
 use App\Modules\Attendance\Infrastructure\Imports\AttendancePunchesImporter;
@@ -19,6 +20,7 @@ use App\Shared\Exports\ExportRegistry;
 use App\Shared\Imports\ImportRegistry;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Time\AttendanceRecords;
+use App\Shared\Time\ChannelPunches;
 use App\Shared\Time\TimeBankBalances;
 use App\Shared\Workflow\ApprovalOutcomeRegistry;
 use Illuminate\Console\Scheduling\Schedule;
@@ -40,6 +42,8 @@ final class AttendanceServiceProvider extends ServiceProvider
         $this->app->bind(AttendanceRecords::class, AttendanceRecordsQuery::class);
         // BHO-4 · Saldo de la bolsa de horas para validar ausencias compensatorias (AUS-2).
         $this->app->bind(TimeBankBalances::class, TimeBank::class);
+        // WHA-5 · Marcación desde WhatsApp con la misma captura que la app.
+        $this->app->bind(ChannelPunches::class, CaptureChannelPunches::class);
     }
 
     public function boot(): void

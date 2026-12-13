@@ -1627,7 +1627,7 @@ CREATE TABLE user_tokens (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
   tenant_id uuid NOT NULL REFERENCES tenants (id),
   user_id uuid NOT NULL,
-  purpose text NOT NULL CHECK (purpose IN ('invite','otp_login','password_reset','email_verify','phone_verify','signature_otp')),
+  purpose text NOT NULL CHECK (purpose IN ('invite','otp_login','password_reset','email_verify','phone_verify','signature_otp','whatsapp_link','whatsapp_step_up')),
   token_hash text NOT NULL,
   channel text CHECK (channel IN ('email','sms','whatsapp','in_app')),
   expires_at timestamptz NOT NULL,
@@ -5217,7 +5217,7 @@ CREATE TABLE attendance_punches (
   employment_id uuid NOT NULL,
   punched_at timestamptz NOT NULL,
   kind text NOT NULL CHECK (kind IN ('in','out','break_start','break_end')),
-  method text NOT NULL CHECK (method IN ('web','app','qr','kiosk','pin','biometric','crew','api','import','manual')),
+  method text NOT NULL CHECK (method IN ('web','app','qr','kiosk','pin','biometric','crew','api','import','manual','whatsapp')),
   attendance_device_id uuid,
   site_id uuid,
   latitude numeric(9,6),  -- SENSIBLE
@@ -5865,6 +5865,7 @@ CREATE TABLE vacation_requests (
   cancellation_reason text,
   started_at timestamptz,
   completed_at timestamptz,
+  channel text NOT NULL DEFAULT 'portal' CHECK (channel IN ('portal','whatsapp')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -17248,6 +17249,10 @@ CREATE TABLE whatsapp_contacts (
   opted_out_at timestamptz,
   verified_at timestamptz,
   consent_id uuid,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','linked','revoked')),
+  revoked_at timestamptz,
+  revoke_reason text,
+  revoked_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -17255,12 +17260,14 @@ CREATE TABLE whatsapp_contacts (
   CONSTRAINT uq_whatsapp_contacts_phone_hash UNIQUE (tenant_id, phone_hash),
   CONSTRAINT fk_whatsapp_contacts_person_id FOREIGN KEY (tenant_id, person_id) REFERENCES people (tenant_id, id),
   CONSTRAINT fk_whatsapp_contacts_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_whatsapp_contacts_consent_id FOREIGN KEY (tenant_id, consent_id) REFERENCES consents (tenant_id, id)
+  CONSTRAINT fk_whatsapp_contacts_consent_id FOREIGN KEY (tenant_id, consent_id) REFERENCES consents (tenant_id, id),
+  CONSTRAINT fk_whatsapp_contacts_revoked_by_user_id FOREIGN KEY (tenant_id, revoked_by_user_id) REFERENCES users (tenant_id, id)
 );
-COMMENT ON TABLE whatsapp_contacts IS 'Número de WhatsApp verificado de una persona, con consentimiento (E-11).';
-CREATE INDEX ix_whatsapp_contacts_person_id ON whatsapp_contacts (tenant_id, person_id);
+COMMENT ON TABLE whatsapp_contacts IS 'Número de WhatsApp de una persona (E-11). WHA-1: el número queda vinculado (linked) solo tras verificar el documento y un código enviado por otro medio; sin vincular no recibe ningún dato (RN-WHA-01). Desvincular desde el portal, por RRHH o por cese lo deja revocado (RN-WHA-06); el mismo número puede volver a vincularse con una verificación nueva.';
 CREATE INDEX ix_whatsapp_contacts_user_id ON whatsapp_contacts (tenant_id, user_id);
 CREATE INDEX ix_whatsapp_contacts_consent_id ON whatsapp_contacts (tenant_id, consent_id);
+CREATE INDEX ix_whatsapp_contacts_revoked_by_user_id ON whatsapp_contacts (tenant_id, revoked_by_user_id);
+CREATE INDEX ix_whatsapp_contacts_person_id_status ON whatsapp_contacts (tenant_id, person_id, status);
 ALTER TABLE whatsapp_contacts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE whatsapp_contacts FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON whatsapp_contacts USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -17275,13 +17282,17 @@ CREATE TABLE whatsapp_conversations (
   last_message_at timestamptz,
   session_expires_at timestamptz,
   ticket_id uuid,
+  context jsonb,
+  step_up_at timestamptz,
+  handoff_requested_at timestamptz,
+  failed_attempts integer NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_whatsapp_conversations_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_whatsapp_conversations_whatsapp_contact_id FOREIGN KEY (tenant_id, whatsapp_contact_id) REFERENCES whatsapp_contacts (tenant_id, id),
   CONSTRAINT fk_whatsapp_conversations_ticket_id FOREIGN KEY (tenant_id, ticket_id) REFERENCES tickets (tenant_id, id)
 );
-COMMENT ON TABLE whatsapp_conversations IS 'Conversación de autoservicio.';
+COMMENT ON TABLE whatsapp_conversations IS 'Conversación de autoservicio. WHA-2: intent y context guardan el paso del menú guiado en curso (fechas por confirmar, tipo de marca); step_up_at es la última reverificación con código (RN-WHA-02); handoff_requested_at marca la derivación a RRHH (RN-WHA-07).';
 CREATE INDEX ix_whatsapp_conversations_whatsapp_contact_id ON whatsapp_conversations (tenant_id, whatsapp_contact_id);
 CREATE INDEX ix_whatsapp_conversations_ticket_id ON whatsapp_conversations (tenant_id, ticket_id);
 ALTER TABLE whatsapp_conversations ENABLE ROW LEVEL SECURITY;
@@ -17306,15 +17317,40 @@ CREATE TABLE whatsapp_messages (
   occurred_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_whatsapp_messages_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_whatsapp_messages_provider_message_id UNIQUE (tenant_id, provider_message_id),
   CONSTRAINT fk_whatsapp_messages_whatsapp_conversation_id FOREIGN KEY (tenant_id, whatsapp_conversation_id) REFERENCES whatsapp_conversations (tenant_id, id),
   CONSTRAINT fk_whatsapp_messages_stored_file_id FOREIGN KEY (tenant_id, stored_file_id) REFERENCES stored_files (tenant_id, id)
 );
-COMMENT ON TABLE whatsapp_messages IS 'Mensajes entrantes y salientes y la acción que ejecutaron (boleta, vacaciones, constancia, marcación).';
+COMMENT ON TABLE whatsapp_messages IS 'Mensajes entrantes y salientes y la acción que ejecutaron (boleta, vacaciones, constancia, marcación). El id del proveedor es único: un mensaje entregado dos veces por el webhook se procesa una sola vez.';
 CREATE INDEX ix_whatsapp_messages_whatsapp_conversation_id ON whatsapp_messages (tenant_id, whatsapp_conversation_id);
 CREATE INDEX ix_whatsapp_messages_stored_file_id ON whatsapp_messages (tenant_id, stored_file_id);
 ALTER TABLE whatsapp_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE whatsapp_messages FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON whatsapp_messages USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+
+CREATE TABLE whatsapp_document_links (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  whatsapp_contact_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('payslip','certificate')),
+  ref_id uuid NOT NULL,
+  token_hash text NOT NULL,
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  used_ip text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_whatsapp_document_links_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_whatsapp_document_links_token_hash UNIQUE (tenant_id, token_hash),
+  CONSTRAINT fk_whatsapp_document_links_whatsapp_contact_id FOREIGN KEY (tenant_id, whatsapp_contact_id) REFERENCES whatsapp_contacts (tenant_id, id),
+  CONSTRAINT fk_whatsapp_document_links_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)
+);
+COMMENT ON TABLE whatsapp_document_links IS 'WHA-3 · Enlace de un solo uso para abrir una boleta o una constancia pedida por WhatsApp (RN-WHA-03): solo se guarda el hash del token; caduca (parámetro whatsapp.enlace_minutos) y al usarse queda registrado como acceso del trabajador. Nunca viajan montos por el chat.';
+CREATE INDEX ix_whatsapp_document_links_whatsapp_contact_id ON whatsapp_document_links (tenant_id, whatsapp_contact_id);
+CREATE INDEX ix_whatsapp_document_links_user_id ON whatsapp_document_links (tenant_id, user_id);
+ALTER TABLE whatsapp_document_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE whatsapp_document_links FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON whatsapp_document_links USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 
 CREATE TABLE whatsapp_templates (
   id uuid PRIMARY KEY DEFAULT uuid_v7(),
@@ -22271,7 +22307,7 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('firma.vigencia_dias', 'core', 'Días para firmar', 'DOC-6 · Días que tiene un envío a firma antes de vencer; vencido, se reenvía como un envío nuevo.', 'integer', '15'::jsonb, ARRAY['organization'], NULL),
   ('firma.recordatorio_dias', 'core', 'Recordatorio de firma pendiente', 'DOC-6 · Cada cuántos días se recuerda al firmante de turno que tiene un documento por firmar (0: sin recordatorios automáticos).', 'integer', '3'::jsonb, ARRAY['organization'], NULL),
   ('documentos.aviso_vencimiento_dias', 'core', 'Aviso de vencimiento de documentos', 'DOC-2 · RN-DOC-09: días de anticipación con que se avisa al responsable y al titular que un documento vence, cuando su tipo no fija los suyos.', 'integer', '30'::jsonb, ARRAY['organization','legal_entity'], NULL),
-  ('asistencia.metodos_permitidos', 'attendance', 'Métodos de marcación', 'Métodos de marcación habilitados.', 'list', '["web", "app"]'::jsonb, ARRAY['organization','legal_entity','site','org_unit'], '["web", "app", "qr", "kiosk", "pin", "biometric", "crew", "api"]'::jsonb),
+  ('asistencia.metodos_permitidos', 'attendance', 'Métodos de marcación', 'Métodos de marcación habilitados (whatsapp: WHA-5, con ubicación compartida).', 'list', '["web", "app"]'::jsonb, ARRAY['organization','legal_entity','site','org_unit'], '["web", "app", "qr", "kiosk", "pin", "biometric", "crew", "api", "whatsapp"]'::jsonb),
   ('asistencia.tolerancia_minutos', 'attendance', 'Tolerancia de ingreso (min)', 'Minutos de tolerancia antes de contar tardanza.', 'integer', '5'::jsonb, ARRAY['organization','legal_entity','site','org_unit'], NULL),
   ('asistencia.exigir_geocerca', 'attendance', 'Exigir geocerca', 'Solo acepta marcaciones de la app dentro de una geocerca.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity','site','org_unit'], NULL),
   ('asistencia.exigir_selfie', 'attendance', 'Exigir selfie', 'Pide foto al marcar desde la app. Requiere evaluación de impacto aprobada.', 'boolean', 'false'::jsonb, ARRAY['organization','legal_entity','site','org_unit'], NULL),
@@ -22430,7 +22466,11 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('alertas.rotacion_peso_clima', 'careers', 'Riesgo de rotación: peso del clima del área', 'ALE-4 · Peso del factor «eNPS bajo en la última medición del área» (solo con respuestas sobre el umbral de anonimato).', 'integer', '15'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
   ('alertas.rotacion_peso_cambio_jefe', 'careers', 'Riesgo de rotación: peso de los cambios de jefe', 'ALE-4 · Peso del factor «cambios de jefe en los últimos 12 meses».', 'integer', '15'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
   ('api.limite_por_minuto', 'integrations', 'Límite de llamadas por minuto', 'Límite por token.', 'integer', '120'::jsonb, ARRAY['organization'], NULL),
-  ('whatsapp.acciones_permitidas', 'whatsapp', 'Acciones por WhatsApp', 'Trámites habilitados en el canal.', 'list', '["boleta", "vacaciones", "constancia"]'::jsonb, ARRAY['organization'], '["boleta", "vacaciones", "constancia", "marcacion"]'::jsonb);
+  ('whatsapp.acciones_permitidas', 'whatsapp', 'Acciones por WhatsApp', 'Trámites habilitados en el canal.', 'list', '["boleta", "vacaciones", "constancia"]'::jsonb, ARRAY['organization'], '["boleta", "vacaciones", "constancia", "marcacion"]'::jsonb),
+  ('whatsapp.reverificacion_minutos', 'whatsapp', 'Reverificación por WhatsApp (minutos)', 'WHA-1 · RN-WHA-02 · Minutos que vale la última verificación con código: pasado ese tiempo se pide un código nuevo antes de entregar una boleta o constancia, crear una solicitud o aprobar.', 'integer', '15'::jsonb, ARRAY['organization'], '{"min": 1, "max": 1440}'::jsonb),
+  ('whatsapp.sesion_minutos', 'whatsapp', 'Sesión de conversación por WhatsApp (minutos)', 'WHA-1 · Minutos sin mensajes tras los que se olvida el paso en curso del menú (fechas por confirmar, tipo de marca) y se vuelve al menú.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 5, "max": 1440}'::jsonb),
+  ('whatsapp.entrega_documentos', 'whatsapp', 'Entrega de boletas y constancias por WhatsApp', 'WHA-3 · RN-WHA-03 · link: enlace de un solo uso que caduca; portal: solo se indica que el documento está en el portal, sin enlace. Nunca se envían montos ni el archivo en el chat.', 'select', '"link"'::jsonb, ARRAY['organization'], '["link", "portal"]'::jsonb),
+  ('whatsapp.enlace_minutos', 'whatsapp', 'Caducidad del enlace de documentos (minutos)', 'WHA-3 · Minutos que dura el enlace de un solo uso a una boleta o constancia.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 5, "max": 1440}'::jsonb);
 INSERT INTO master_catalogs (code, name, description, is_extensible, country_code, source) VALUES
   ('document_types', 'Tipos de documento de identidad', 'Tabla 3 de la Planilla Electrónica; el código interno coincide con person_documents.doc_type.', false, 'PE', 'docs/18 · Tabla 3 (anexo RM 286-2023-TR)'),
   ('countries', 'Países', 'ISO 3166-1 alfa-2 con nombres en es, en y pt (CLDR). También sirve de lista de nacionalidades.', false, NULL, 'ISO 3166-1 · CLDR'),

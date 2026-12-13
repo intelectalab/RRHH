@@ -1440,8 +1440,8 @@ Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `integrations.whatsapp.view` | Ver el canal de WhatsApp |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 | `integrations.whatsapp.update` | Editar el canal de WhatsApp |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `integrations.whatsapp.use` **(+)** | Usar el autoservicio por WhatsApp |  |  |  |  |  | ✓ | ✓ |  |  |  |  |
-| `integrations.whatsapp.view_conversations` **(+)** | Ver conversaciones derivadas a un agente |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `integrations.whatsapp.use` | Usar el autoservicio por WhatsApp |  |  |  |  |  | ✓ | ✓ |  |  |  |  |
+| `integrations.whatsapp.view_conversations` | Ver conversaciones derivadas a un agente |  | ✓ | ✓ |  |  |  |  |  |  |  |  |
 
 #### PAI · Paquetes de país
 

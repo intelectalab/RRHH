@@ -33,8 +33,8 @@ Llevar el autoservicio al canal que el personal operativo ya usa, con la misma s
 |---|---|---|
 | `integrations.whatsapp.view` | Ver el canal de WhatsApp | Administrador empresa, RRHH |
 | `integrations.whatsapp.update` | Editar el canal de WhatsApp | Administrador empresa, RRHH |
-| `integrations.whatsapp.use` **(+)** | Usar el autoservicio por WhatsApp | Empleado, Manager |
-| `integrations.whatsapp.view_conversations` **(+)** | Ver conversaciones derivadas a un agente | Administrador empresa, RRHH |
+| `integrations.whatsapp.use` | Usar el autoservicio por WhatsApp | Empleado, Manager |
+| `integrations.whatsapp.view_conversations` | Ver conversaciones derivadas a un agente | Administrador empresa, RRHH |
 
 **(S)** sensible · **(+)** por añadir a `api/openapi.yaml`. Alcance, permisos por campo y matriz completa: `07-permisos-y-roles.md`.
 

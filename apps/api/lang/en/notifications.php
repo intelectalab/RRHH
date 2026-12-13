@@ -592,6 +592,10 @@ return [
             'sms' => 'GestiaHR: your account activation code is {code}. It expires in {hours} hours. Sign in with your ID document and this code.',
             'whatsapp' => 'GestiaHR: your account activation code is {code}. It expires in {hours} hours. Sign in with your ID document and this code.',
         ],
+        'whatsapp.approval_requested' => [
+            'sms' => '{organization}: {requester} requests vacation from {from} to {to} ({days} days). Reply YES {code} to approve or NO {code} and the reason to reject.',
+            'whatsapp' => '{organization}: {requester} requests vacation from {from} to {to} ({days} days). Reply YES {code} to approve or NO {code} and the reason to reject.',
+        ],
         'notifications.notice' => [
             'sms' => '{organization}: {title}. Sign in to see it: {link}',
             'whatsapp' => '{organization}: {title}. Sign in to see it: {link}',

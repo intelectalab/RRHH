@@ -62,7 +62,9 @@ final class VacationRequestService
     // ------------------------------------------------------------------ Borrador
 
     /**
-     * @param  array{employment_id: string, starts_on: string, ends_on: string, notes?: string|null, exception_reason?: string|null}  $input
+     * WHA-4 · channel: origen de la solicitud (portal por defecto; whatsapp desde el autoservicio, RN-WHA-04).
+     *
+     * @param  array{employment_id: string, starts_on: string, ends_on: string, notes?: string|null, exception_reason?: string|null, channel?: string}  $input
      */
     public function create(array $input, string $userId): VacationRequest
     {
@@ -80,6 +82,7 @@ final class VacationRequestService
                 'requested_by_user_id' => $userId,
                 'status' => 'draft',
                 'kind' => 'leave',
+                'channel' => ($input['channel'] ?? 'portal') === 'whatsapp' ? 'whatsapp' : 'portal',
             ]);
             $request->save();
             $this->audit->record('vacation_request.created', self::SUBJECT_TYPE, $request->id, null, $this->auditable($request));
@@ -450,6 +453,7 @@ final class VacationRequestService
             'advance_days' => $r->advance_days === null ? null : self::number((string) $r->advance_days),
             'advance' => $r->kind === 'advance',
             'kind' => $r->kind,
+            'channel' => $r->channel ?? 'portal',
             'status' => $r->status,
             'notes' => $r->notes,
             'exception_reason' => $r->exception_reason,
@@ -786,7 +790,7 @@ final class VacationRequestService
             'employment_id' => $r->employment_id, 'status' => $r->status, 'kind' => $r->kind,
             'starts_on' => $r->day('starts_on'), 'ends_on' => $r->day('ends_on'), 'days' => $r->days,
             'advance_days' => $r->advance_days, 'exception_reason' => $r->exception_reason,
-            'workflow_instance_id' => $r->workflow_instance_id,
+            'workflow_instance_id' => $r->workflow_instance_id, 'channel' => $r->channel ?? 'portal',
         ];
     }
 

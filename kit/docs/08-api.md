@@ -2392,6 +2392,13 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/channels/whatsapp/webhook` | público | 9 |
 | GET | `/channels/whatsapp/settings` | `integrations.whatsapp.view` | 9 |
 | PUT | `/channels/whatsapp/settings` | `integrations.whatsapp.update` | 9 |
+| GET | `/me/whatsapp` | `integrations.whatsapp.use` | 9 |
+| POST | `/me/whatsapp/unlink` | `integrations.whatsapp.use` | 9 |
+| GET | `/whatsapp/contacts` | `integrations.whatsapp.view` | 9 |
+| POST | `/whatsapp/contacts/{id}/revoke` | `integrations.whatsapp.update` | 9 |
+| GET | `/whatsapp/conversations` | `integrations.whatsapp.view_conversations` | 9 |
+| POST | `/whatsapp/conversations/{id}/close` | `integrations.whatsapp.view_conversations` | 9 |
+| GET | `/public/whatsapp-links/{token}/file` | público | 9 |
 
 **PAI · Paquetes de país**
 
