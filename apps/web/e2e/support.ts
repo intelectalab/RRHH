@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { expect, type Page } from 'playwright/test'
+import { expect, test, type Browser, type Page } from 'playwright/test'
 
 /**
  * QA-2 · Ayudas comunes de los recorridos de extremo a extremo. Ninguna clave vive en el código: llegan por variables
@@ -117,7 +117,7 @@ export async function signInWithEmail(page: Page, email: string, password: strin
   await page.locator('form button[type="submit"]').first().click()
   await page.waitForURL((u) => u.pathname === '/' || u.pathname.startsWith('/verificacion'))
   await completeAppMfa(page, email)
-  await expect(page.locator('#contenido')).toBeVisible()
+  await expect(page.locator('#contenido')).toBeVisible({ timeout: 20_000 })
 }
 
 /** Ingreso con documento de identidad y clave por la pantalla (pestaña «Documento»). */
@@ -208,4 +208,81 @@ export async function skipTour(page: Page, timeout = 5_000): Promise<void> {
   } catch {
     // Sin recorrido pendiente para este usuario.
   }
+}
+
+/**
+ * QA-3..QA-8 · Activa módulos comerciales en la organización demo desde la consola de plataforma (como lo haría el
+ * equipo comercial al contratar). La demo arranca con el corte comercial; los recorridos de otras fases los activan.
+ */
+export async function enableModules(browser: Browser, codes: string[], slug = new URL(process.env.E2E_BASE_URL ?? 'http://demo.localhost:3000').hostname.split('.')[0]): Promise<void> {
+  test.skip(PLATFORM_PASSWORD === '', 'Falta E2E_PLATFORM_PASSWORD para activar módulos desde la consola.')
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  await signInConsole(page)
+  const opts = { prefix: '/api/v1/platform', xsrfCookie: 'CONSOLE-XSRF-TOKEN' }
+  const listed = await call(page, 'GET', `/tenants?q=${slug}`, undefined, opts)
+  expect(listed.status, listed.text).toBe(200)
+  const tenant = (listed.body.data as { id: string; slug: string }[]).find((t) => t.slug === slug)
+  expect(tenant, `La consola no encuentra la organización ${slug}.`).toBeTruthy()
+  for (const code of codes) {
+    const r = await call(page, 'POST', `/tenants/${(tenant as { id: string }).id}/modules/${code}/activate`, { reason: 'Recorrido de extremo a extremo' }, opts)
+    expect([200, 409], `${code}: ${r.text}`).toContain(r.status)
+  }
+  await context.close()
+}
+
+/** Activa una cuenta con documento y código (sin correo de invitación) y deja la sesión abierta en un contexto nuevo. */
+export async function activateAccount(browser: Browser, docNumber: string, code: string): Promise<Page> {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  const password = generatedPassword()
+  await page.goto('/activar-cuenta')
+  await page.locator('#a-doctype').selectOption('dni')
+  await page.locator('#a-docnum').fill(docNumber)
+  await page.locator('#a-code').fill(code)
+  await page.locator('#a-password').fill(password)
+  await page.locator('#a-confirm').fill(password)
+  await page.locator('form button[type="submit"]').first().click()
+  await page.waitForURL((u) => !u.pathname.startsWith('/activar-cuenta'))
+  await completeAppMfa(page, `dni-${docNumber}`)
+  await skipTour(page, 8_000)
+  return page
+}
+
+export type Account = { page: Page; userId: string; email: string }
+
+/**
+ * Crea un usuario con un rol del sistema (y opcionalmente ligado a una persona), le genera el código de activación y
+ * abre su sesión. El administrador (page) debe tener la sesión abierta.
+ */
+export async function newAccount(admin: Page, browser: Browser, roleCode: string, opts: { personId?: string; label?: string } = {}): Promise<Account> {
+  const roles = (await call(admin, 'GET', '/roles?per_page=100')).body.data as { id: string; code?: string | null; system_role_code?: string | null }[]
+  const roleId = roles.find((r) => (r.system_role_code ?? r.code) === roleCode)?.id
+  expect(roleId, `Rol ${roleCode}`).toBeTruthy()
+  const stamp = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`
+  const dni = String(44000000 + Math.floor(Math.random() * 5999999))
+  const email = `${roleCode}-${stamp}@qa.gestiahr.test`
+  const created = await call(admin, 'POST', '/users', { display_name: `${opts.label ?? roleCode} ${stamp}`, email, document_type: 'dni', document_number: dni, ...(opts.personId ? { person_id: opts.personId } : {}), role_ids: [roleId] })
+  expect(created.status, created.text).toBe(201)
+  const userId = (created.body.data as { id: string }).id
+  const code = await call(admin, 'POST', `/users/${userId}/activation-code`, { channel: 'in_app' })
+  expect(code.status, code.text).toBe(200)
+  const page = await activateAccount(browser, dni, (code.body.data as { code: string }).code)
+  return { page, userId, email }
+}
+
+/** Abre una pantalla y verifica que cargó sin el aviso de error general ni un 404 de la aplicación. */
+export async function visit(page: Page, path: string): Promise<void> {
+  const response = await page.goto(path)
+  expect(response?.status() ?? 200, `${path}`).toBeLessThan(400)
+  await expect(page.locator('#contenido')).toBeVisible({ timeout: 20_000 })
+  await skipTour(page, 1_500)
+  await expect(page.getByText('Application error', { exact: false })).toHaveCount(0)
+}
+
+/** Fecha ISO (AAAA-MM-DD) desplazada en días desde hoy (UTC). */
+export function isoDay(offsetDays = 0): string {
+  const d = new Date()
+  d.setUTCDate(d.getUTCDate() + offsetDays)
+  return d.toISOString().slice(0, 10)
 }

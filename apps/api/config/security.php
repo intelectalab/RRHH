@@ -30,4 +30,9 @@ return [
      */
     'export_max_rows' => (int) env('EXPORT_MAX_ROWS', 50000),
     'export_ttl_days' => (int) env('EXPORT_TTL_DAYS', 7),
+
+    /*
+     * QA-12 · Strict-Transport-Security (segundos) en las respuestas servidas por HTTPS.
+     */
+    'hsts_max_age' => (int) env('SECURITY_HSTS_MAX_AGE', 31536000),
 ];
