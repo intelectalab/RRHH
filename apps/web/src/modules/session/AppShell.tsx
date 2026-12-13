@@ -340,6 +340,11 @@ function Shell({ children }: { children: ReactNode }) {
                 <Link href="/cuenta/notificaciones" className="menu-item" role="menuitem" onClick={() => setUserOpen(false)}>
                   <Icon name="bell" /> {t('shell.my_notifications')}
                 </Link>
+                {can('ai.mcp.use') && (
+                  <Link href="/cuenta/asistentes" className="menu-item" role="menuitem" onClick={() => setUserOpen(false)}>
+                    <Icon name="sliders" /> {t('shell.my_assistants')}
+                  </Link>
+                )}
                 {install && (
                   <button type="button" className="menu-item" role="menuitem" onClick={() => { setUserOpen(false); void install() }}>
                     <Icon name="download" /> {t('shell.install')}
