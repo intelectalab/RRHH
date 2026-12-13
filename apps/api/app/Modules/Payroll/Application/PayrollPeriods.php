@@ -9,6 +9,7 @@ use App\Modules\Payroll\Infrastructure\Models\PayrollPeriod;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
+use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Partners\ClientApprovalGate;
@@ -79,6 +80,12 @@ final class PayrollPeriods
         $selected = $partial ? $this->runs->resolve($p->id, $scope) : [];
         $runId = DB::transaction(function () use ($p, $next, $previous, $partial, $selected, $userId): string {
             $tenant = TenancyScope::requireTenant();
+            // QA-9 · Dos «calcular» simultáneos (o calcular mientras se envía) se ordenan sobre el periodo: el segundo
+            // vuelve a validar el estado y la corrida en curso ya con el bloqueo tomado.
+            $this->lockStatus($p, $p->status);
+            if (DB::table('payroll_runs')->where('payroll_period_id', $p->id)->whereIn('status', ['queued', 'running'])->whereIn('kind', ['calculation', 'recalculation'])->exists()) {
+                throw new AyniException('run_in_progress', 409, (string) trans('payroll.periods.run_in_progress'));
+            }
             $runId = $this->runs->open($p->id, [], $previous === null ? 'calculation' : 'recalculation', $userId, false);
             if ($previous !== null) {
                 if ($partial) {
@@ -342,6 +349,12 @@ final class PayrollPeriods
         }
 
         return DB::transaction(function () use ($p, $action, $changes, $before, $reason, $event, $run, $startFlow, $userId): PayrollPeriod {
+            // QA-9 · Dos acciones simultáneas sobre el periodo (doble cierre, aprobar y devolver a la vez, enviar mientras
+            // se recalcula) producen un solo efecto: la segunda ve el estado nuevo y recibe 409.
+            $this->lockStatus($p, $before);
+            if ($action === 'submit' && DB::table('payroll_runs')->where('payroll_period_id', $p->id)->whereIn('status', ['queued', 'running'])->whereIn('kind', ['calculation', 'recalculation'])->exists()) {
+                throw new AyniException('run_in_progress', 409, (string) trans('payroll.periods.run_in_progress'));
+            }
             $p->fill($changes)->save();
             if ($action === 'close') {
                 // RN-PER-03: cerrado, lo aprobado queda aplicado y ya no se modifica; la corrida queda congelada.
@@ -374,6 +387,17 @@ final class PayrollPeriods
 
             return $p;
         });
+    }
+
+    /**
+     * Bloquea la fila del periodo hasta el fin de la transacción y exige que siga en el estado leído al validar.
+     */
+    private function lockStatus(PayrollPeriod $p, string $expected): void
+    {
+        $current = (string) DB::table('payroll_periods')->where('id', $p->id)->lockForUpdate()->value('status');
+        if ($current !== $expected) {
+            throw new InvalidTransitionException($current, $this->machine->allowedActions($current));
+        }
     }
 
     /**

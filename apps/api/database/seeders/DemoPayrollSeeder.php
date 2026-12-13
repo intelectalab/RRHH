@@ -32,6 +32,8 @@ use Illuminate\Support\Facades\DB;
  *   portal (una ya acusada): la renta de quinta proyecta el año con lo ya pagado.
  * - El mes en curso abierto con incidencias: comisiones de ventas, horas extra por valorizar y una falta.
  * - La liquidación en borrador del trabajador que cesó (DemoStorySeeder).
+ * - Plan de cuentas de ejemplo y reglas de contabilización de cada concepto (CPT-4): el asiento de cada periodo cerrado
+ *   cuadra y la cuenta de remuneraciones por pagar coincide con el neto de las boletas y del lote de pago (QA-4).
  *
  * Los parámetros legales que el cálculo usa y siguen «por validar» se confirman a nombre del administrador demo
  * (RN-PAR-03): es lo que haría la organización antes de cerrar. Los montos de comisiones y bonos son de ejemplo
@@ -56,6 +58,7 @@ class DemoPayrollSeeder extends Seeder
                 }
                 $admin = (string) DB::table('users')->orderBy('created_at')->value('id');
                 $this->pensions();
+                $this->accounting();
                 foreach ([['20999999901', 'ANDES', 'Comercial Los Andes · mensual'], ['20999999902', 'INTI', 'Transportes Inti · mensual']] as [$ruc, $code, $name]) {
                     $entity = DB::table('legal_entities')->where('tax_id', $ruc)->value('id');
                     if ($entity === null) {
@@ -78,6 +81,47 @@ class DemoPayrollSeeder extends Seeder
             if ($wasUnguarded) {
                 Model::unguard();
             }
+        }
+    }
+
+    /**
+     * CPT-4 · Plan de cuentas de ejemplo (códigos del plan contable general, no son valores legales) y la regla de
+     * contabilización de cada concepto de la planilla demo. Ingresos: gasto contra remuneraciones por pagar; descuentos,
+     * aportes del trabajador y retenciones: contra remuneraciones por pagar (así esa cuenta queda con el neto); aportes del
+     * empleador y provisiones: gasto contra su pasivo.
+     */
+    private function accounting(): void
+    {
+        $accounts = [];
+        foreach ([
+            ['1411', 'Préstamos y adelantos al personal', 'asset'], ['4017', 'Impuesto a la renta de quinta categoría', 'liability'],
+            ['4031', 'Instituciones públicas · EsSalud', 'liability'], ['4032', 'Instituciones públicas · ONP', 'liability'],
+            ['4039', 'Otras instituciones (seguros y EPS)', 'liability'], ['4111', 'Sueldos y salarios por pagar', 'liability'],
+            ['4114', 'Gratificaciones por pagar', 'liability'], ['4115', 'Vacaciones por pagar', 'liability'],
+            ['4151', 'Compensación por tiempo de servicios', 'liability'], ['4191', 'Otras remuneraciones y descuentos por pagar', 'liability'],
+            ['6211', 'Sueldos y salarios', 'expense'], ['6214', 'Gratificaciones', 'expense'], ['6215', 'Vacaciones', 'expense'],
+            ['6271', 'Régimen de prestaciones de salud', 'expense'], ['6273', 'Seguro complementario de trabajo de riesgo', 'expense'],
+            ['6274', 'Seguro de vida', 'expense'], ['6291', 'Compensación por tiempo de servicios', 'expense'],
+        ] as [$code, $name, $kind]) {
+            $accounts[$code] = (string) DB::table('accounting_accounts')->insertGetId(['tenant_id' => TenancyScope::requireTenant(), 'code' => $code, 'name' => $name, 'kind' => $kind]);
+        }
+        $credit = ['dscto_prestamo' => '1411', 'dscto_adelanto' => '1411', 'renta_quinta' => '4017', 'onp_aporte' => '4032', 'eps_copago' => '4039',
+            'faltas' => '6211', 'tardanzas' => '6211'];
+        $employer = ['essalud' => ['6271', '4031'], 'sctr' => ['6273', '4039'], 'vida_ley' => ['6274', '4039'],
+            'prov_cts' => ['6291', '4151'], 'prov_gratificacion' => ['6214', '4114'], 'prov_vacaciones' => ['6215', '4115']];
+        foreach (DB::table('payroll_concepts')->whereNull('deleted_at')->get(['id', 'code', 'kind']) as $c) {
+            [$debit, $creditCode] = match (true) {
+                isset($employer[(string) $c->code]) => $employer[(string) $c->code],
+                in_array((string) $c->kind, ['deduction', 'employee_contribution', 'tax'], true) => ['4111', $credit[(string) $c->code] ?? '4191'],
+                in_array((string) $c->kind, ['employer_contribution', 'provision'], true) => ['6271', '4031'],
+                (string) $c->kind === 'informative' => [null, null],
+                default => ['6211', '4111'],
+            };
+            if ($debit === null) {
+                continue;
+            }
+            DB::table('concept_account_mappings')->insert(['tenant_id' => TenancyScope::requireTenant(), 'payroll_concept_id' => $c->id,
+                'debit_account_id' => $accounts[$debit], 'credit_account_id' => $accounts[$creditCode], 'valid_from' => now()->startOfYear()->subYear()->toDateString()]);
         }
     }
 

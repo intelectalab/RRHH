@@ -20,6 +20,7 @@ return [
     'version_conflict' => 'Version conflict. The resource has been modified by another process.',
     'duplicate' => 'A record with these unique identifiers already exists in this organization.',
     'idempotency_conflict' => 'Idempotency conflict. The key was reused with a different request payload.',
+    'request_in_progress' => 'A request with this idempotency key is already being processed.',
     'overlap' => 'Date range or effective dates overlap with an existing record.',
     'period_closed' => 'The payroll or attendance period is closed and cannot be modified.',
     'in_use' => 'The resource cannot be deleted or archived because active dependencies exist.',

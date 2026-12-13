@@ -6,6 +6,7 @@ use App\Shared\Http\Responses\ProblemDetailsResponse;
 use App\Shared\Idempotency\Models\IdempotencyKey;
 use App\Shared\Tenancy\TenancyScope;
 use Closure;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -76,17 +77,26 @@ class EnsureIdempotency
             ]);
             $record = $existing;
         } else {
-            // Caso 4: Primera petición con esta clave -> crear registro bloqueado
-            $record = IdempotencyKey::create([
-                'id' => (string) Str::uuid(),
-                'tenant_id' => $tenantId,
-                'key' => $idempotencyKey,
-                'request_method' => $request->method(),
-                'request_path' => $request->path(),
-                'request_hash' => $requestHash,
-                'locked_until' => $now->copy()->addSeconds(90),
-                'expires_at' => $now->copy()->addDays(1),
-            ]);
+            // Caso 4: Primera petición con esta clave -> crear registro bloqueado. QA-9 · Si otra petición con la misma
+            // clave llegó a la vez y ganó la inserción (índice único), esta no repite el efecto: queda «en curso».
+            try {
+                $record = IdempotencyKey::create([
+                    'id' => (string) Str::uuid(),
+                    'tenant_id' => $tenantId,
+                    'key' => $idempotencyKey,
+                    'request_method' => $request->method(),
+                    'request_path' => $request->path(),
+                    'request_hash' => $requestHash,
+                    'locked_until' => $now->copy()->addSeconds(90),
+                    'expires_at' => $now->copy()->addDays(1),
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                return ProblemDetailsResponse::make(
+                    status: 409,
+                    code: 'request_in_progress',
+                    message: (string) trans('errors.request_in_progress'),
+                );
+            }
         }
 
         /** @var Response $response */
