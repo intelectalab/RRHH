@@ -28,6 +28,7 @@ final class AiServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
+        $this->loadRoutesFrom(__DIR__.'/Http/mcp_routes.php');
         if ($this->app->runningInConsole()) {
             $this->commands([PurgeAiInteractions::class]);
             $this->app->booted(function (): void {

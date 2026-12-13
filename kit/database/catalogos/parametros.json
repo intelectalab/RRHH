@@ -3108,6 +3108,96 @@
       "opciones": null
     },
     {
+      "codigo": "api.limite_por_minuto",
+      "modulo": "integrations",
+      "nombre": "Llamadas por minuto de un token de API",
+      "tipo": "integer",
+      "valor_por_defecto": 120,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "API-3 · RN-API-03: llamadas por minuto que admite cada token cuando el plan no fija su propio límite; al superarlo la API responde 429 con el tiempo de espera.",
+      "opciones": {
+        "min": 10,
+        "max": 10000
+      }
+    },
+    {
+      "codigo": "api.dias_sin_uso_revision",
+      "modulo": "integrations",
+      "nombre": "Días sin uso para revisar un token",
+      "tipo": "integer",
+      "valor_por_defecto": 90,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "API-1 · RN-API-08: un token activo sin llamadas durante estos días se marca «para revisión» (no se revoca solo).",
+      "opciones": {
+        "min": 7,
+        "max": 730
+      }
+    },
+    {
+      "codigo": "webhooks.intentos_maximos",
+      "modulo": "integrations",
+      "nombre": "Intentos de entrega de un webhook",
+      "tipo": "integer",
+      "valor_por_defecto": 8,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "API-4 · RN-API-05: intentos de cada entrega antes de darla por agotada; al agotarse, la suscripción queda con error y se avisa a los administradores.",
+      "opciones": {
+        "min": 1,
+        "max": 20
+      }
+    },
+    {
+      "codigo": "webhooks.espera_base_segundos",
+      "modulo": "integrations",
+      "nombre": "Espera base entre intentos de un webhook (segundos)",
+      "tipo": "integer",
+      "valor_por_defecto": 60,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "API-4 · RN-API-05: espera antes del segundo intento; cada intento siguiente la duplica (hasta 6 horas).",
+      "opciones": {
+        "min": 10,
+        "max": 3600
+      }
+    },
+    {
+      "codigo": "webhooks.tiempo_espera_segundos",
+      "modulo": "integrations",
+      "nombre": "Tiempo máximo de respuesta del receptor (segundos)",
+      "tipo": "integer",
+      "valor_por_defecto": 10,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "API-4 · Segundos que se espera la respuesta del receptor en cada intento antes de darlo por fallido.",
+      "opciones": {
+        "min": 1,
+        "max": 30
+      }
+    },
+    {
+      "codigo": "mcp.dias_vigencia_token",
+      "modulo": "ai",
+      "nombre": "Vigencia de la conexión de un asistente por MCP (días)",
+      "tipo": "integer",
+      "valor_por_defecto": 90,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "API-5 · Días que dura la autorización de un asistente de IA externo; al vencer, el usuario la vuelve a autorizar.",
+      "opciones": {
+        "min": 1,
+        "max": 365
+      }
+    },
+    {
       "codigo": "ia.habilitada",
       "modulo": "ai",
       "nombre": "Asistente de IA habilitado",
@@ -3296,18 +3386,6 @@
         "min": 0,
         "max": 100
       }
-    },
-    {
-      "codigo": "api.limite_por_minuto",
-      "modulo": "integrations",
-      "nombre": "Límite de llamadas por minuto",
-      "tipo": "integer",
-      "valor_por_defecto": 120,
-      "alcances": [
-        "organization"
-      ],
-      "descripcion": "Límite por token.",
-      "opciones": null
     },
     {
       "codigo": "whatsapp.acciones_permitidas",

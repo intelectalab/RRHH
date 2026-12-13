@@ -74,6 +74,10 @@ return [
             'in_app' => ['subject' => 'Uma automação está falhando', 'body' => 'A regra “{rule}” falhou {count} vezes seguidas. Último erro: {error}'],
             'email' => ['subject' => 'Uma automação está falhando', 'body' => "Olá {name},\n\nA regra de automação “{rule}”, da qual você é responsável, falhou {count} vezes seguidas.\n\nÚltimo erro: {error}\n\nRevise aqui: {link}"],
         ],
+        'webhook.failing' => [
+            'in_app' => ['subject' => 'Um webhook deixou de ser entregue', 'body' => 'A assinatura “{endpoint}” esgotou {count} tentativas e ficou com erro. Verifique o receptor e retome-a.'],
+            'email' => ['subject' => 'Um webhook deixou de ser entregue', 'body' => "Olá {name},\n\nA assinatura de webhook “{endpoint}” ({url}) esgotou {count} tentativas de entrega e ficou com erro. Ela não recebe novos eventos até ser retomada.\n\nRevise aqui: {link}"],
+        ],
         'automation.paused' => [
             'in_app' => ['subject' => 'Uma automação foi pausada', 'body' => 'A regra “{rule}” foi pausada porque foi executada muitas vezes seguidas. Revise-a antes de reativá-la.'],
             'email' => ['subject' => 'Uma automação foi pausada', 'body' => "Olá {name},\n\nA regra de automação “{rule}” foi pausada automaticamente porque foi executada muitas vezes em uma hora (possível loop). Revise-a antes de reativá-la.\n\nAbra aqui: {link}"],

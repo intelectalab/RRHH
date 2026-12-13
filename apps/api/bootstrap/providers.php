@@ -32,6 +32,7 @@ use App\Modules\Payroll\PayrollServiceProvider;
 use App\Modules\Performance\PerformanceServiceProvider;
 use App\Modules\Platform\PlatformServiceProvider;
 use App\Modules\Privacy\PrivacyServiceProvider;
+use App\Modules\PublicApi\PublicApiServiceProvider;
 use App\Modules\Recognitions\RecognitionsServiceProvider;
 use App\Modules\Recruiting\RecruitingServiceProvider;
 use App\Modules\Reports\ReportsServiceProvider;
@@ -93,5 +94,6 @@ return [
     ComplianceServiceProvider::class,
     UnionsServiceProvider::class,
     PrivacyServiceProvider::class,
+    PublicApiServiceProvider::class,
     WhiteLabelServiceProvider::class,
 ];

@@ -2375,6 +2375,15 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/webhook-deliveries/{id}/retry` | `integrations.webhook_deliveries.retry` | 9 |
 | GET | `/events` | `integrations.events.view` | 9 |
 | POST | `/mcp` | `ai.mcp.use` | 9 |
+| GET | `/mcp/authorizations` | `ai.mcp.use` | 9 |
+| POST | `/mcp/authorizations` | `ai.mcp.use` | 9 |
+| POST | `/mcp/authorizations/{id}/revoke` | `ai.mcp.use` | 9 |
+| GET | `/api-scopes` | `identity.api_tokens.create` | 9 |
+| GET | `/api-request-logs` | `identity.api_tokens.view` | 9 |
+| GET | `/public/developer/openapi` | público | 9 |
+| GET | `/public/developer/reference` | público | 9 |
+| GET | `/public/developer/changelog` | público | 9 |
+| GET | `/public/developer/sandbox` | público | 9 |
 
 **INT · Integraciones**
 
