@@ -50,6 +50,8 @@ export const PORTAL_NAV: ReadonlyArray<{ href: string; key: string; icon: 'home'
   { href: '/mi/solicitudes', key: 'portal.nav_requests', icon: 'checkSquare', exact: false, permission: ['people.certificates.request', 'helpdesk.tickets.create'], module: 'core' },
   // PRI-1 · PRI-2 · PRI-7: mis consentimientos, mis solicitudes de derechos y la descarga de mis datos.
   { href: '/mi/privacidad', key: 'portal.nav_privacy', icon: 'user', exact: true, permission: 'privacy.subject_requests.create', module: 'compliance' },
+  // WHA-1: vincular o desvincular mi número del autoservicio por WhatsApp.
+  { href: '/mi/whatsapp', key: 'portal.nav_whatsapp', icon: 'user', exact: true, permission: 'integrations.whatsapp.use', module: 'whatsapp' },
   { href: '/mi/perfil', key: 'portal.nav_profile', icon: 'user', exact: true, permission: 'people.employments.view', module: 'core' },
   { href: '/pendientes', key: 'portal.nav_pending', icon: 'inbox', exact: false, permission: null, module: 'base' },
 ]
