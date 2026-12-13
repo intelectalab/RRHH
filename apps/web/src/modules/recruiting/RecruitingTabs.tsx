@@ -1,5 +1,6 @@
 'use client'
 
+import { ExternalAssessmentsPanel } from '@/modules/integrations/ExternalAssessmentsPanel'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatNumber } from '@/lib/format'
@@ -153,6 +154,7 @@ export function CandidatePanel({ id, onClose }: { id: string; onClose: () => voi
           <textarea id="ats-note" className="form-control" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={priv} onChange={(e) => setPriv(e.target.checked)} />{t('ats.private_note')}</label>
           <div><button type="button" className="btn btn-secondary btn-sm" disabled={!note.trim()} onClick={() => void addNote()}>{t('ats.save_note')}</button></div>
+          <ExternalAssessmentsPanel candidateId={id} />
           <h3>{t('ats.activity')}</h3>
           <ul>{(c.activity ?? []).map((e) => <li key={e.id} className="sub2">{e.occurred_at ? formatDate(locale, e.occurred_at) : ''} · {e.requisition_code} · {[e.from_stage, e.to_stage].filter(Boolean).join(' → ')} {e.note ? `· ${e.note}` : ''} {e.by ? `· ${e.by}` : ''}</li>)}</ul>
         </div>

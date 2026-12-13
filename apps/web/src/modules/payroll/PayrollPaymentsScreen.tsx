@@ -1,5 +1,6 @@
 'use client'
 
+import { BankTransmissionActions } from '@/modules/integrations/BankTransmissionActions'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatNumber } from '@/lib/format'
@@ -162,7 +163,8 @@ export function PayrollPaymentsScreen() {
                           {canPay && b.allowed_actions.includes('generate') && <button type="button" className="btn btn-sec btn-sm" onClick={() => void run(() => api.post(`/payroll-payment-batches/${b.id}/generate`, {}), 'npay.generated')}>{t('npay.generate')}</button>}{' '}
                           {canPay && canDownload(b) && <button type="button" className="btn btn-sec btn-sm" onClick={() => void download(b)}>{t('npay.download')}</button>}{' '}
                           {canPay && b.has_file && b.allowed_actions.includes('confirm') && <button type="button" className="btn btn-sec btn-sm" onClick={() => confirm(b)}>{t('npay.confirm')}</button>}{' '}
-                          {canPay && b.allowed_actions.includes('cancel') && <button type="button" className="btn btn-ter btn-sm" onClick={() => cancel(b)}>{t('npay.cancel')}</button>}
+                          {canPay && b.allowed_actions.includes('cancel') && <button type="button" className="btn btn-ter btn-sm" onClick={() => cancel(b)}>{t('npay.cancel')}</button>}{' '}
+                          <BankTransmissionActions batch={b} run={run} />
                         </td>
                       </tr>
                     ))}

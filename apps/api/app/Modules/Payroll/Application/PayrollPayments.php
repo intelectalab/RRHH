@@ -305,6 +305,8 @@ final class PayrollPayments implements PaymentBatches
             'generated_at' => $b->generated_at === null ? null : (string) $b->generated_at, 'confirmed_at' => $b->confirmed_at === null ? null : (string) $b->confirmed_at,
             'external_reference' => $b->external_reference, 'cancel_reason' => $b->cancel_reason,
             'allowed_actions' => $this->machine->allowedActions((string) $b->status),
+            // INT-3 · Estado del envío por la conexión directa del banco (null: se paga con el archivo).
+            'transmission_status' => $b->transmission_status ?? null,
         ];
         if ($amounts) {
             $out['total'] = ['amount' => (string) $b->total_amount, 'currency' => (string) $b->currency];
