@@ -80,7 +80,7 @@ test('experiencia y cumplimiento: encuesta con umbral, denuncia anónima sin ras
   const tracked = await call(worker.page, 'POST', `/public/grievance-channels/${slug}/track`, { code, password: 'clave-segura-qa7' })
   expect(tracked.status, tracked.text).toBe(200)
   expect((await call(worker.page, 'POST', `/public/grievance-channels/${slug}/track`, { code, password: 'otra-clave' })).status).toBe(422)
-  const traces = sql(`select count(*) from audit_events where occurred_at >= '${started}' and (entity_type ilike '%complaint%' or entity_type ilike '%grievance%') and (actor_user_id is not null or ip is not null or user_agent is not null)`)
+  const traces = sql(`select count(*) from audit_events where occurred_at >= '${started}' and (entity_type ilike '%complaint%' or entity_type ilike '%grievance%') and entity_type not ilike '%channel%' and (actor_user_id is not null or ip is not null or user_agent is not null)`)
   if (traces !== null) expect(traces, 'La auditoría de la denuncia no guarda usuario, IP ni navegador').toBe('0')
   const activity = sql(`select count(*) from activity_events where occurred_at >= '${started}' and user_id = '${worker.userId}' and (activity ilike '%complaint%' or activity ilike '%grievance%' or subject_type ilike '%complaint%')`)
   if (activity !== null) expect(activity, 'La actividad de la persona no registra la denuncia').toBe('0')

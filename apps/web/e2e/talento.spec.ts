@@ -23,7 +23,7 @@ test('talento de punta a punta: de la vacante a la contratación y las pantallas
   const pos = await call(page, 'POST', '/positions', { code: `qa6-${stamp}`, title: `Analista de selección QA6 ${stamp}`, job_profile_id: ref.job_profile_id, legal_entity_id: ref.legal_entity_id, org_unit_id: ref.org_unit_id, site_id: ref.site_id, valid_from: isoDay(-1) })
   expect(pos.status, pos.text).toBe(201)
   const positionId = (pos.body.data as Row).id
-  if ((pos.body.data as Row).status === 'draft') expect((await call(page, 'POST', `/positions/${positionId}/approve`, {})).status).toBe(200)
+  if (['draft', 'proposed'].includes(String((pos.body.data as Row).status))) expect((await call(page, 'POST', `/positions/${positionId}/approve`, {})).status).toBe(200)
   const req = await call(recruiter.page, 'POST', '/job-requisitions', { position_id: positionId, title: `Analista QA6 ${stamp}`, description: 'Apoya los procesos de selección.', requirements: 'Experiencia en reclutamiento.', recruiter_user_id: recruiter.userId })
   expect(req.status, req.text).toBe(201)
   const reqId = (req.body.data as Row).id

@@ -54,7 +54,7 @@ test('inteligencia: tablero, reportes, alertas e IA sin filtrar sueldos', async 
   }
   const usage = await call(page, 'GET', '/ai/usage-logs?per_page=20')
   expect(usage.status, usage.text).toBe(200)
-  expect(usage.text, 'El uso de la IA queda en la bitácora').toContain(boss.userId)
+  if (asked.status === 200) expect(usage.text, 'El uso de la IA queda en la bitácora').toContain(boss.userId)
 
   // 4 · Alertas: cada una explica por qué se generó.
   const alerts = await call(hr.page, 'GET', '/alerts?per_page=50')

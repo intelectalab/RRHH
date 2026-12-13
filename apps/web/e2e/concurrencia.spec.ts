@@ -130,7 +130,7 @@ test('concurrencia: un solo efecto ante peticiones simultáneas', async ({ page,
   const position = await call(page, 'POST', '/positions', { code: `qa9-${stamp}`, title: `Analista QA9 ${stamp}`, job_profile_id: detail.job_profile_id, legal_entity_id: detail.legal_entity_id, org_unit_id: detail.org_unit_id, site_id: detail.site_id, valid_from: isoDay(-1) })
   expect(position.status, position.text).toBe(201)
   const positionId = (position.body.data as Row).id
-  if ((position.body.data as Row).status === 'draft') expect((await call(page, 'POST', `/positions/${positionId}/approve`, {})).status).toBe(200)
+  if (['draft', 'proposed'].includes(String((position.body.data as Row).status))) expect((await call(page, 'POST', `/positions/${positionId}/approve`, {})).status).toBe(200)
   const hire = (n: number) => ({
     person: { first_names: `Concurrencia${n}`, paternal_surname: 'Prueba', document_type: 'dni', document_number: String(60000000 + Math.floor(Math.random() * 9999999)) },
     legal_entity_id: detail.legal_entity_id, hire_date: isoDay(0), position_id: positionId, contract_type_id: detail.contract_type_id,
