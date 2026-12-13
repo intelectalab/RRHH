@@ -51,6 +51,10 @@
     "simulator": {
       "title": "Labor cost simulator · GestiaHR",
       "description": "Find out what an employee costs on payroll under current Peruvian rules."
+    },
+    "developers": {
+      "title": "Developers · GestiaHR API",
+      "description": "Versioned REST API with tokens and scopes, signed webhooks and an MCP server for AI assistants."
     }
   },
   "nav": {
@@ -69,7 +73,8 @@
     "login": "Log in",
     "partners": "Partners",
     "how": "How it works",
-    "included": "What's included"
+    "included": "What's included",
+    "developers": "Developers"
   },
   "status": {
     "available": "Available",
@@ -716,5 +721,26 @@
     "process_regular": "Month",
     "process_gratification": "Bonus",
     "process_cts": "CTS"
+  },
+  "developers": {
+    "title": "Developers",
+    "text": "Connect GestiaHR to your ERP, accounting system or your own tools with a versioned API, signed webhooks and an MCP server.",
+    "openapi": "Download the OpenAPI contract",
+    "start_title": "Getting started",
+    "start_steps": [
+      "An administrator creates a token in Settings → API and integrations and picks its scopes.",
+      "The token is shown only once: store it somewhere safe.",
+      "Send it in every call in the Authorization header. Going over the call limit returns 429 with the wait time."
+    ],
+    "webhooks_title": "Webhooks",
+    "webhooks_text": "Receive signed notices when an employee joins or leaves, their job data changes, vacation is approved, payroll is closed or a candidate is hired. Each notice carries an id for deduplication and only identifiers; details are read through the API. If your receiver fails, it is retried with growing backoff.",
+    "mcp_title": "MCP server",
+    "mcp_text": "An MCP-compatible AI assistant can query indicators with the permissions of the person who connects it from their account. There are only read tools: none of them hires, terminates, sanctions, promotes or changes salaries.",
+    "sandbox_title": "Sandbox",
+    "sandbox_text": "Try the API in the demo organization with fictitious data: a token created there never touches real data.",
+    "reference_title": "Reference",
+    "reference_count": "{n} operations in {groups} groups, generated from the OpenAPI contract.",
+    "unavailable": "The reference is not available right now. Download the OpenAPI contract.",
+    "changelog_title": "Changelog"
   }
 }
