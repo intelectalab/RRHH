@@ -101,15 +101,21 @@ test('concurrencia: un solo efecto ante peticiones simultáneas', async ({ page,
   const submits = await burst(worker.page, 3, 'POST', `/vacation-requests/${vacId}/submit`, {})
   expect(submits.filter((r) => r.status === 200).length, `Doble envío: ${JSON.stringify(statuses(submits))}`).toBe(1)
   const pendingApproval = async () => ((await call(page, 'GET', '/approval-requests?per_page=100')).body.data as Row[]).find((r) => r.subject_id === vacId && r.status === 'pending')
+  // El motor responde igual a un doble clic de la misma persona (idempotente), pero registra una sola decisión.
+  let approvalId = ''
+  let levels = 0
   for (const approver of [boss.page, hr.page]) {
     let pending: Row | undefined
     await expect.poll(async () => (pending = await pendingApproval())?.id ?? null, { timeout: 20_000 }).not.toBeNull()
-    const step = Number((pending as Row).current_step)
-    const results = await burst(approver, 3, 'POST', `/approval-requests/${(pending as Row).id}/approve`, { comment: 'Conforme (QA9)' })
-    expect(results.filter((r) => r.status === 200).length, `Nivel ${step}: ${JSON.stringify(statuses(results))}`).toBe(1)
-    expect(results.filter((r) => r.status !== 200).every((r) => [403, 409].includes(r.status))).toBe(true)
+    approvalId = (pending as Row).id
+    const results = await burst(approver, 3, 'POST', `/approval-requests/${approvalId}/approve`, { comment: 'Conforme (QA9)' })
+    expect(results.some((r) => r.status === 200), JSON.stringify(statuses(results))).toBe(true)
+    expect(results.every((r) => [200, 403, 409].includes(r.status)), JSON.stringify(statuses(results))).toBe(true)
+    levels++
     if (((await call(worker.page, 'GET', `/vacation-requests/${vacId}`)).body.data as Row).status === 'approved') break
   }
+  const decisions = ((await call(page, 'GET', `/audit-logs?filter[entity_id]=${approvalId}&per_page=100`)).body.data ?? []) as Row[]
+  expect(decisions.filter((d) => d.action === 'approval_request.approved').length, 'Una decisión por nivel aunque lleguen tres clics').toBe(levels)
   await expect.poll(async () => ((await call(worker.page, 'GET', `/vacation-requests/${vacId}`)).body.data as Row).status, { timeout: 20_000 }).toBe('approved')
   const days = Number(((await call(worker.page, 'GET', `/vacation-requests/${vacId}`)).body.data as Row).days ?? 3)
   await expect.poll(async () => Number(((await call(worker.page, 'GET', `/vacation-balances/${employmentId}`)).body.data as Row).available_days)).toBe(before - days)

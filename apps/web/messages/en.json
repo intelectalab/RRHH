@@ -228,7 +228,8 @@
     "modules_reports": "Reports",
     "modules_alerts": "Alerts",
     "modules_ai_workspace": "AI assistant",
-    "modules_privacy": "Privacy"
+    "modules_privacy": "Privacy",
+    "account_prefix": "Account of"
   },
   "home": {
     "title": "Hello, {name}",
@@ -368,7 +369,8 @@
     "all": "All companies",
     "count": "{count} companies",
     "select_aria": "Active company: {name}",
-    "tax": "Tax ID {tax}"
+    "tax": "Tax ID {tax}",
+    "select_prefix": "Active company:"
   },
   "org": {
     "title": "Organization",

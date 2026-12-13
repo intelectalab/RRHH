@@ -102,7 +102,7 @@ export function CommandPalette() {
 
   return (
     <>
-      <button type="button" className="gsearch" onClick={() => setOpen(true)} aria-label={t('palette.open')}>
+      <button type="button" className="gsearch" onClick={() => setOpen(true)} aria-keyshortcuts="Control+K">
         <Icon name="search" size={16} />
         <span className="ph">{t('palette.open')}</span>
         <kbd>{t('palette.shortcut')}</kbd>

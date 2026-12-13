@@ -228,7 +228,8 @@
     "modules_reports": "Reportes",
     "modules_alerts": "Alertas",
     "modules_ai_workspace": "Asistente de IA",
-    "modules_privacy": "Privacidad"
+    "modules_privacy": "Privacidad",
+    "account_prefix": "Cuenta de"
   },
   "home": {
     "title": "Hola, {name}",
@@ -368,7 +369,8 @@
     "all": "Todas las empresas",
     "count": "{count} empresas",
     "select_aria": "Empresa activa: {name}",
-    "tax": "RUC {tax}"
+    "tax": "RUC {tax}",
+    "select_prefix": "Empresa activa:"
   },
   "org": {
     "title": "Organización",

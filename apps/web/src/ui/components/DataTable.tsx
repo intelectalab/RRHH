@@ -385,7 +385,7 @@ export function DataTable<T>({ resource, endpoint, columns, rowKey, rowActions, 
                       <span className={`dt-flecha ${sortState(c.sort)}`} aria-hidden="true" />
                     </button>
                   ) : c.label}
-                  <span className="dt-ancho" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={t('table.resize', { column: c.label })} onPointerDown={(e) => startResize(e, c.key)} onKeyDown={(e) => resizeKey(e, c.key)} />
+                  <span className="dt-ancho" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={t('table.resize', { column: c.label })} aria-valuenow={Math.round(widths[c.key] ?? c.width ?? 160)} aria-valuemin={64} aria-valuemax={640} onPointerDown={(e) => startResize(e, c.key)} onKeyDown={(e) => resizeKey(e, c.key)} />
                 </th>
               ))}
               {rowActions && <th><span className="vh">{t('table.actions')}</span></th>}

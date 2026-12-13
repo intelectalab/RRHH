@@ -40,9 +40,10 @@ export function CompanySelector() {
 
   return (
     <div className="menu" ref={ref}>
-      <button type="button" className="empsel" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu" aria-label={t('company.select_aria', { name: label })}>
-        {current ? <span className="logo-emp">{initials(current.name)}</span> : <span className="logo-emp todas"><BuildingsIcon /></span>}
+      <button type="button" className="empsel" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu">
+        {current ? <span className="logo-emp" aria-hidden="true">{initials(current.name)}</span> : <span className="logo-emp todas" aria-hidden="true"><BuildingsIcon /></span>}
         <span className="t">
+          <span className="vh">{t('company.select_prefix')}</span>
           <b>{label}</b>
           <small>{current ? t('company.tax', { tax: current.tax_id }) : t('company.count', { count: companies.length })}</small>
         </span>

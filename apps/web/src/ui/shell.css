@@ -217,7 +217,7 @@
 .gsearch { display: flex; align-items: center; gap: 8px; height: 36px; min-width: 240px; padding: 0 8px 0 12px; border: 1px solid var(--bd); border-radius: var(--r); background: var(--bg); color: var(--tx2); font: inherit; font-size: var(--fs-s); cursor: pointer; transition: border-color var(--t-rapido) ease-out; }
 .gsearch:hover { border-color: var(--control-bd); }
 .gsearch .ph { flex: 1; text-align: left; }
-.gsearch kbd { font-family: inherit; font-size: 11px; color: var(--tx3); border: 1px solid var(--bd); border-radius: var(--r-s); padding: 0 5px; background: var(--sup); }
+.gsearch kbd { font-family: inherit; font-size: 11px; color: var(--tx2); border: 1px solid var(--bd); border-radius: var(--r-s); padding: 0 5px; background: var(--sup); }
 .paleta { position: fixed; top: 12vh; left: 50%; transform: translateX(-50%); width: min(620px, calc(100% - 32px)); background: var(--sup); border: 1px solid var(--bd); border-radius: var(--r-xl); box-shadow: var(--sombra-3); z-index: 1050; overflow: hidden; animation: menu var(--t-medio) var(--ease-out); }
 .paleta-in { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--bd); color: var(--tx2); }
 .paleta-in input { flex: 1; border: 0; outline: none; background: none; font: inherit; font-size: var(--fs-l); color: var(--tx); }
@@ -488,9 +488,9 @@
 .cal-dia { min-height: 108px; padding: 6px; border-right: 1px solid var(--bd); border-bottom: 1px solid var(--bd); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .cal-dia:nth-child(7n) { border-right: 0; }
 .cal-dia.fuera { background: var(--sup2); }
-.cal-dia.fuera .cal-num { color: var(--tx3); }
+.cal-dia.fuera .cal-num { color: var(--tx2); font-weight: 400; }
 .cal-num { font-size: var(--fs-s); font-weight: 600; color: var(--tx2); }
-.cal-dia.hoy .cal-num { color: var(--side-hi); background: var(--pe-600); border-radius: 999px; padding: 0 7px; align-self: flex-start; }
+.cal-dia.hoy .cal-num { color: var(--sup); background: var(--pe-600); border-radius: 999px; padding: 0 7px; align-self: flex-start; }
 .cal-item { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--tx); text-decoration: none; padding: 2px 4px; border-radius: 4px; min-width: 0; }
 .cal-item:hover, .cal-item:focus-visible { background: var(--sup2); }
 .cal-item span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
