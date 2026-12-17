@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { SSO_CONNECTION_KEY } from '@/modules/integrations/SsoCallback'
 import { DocumentFields, type DocumentType } from './DocumentFields'
 import { authErrorKey, TENANT_NOTICES } from './errors'
 
@@ -68,6 +69,21 @@ export function LoginForm() {
       const res = await api.post<{ data: { mfa_step?: MfaStep } }>('/auth/login', body)
       done(res.data.mfa_step)
     } catch (e) {
+      // INT-5 · El dominio del correo usa inicio de sesión único: se continúa en el proveedor de la organización.
+      if (e instanceof ApiRequestError && e.code === 'sso_required' && login.includes('@')) {
+        try {
+          const sso = await api.post<{ data: { connection_id: string | null; authorization_url: string | null } }>('/auth/sso/discover', { email: login })
+          if (sso.data.authorization_url && sso.data.connection_id) {
+            try { window.sessionStorage.setItem(SSO_CONNECTION_KEY, sso.data.connection_id) } catch { /* sin almacenamiento: el ingreso único no se completa */ }
+            setInfo(t('intg.sso_redirecting'))
+            window.location.assign(sso.data.authorization_url)
+            return
+          }
+        } catch (inner) {
+          fail(inner)
+          return
+        }
+      }
       fail(e)
     } finally {
       setBusy(false)

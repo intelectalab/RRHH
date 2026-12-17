@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payroll\Http\Controllers;
 
+use App\Modules\Payroll\Application\Payments\BankTransmissions;
 use App\Modules\Payroll\Application\PayrollPayments;
 use App\Modules\Payroll\Application\PayrollReview;
 use App\Modules\Payroll\Infrastructure\Models\PayrollPeriod;
@@ -144,6 +145,30 @@ final class PayrollReviewController
 
         return response()->json(['data' => $this->payments->confirm($id, $this->userId($request), (string) $data['external_reference'], $data['payment_date'] ?? null,
             array_values(array_map(fn (array $r): array => ['employment_id' => (string) $r['employment_id'], 'reason' => (string) $r['reason']], $data['rejected'] ?? [])))]);
+    }
+
+    /** INT-3 · Pedir el envío del lote por la conexión directa del banco. */
+    public function requestTransmission(Request $request, string $id, BankTransmissions $bank): JsonResponse
+    {
+        $this->batchPeriod($request, $id, 'integrations.bank.request_transmission');
+
+        return response()->json(['data' => $bank->request($id, $request->input('integration_id'), (string) $this->userId($request))]);
+    }
+
+    /** INT-3 · Aprobar el envío (otra persona). */
+    public function approveTransmission(Request $request, string $id, BankTransmissions $bank): JsonResponse
+    {
+        $this->batchPeriod($request, $id, 'integrations.bank.approve_transmission');
+
+        return response()->json(['data' => $bank->approve($id, (string) $this->userId($request))]);
+    }
+
+    /** INT-3 · Leer el resultado del banco y conciliar el lote. */
+    public function fetchTransmissionResults(Request $request, string $id, BankTransmissions $bank): JsonResponse
+    {
+        $this->batchPeriod($request, $id, 'integrations.bank.request_transmission');
+
+        return response()->json(['data' => $bank->fetchResults($id, $this->userId($request))]);
     }
 
     public function cancelBatch(Request $request, string $id): JsonResponse

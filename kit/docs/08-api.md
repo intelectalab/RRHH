@@ -2391,8 +2391,24 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 |---|---|---|---|
 | GET, POST | `/integrations` | `integrations.connections.{view,create}` | 9 |
 | GET, PATCH | `/integrations/{id}` | `integrations.connections.{view,update}` | 9 |
-| POST | `/integrations/{id}/{test,disconnect,sync}` | `integrations.connections.{test,disconnect,sync}` | 9 |
+| POST | `/integrations/{id}/{test,activate,pause,sync,disconnect}` | `integrations.connections.{test,activate,pause,sync,disconnect}` | 9 |
+| GET, POST | `/sso-connections` | `integrations.sso.{view,create}` | 9 |
+| GET, PATCH | `/sso-connections/{id}` | `integrations.sso.{view,update}` | 9 |
+| POST | `/sso-connections/{id}/{activate,deactivate,sync-directory}` | `integrations.sso.{activate,deactivate,sync_directory}` | 9 |
 | GET | `/integrations/health` | `integrations.connections.view` | 9 |
+| GET | `/integration-connectors` | `integrations.connections.view` | 9 |
+| GET | `/integrations/{id}/sync-runs` | `integrations.connections.view` | 9 |
+| GET | `/integrations/{id}/devices` | `integrations.connections.view` | 9 |
+| POST | `/auth/sso/discover` | público | 9 |
+| POST | `/auth/sso/{connection_id}/callback` | público | 9 |
+| GET | `/me/calendar-links` | sesión | 9 |
+| POST | `/me/calendar-links` | sesión | 9 |
+| POST | `/me/calendar-links/{id}/revoke` | sesión | 9 |
+| POST | `/payroll-payment-batches/{id}/request-transmission` | `integrations.bank.request_transmission` | 9 |
+| POST | `/payroll-payment-batches/{id}/approve-transmission` | `integrations.bank.approve_transmission` | 9 |
+| POST | `/payroll-payment-batches/{id}/fetch-results` | `integrations.bank.request_transmission` | 9 |
+| GET | `/candidates/{id}/external-assessments` | `integrations.assessments.view` | 9 |
+| POST | `/candidates/{id}/external-assessments` | `integrations.assessments.request` | 9 |
 
 **WHA · WhatsApp**
 

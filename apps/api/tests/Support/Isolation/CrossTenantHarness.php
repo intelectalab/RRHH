@@ -65,10 +65,13 @@ use App\Modules\Helpdesk\Infrastructure\Models\TicketCategory;
 use App\Modules\Helpdesk\Infrastructure\Models\TicketQueue;
 use App\Modules\Helpdesk\Infrastructure\Models\TicketResponseTemplate;
 use App\Modules\Identity\Infrastructure\Models\ApiToken;
+use App\Modules\Identity\Infrastructure\Models\SsoConnection;
 use App\Modules\Identity\Infrastructure\Models\SupportAccessGrant;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Imports\Infrastructure\Models\SetupChecklistItem;
 use App\Modules\Imports\Infrastructure\Models\TenantCountryPack;
+use App\Modules\Integrations\Infrastructure\Models\CalendarLink;
+use App\Modules\Integrations\Infrastructure\Models\Integration;
 use App\Modules\Learning\Infrastructure\Models\Certificate;
 use App\Modules\Learning\Infrastructure\Models\Course;
 use App\Modules\Learning\Infrastructure\Models\Enrollment;
@@ -391,6 +394,16 @@ final class CrossTenantHarness
         '/payroll-payment-batches/{id}/file' => PayrollPaymentBatch::class,
         '/payroll-payment-batches/{id}/confirm' => PayrollPaymentBatch::class,
         '/payroll-payment-batches/{id}/cancel' => PayrollPaymentBatch::class,
+        // INT-3 · Envío por la conexión directa del banco.
+        '/payroll-payment-batches/{id}/request-transmission' => PayrollPaymentBatch::class,
+        '/payroll-payment-batches/{id}/approve-transmission' => PayrollPaymentBatch::class,
+        '/payroll-payment-batches/{id}/fetch-results' => PayrollPaymentBatch::class,
+        // INT-1 · INT-4 · INT-5 · INT-6 · Integraciones, conexiones SSO y calendario propio.
+        'IntegrationConnection' => Integration::class,
+        '/integrations/{id}/sync-runs' => Integration::class,
+        '/integrations/{id}/devices' => Integration::class,
+        '/auth/sso/{connection_id}/callback' => SsoConnection::class,
+        '/me/calendar-links/{id}/revoke' => CalendarLink::class,
         // LOC-1 a LOC-3 · Contratos de servicios, constancias de suspensión y lotes de pago de locadores (mismos lotes).
         '/contractor-engagements/{id}' => ContractorEngagement::class,
         '/contractor-engagements/{id}/activate' => ContractorEngagement::class,

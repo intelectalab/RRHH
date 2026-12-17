@@ -15,6 +15,7 @@ use App\Modules\Identity\Http\Requests\ResetPasswordRequest;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Identity\Infrastructure\Models\UserSession;
 use App\Shared\Http\Responses\ProblemDetailsResponse;
+use App\Shared\Security\SsoEnforcement;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,13 +26,20 @@ final class AuthController
         private readonly MfaService $mfa,
     ) {}
 
-    public function login(LoginRequest $request, LoginWithPassword $login, CodeSignIn $codes): JsonResponse
+    public function login(LoginRequest $request, LoginWithPassword $login, CodeSignIn $codes, SsoEnforcement $sso): JsonResponse
     {
         [$kind, $identifier] = match (true) {
             $request->filled('email') => ['email', (string) $request->input('email')],
             $request->filled('login') => ['username', (string) $request->input('login')],
             default => ['national_id', (string) $request->input('document_type').':'.(string) $request->input('document_number')],
         };
+
+        // INT-5: un correo de un dominio con SSO obligatorio no entra con clave (sin revelar si la cuenta existe).
+        if ($kind === 'email' && ($connection = $sso->requiredFor($identifier)) !== null) {
+            return ProblemDetailsResponse::make(422, 'sso_required', (string) trans('integrations.sso.sso_required'), null, [
+                ['field' => 'email', 'rule' => 'sso_required', 'message' => (string) trans('integrations.sso.sso_required')],
+            ], ['connection_id' => $connection]);
+        }
 
         // SEG-2: con seguridad.acceso_con_documento apagado, el documento no sirve para ingresar.
         $user = $kind === 'national_id' && ! $codes->documentAccessEnabled()

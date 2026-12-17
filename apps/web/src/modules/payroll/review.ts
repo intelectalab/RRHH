@@ -45,6 +45,8 @@ export type BatchAction = 'generate' | 'confirm' | 'cancel'
 
 export type PaymentBatch = {
   id: string
+  /** INT-3 · Envío por la conexión directa del banco (null: se paga con el archivo). */
+  transmission_status?: string | null
   bank_code: string | null
   status: 'draft' | 'generated' | 'sent' | 'confirmed' | 'rejected' | 'cancelled'
   currency: string

@@ -2,6 +2,7 @@
 
 namespace App\Shared\Integrations;
 
+use App\Shared\Integrations\Calendar\ConnectedCalendarAdapter;
 use App\Shared\Integrations\DevInbox\DevInboxEmailAdapter;
 use App\Shared\Integrations\DevInbox\DevInboxMessagingAdapter;
 use App\Shared\Integrations\Dns\SystemDnsAdapter;
@@ -13,6 +14,7 @@ use App\Shared\Integrations\Fake\FakeBankingAdapter;
 use App\Shared\Integrations\Fake\FakeBiometricAdapter;
 use App\Shared\Integrations\Fake\FakeCalendarAdapter;
 use App\Shared\Integrations\Fake\FakeCaptchaAdapter;
+use App\Shared\Integrations\Fake\FakeConnectorAdapter;
 use App\Shared\Integrations\Fake\FakeDnsAdapter;
 use App\Shared\Integrations\Fake\FakeEInvoicingAdapter;
 use App\Shared\Integrations\Fake\FakeEmailAdapter;
@@ -23,6 +25,7 @@ use App\Shared\Integrations\Fake\FakeMessagingAdapter;
 use App\Shared\Integrations\Fake\FakePaymentGatewayAdapter;
 use App\Shared\Integrations\Fake\FakePushAdapter;
 use App\Shared\Integrations\Fake\FakeSignatureAdapter;
+use App\Shared\Integrations\Fake\FakeSsoAdapter;
 use App\Shared\Integrations\Fake\FakeWalletPayoutAdapter;
 use App\Shared\Integrations\Logging\IntegrationCallRecorder;
 use App\Shared\Integrations\Ports\AccountingErpPort;
@@ -32,6 +35,7 @@ use App\Shared\Integrations\Ports\BankingPort;
 use App\Shared\Integrations\Ports\BiometricPort;
 use App\Shared\Integrations\Ports\CalendarPort;
 use App\Shared\Integrations\Ports\CaptchaPort;
+use App\Shared\Integrations\Ports\ConnectorPort;
 use App\Shared\Integrations\Ports\DnsPort;
 use App\Shared\Integrations\Ports\EInvoicingPort;
 use App\Shared\Integrations\Ports\EmailPort;
@@ -42,7 +46,9 @@ use App\Shared\Integrations\Ports\MessagingPort;
 use App\Shared\Integrations\Ports\PaymentGatewayPort;
 use App\Shared\Integrations\Ports\PushPort;
 use App\Shared\Integrations\Ports\SignaturePort;
+use App\Shared\Integrations\Ports\SsoPort;
 use App\Shared\Integrations\Ports\WalletPayoutPort;
+use App\Shared\Integrations\Sync\ConnectorGateway;
 use RuntimeException;
 
 final class IntegrationManager
@@ -85,6 +91,15 @@ final class IntegrationManager
     private ?JobBoardPort $jobBoardAdapter = null;
 
     private ?CalendarPort $calendarAdapter = null;
+
+    private ?ConnectorPort $connectorOverride = null;
+
+    private ?FakeConnectorAdapter $fakeConnector = null;
+
+    /** @var array<string, ConnectorPort> */
+    private array $connectors = [];
+
+    private ?SsoPort $ssoAdapter = null;
 
     public function __construct(
         private readonly IntegrationCallRecorder $recorder,
@@ -264,17 +279,69 @@ final class IntegrationManager
     }
 
     /**
-     * ENT-1 · Calendario externo de los entrevistadores. Sin proveedor conectado (también en producción) se usa el
-     * calendario en memoria: la invitación igual llega por correo con su archivo .ics.
+     * ENT-1 · INT-6 · Calendario externo de los entrevistadores. Con una integración de calendario activa el evento va al
+     * calendario de cada asistente que conectó el suyo; sin ella (también en producción) se usa el calendario en memoria:
+     * la invitación igual llega por correo con su archivo .ics.
      */
     public function calendar(): CalendarPort
     {
-        return $this->calendarAdapter ??= new FakeCalendarAdapter($this->recorder);
+        return $this->calendarAdapter ??= new ConnectedCalendarAdapter(new FakeCalendarAdapter($this->recorder), app(ConnectorGateway::class));
     }
 
     public function setCalendarAdapter(CalendarPort $adapter): void
     {
         $this->calendarAdapter = $adapter;
+    }
+
+    /**
+     * INT-1 · RN-INT-01 · Adaptador del conector del catálogo. Un proveedor real se registra en
+     * config('integrations.connectors') (código => clase que implementa ConnectorPort) sin tocar a quien lo usa; sin
+     * proveedor real, o con la integración en modo de prueba, responde el conector falso fuera de producción. En
+     * producción sin proveedor real la integración queda «pendiente de integración» (RN-INT-03).
+     */
+    public function connector(string $connectorCode, bool $useFake = false): ConnectorPort
+    {
+        if ($this->connectorOverride !== null) {
+            return $this->connectorOverride;
+        }
+        /** @var array<string, class-string<ConnectorPort>> $registered */
+        $registered = (array) config('integrations.connectors', []);
+        if (! $useFake && isset($registered[$connectorCode])) {
+            return $this->connectors[$connectorCode] ??= app($registered[$connectorCode]);
+        }
+        if ($useFake || ! app()->isProduction()) {
+            return $this->fakeConnector ??= new FakeConnectorAdapter($this->recorder);
+        }
+
+        throw new RuntimeException('No live connector configured for '.$connectorCode.'.');
+    }
+
+    public function setConnectorAdapter(?ConnectorPort $adapter): void
+    {
+        $this->connectorOverride = $adapter;
+    }
+
+    /** INT-5 · Proveedor de identidad (SAML u OIDC) registrado en config('integrations.sso_providers'); falso fuera de producción. */
+    public function sso(string $protocol): SsoPort
+    {
+        if ($this->ssoAdapter !== null) {
+            return $this->ssoAdapter;
+        }
+        /** @var array<string, class-string<SsoPort>> $registered */
+        $registered = (array) config('integrations.sso_providers', []);
+        if (isset($registered[$protocol])) {
+            return app($registered[$protocol]);
+        }
+        if (! app()->isProduction()) {
+            return $this->ssoAdapter = new FakeSsoAdapter($this->recorder);
+        }
+
+        throw new RuntimeException('No live SSO provider configured for '.$protocol.'.');
+    }
+
+    public function setSsoAdapter(?SsoPort $adapter): void
+    {
+        $this->ssoAdapter = $adapter;
     }
 
     public function ai(): AiPort

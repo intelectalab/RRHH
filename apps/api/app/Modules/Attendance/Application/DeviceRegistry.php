@@ -114,7 +114,7 @@ final class DeviceRegistry
      */
     public function snapshot(AttendanceDevice $device): array
     {
-        return $device->only(['code', 'name', 'kind', 'site_id', 'serial_number', 'timezone', 'connector', 'status']);
+        return $device->only(['code', 'name', 'kind', 'site_id', 'serial_number', 'timezone', 'connector', 'integration_id', 'status']);
     }
 
     private function newToken(): string

@@ -334,6 +334,10 @@ return [
             'in_app' => ['subject' => '{employee} has accumulated vacation', 'body' => '{explanation}'],
             'email' => ['subject' => '{employee} has accumulated vacation', 'body' => "Hello {name}:\n\nAt {organization}, {employee} has vacation to take: {explanation}\n\nReview it here: {link}"],
         ],
+        'integration.paused' => [
+            'in_app' => ['subject' => 'The integration «{integration}» was paused', 'body' => 'The integration «{integration}» failed {failures} times in a row and was paused. Review its errors and reactivate it.'],
+            'email' => ['subject' => 'The integration «{integration}» was paused', 'body' => "Hello {name}:\n\nAt {organization}, the integration «{integration}» failed {failures} times in a row and was paused. No data was lost: it synchronizes when reactivated.\n\nReview it here: {link}"],
+        ],
         'remote_work.response_due' => [
             'in_app' => ['subject' => 'Answer the remote work request from {employee}', 'body' => 'The deadline to answer the remote work request from {employee} is {due_on}.'],
             'email' => ['subject' => 'Remote work request from {employee} is due on {due_on}', 'body' => "Hello {name}:\n\nAt {organization}, the deadline to answer the remote work request from {employee} is {due_on}.\n\nAnswer it here: {link}"],

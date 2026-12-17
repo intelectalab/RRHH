@@ -22,6 +22,7 @@ use App\Modules\HelpCenter\HelpCenterServiceProvider;
 use App\Modules\Helpdesk\HelpdeskServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Imports\ImportsServiceProvider;
+use App\Modules\Integrations\IntegrationsServiceProvider;
 use App\Modules\Learning\LearningServiceProvider;
 use App\Modules\Notifications\NotificationsServiceProvider;
 use App\Modules\Offboarding\OffboardingServiceProvider;
@@ -63,6 +64,7 @@ return [
     PlatformServiceProvider::class,
     AbsencesServiceProvider::class,
     ImportsServiceProvider::class,
+    IntegrationsServiceProvider::class,
     CoreHRServiceProvider::class,
     VacationsServiceProvider::class,
     SelfServiceServiceProvider::class,

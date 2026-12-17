@@ -156,6 +156,10 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::get('/payroll-payment-batches/{id}/file', [PayrollReviewController::class, 'downloadBatch'])->middleware('permission:payroll.periods.mark_paid');
     Route::post('/payroll-payment-batches/{id}/confirm', [PayrollReviewController::class, 'confirmBatch'])->middleware('permission:payroll.periods.mark_paid');
     Route::post('/payroll-payment-batches/{id}/cancel', [PayrollReviewController::class, 'cancelBatch'])->middleware('permission:payroll.periods.mark_paid');
+    // INT-3 · Envío por la conexión directa del banco con doble aprobación; el archivo sigue como alternativa.
+    Route::post('/payroll-payment-batches/{id}/request-transmission', [PayrollReviewController::class, 'requestTransmission'])->middleware('permission:integrations.bank.request_transmission');
+    Route::post('/payroll-payment-batches/{id}/approve-transmission', [PayrollReviewController::class, 'approveTransmission'])->middleware('permission:integrations.bank.approve_transmission');
+    Route::post('/payroll-payment-batches/{id}/fetch-results', [PayrollReviewController::class, 'fetchTransmissionResults'])->middleware('permission:integrations.bank.request_transmission');
     // CPT-1 a CPT-4 · Conceptos: catálogo con versiones, borrador, revisión, probador, publicación, retiro,
     // duplicado, afectaciones por base y contabilización por concepto.
     Route::get('/payroll-concepts', [PayrollConceptController::class, 'index'])->middleware('permission:payroll.concepts.view');

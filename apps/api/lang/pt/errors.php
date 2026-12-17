@@ -37,4 +37,12 @@ return [
     'invalid_signature' => 'A assinatura da chamada não é válida.',
     'dual_control_required' => 'Outra pessoa deve publicar o que você editou (controle duplo).',
     'concept_invalid' => 'O conceito tem erros e não pode ser publicado.',
+    'integration_not_active' => 'A integração não está ativa.',
+    'nothing_to_sync' => 'Este conector não tem dados para sincronizar sob demanda.',
+    'same_approver' => 'Deve ser aprovado por uma pessoa diferente de quem solicitou.',
+    'bank_results_pending' => 'O banco ainda não devolve resultados.',
+    'sso_required' => 'Este e-mail entra com o login único da sua organização.',
+    'sso_invalid_response' => 'Não foi possível validar o acesso com o provedor de identidade.',
+    'sso_user_not_found' => 'Você não tem usuário nesta organização.',
+    'sso_user_disabled' => 'Seu usuário está desativado.',
 ];

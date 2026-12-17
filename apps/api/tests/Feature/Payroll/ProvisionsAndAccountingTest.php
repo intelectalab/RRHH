@@ -16,6 +16,7 @@ use App\Modules\Payroll\Infrastructure\Setup\PayrollConceptsPackComponent;
 use App\Modules\Payroll\Infrastructure\Subscribers\AccountForClosedPeriod;
 use App\Modules\Payroll\Infrastructure\Subscribers\SendAccountingExport;
 use App\Shared\Integrations\Fake\FakeAccountingErpAdapter;
+use App\Shared\Integrations\Fake\FakeConnectorAdapter;
 use App\Shared\Integrations\IntegrationManager;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\DomainEventTypes;
@@ -389,4 +390,33 @@ test('PRV-5 · el simulador público coincide con la planilla, no guarda datos, 
     acxCall(null, 'POST', '/public/labor-cost-simulations', ['monthly_salary' => '2500.00', 'labor_regime' => 'pe_general', 'captcha_token' => 'fail'])->assertStatus(422);
     $limited = acxCall(null, 'POST', '/public/labor-cost-simulations', ['monthly_salary' => '2500.00', 'labor_regime' => 'pe_general', 'captcha_token' => 'ok'])->assertStatus(429);
     $this->assertMatchesOpenApi($limited, 'post', '/public/labor-cost-simulations', 429);
+});
+
+test('INT-2 · con un ERP conectado el asiento sale por su conector, se marca con su referencia y un rechazo muestra el motivo', function (): void {
+    TenancyScope::runAs(ACX_TENANT, fn () => DB::table('concept_account_mappings')->insert(['tenant_id' => ACX_TENANT,
+        'payroll_concept_id' => DB::table('payroll_concepts')->where('code', 'MOVILIDAD')->value('id'),
+        'debit_account_id' => DB::table('accounting_accounts')->where('code', '6211')->value('id'), 'credit_account_id' => DB::table('accounting_accounts')->where('code', '4111')->value('id'), 'valid_from' => '2020-01-01']));
+    $p = acxClosedPeriod($this);
+    $id = (string) acxCall($this->payroll, 'POST', '/accounting-entries', ['payroll_period_id' => $p])->assertCreated()->json('data.id');
+    $fake = new FakeConnectorAdapter;
+    app(IntegrationManager::class)->setConnectorAdapter($fake);
+    $erp = (string) acxCall($this->admin, 'POST', '/integrations', ['connector_code' => 'odoo', 'name' => 'Odoo contable', 'legal_entity_id' => $this->entity,
+        'config' => ['base_url' => 'https://odoo.example.test'], 'credentials' => ['api_key' => 'odoo-key']])->assertCreated()->json('data.id');
+    acxCall($this->admin, 'POST', "/integrations/{$erp}/activate")->assertOk();
+
+    $exp = acxCall($this->accountant, 'POST', "/accounting-entries/{$id}/export", ['channel' => 'api'])->assertOk();
+    $exportId = (string) $exp->json('data.export.id');
+    $fake->reject($exportId, 'La cuenta 6211 está cerrada en el ERP');
+    acxDeliver(DomainEventTypes::ACCOUNTING_ENTRY_EXPORTED, app(SendAccountingExport::class));
+    $exports = acxCall($this->accountant, 'GET', "/accounting-entries/{$id}/exports")->assertOk();
+    $this->assertMatchesOpenApi($exports, 'get', '/accounting-entries/{id}/exports', 200);
+    $row = collect($exports->json('data'))->firstWhere('id', $exportId);
+    expect($row['status'])->toBe('failed')->and($row['error'])->toBe('La cuenta 6211 está cerrada en el ERP')->and($row['integration_id'])->toBe($erp);
+
+    // Corregida la cuenta en el ERP, el reintento lo registra con el identificador del sistema destino.
+    app(IntegrationManager::class)->setConnectorAdapter(new FakeConnectorAdapter);
+    acxDeliver(DomainEventTypes::ACCOUNTING_ENTRY_EXPORTED, app(SendAccountingExport::class));
+    $after = acxCall($this->accountant, 'GET', "/accounting-entries/{$id}")->assertOk();
+    expect($after->json('data.status'))->toBe('posted')->and($after->json('data.external_reference'))->toStartWith('EXT-');
+    expect(collect(acxCall($this->accountant, 'GET', "/accounting-entries/{$id}/exports")->json('data'))->firstWhere('id', $exportId)['external_reference'])->toStartWith('EXT-');
 });

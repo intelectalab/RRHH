@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Recruiting\Http\Controllers\ExternalAssessmentController;
 use App\Modules\Recruiting\Http\Controllers\JobRequisitionController;
 use App\Modules\Recruiting\Http\Controllers\MyRecruitingController;
 use App\Modules\Recruiting\Http\Controllers\PublicCareersController;
@@ -44,6 +45,9 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::get('/candidates/{id}', [RecruitingController::class, 'showCandidate'])->middleware('permission:recruiting.candidates.view');
     Route::patch('/candidates/{id}', [RecruitingController::class, 'updateCandidate'])->middleware('permission:recruiting.candidates.update');
     Route::post('/candidates/{id}/notes', [RecruitingController::class, 'addNote'])->middleware('permission:recruiting.candidates.view');
+    // INT-7 · Evaluaciones externas y verificaciones de antecedentes (proveedor por conector, resultado en la ficha).
+    Route::get('/candidates/{id}/external-assessments', [ExternalAssessmentController::class, 'index'])->middleware('permission:integrations.assessments.view');
+    Route::post('/candidates/{id}/external-assessments', [ExternalAssessmentController::class, 'store'])->middleware('permission:integrations.assessments.request');
     Route::post('/candidates/{id}/anonymize', [RecruitingController::class, 'anonymize'])->middleware('permission:recruiting.candidates.anonymize');
 
     // ATS-7 · Base de talento.

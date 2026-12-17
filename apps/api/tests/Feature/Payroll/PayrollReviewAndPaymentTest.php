@@ -4,12 +4,17 @@
  * PER-7 · Simulación sin guardar y anomalías explicadas contra el periodo anterior (umbrales por empresa y concepto).
  * PER-8 · Envío con anomalías confirmadas, aprobación y cierre bloqueado por anomalías críticas.
  * PER-9 · Planilla complementaria de un periodo cerrado o pagado (ADR 0017).
+ * INT-3 · Envío del lote por la conexión directa del banco con doble aprobación, reintento sin duplicar y conciliación.
  * PER-10 · Lotes por banco con las cuentas de COL-8, archivo por formato (ADR 0020), confirmación idempotente y estado pagado.
  */
 
 use App\Modules\Identity\Infrastructure\Models\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Payroll\Application\PayrollRuns;
+use App\Shared\Integrations\Fake\FakeConnectorAdapter;
+use App\Shared\Integrations\IntegrationManager;
+use App\Shared\Outbox\Models\OutboxEvent;
+use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Security\FieldCipher;
@@ -282,4 +287,84 @@ test('PER-8 · con flujo WFL activo el envío lo arranca, la aprobación directa
     $this->assertMatchesOpenApi($done, 'get', '/payroll-periods/{id}', 200);
     expect($done->json('data.status'))->toBe('approved');
     TenancyScope::runAs(PRV_TENANT, fn () => expect(DB::table('payroll_runs')->where('payroll_period_id', $jan)->where('status', 'approved')->exists())->toBeTrue());
+});
+
+test('INT-3 · el lote se envía al banco con doble aprobación, un reintento no lo duplica y el resultado concilia pago por pago', function (): void {
+    $jan = prvPeriod($this, 1);
+    prvCalculate($this, $jan);
+    prvCloseFlow($this, $jan);
+    TenancyScope::runAs(PRV_TENANT, function (): void {
+        foreach ([$this->a => '19100000000001', $this->b => '19100000000002'] as $employment => $account) {
+            DB::table('person_bank_accounts')->insert(['tenant_id' => PRV_TENANT, 'person_id' => DB::table('employments')->where('id', $employment)->value('person_id'),
+                'employment_id' => $employment, 'purpose' => 'salary', 'bank_code' => 'BCP', 'account_type' => 'savings', 'account_number_enc' => FieldCipher::encrypt($account),
+                'currency' => 'PEN', 'status' => 'active', 'valid_from' => '2025-01-01']);
+        }
+    });
+    $batch = (string) prvCall($this->payroll, 'POST', "/payroll-periods/{$jan}/payment-batches", ['payment_date' => '2026-01-28'])->assertCreated()->json('data.batches.0.id');
+    $fake = new FakeConnectorAdapter;
+    app(IntegrationManager::class)->setConnectorAdapter($fake);
+    $bank = (string) prvCall($this->admin, 'POST', '/integrations', ['connector_code' => 'bcp_conexion_directa', 'name' => 'BCP directo',
+        'config' => ['client_id' => 'gestia', 'debit_account' => '191-0000001'], 'credentials' => ['client_secret' => 'h2h-secret']])->assertCreated()->json('data.id');
+    prvCall($this->admin, 'POST', "/integrations/{$bank}/activate")->assertOk();
+
+    // Sin archivo generado no se envía (los abonos del envío son los del archivo).
+    $early = prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$batch}/request-transmission", ['integration_id' => $bank]);
+    $this->assertMatchesOpenApi($early, 'post', '/payroll-payment-batches/{id}/request-transmission', 409);
+    prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$batch}/generate")->assertOk();
+    $this->assertMatchesOpenApi(prvCall($this->employee, 'POST', "/payroll-payment-batches/{$batch}/request-transmission", ['integration_id' => $bank]),
+        'post', '/payroll-payment-batches/{id}/request-transmission', 403);
+    $this->assertMatchesOpenApi(prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$batch}/request-transmission", ['integration_id' => (string) Str::uuid()]),
+        'post', '/payroll-payment-batches/{id}/request-transmission', 422);
+    $req = prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$batch}/request-transmission", ['integration_id' => $bank]);
+    $this->assertMatchesOpenApi($req, 'post', '/payroll-payment-batches/{id}/request-transmission', 200);
+    expect($req->json('data.transmission.status'))->toBe('pending_approval')->and($req->json('data.status'))->toBe('generated');
+    $this->assertMatchesOpenApi(prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$batch}/request-transmission", ['integration_id' => $bank]),
+        'post', '/payroll-payment-batches/{id}/request-transmission', 409);
+
+    // Doble aprobación: quien pidió no aprueba.
+    $same = prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$batch}/approve-transmission");
+    $this->assertMatchesOpenApi($same, 'post', '/payroll-payment-batches/{id}/approve-transmission', 409);
+    expect($same->json('error.code'))->toBe('same_approver');
+    $this->assertMatchesOpenApi(prvCall($this->other, 'POST', "/payroll-payment-batches/{$batch}/approve-transmission"), 'post', '/payroll-payment-batches/{id}/approve-transmission', 404);
+
+    // El banco no responde en el primer intento: el lote queda pendiente de integración y el reintento lo envía una sola vez.
+    $fake->failNext(1);
+    $ok = prvCall($this->admin, 'POST', "/payroll-payment-batches/{$batch}/approve-transmission");
+    $this->assertMatchesOpenApi($ok, 'post', '/payroll-payment-batches/{id}/approve-transmission', 200);
+    expect($ok->json('data.status'))->toBe('sent');
+    $dispatch = function (): void {
+        $outbox = app(OutboxService::class);
+        foreach (TenancyScope::runAs(PRV_TENANT, fn () => OutboxEvent::query()->where('event_type', 'payment_batch.transmission_approved.v1')->get()) as $event) {
+            foreach ($outbox->getSubscribersFor($event->event_type) as $subscriber) {
+                try {
+                    $outbox->getTracker()->executeIdempotently($event->tenant_id, $subscriber->consumerName(), $event->id, fn () => $subscriber->handle($event));
+                } catch (Throwable) {
+                    // Reintento del outbox.
+                }
+            }
+        }
+    };
+    $dispatch();
+    $dispatch();
+    expect($fake->effects())->toBe(1)->and($fake->pushed('payment_batches'))->toHaveCount(1)
+        ->and(collect($fake->pushed('payment_batches')[0]['items'])->pluck('account_number')->sort()->values()->all())->toBe(['19100000000001', '19100000000002']);
+    TenancyScope::runAs(PRV_TENANT, function () use ($batch): void {
+        expect(DB::table('payroll_payment_batches')->where('id', $batch)->value('transmission_status'))->toBe('sent');
+        $audit = DB::table('audit_events')->where('entity_id', $batch)->get()->map(fn ($r) => json_encode($r))->implode('|');
+        expect($audit)->not->toContain('19100000000001');
+        expect(json_encode(DB::table('outbox_events')->where('aggregate_id', $batch)->pluck('payload')->all()))->not->toContain('19100000000001');
+    });
+
+    // El banco rechaza el abono de B: la conciliación lo marca rechazado con su motivo y paga el de A.
+    $itemB = (string) TenancyScope::runAs(PRV_TENANT, fn () => DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batch)->where('employment_id', $this->b)->value('id'));
+    $fake->reject($itemB, 'Cuenta cerrada');
+    $res = prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$batch}/fetch-results");
+    $this->assertMatchesOpenApi($res, 'post', '/payroll-payment-batches/{id}/fetch-results', 200);
+    expect($res->json('data.status'))->toBe('confirmed')->and($res->json('data.transmission.status'))->toBe('reconciled');
+    TenancyScope::runAs(PRV_TENANT, function () use ($batch): void {
+        $items = DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batch)->get()->keyBy('employment_id');
+        expect($items[$this->a]->status)->toBe('paid')->and($items[$this->a]->reference)->toStartWith('OP-')
+            ->and($items[$this->b]->status)->toBe('rejected')->and($items[$this->b]->rejection_reason)->toBe('Cuenta cerrada');
+    });
+    $this->assertMatchesOpenApi(prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$batch}/fetch-results"), 'post', '/payroll-payment-batches/{id}/fetch-results', 409);
 });

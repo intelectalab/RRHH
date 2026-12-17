@@ -277,6 +277,8 @@ def seeds():
     # CUM-1 · Catálogo de obligaciones laborales del Perú.
     o.append('INSERT INTO compliance_obligation_templates (country_code, code, name, legal_basis, frequency, applicability_rule, evidence_hint, module_code) VALUES')
     o.append(',\n'.join(f"  ('PE', {q(c)}, {q(n)}, {q(lb)}, {q(fr)}, {q(json.dumps(r, ensure_ascii=False))}::jsonb, {q(ev)}, {q(m)})" for c, n, lb, fr, r, ev, m in C.OBLIGACIONES_PE) + ';')
+    o.append('INSERT INTO integration_connectors (code, name, category, has_fake_adapter, config_schema) VALUES')  # INT-1
+    o.append(',\n'.join(f"  ({q(c)}, {q(n)}, {q(cat)}, true, {q(json.dumps(cs, ensure_ascii=False))}::jsonb)" for c, n, cat, cs in C.INTEGRATION_CONNECTORS) + ';')
     o.append('INSERT INTO parameter_definitions (code, module_code, name, description, data_type, default_value, allowed_scopes, options) VALUES')
     rows = []
     for code, mod, name, typ, dflt, scopes, desc, opts in C.PARAMS:

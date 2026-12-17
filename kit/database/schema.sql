@@ -7462,6 +7462,13 @@ CREATE TABLE payroll_payment_batches (
   confirmed_at timestamptz,
   cancel_reason text,
   items_count integer NOT NULL DEFAULT 0,
+  integration_id uuid,
+  transmission_status text CHECK (transmission_status IN ('pending_approval','approved','sent','failed','reconciled')),
+  transmission_requested_by_user_id uuid,
+  transmission_requested_at timestamptz,
+  transmission_approved_by_user_id uuid,
+  transmission_approved_at timestamptz,
+  transmission_error text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   lock_version integer NOT NULL DEFAULT 1,
@@ -7470,7 +7477,9 @@ CREATE TABLE payroll_payment_batches (
   CONSTRAINT fk_payroll_payment_batches_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
   CONSTRAINT fk_payroll_payment_batches_file_id FOREIGN KEY (tenant_id, file_id) REFERENCES stored_files (tenant_id, id),
   CONSTRAINT fk_payroll_payment_batches_generated_by_user_id FOREIGN KEY (tenant_id, generated_by_user_id) REFERENCES users (tenant_id, id),
-  CONSTRAINT fk_payroll_payment_batches_confirmed_by_user_id FOREIGN KEY (tenant_id, confirmed_by_user_id) REFERENCES users (tenant_id, id)
+  CONSTRAINT fk_payroll_payment_batches_confirmed_by_user_id FOREIGN KEY (tenant_id, confirmed_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_payroll_payment_batches_transmission_requested_by_user_id FOREIGN KEY (tenant_id, transmission_requested_by_user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_payroll_payment_batches_transmission_approved_by_user_id FOREIGN KEY (tenant_id, transmission_approved_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE payroll_payment_batches IS 'Lote de pago (archivo bancario o billetera) de haberes, adelantos, CTS, liquidaciones, locadores o gastos.';
 CREATE INDEX ix_payroll_payment_batches_payroll_period_id ON payroll_payment_batches (tenant_id, payroll_period_id);
@@ -7478,6 +7487,9 @@ CREATE INDEX ix_payroll_payment_batches_legal_entity_id ON payroll_payment_batch
 CREATE INDEX ix_payroll_payment_batches_file_id ON payroll_payment_batches (tenant_id, file_id);
 CREATE INDEX ix_payroll_payment_batches_generated_by_user_id ON payroll_payment_batches (tenant_id, generated_by_user_id);
 CREATE INDEX ix_payroll_payment_batches_confirmed_by_user_id ON payroll_payment_batches (tenant_id, confirmed_by_user_id);
+CREATE INDEX ix_payroll_payment_batches_integration_id ON payroll_payment_batches (tenant_id, integration_id);
+CREATE INDEX ix_payroll_payment_batches_transmission_requested_by_user_id ON payroll_payment_batches (tenant_id, transmission_requested_by_user_id);
+CREATE INDEX ix_payroll_payment_batches_transmission_approved_by_user_id ON payroll_payment_batches (tenant_id, transmission_approved_by_user_id);
 ALTER TABLE payroll_payment_batches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE payroll_payment_batches FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON payroll_payment_batches USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -17145,17 +17157,24 @@ CREATE TABLE integrations (
   use_fake_adapter boolean NOT NULL DEFAULT false,
   last_sync_at timestamptz,
   last_error text,
+  consecutive_failures integer NOT NULL DEFAULT 0,
+  last_test_at timestamptz,
+  last_test_ok boolean,
+  paused_reason text,
+  installed_by_user_id uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
   lock_version integer NOT NULL DEFAULT 1,
   CONSTRAINT uq_integrations_tenant_id UNIQUE (tenant_id, id),
   CONSTRAINT fk_integrations_connector_code FOREIGN KEY (connector_code) REFERENCES integration_connectors (code),
-  CONSTRAINT fk_integrations_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id)
+  CONSTRAINT fk_integrations_legal_entity_id FOREIGN KEY (tenant_id, legal_entity_id) REFERENCES legal_entities (tenant_id, id),
+  CONSTRAINT fk_integrations_installed_by_user_id FOREIGN KEY (tenant_id, installed_by_user_id) REFERENCES users (tenant_id, id)
 );
 COMMENT ON TABLE integrations IS 'Integración configurada por la organización; credenciales cifradas.';
 CREATE INDEX ix_integrations_connector_code ON integrations (tenant_id, connector_code);
 CREATE INDEX ix_integrations_legal_entity_id ON integrations (tenant_id, legal_entity_id);
+CREATE INDEX ix_integrations_installed_by_user_id ON integrations (tenant_id, installed_by_user_id);
 ALTER TABLE integrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE integrations FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON integrations USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
@@ -17220,6 +17239,9 @@ CREATE TABLE sso_connections (
   auto_provision boolean NOT NULL DEFAULT false,
   default_role_id uuid,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','inactive')),
+  enforced boolean NOT NULL DEFAULT false,
+  group_role_map jsonb,
+  last_directory_sync_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz,
@@ -17233,6 +17255,31 @@ ALTER TABLE sso_connections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sso_connections FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON sso_connections USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER trg_sso_connections_touch BEFORE UPDATE ON sso_connections FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
+
+CREATE TABLE calendar_links (
+  id uuid PRIMARY KEY DEFAULT uuid_v7(),
+  tenant_id uuid NOT NULL REFERENCES tenants (id),
+  user_id uuid NOT NULL,
+  integration_id uuid NOT NULL,
+  account_email_enc text,  -- SENSIBLE (cifrado en la aplicación)
+  block_absences boolean NOT NULL DEFAULT true,
+  sync_meetings boolean NOT NULL DEFAULT true,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','revoked')),
+  revoked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  lock_version integer NOT NULL DEFAULT 1,
+  CONSTRAINT uq_calendar_links_tenant_id UNIQUE (tenant_id, id),
+  CONSTRAINT uq_calendar_links_user_id_integration_id UNIQUE (tenant_id, user_id, integration_id),
+  CONSTRAINT fk_calendar_links_user_id FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id),
+  CONSTRAINT fk_calendar_links_integration_id FOREIGN KEY (tenant_id, integration_id) REFERENCES integrations (tenant_id, id)
+);
+COMMENT ON TABLE calendar_links IS 'Calendario corporativo que un usuario conecta para recibir entrevistas, reuniones, capacitaciones y bloqueos por ausencia (INT-6).';
+CREATE INDEX ix_calendar_links_integration_id ON calendar_links (tenant_id, integration_id);
+ALTER TABLE calendar_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE calendar_links FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON calendar_links USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+CREATE TRIGGER trg_calendar_links_touch BEFORE UPDATE ON calendar_links FOR EACH ROW EXECUTE FUNCTION set_updated_at_and_lock();
 
 -- --------------------------------------------------------------------------------------------------
 -- WHA · Autoservicio por WhatsApp
@@ -18034,6 +18081,7 @@ ALTER TABLE attendance_period_closings ADD CONSTRAINT fk_attendance_period_closi
 ALTER TABLE biometric_enrollments ADD CONSTRAINT fk_biometric_enrollments_consent_id FOREIGN KEY (tenant_id, consent_id) REFERENCES consents (tenant_id, id);
 ALTER TABLE vacation_policies ADD CONSTRAINT fk_vacation_policies_labor_regime_code FOREIGN KEY (labor_regime_code) REFERENCES labor_regimes (code);
 ALTER TABLE overtime_records ADD CONSTRAINT fk_overtime_records_payroll_incident_id FOREIGN KEY (tenant_id, payroll_incident_id) REFERENCES payroll_incidents (tenant_id, id);
+ALTER TABLE payroll_payment_batches ADD CONSTRAINT fk_payroll_payment_batches_integration_id FOREIGN KEY (tenant_id, integration_id) REFERENCES integrations (tenant_id, id);
 ALTER TABLE payroll_payment_items ADD CONSTRAINT fk_payroll_payment_items_payslip_id FOREIGN KEY (tenant_id, payslip_id) REFERENCES payslips (tenant_id, id);
 ALTER TABLE payroll_payment_items ADD CONSTRAINT fk_payroll_payment_items_contractor_invoice_id FOREIGN KEY (tenant_id, contractor_invoice_id) REFERENCES contractor_invoices (tenant_id, id);
 ALTER TABLE statutory_filing_files ADD CONSTRAINT fk_statutory_filing_files_statutory_file_layout_id FOREIGN KEY (statutory_file_layout_id) REFERENCES statutory_file_layouts (id);
@@ -19453,7 +19501,19 @@ INSERT INTO permissions (code, module_code, resource, action, kind, is_sensitive
   ('integrations.connections.sync', 'integrations', 'connections', 'sync', 'action', false, 'Sincronizar conectores'),
   ('integrations.connections.test', 'integrations', 'connections', 'test', 'action', false, 'Probar conectores'),
   ('integrations.connections.update', 'integrations', 'connections', 'update', 'action', false, 'Editar conectores'),
+  ('integrations.connections.activate', 'integrations', 'connections', 'activate', 'action', false, 'Activar o reanudar conectores'),
+  ('integrations.connections.pause', 'integrations', 'connections', 'pause', 'action', false, 'Pausar conectores'),
   ('integrations.biometric.push', 'integrations', 'biometric', 'push', 'action', false, 'Recibir marcas enviadas por relojes (credencial de dispositivo, sin rol)'),
+  ('integrations.sso.view', 'integrations', 'sso', 'view', 'action', false, 'Ver conexiones de inicio de sesión único'),
+  ('integrations.sso.create', 'integrations', 'sso', 'create', 'action', false, 'Crear conexiones de inicio de sesión único'),
+  ('integrations.sso.update', 'integrations', 'sso', 'update', 'action', false, 'Editar conexiones de inicio de sesión único (dominios obligados, aprovisionamiento y mapeo de grupos)'),
+  ('integrations.sso.activate', 'integrations', 'sso', 'activate', 'action', false, 'Activar conexiones de inicio de sesión único'),
+  ('integrations.sso.deactivate', 'integrations', 'sso', 'deactivate', 'action', false, 'Desactivar conexiones de inicio de sesión único'),
+  ('integrations.sso.sync_directory', 'integrations', 'sso', 'sync_directory', 'action', false, 'Sincronizar el directorio del proveedor de identidad (bajas)'),
+  ('integrations.bank.request_transmission', 'integrations', 'bank', 'request_transmission', 'action', false, 'Pedir el envío de un lote de pago por la conexión directa del banco'),
+  ('integrations.bank.approve_transmission', 'integrations', 'bank', 'approve_transmission', 'action', false, 'Aprobar el envío de un lote de pago al banco (segunda persona, distinta de quien lo pidió)'),
+  ('integrations.assessments.view', 'integrations', 'assessments', 'view', 'action', true, 'Ver evaluaciones externas y verificaciones de antecedentes del candidato con su resultado'),
+  ('integrations.assessments.request', 'integrations', 'assessments', 'request', 'action', false, 'Pedir evaluaciones externas y verificaciones de antecedentes de un candidato'),
   ('integrations.whatsapp.view', 'whatsapp', 'whatsapp', 'view', 'action', false, 'Ver el canal de WhatsApp'),
   ('integrations.whatsapp.update', 'whatsapp', 'whatsapp', 'update', 'action', false, 'Editar el canal de WhatsApp'),
   ('integrations.whatsapp.use', 'whatsapp', 'whatsapp', 'use', 'action', false, 'Usar el autoservicio por WhatsApp'),
@@ -20373,6 +20433,18 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('admin_empresa', 'integrations.connections.sync', 'organization'),
   ('admin_empresa', 'integrations.connections.test', 'organization'),
   ('admin_empresa', 'integrations.connections.update', 'organization'),
+  ('admin_empresa', 'integrations.connections.activate', 'organization'),
+  ('admin_empresa', 'integrations.connections.pause', 'organization'),
+  ('admin_empresa', 'integrations.sso.view', 'organization'),
+  ('admin_empresa', 'integrations.sso.create', 'organization'),
+  ('admin_empresa', 'integrations.sso.update', 'organization'),
+  ('admin_empresa', 'integrations.sso.activate', 'organization'),
+  ('admin_empresa', 'integrations.sso.deactivate', 'organization'),
+  ('admin_empresa', 'integrations.sso.sync_directory', 'organization'),
+  ('admin_empresa', 'integrations.bank.request_transmission', 'organization'),
+  ('admin_empresa', 'integrations.bank.approve_transmission', 'organization'),
+  ('admin_empresa', 'integrations.assessments.view', 'organization'),
+  ('admin_empresa', 'integrations.assessments.request', 'organization'),
   ('admin_empresa', 'integrations.whatsapp.view', 'organization'),
   ('admin_empresa', 'integrations.whatsapp.update', 'organization'),
   ('admin_empresa', 'integrations.whatsapp.view_conversations', 'organization'),
@@ -20987,6 +21059,8 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('rrhh', 'ai.summaries.create', 'organization'),
   ('rrhh', 'integrations.connections.view', 'organization'),
   ('rrhh', 'integrations.connections.sync', 'organization'),
+  ('rrhh', 'integrations.assessments.view', 'organization'),
+  ('rrhh', 'integrations.assessments.request', 'organization'),
   ('rrhh', 'integrations.whatsapp.view', 'organization'),
   ('rrhh', 'integrations.whatsapp.update', 'organization'),
   ('rrhh', 'integrations.whatsapp.view_conversations', 'organization');
@@ -21257,6 +21331,8 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('payroll', 'ai.drafts.create', 'organization'),
   ('payroll', 'integrations.connections.view', 'organization'),
   ('payroll', 'integrations.connections.sync', 'organization'),
+  ('payroll', 'integrations.bank.request_transmission', 'organization'),
+  ('payroll', 'integrations.bank.approve_transmission', 'organization'),
   ('payroll', 'platform.country_packs.view', 'organization'),
   ('payroll', 'partner.clients.view', 'organization'),
   ('payroll', 'partner.clients.enter', 'organization'),
@@ -21380,7 +21456,9 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('recruiter', 'ai.conversations.send_message', 'organization'),
   ('recruiter', 'ai.help_assistant.use_personal_data', 'organization'),
   ('recruiter', 'ai.drafts.create', 'organization'),
-  ('recruiter', 'ai.summaries.create', 'organization');
+  ('recruiter', 'ai.summaries.create', 'organization'),
+  ('recruiter', 'integrations.assessments.view', 'organization'),
+  ('recruiter', 'integrations.assessments.request', 'organization');
 INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('manager', 'org.legal_entities.view', 'team'),
   ('manager', 'identity.delegations.create', 'team'),
@@ -21916,6 +21994,7 @@ INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('auditor', 'integrations.webhook_deliveries.view', 'organization'),
   ('auditor', 'integrations.events.view', 'organization'),
   ('auditor', 'integrations.connections.view', 'organization'),
+  ('auditor', 'integrations.sso.view', 'organization'),
   ('auditor', 'platform.country_packs.view', 'organization');
 INSERT INTO system_role_permissions (role_code, permission_code, scope) VALUES
   ('sst', 'reports.exports.view', 'organization'),
@@ -22234,6 +22313,22 @@ INSERT INTO compliance_obligation_templates (country_code, code, name, legal_bas
   ('PE', 't_registro', 'T-Registro al día (altas, bajas y modificaciones)', 'DS 018-2007-TR', 'continuous', '{"kind": "evidence"}'::jsonb, 'Constancias de alta y baja presentadas dentro del plazo.', 'compliance'),
   ('PE', 'attendance_register', 'Registro de control de asistencia', 'DS 004-2006-TR', 'continuous', '{"kind": "evidence"}'::jsonb, 'Registro de asistencia del periodo disponible para la inspección.', 'compliance'),
   ('PE', 'internal_work_regulations', 'Reglamento interno de trabajo', 'DS 039-91-TR', 'continuous', '{"kind": "evidence", "threshold_parameter": "rit_minimo_trabajadores"}'::jsonb, 'Reglamento aprobado y entregado al personal.', 'compliance');
+INSERT INTO integration_connectors (code, name, category, has_fake_adapter, config_schema) VALUES
+  ('sap_business_one', 'SAP Business One', 'erp', true, '{"fields": [{"key": "base_url", "label": "URL de la API", "secret": false, "required": true}, {"key": "api_key", "label": "Clave de API", "secret": true, "required": true}, {"key": "company_code", "label": "Código de empresa en el ERP", "secret": false, "required": false}], "reads": ["plan de cuentas", "centros de costo", "respuesta del asiento"], "writes": ["asientos de planilla y gastos"], "resources": ["accounts", "cost_centers"]}'::jsonb),
+  ('odoo', 'Odoo', 'erp', true, '{"fields": [{"key": "base_url", "label": "URL de la API", "secret": false, "required": true}, {"key": "api_key", "label": "Clave de API", "secret": true, "required": true}, {"key": "company_code", "label": "Código de empresa en el ERP", "secret": false, "required": false}], "reads": ["plan de cuentas", "centros de costo", "respuesta del asiento"], "writes": ["asientos de planilla y gastos"], "resources": ["accounts", "cost_centers"]}'::jsonb),
+  ('contabilidad_api', 'Sistema contable por API', 'accounting', true, '{"fields": [{"key": "base_url", "label": "URL de la API", "secret": false, "required": true}, {"key": "api_key", "label": "Clave de API", "secret": true, "required": true}, {"key": "company_code", "label": "Código de empresa en el ERP", "secret": false, "required": false}], "reads": ["plan de cuentas", "centros de costo", "respuesta del asiento"], "writes": ["asientos de planilla y gastos"], "resources": ["accounts", "cost_centers"]}'::jsonb),
+  ('bcp_conexion_directa', 'BCP · conexión directa', 'bank', true, '{"fields": [{"key": "client_id", "label": "Identificador del cliente", "secret": false, "required": true}, {"key": "client_secret", "label": "Secreto del cliente", "secret": true, "required": true}, {"key": "debit_account", "label": "Cuenta de cargo", "secret": false, "required": true}], "reads": ["resultado del pago por abono"], "writes": ["lotes de pago (cuenta, monto y titular)"], "resources": ["payment_results"]}'::jsonb),
+  ('bbva_conexion_directa', 'BBVA · conexión directa', 'bank', true, '{"fields": [{"key": "client_id", "label": "Identificador del cliente", "secret": false, "required": true}, {"key": "client_secret", "label": "Secreto del cliente", "secret": true, "required": true}, {"key": "debit_account", "label": "Cuenta de cargo", "secret": false, "required": true}], "reads": ["resultado del pago por abono"], "writes": ["lotes de pago (cuenta, monto y titular)"], "resources": ["payment_results"]}'::jsonb),
+  ('interbank_conexion_directa', 'Interbank · conexión directa', 'bank', true, '{"fields": [{"key": "client_id", "label": "Identificador del cliente", "secret": false, "required": true}, {"key": "client_secret", "label": "Secreto del cliente", "secret": true, "required": true}, {"key": "debit_account", "label": "Cuenta de cargo", "secret": false, "required": true}], "reads": ["resultado del pago por abono"], "writes": ["lotes de pago (cuenta, monto y titular)"], "resources": ["payment_results"]}'::jsonb),
+  ('zkteco', 'ZKTeco', 'biometric', true, '{"fields": [{"key": "host", "label": "Dirección del reloj o del servidor del fabricante", "secret": false, "required": true}, {"key": "port", "label": "Puerto", "secret": false, "required": false}, {"key": "comm_key", "label": "Clave de comunicación", "secret": true, "required": false}], "reads": ["marcaciones"], "writes": ["trabajadores habilitados en el reloj (código y nombre)"], "resources": ["workers", "punches"]}'::jsonb),
+  ('hikvision', 'Hikvision', 'biometric', true, '{"fields": [{"key": "host", "label": "Dirección del reloj o del servidor del fabricante", "secret": false, "required": true}, {"key": "port", "label": "Puerto", "secret": false, "required": false}, {"key": "comm_key", "label": "Clave de comunicación", "secret": true, "required": false}], "reads": ["marcaciones"], "writes": ["trabajadores habilitados en el reloj (código y nombre)"], "resources": ["workers", "punches"]}'::jsonb),
+  ('suprema', 'Suprema', 'biometric', true, '{"fields": [{"key": "host", "label": "Dirección del reloj o del servidor del fabricante", "secret": false, "required": true}, {"key": "port", "label": "Puerto", "secret": false, "required": false}, {"key": "comm_key", "label": "Clave de comunicación", "secret": true, "required": false}], "reads": ["marcaciones"], "writes": ["trabajadores habilitados en el reloj (código y nombre)"], "resources": ["workers", "punches"]}'::jsonb),
+  ('anviz', 'Anviz', 'biometric', true, '{"fields": [{"key": "host", "label": "Dirección del reloj o del servidor del fabricante", "secret": false, "required": true}, {"key": "port", "label": "Puerto", "secret": false, "required": false}, {"key": "comm_key", "label": "Clave de comunicación", "secret": true, "required": false}], "reads": ["marcaciones"], "writes": ["trabajadores habilitados en el reloj (código y nombre)"], "resources": ["workers", "punches"]}'::jsonb),
+  ('google_calendar', 'Google Calendar', 'calendar', true, '{"fields": [{"key": "tenant_domain", "label": "Dominio de la organización en el proveedor", "secret": false, "required": true}, {"key": "client_id", "label": "Identificador de la aplicación", "secret": false, "required": true}, {"key": "client_secret", "label": "Secreto de la aplicación", "secret": true, "required": true}], "reads": ["disponibilidad"], "writes": ["entrevistas, reuniones 1:1, capacitaciones y bloqueos por ausencia"], "resources": []}'::jsonb),
+  ('microsoft_365', 'Microsoft 365 (Outlook)', 'calendar', true, '{"fields": [{"key": "tenant_domain", "label": "Dominio de la organización en el proveedor", "secret": false, "required": true}, {"key": "client_id", "label": "Identificador de la aplicación", "secret": false, "required": true}, {"key": "client_secret", "label": "Secreto de la aplicación", "secret": true, "required": true}], "reads": ["disponibilidad"], "writes": ["entrevistas, reuniones 1:1, capacitaciones y bloqueos por ausencia"], "resources": []}'::jsonb),
+  ('evaluaciones_psicometricas', 'Evaluaciones psicométricas', 'ats', true, '{"fields": [{"key": "base_url", "label": "URL de la API", "secret": false, "required": true}, {"key": "api_key", "label": "Clave de API", "secret": true, "required": true}], "reads": ["resultado de la evaluación o verificación"], "writes": ["datos del candidato necesarios para la evaluación"], "resources": ["assessment_results"]}'::jsonb),
+  ('verificacion_antecedentes', 'Verificación de antecedentes', 'ats', true, '{"fields": [{"key": "base_url", "label": "URL de la API", "secret": false, "required": true}, {"key": "api_key", "label": "Clave de API", "secret": true, "required": true}], "reads": ["resultado de la evaluación o verificación"], "writes": ["datos del candidato necesarios para la evaluación"], "resources": ["assessment_results"]}'::jsonb),
+  ('catalogo_cursos_externo', 'Catálogo de cursos externo', 'lms', true, '{"fields": [{"key": "base_url", "label": "URL de la API", "secret": false, "required": true}, {"key": "api_key", "label": "Clave de API", "secret": true, "required": true}], "reads": ["catálogo de cursos", "avance y finalización"], "writes": ["inscripciones (correo y nombre del colaborador)"], "resources": ["course_catalog", "enrollments", "course_completions"]}'::jsonb);
 INSERT INTO parameter_definitions (code, module_code, name, description, data_type, default_value, allowed_scopes, options) VALUES
   ('org.idioma_defecto', 'base', 'Idioma por defecto', 'Idioma de la interfaz y de los documentos.', 'select', '"es"'::jsonb, ARRAY['organization','legal_entity'], '["es", "en", "pt"]'::jsonb),
   ('org.zona_horaria', 'base', 'Zona horaria', 'Zona horaria para fechas, marcaciones y vencimientos.', 'text', '"America/Lima"'::jsonb, ARRAY['organization','legal_entity','site'], NULL),
@@ -22471,6 +22566,7 @@ INSERT INTO parameter_definitions (code, module_code, name, description, data_ty
   ('alertas.rotacion_peso_ausentismo', 'careers', 'Riesgo de rotación: peso del ausentismo', 'ALE-4 · Peso del factor «días de ausencia en los últimos 90 días».', 'integer', '20'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
   ('alertas.rotacion_peso_clima', 'careers', 'Riesgo de rotación: peso del clima del área', 'ALE-4 · Peso del factor «eNPS bajo en la última medición del área» (solo con respuestas sobre el umbral de anonimato).', 'integer', '15'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
   ('alertas.rotacion_peso_cambio_jefe', 'careers', 'Riesgo de rotación: peso de los cambios de jefe', 'ALE-4 · Peso del factor «cambios de jefe en los últimos 12 meses».', 'integer', '15'::jsonb, ARRAY['organization'], '{"min": 0, "max": 100}'::jsonb),
+  ('integraciones.fallos_para_pausar', 'integrations', 'Fallos seguidos antes de pausar una integración', 'RN-INT-06 · Número de sincronizaciones fallidas seguidas tras el cual la integración se pausa y se avisa al administrador.', 'integer', '5'::jsonb, ARRAY['organization'], '{"min": 1, "max": 50}'::jsonb),
   ('whatsapp.acciones_permitidas', 'whatsapp', 'Acciones por WhatsApp', 'Trámites habilitados en el canal.', 'list', '["boleta", "vacaciones", "constancia"]'::jsonb, ARRAY['organization'], '["boleta", "vacaciones", "constancia", "marcacion"]'::jsonb),
   ('whatsapp.reverificacion_minutos', 'whatsapp', 'Reverificación por WhatsApp (minutos)', 'WHA-1 · RN-WHA-02 · Minutos que vale la última verificación con código: pasado ese tiempo se pide un código nuevo antes de entregar una boleta o constancia, crear una solicitud o aprobar.', 'integer', '15'::jsonb, ARRAY['organization'], '{"min": 1, "max": 1440}'::jsonb),
   ('whatsapp.sesion_minutos', 'whatsapp', 'Sesión de conversación por WhatsApp (minutos)', 'WHA-1 · Minutos sin mensajes tras los que se olvida el paso en curso del menú (fechas por confirmar, tipo de marca) y se vuelve al menú.', 'integer', '30'::jsonb, ARRAY['organization'], '{"min": 5, "max": 1440}'::jsonb),

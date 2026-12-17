@@ -1,5 +1,6 @@
 'use client'
 
+import { CalendarLinksCard } from '@/modules/integrations/CalendarLinksCard'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
@@ -113,6 +114,7 @@ export function AccountSecurityScreen() {
           <QuickUnlockSetup toast={toast} />
           </div>
         </div>
+        {session.modules.includes('integrations') && <CalendarLinksCard />}
       </main>
       {toastNode}
     </>

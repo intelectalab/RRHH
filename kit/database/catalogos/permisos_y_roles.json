@@ -42,9 +42,9 @@
     "La matriz se carga en system_role_permissions y seed_tenant_defaults la copia a cada organización."
   ],
   "totales": {
-    "permisos": 949,
+    "permisos": 961,
     "permisos_por_campo": 28,
-    "sensibles": 108,
+    "sensibles": 109,
     "fuera_del_contrato_api": 109,
     "roles": 11
   },
@@ -11234,6 +11234,30 @@
       "descripcion": "Editar conectores"
     },
     {
+      "codigo": "integrations.connections.activate",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "connections",
+      "accion": "activate",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Activar o reanudar conectores"
+    },
+    {
+      "codigo": "integrations.connections.pause",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "connections",
+      "accion": "pause",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Pausar conectores"
+    },
+    {
       "codigo": "integrations.biometric.push",
       "epica": "INT",
       "modulo": "integrations",
@@ -11244,6 +11268,126 @@
       "en_contrato_api": true,
       "ambito": "organizacion",
       "descripcion": "Recibir marcas enviadas por relojes (credencial de dispositivo, sin rol)"
+    },
+    {
+      "codigo": "integrations.sso.view",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "sso",
+      "accion": "view",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Ver conexiones de inicio de sesión único"
+    },
+    {
+      "codigo": "integrations.sso.create",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "sso",
+      "accion": "create",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Crear conexiones de inicio de sesión único"
+    },
+    {
+      "codigo": "integrations.sso.update",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "sso",
+      "accion": "update",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Editar conexiones de inicio de sesión único (dominios obligados, aprovisionamiento y mapeo de grupos)"
+    },
+    {
+      "codigo": "integrations.sso.activate",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "sso",
+      "accion": "activate",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Activar conexiones de inicio de sesión único"
+    },
+    {
+      "codigo": "integrations.sso.deactivate",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "sso",
+      "accion": "deactivate",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Desactivar conexiones de inicio de sesión único"
+    },
+    {
+      "codigo": "integrations.sso.sync_directory",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "sso",
+      "accion": "sync_directory",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Sincronizar el directorio del proveedor de identidad (bajas)"
+    },
+    {
+      "codigo": "integrations.bank.request_transmission",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "bank",
+      "accion": "request_transmission",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Pedir el envío de un lote de pago por la conexión directa del banco"
+    },
+    {
+      "codigo": "integrations.bank.approve_transmission",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "bank",
+      "accion": "approve_transmission",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Aprobar el envío de un lote de pago al banco (segunda persona, distinta de quien lo pidió)"
+    },
+    {
+      "codigo": "integrations.assessments.view",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "assessments",
+      "accion": "view",
+      "tipo": "accion",
+      "sensible": true,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Ver evaluaciones externas y verificaciones de antecedentes del candidato con su resultado"
+    },
+    {
+      "codigo": "integrations.assessments.request",
+      "epica": "INT",
+      "modulo": "integrations",
+      "recurso": "assessments",
+      "accion": "request",
+      "tipo": "accion",
+      "sensible": false,
+      "en_contrato_api": true,
+      "ambito": "organizacion",
+      "descripcion": "Pedir evaluaciones externas y verificaciones de antecedentes de un candidato"
     },
     {
       "codigo": "integrations.whatsapp.view",
@@ -15060,6 +15204,54 @@
           "alcance": "organization"
         },
         {
+          "codigo": "integrations.connections.activate",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.connections.pause",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.sso.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.sso.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.sso.update",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.sso.activate",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.sso.deactivate",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.sso.sync_directory",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.bank.request_transmission",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.bank.approve_transmission",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.assessments.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.assessments.request",
+          "alcance": "organization"
+        },
+        {
           "codigo": "integrations.whatsapp.view",
           "alcance": "organization"
         },
@@ -17521,6 +17713,14 @@
           "alcance": "organization"
         },
         {
+          "codigo": "integrations.assessments.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.assessments.request",
+          "alcance": "organization"
+        },
+        {
           "codigo": "integrations.whatsapp.view",
           "alcance": "organization"
         },
@@ -18606,6 +18806,14 @@
           "alcance": "organization"
         },
         {
+          "codigo": "integrations.bank.request_transmission",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.bank.approve_transmission",
+          "alcance": "organization"
+        },
+        {
           "codigo": "platform.country_packs.view",
           "alcance": "organization"
         },
@@ -19104,6 +19312,14 @@
         },
         {
           "codigo": "ai.summaries.create",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.assessments.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.assessments.request",
           "alcance": "organization"
         }
       ]
@@ -21259,6 +21475,10 @@
         },
         {
           "codigo": "integrations.connections.view",
+          "alcance": "organization"
+        },
+        {
+          "codigo": "integrations.sso.view",
           "alcance": "organization"
         },
         {

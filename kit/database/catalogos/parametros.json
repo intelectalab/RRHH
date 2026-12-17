@@ -3389,6 +3389,21 @@
       }
     },
     {
+      "codigo": "integraciones.fallos_para_pausar",
+      "modulo": "integrations",
+      "nombre": "Fallos seguidos antes de pausar una integración",
+      "tipo": "integer",
+      "valor_por_defecto": 5,
+      "alcances": [
+        "organization"
+      ],
+      "descripcion": "RN-INT-06 · Número de sincronizaciones fallidas seguidas tras el cual la integración se pausa y se avisa al administrador.",
+      "opciones": {
+        "min": 1,
+        "max": 50
+      }
+    },
+    {
       "codigo": "whatsapp.acciones_permitidas",
       "modulo": "whatsapp",
       "nombre": "Acciones por WhatsApp",

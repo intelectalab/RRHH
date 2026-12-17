@@ -3,8 +3,10 @@
 namespace App\Modules\Learning;
 
 use App\Modules\Learning\Infrastructure\Console\SweepLearningDueDates;
+use App\Modules\Learning\Infrastructure\Integrations\LearningSyncHandler;
 use App\Modules\Learning\Infrastructure\SelfService\CoursesHomeCard;
 use App\Modules\Learning\Infrastructure\Subscribers\LearningOnEmploymentChanges;
+use App\Shared\Integrations\Sync\SyncHandlerRegistry;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\SelfService\HomeCardRegistry;
 use Illuminate\Console\Scheduling\Schedule;
@@ -24,6 +26,8 @@ final class LearningServiceProvider extends ServiceProvider
         $this->app->make(HomeCardRegistry::class)->register($this->app->make(CoursesHomeCard::class));
         // LMS-5 · RN-LMS-04 y RN-LMS-07 · Ingresos, cambios de puesto y ceses.
         $this->app->make(OutboxService::class)->subscribe($this->app->make(LearningOnEmploymentChanges::class));
+        // INT-7 · Catálogo de cursos externo por el marco de integraciones.
+        $this->app->make(SyncHandlerRegistry::class)->register($this->app->make(LearningSyncHandler::class));
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
 
         if ($this->app->runningInConsole()) {

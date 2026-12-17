@@ -10,6 +10,8 @@ use App\Modules\Identity\Http\Controllers\PartnerEntryController;
 use App\Modules\Identity\Http\Controllers\PermissionCatalogController;
 use App\Modules\Identity\Http\Controllers\QuickUnlockController;
 use App\Modules\Identity\Http\Controllers\RoleController;
+use App\Modules\Identity\Http\Controllers\SsoAuthController;
+use App\Modules\Identity\Http\Controllers\SsoConnectionController;
 use App\Modules\Identity\Http\Controllers\SupportAccessController;
 use App\Modules\Identity\Http\Controllers\UserController;
 use App\Shared\Search\SearchController;
@@ -38,6 +40,9 @@ Route::prefix('api/v1')->middleware('api')->group(function (): void {
     Route::post('/auth/support/enter', [SupportAccessController::class, 'enter'])->middleware('throttle:ayni-login');
     // EST-1 · Enlace de un solo uso con el que una persona del estudio contable entra a la organización cliente.
     Route::post('/auth/partner/enter', [PartnerEntryController::class, 'enter'])->middleware('throttle:ayni-login');
+    // INT-5 · Ingreso por SSO desde la pantalla de inicio (sin sesión).
+    Route::post('/auth/sso/discover', [SsoAuthController::class, 'discover'])->middleware('throttle:ayni-login');
+    Route::post('/auth/sso/{connection_id}/callback', [SsoAuthController::class, 'callback'])->middleware('throttle:ayni-login');
 
     Route::middleware('auth:ayni')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -62,6 +67,14 @@ Route::prefix('api/v1')->middleware('api')->group(function (): void {
         Route::get('/roles/{id}', [RoleController::class, 'show'])->middleware('permission:identity.roles.view');
         Route::patch('/roles/{id}', [RoleController::class, 'update'])->middleware('permission:identity.roles.update');
         Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->middleware('permission:identity.roles.delete');
+        // INT-5 · Conexiones SSO.
+        Route::get('/sso-connections', [SsoConnectionController::class, 'index'])->middleware('permission:integrations.sso.view');
+        Route::post('/sso-connections', [SsoConnectionController::class, 'store'])->middleware('permission:integrations.sso.create');
+        Route::get('/sso-connections/{id}', [SsoConnectionController::class, 'show'])->middleware('permission:integrations.sso.view');
+        Route::patch('/sso-connections/{id}', [SsoConnectionController::class, 'update'])->middleware('permission:integrations.sso.update');
+        Route::post('/sso-connections/{id}/activate', [SsoConnectionController::class, 'activate'])->middleware('permission:integrations.sso.activate');
+        Route::post('/sso-connections/{id}/deactivate', [SsoConnectionController::class, 'deactivate'])->middleware('permission:integrations.sso.deactivate');
+        Route::post('/sso-connections/{id}/sync-directory', [SsoConnectionController::class, 'syncDirectory'])->middleware('permission:integrations.sso.sync_directory');
         Route::get('/users', [UserController::class, 'index'])->middleware('permission:identity.users.view');
         Route::post('/users', [UserController::class, 'store'])->middleware('permission:identity.users.create');
         Route::get('/users/{id}', [UserController::class, 'show'])->middleware('permission:identity.users.view');

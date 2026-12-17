@@ -17,6 +17,9 @@ use App\Modules\Payroll\Infrastructure\Imports\LegacyPayrollResultsImporter;
 use App\Modules\Payroll\Infrastructure\Imports\PayrollBalancesImporter;
 use App\Modules\Payroll\Infrastructure\Imports\PayrollConceptsImporter;
 use App\Modules\Payroll\Infrastructure\Imports\PayrollIncidentsImporter;
+use App\Modules\Payroll\Infrastructure\Integrations\AccountingSyncHandler;
+use App\Modules\Payroll\Infrastructure\Integrations\BankSyncHandler;
+use App\Modules\Payroll\Infrastructure\Integrations\TransmitPaymentBatch;
 use App\Modules\Payroll\Infrastructure\Partners\PayrollPartnerOperations;
 use App\Modules\Payroll\Infrastructure\Setup\PayrollConceptsPackComponent;
 use App\Modules\Payroll\Infrastructure\Subscribers\AccountForClosedPeriod;
@@ -32,6 +35,7 @@ use App\Modules\Payroll\Infrastructure\Workflow\PayrollPeriodOutcome;
 use App\Modules\Payroll\Infrastructure\Workflow\SettlementOutcome;
 use App\Shared\Exports\ExportRegistry;
 use App\Shared\Imports\ImportRegistry;
+use App\Shared\Integrations\Sync\SyncHandlerRegistry;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Partners\PartnerPayrollOperations;
 use App\Shared\Payroll\ConceptAccounts;
@@ -90,6 +94,11 @@ final class PayrollServiceProvider extends ServiceProvider
         RateLimiter::for('labor-cost-simulator', fn (Request $request) => Limit::perMinute((int) config('payroll.simulator_per_minute', 10))->by('sim|'.$request->ip()));
         $outbox = $this->app->make(OutboxService::class);
         $outbox->subscribe($this->app->make(ProcessPayrollRun::class));
+        // INT-3 · Envío de lotes al banco por conexión directa; INT-2 · INT-3 · sincronización contable y bancaria.
+        $outbox->subscribe($this->app->make(TransmitPaymentBatch::class));
+        $registry = $this->app->make(SyncHandlerRegistry::class);
+        $registry->register($this->app->make(BankSyncHandler::class));
+        $registry->register($this->app->make(AccountingSyncHandler::class));
         $outbox->subscribe($this->app->make(RecalculateRetroactively::class));
         // BOL-1 · Boletas al cerrar el periodo.
         $outbox->subscribe($this->app->make(GeneratePayslips::class));

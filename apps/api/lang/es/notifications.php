@@ -334,6 +334,10 @@ return [
             'in_app' => ['subject' => 'Vacaciones acumuladas de {employee}', 'body' => '{explanation}'],
             'email' => ['subject' => 'Vacaciones acumuladas de {employee}', 'body' => "Hola {name}:\n\nEn {organization}, {employee} tiene vacaciones por gozar: {explanation}\n\nRevísalo aquí: {link}"],
         ],
+        'integration.paused' => [
+            'in_app' => ['subject' => 'La integración «{integration}» se pausó', 'body' => 'La integración «{integration}» falló {failures} veces seguidas y se pausó. Revisa sus errores y reactívala.'],
+            'email' => ['subject' => 'La integración «{integration}» se pausó', 'body' => "Hola {name}:\n\nEn {organization}, la integración «{integration}» falló {failures} veces seguidas y se pausó. Los datos no se perdieron: se sincronizan al reactivarla.\n\nRevísala aquí: {link}"],
+        ],
         'remote_work.response_due' => [
             'in_app' => ['subject' => 'Responde la solicitud de teletrabajo de {employee}', 'body' => 'El plazo para responder la solicitud de teletrabajo de {employee} vence el {due_on}.'],
             'email' => ['subject' => 'La solicitud de teletrabajo de {employee} vence el {due_on}', 'body' => "Hola {name}:\n\nEn {organization}, el plazo para responder la solicitud de teletrabajo de {employee} vence el {due_on}.\n\nRespóndela aquí: {link}"],

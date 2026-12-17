@@ -667,6 +667,7 @@
 @integrations main soft lock | Integración configurada por la organización; credenciales cifradas.
   connector_code ~> integration_connectors.code ; name ; legal_entity_id ?-> legal_entities ; config j ; credentials_enc
   status enum(draft,active,error,paused)=draft ; use_fake_adapter bool=f ; last_sync_at ; last_error
+  consecutive_failures integer=0 ; last_test_at ; last_test_ok bool ; paused_reason ; installed_by_user_id ?-> users
 @integration_sync_runs ao | Ejecuciones de sincronización.
   integration_id -> integrations ; direction enum(inbound,outbound)! ; resource text!
   status enum(running,succeeded,partial,failed)! ; started_at ts! ; finished_at ; records_total integer
@@ -677,6 +678,10 @@
 @sso_connections soft lock | Conexión de inicio de sesión único (SAML u OIDC).
   name ; protocol enum(saml,oidc)! ; issuer ; metadata_url ; client_id ; client_secret_enc ; certificate ; domains text[]
   auto_provision bool=f ; default_role_id ?-> roles ; status enum(draft,active,inactive)=draft
+  enforced bool=f ; group_role_map j ; last_directory_sync_at
+@calendar_links lock | Calendario corporativo que un usuario conecta para recibir entrevistas, reuniones, capacitaciones y bloqueos por ausencia (INT-6).
+  user_id -> users ; integration_id -> integrations ; account_email_enc ; block_absences bool=t ; sync_meetings bool=t
+  status enum(active,revoked)=active ; revoked_at ; uniq user_id, integration_id
 
 #E WHA | Autoservicio por WhatsApp
 @whatsapp_contacts lock | Número de WhatsApp de una persona (E-11). WHA-1: el número queda vinculado (linked) solo tras verificar el documento y un código enviado por otro medio; sin vincular no recibe ningún dato (RN-WHA-01). Desvincular desde el portal, por RRHH o por cese lo deja revocado (RN-WHA-06); el mismo número puede volver a vincularse con una verificación nueva.

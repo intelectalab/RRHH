@@ -4,6 +4,8 @@ namespace App\Modules\Recruiting;
 
 use App\Modules\Recruiting\Console\ExpireJobOffers;
 use App\Modules\Recruiting\Infrastructure\Console\AnonymizeExpiredCandidates;
+use App\Modules\Recruiting\Infrastructure\Integrations\AssessmentSyncHandler;
+use App\Modules\Recruiting\Infrastructure\Integrations\SendExternalAssessment;
 use App\Modules\Recruiting\Infrastructure\Retention\CandidateRetentionTarget;
 use App\Modules\Recruiting\Infrastructure\Subscribers\CandidateConsentRevoked;
 use App\Modules\Recruiting\Infrastructure\Subscribers\SendCandidateMessages;
@@ -13,6 +15,7 @@ use App\Modules\Recruiting\Infrastructure\Subscribers\SyncInterviewCalendar;
 use App\Modules\Recruiting\Infrastructure\Subscribers\SyncJobBoardPosting;
 use App\Modules\Recruiting\Infrastructure\Workflow\JobOfferOutcome;
 use App\Modules\Recruiting\Infrastructure\Workflow\JobRequisitionOutcome;
+use App\Shared\Integrations\Sync\SyncHandlerRegistry;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Privacy\RetentionRegistry;
 use App\Shared\Workflow\ApprovalOutcomeRegistry;
@@ -32,6 +35,9 @@ final class RecruitingServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // INT-7 · Evaluaciones externas por el marco de integraciones.
+        $this->app->make(SyncHandlerRegistry::class)->register($this->app->make(AssessmentSyncHandler::class));
+        $this->app->make(OutboxService::class)->subscribe($this->app->make(SendExternalAssessment::class));
         $registry = $this->app->make(ApprovalOutcomeRegistry::class);
         $registry->register($this->app->make(JobRequisitionOutcome::class));
         $registry->register($this->app->make(JobOfferOutcome::class));

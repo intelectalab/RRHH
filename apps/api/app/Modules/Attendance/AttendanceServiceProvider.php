@@ -12,12 +12,14 @@ use App\Modules\Attendance\Infrastructure\Channels\CaptureChannelPunches;
 use App\Modules\Attendance\Infrastructure\Exports\AttendanceLegalRegisterExportSource;
 use App\Modules\Attendance\Infrastructure\Exports\OvertimeReportExportSource;
 use App\Modules\Attendance\Infrastructure\Imports\AttendancePunchesImporter;
+use App\Modules\Attendance\Infrastructure\Integrations\BiometricSyncHandler;
 use App\Modules\Attendance\Infrastructure\Subscribers\RecalculateAttendanceDays;
 use App\Modules\Attendance\Infrastructure\Subscribers\TimeBankCompensatoryAbsences;
 use App\Modules\Attendance\Infrastructure\Workflow\AttendanceCorrectionOutcome;
 use App\Modules\Attendance\Infrastructure\Workflow\OvertimeRequestOutcome;
 use App\Shared\Exports\ExportRegistry;
 use App\Shared\Imports\ImportRegistry;
+use App\Shared\Integrations\Sync\SyncHandlerRegistry;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Time\AttendanceRecords;
 use App\Shared\Time\ChannelPunches;
@@ -48,6 +50,8 @@ final class AttendanceServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // INT-4 · Relojes biométricos por el marco de integraciones.
+        $this->app->make(SyncHandlerRegistry::class)->register($this->app->make(BiometricSyncHandler::class));
         // ASI-11 · Marcaciones importables con el motor de IMP-1.
         $this->app->make(ImportRegistry::class)->register($this->app->make(AttendancePunchesImporter::class));
         // ASI-10 · Registro de control de asistencia exportable con el servicio común (UI-11).
