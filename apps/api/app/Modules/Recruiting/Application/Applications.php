@@ -89,7 +89,8 @@ final class Applications
         $evaluated = $this->forms->evaluate($form, $input['answers'] ?? []);
         $token = Str::random(40);
 
-        $result = DB::transaction(function () use ($r, $data, $cv, $source, $input, $evaluated, $privacy, $token, $ip, $userAgent): array {
+        // Regla 8 · el evento sale por el outbox dentro de la misma transacción que la postulación.
+        $result = DB::transaction(function () use ($r, $data, $cv, $source, $input, $evaluated, $privacy, $token, $ip, $userAgent, $origin): array {
             $existing = $this->candidates->findExisting($data['document_number'] ?? null, $data['email'] ?? null);
             if ($existing !== null && DB::table('applications')->where('candidate_id', $existing->id)->where('job_requisition_id', $r->id)->whereNull('deleted_at')->exists()) {
                 throw new AyniException('already_applied', 409, (string) trans('recruiting.applications.already_applied'));
@@ -106,13 +107,13 @@ final class Applications
             $appId = $this->insert($r, $candidateId, ['source' => $source, 'answers' => json_encode($evaluated['answers']),
                 'flagged_for_review' => $evaluated['flags'] !== [], 'review_flags' => $evaluated['flags'] === [] ? null : json_encode($evaluated['flags']),
                 'tracking_token_hash' => hash('sha256', $token), 'consent_id' => $consentId], null, (string) trans('recruiting.applications.applied_note'));
+            $this->outbox->record(DomainEventTypes::CANDIDATE_APPLIED, 'application', $appId, ['application_id' => $appId, 'candidate_id' => $candidateId,
+                'requisition_id' => (string) $r->id, 'email_enc' => Crypt::encryptString((string) $data['email']), 'token_enc' => Crypt::encryptString($token),
+                'origin' => $origin, 'title' => (string) $r->title]);
 
             return [$appId, $candidateId];
         });
-        [$appId, $candidateId] = $result;
-        $this->outbox->record(DomainEventTypes::CANDIDATE_APPLIED, 'application', $appId, ['application_id' => $appId, 'candidate_id' => $candidateId,
-            'requisition_id' => (string) $r->id, 'email_enc' => Crypt::encryptString((string) $data['email']), 'token_enc' => Crypt::encryptString($token),
-            'origin' => $origin, 'title' => (string) $r->title]);
+        [$appId] = $result;
 
         return ['reference' => strtoupper(substr(str_replace('-', '', $appId), -8)), 'tracking_token' => $token, 'tracking_path' => '/empleos/seguimiento/'.$token,
             'message' => (string) trans('recruiting.applications.received', ['title' => (string) $r->title])];

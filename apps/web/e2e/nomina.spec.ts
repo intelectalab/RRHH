@@ -45,6 +45,8 @@ test('nómina de punta a punta: periodo, boletas, pago, declaración, provisione
   // Personas: quien opera la planilla, el contador y un colaborador de esa empresa para la constancia de la boleta.
   const operator: Account = await newAccount(page, browser, 'payroll', { label: 'Planillas QA4' })
   const accountant: Account = await newAccount(page, browser, 'contador', { label: 'Contador QA4' })
+  // RN-PER-01 · aprueba alguien que no calculó, no envió ni tocó incidencias del periodo (la demo carga las suyas con el administrador).
+  const approver: Account = await newAccount(page, browser, 'admin_empresa', { label: 'Aprobador QA4' })
   const users = (await call(page, 'GET', '/users?per_page=100')).body.data as { person_id?: string | null }[]
   const linked = new Set(users.map((u) => u.person_id).filter(Boolean))
   const population = (await call(page, 'GET', `/employments?filter[status]=active&filter[legal_entity_id]=${entityId}&per_page=100`)).body.data as (Row & { person_id: string })[]
@@ -86,7 +88,7 @@ test('nómina de punta a punta: periodo, boletas, pago, declaración, provisione
   expect(submitted.status, submitted.text).toBe(200)
   const selfApprove = await call(operator.page, 'POST', `/payroll-periods/${periodId}/approve`, {})
   expect([403, 409]).toContain(selfApprove.status)
-  const approved = await call(page, 'POST', `/payroll-periods/${periodId}/approve`, {})
+  const approved = await call(approver.page, 'POST', `/payroll-periods/${periodId}/approve`, {})
   expect(approved.status, approved.text).toBe(200)
   const closed = await call(operator.page, 'POST', `/payroll-periods/${periodId}/close`, {})
   expect(closed.status, closed.text).toBe(200)
