@@ -25,7 +25,9 @@ final class PositionOccupancyService implements PositionOccupancy
 
     public function assertAssignable(string $positionId, string $from, ?string $to = null, ?string $employmentId = null): void
     {
-        $position = Position::query()->find($positionId);
+        // QA-9 · Dos ingresos o movimientos simultáneos a la misma plaza se ordenan: el segundo espera al primero y ve su
+        // ocupación (dentro de la transacción del alta, el bloqueo dura hasta el commit).
+        $position = Position::query()->lockForUpdate()->find($positionId);
         if (! $position instanceof Position) {
             throw ValidationException::withMessages(['position_id' => [(string) trans('organization.positions.not_found')]]);
         }

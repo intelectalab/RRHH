@@ -20,6 +20,7 @@ return [
     'version_conflict' => 'Conflito de versão. O recurso foi modificado concorrentemente.',
     'duplicate' => 'Já existe um registro com os mesmos dados únicos nesta organização.',
     'idempotency_conflict' => 'Conflito de idempotência. A chave foi reutilizada com outro conteúdo.',
+    'request_in_progress' => 'Uma solicitação com esta chave de idempotência já está em processamento.',
     'overlap' => 'Existe sobreposição nas datas de vigência do registro.',
     'period_closed' => 'O período está fechado e não permite alterações.',
     'in_use' => 'Não é possível excluir o recurso porque ele possui dependências ativas.',

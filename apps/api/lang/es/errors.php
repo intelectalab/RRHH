@@ -20,6 +20,7 @@ return [
     'version_conflict' => 'Conflicto de versión. El recurso fue modificado concurrentemente por otro usuario.',
     'duplicate' => 'Ya existe un registro con los mismos datos únicos en esta organización.',
     'idempotency_conflict' => 'Conflicto de idempotencia. La clave fue enviada con un cuerpo de solicitud diferente.',
+    'request_in_progress' => 'Una solicitud con esta clave de idempotencia ya está en proceso.',
     'overlap' => 'Existe un solapamiento en las fechas o rangos de vigencia del registro.',
     'period_closed' => 'El periodo correspondiente se encuentra cerrado y no admite modificaciones.',
     'in_use' => 'No se puede eliminar ni archivar el recurso porque tiene dependencias activas.',

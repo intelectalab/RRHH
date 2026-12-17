@@ -27,6 +27,8 @@ composer.phar
 
 # Laravel storage (excluir contenido, mantener estructura via .gitkeep)
 apps/api/storage/app/public/*
+# Archivos subidos o generados en local (legajos, boletas): nunca al repositorio.
+apps/api/storage/app/private/
 apps/api/storage/framework/cache/data/*
 apps/api/storage/framework/sessions/*
 apps/api/storage/framework/testing/*

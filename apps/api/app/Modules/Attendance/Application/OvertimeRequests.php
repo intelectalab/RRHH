@@ -9,6 +9,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\StateMachine\StatusLock;
 use App\Shared\Time\ScheduledWork;
 use App\Shared\Workflow\ApprovalRequests;
 use Carbon\CarbonImmutable;
@@ -162,6 +163,7 @@ final class OvertimeRequests
         $date = substr((string) $row->work_date, 0, 10);
         $this->periods->assertOpen((string) $row->employment_id, $date);
         $result = DB::transaction(function () use ($row, $next, $userId, $reason, $extra, $action): OvertimeRequest {
+            StatusLock::hold($row, $this->machine);
             $before = $this->snapshot($row);
             $row->fill($extra + ['status' => $next, 'decided_by_user_id' => $userId, 'decided_at' => now(), 'decision_reason' => $reason])->save();
             $this->audit->record($action, self::SUBJECT_TYPE, (string) $row->id, $before, $this->snapshot($row), $reason);

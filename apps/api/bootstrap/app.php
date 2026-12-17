@@ -12,6 +12,7 @@ use App\Shared\Features\RequireFeature;
 use App\Shared\Http\Middleware\EnsureIdempotency;
 use App\Shared\Http\Middleware\EnsureRequestId;
 use App\Shared\Http\Middleware\ResolveTenantContext;
+use App\Shared\Http\Middleware\SecurityHeaders;
 use App\Shared\Http\Middleware\SetRequestLocale;
 use App\Shared\Http\Responses\ProblemDetailsResponse;
 use App\Shared\LegalParameters\SyncLegalParametersCommand;
@@ -54,6 +55,8 @@ return Application::configure(basePath: dirname(__DIR__))
             $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
         }
 
+        // QA-12 · Cabeceras de seguridad en toda respuesta (API, archivos y salud).
+        $middleware->append(SecurityHeaders::class);
         $middleware->api(prepend: [
             EnsureRequestId::class,
             ResolveTenantContext::class,

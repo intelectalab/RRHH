@@ -229,7 +229,8 @@
     "modules_alerts": "Alertas",
     "modules_ai_workspace": "Assistente de IA",
     "modules_privacy": "Privacidade",
-    "my_assistants": "Assistentes conectados"
+    "my_assistants": "Assistentes conectados",
+    "account_prefix": "Conta de"
   },
   "home": {
     "title": "Olá, {name}",
@@ -369,7 +370,8 @@
     "all": "Todas as empresas",
     "count": "{count} empresas",
     "select_aria": "Empresa ativa: {name}",
-    "tax": "ID fiscal {tax}"
+    "tax": "ID fiscal {tax}",
+    "select_prefix": "Empresa ativa:"
   },
   "org": {
     "title": "Organização",

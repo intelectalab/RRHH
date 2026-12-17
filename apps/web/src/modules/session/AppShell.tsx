@@ -305,9 +305,10 @@ function Shell({ children }: { children: ReactNode }) {
           <NotificationBell />
           <HelpButton />
           <div className="menu" ref={menuRef}>
-            <button type="button" className="userbtn" onClick={() => setUserOpen((v) => !v)} aria-expanded={userOpen} aria-haspopup="menu" aria-label={t('shell.account', { name: session.user.display_name })}>
+            <button type="button" className="userbtn" onClick={() => setUserOpen((v) => !v)} aria-expanded={userOpen} aria-haspopup="menu">
               <span className="av" aria-hidden="true">{initials(session.user.display_name)}</span>
               <span className="userbtn-t">
+                <span className="vh">{t('shell.account_prefix')}</span>
                 <b>{session.user.display_name}</b>
                 <small>{role}</small>
               </span>

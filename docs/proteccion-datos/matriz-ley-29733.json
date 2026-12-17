@@ -1,0 +1,31 @@
+{
+  "_comment": "QA-13 · Matriz de cumplimiento de la Ley 29733 y su reglamento (DS 016-2024-JUS). Cada requisito apunta a evidencias verificables: tabla (existe en kit/database/schema.sql), ruta (existe en kit/api/openapi.yaml), prueba (archivo:texto del nombre de la prueba) o procedimiento (sección de informe-cumplimiento.md). La prueba tests/Feature/Privacy/DataProtectionComplianceTest.php valida la matriz en cada cambio. Las referencias normativas están por validar con el especialista en protección de datos.",
+  "requisitos": [
+    {"id": "LPDP-01", "requisito": "Consentimiento previo, informado, expreso e inequívoco, con finalidad y revocable", "referencia": "Ley 29733 arts. 5 y 13; reglamento (por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "consents"}, {"tipo": "tabla", "ref": "consent_texts"}, {"tipo": "tabla", "ref": "processing_purposes"}, {"tipo": "ruta", "ref": "/me/privacy/consents"}, {"tipo": "ruta", "ref": "/me/privacy/consents/{id}/revoke"}, {"tipo": "prueba", "ref": "Feature/Privacy/PrivacyTest.php:PRI-1"}]},
+    {"id": "LPDP-02", "requisito": "Derechos ARCO, información y portabilidad con plazo de respuesta", "referencia": "Ley 29733 arts. 18 a 24 (por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "data_subject_requests"}, {"tipo": "ruta", "ref": "/me/privacy/requests"}, {"tipo": "ruta", "ref": "/me/privacy/data"}, {"tipo": "prueba", "ref": "Feature/Privacy/PrivacyTest.php:PRI-2"}, {"tipo": "procedimiento", "ref": "Atención de derechos del titular"}]},
+    {"id": "LPDP-03", "requisito": "Inscripción de bancos de datos personales en el registro de la autoridad", "referencia": "Ley 29733 art. 34 (por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "data_banks"}, {"tipo": "ruta", "ref": "/privacy/data-banks"}, {"tipo": "ruta", "ref": "/privacy/inventory"}, {"tipo": "prueba", "ref": "Feature/Privacy/PrivacyTest.php:PRI-3"}, {"tipo": "procedimiento", "ref": "Inscripción de bancos de datos"}]},
+    {"id": "LPDP-04", "requisito": "Encargados de tratamiento y transferencias (nacionales e internacionales) registrados", "referencia": "Ley 29733 arts. 15 y 30 (por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "data_processors"}, {"tipo": "ruta", "ref": "/privacy/processors"}, {"tipo": "prueba", "ref": "Feature/Privacy/PrivacyTest.php:PRI-3"}, {"tipo": "procedimiento", "ref": "Alojamiento y transferencias internacionales"}]},
+    {"id": "LPDP-05", "requisito": "Gestión y notificación de incidentes de seguridad con plazo", "referencia": "DS 016-2024-JUS (plazo por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "privacy_incidents"}, {"tipo": "ruta", "ref": "/privacy/incidents"}, {"tipo": "ruta", "ref": "/privacy/incidents/{id}/mark-notified"}, {"tipo": "prueba", "ref": "Feature/Privacy/PrivacyTest.php:PRI-4"}, {"tipo": "procedimiento", "ref": "Respuesta a incidentes"}]},
+    {"id": "LPDP-06", "requisito": "Evaluación de impacto antes de tratamientos de alto riesgo (biometría, perfilado con IA)", "referencia": "DS 016-2024-JUS (por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "impact_assessments"}, {"tipo": "ruta", "ref": "/privacy/impact-assessments/{id}/approve"}, {"tipo": "prueba", "ref": "Feature/Privacy/PrivacyTest.php:PRI-5"}, {"tipo": "procedimiento", "ref": "Evaluaciones de impacto pendientes de aprobación"}]},
+    {"id": "LPDP-07", "requisito": "Oficial de datos personales designado", "referencia": "DS 016-2024-JUS (obligatoriedad por validar)",
+     "evidencias": [{"tipo": "ruta", "ref": "/privacy/officers"}, {"tipo": "procedimiento", "ref": "Oficial de datos personales"}]},
+    {"id": "LPDP-08", "requisito": "Conservación limitada y supresión o anonimización al vencer el plazo, con retención por litigio", "referencia": "Ley 29733 art. 8 (por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "retention_policies"}, {"tipo": "tabla", "ref": "retention_runs"}, {"tipo": "tabla", "ref": "legal_holds"}, {"tipo": "ruta", "ref": "/privacy/people/{person_id}/anonymize"}, {"tipo": "prueba", "ref": "Feature/Privacy/PrivacyTest.php:PRI-6"}]},
+    {"id": "LPDP-09", "requisito": "Medidas de seguridad: confidencialidad de datos sensibles (cifrado, permisos por campo)", "referencia": "Ley 29733 art. 16; Directiva de seguridad (por validar)",
+     "evidencias": [{"tipo": "prueba", "ref": "Feature/Security/FieldEncryptionTest.php:"}, {"tipo": "prueba", "ref": "Feature/Privacy/DataProtectionComplianceTest.php:los datos sensibles se guardan cifrados"}, {"tipo": "procedimiento", "ref": "Gestión de claves"}]},
+    {"id": "LPDP-10", "requisito": "Trazabilidad de accesos a datos personales y auditoría inalterable", "referencia": "Directiva de seguridad (por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "data_access_logs"}, {"tipo": "tabla", "ref": "audit_events"}, {"tipo": "ruta", "ref": "/privacy/people/{person_id}/access-log"}, {"tipo": "prueba", "ref": "Feature/Privacy/PrivacyTest.php:PRI-7"}]},
+    {"id": "LPDP-11", "requisito": "Anonimato real en encuestas y denuncias (sin datos que identifiquen al titular)", "referencia": "Ley 29733 art. 2 (dato anonimizado); Ley 27942 y canal de denuncias (por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "survey_responses"}, {"tipo": "tabla", "ref": "complaints"}, {"tipo": "prueba", "ref": "Feature/Privacy/DataProtectionComplianceTest.php:no tienen columnas que identifiquen"}, {"tipo": "prueba", "ref": "Feature/Surveys/SurveysTest.php:umbral por segmento"}]},
+    {"id": "LPDP-12", "requisito": "Uso de inteligencia artificial con los permisos del usuario, registrado y sin decisiones automatizadas de alto impacto", "referencia": "Ley 29733 art. 23 (tratamiento automatizado; por validar)",
+     "evidencias": [{"tipo": "tabla", "ref": "ai_interactions"}, {"tipo": "ruta", "ref": "/ai/usage-logs"}, {"tipo": "prueba", "ref": "Feature/Ai/AiAssistedUseCasesTest.php:"}]},
+    {"id": "LPDP-13", "requisito": "Seguridad de la aplicación: cabeceras, CORS cerrado, límite de intentos y aislamiento entre organizaciones", "referencia": "Directiva de seguridad (por validar)",
+     "evidencias": [{"tipo": "prueba", "ref": "Feature/Security/SecurityHeadersTest.php:QA-12"}, {"tipo": "prueba", "ref": "Feature/TenancyIsolationTest.php:"}, {"tipo": "procedimiento", "ref": "Revisión de seguridad"}]}
+  ]
+}

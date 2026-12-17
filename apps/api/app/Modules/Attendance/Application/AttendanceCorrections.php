@@ -10,6 +10,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\StateMachine\StatusLock;
 use App\Shared\Workflow\ApprovalRequests;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -124,6 +125,7 @@ final class AttendanceCorrections
         $this->periods->assertOpen((string) $row->employment_id, $date);
 
         $result = DB::transaction(function () use ($row, $userId, $reason, $next, $date): AttendanceCorrectionRequest {
+            StatusLock::hold($row, $this->machine);
             $before = $this->snapshot($row);
             $text = (string) $row->reason;
             if ($row->kind === 'missing_punch') {
@@ -179,6 +181,7 @@ final class AttendanceCorrections
         $next = $this->machine->getNextState((string) $row->status, $action);
 
         return DB::transaction(function () use ($row, $next, $userId, $reason, $action): AttendanceCorrectionRequest {
+            StatusLock::hold($row, $this->machine);
             $before = $this->snapshot($row);
             $row->fill(['status' => $next, 'resolved_by_user_id' => $userId, 'resolved_at' => now(), 'decision_reason' => $reason])->save();
             $this->audit->record('attendance.correction.'.($action === 'reject' ? 'rejected' : 'cancelled'), self::SUBJECT_TYPE, (string) $row->id, $before, $this->snapshot($row), $reason);
