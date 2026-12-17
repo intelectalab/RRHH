@@ -119,6 +119,14 @@ docker compose -f docker-compose.prod.yml run --rm api php artisan platform:crea
 
 Después borra `DEMO_ADMIN_PASSWORD` y `PLATFORM_ADMIN_PASSWORD` del `.env`.
 
+Para cambiar la clave de un usuario de la consola (la pide oculta dos veces y cierra sus sesiones):
+
+```bash
+docker compose -f docker-compose.prod.yml run --rm api php artisan platform:reset-password tu@correo.pe
+```
+
+Si perdió el teléfono del segundo factor: `php artisan platform:reset-mfa tu@correo.pe` (mismo prefijo).
+
 Revisa en el navegador:
 - `https://staging.gestiahr.com`: el sitio comercial. Todas sus páginas llevan `noindex`, así que Google no lo indexa.
 - `https://admin.staging.gestiahr.com/plataforma`: la consola. Te pedirá configurar el segundo factor.

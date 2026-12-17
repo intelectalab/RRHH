@@ -147,6 +147,19 @@ final class ConsoleAuth
         });
     }
 
+    /**
+     * SAS-1 · Cambia la clave de un usuario de la consola desde la terminal del servidor: cierra sus sesiones,
+     * desbloquea la cuenta y deja constancia en la auditoría de la consola (sin la clave).
+     */
+    public function resetPassword(PlatformUser $user, string $password): void
+    {
+        DB::transaction(function () use ($user, $password): void {
+            $user->forceFill(['password_hash' => Hash::make($password), 'failed_attempts' => 0, 'locked_until' => null])->save();
+            $this->sessions->revokeAllFor($user);
+            $this->audit->record('console.password_reset', null, 'platform_user', $user->id, null, ['source' => 'cli']);
+        });
+    }
+
     private function passed(PlatformUser $user, PlatformSession $session): void
     {
         $session->forceFill(['mfa_passed' => true])->save();

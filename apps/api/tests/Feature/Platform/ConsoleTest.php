@@ -285,3 +285,25 @@ test('restablecer el segundo factor desde la terminal cierra las sesiones y obli
     sasLogin('duena@gestia.test')->assertOk()->assertJsonPath('data.mfa_step', 'enroll');
     expect(sasAudit('console.mfa_reset'))->toBe(1);
 });
+
+test('cambiar la clave desde la terminal cierra las sesiones, desbloquea y audita sin guardar la clave', function (): void {
+    [$token] = sasEnrolled('duena@gestia.test');
+    PlatformUser::query()->where('email', 'duena@gestia.test')->update(['failed_attempts' => 3]);
+
+    // Claves que no coinciden o cortas: no cambia nada.
+    $this->artisan('platform:reset-password', ['email' => 'duena@gestia.test'])
+        ->expectsQuestion('Clave nueva', 'Nueva-Clave-Consola-2026')->expectsQuestion('Repita la clave nueva', 'Otra-Distinta-2026')->assertFailed();
+    $this->artisan('platform:reset-password', ['email' => 'duena@gestia.test'])
+        ->expectsQuestion('Clave nueva', 'corta')->expectsQuestion('Repita la clave nueva', 'corta')->assertFailed();
+    $this->artisan('platform:reset-password', ['email' => 'nadie@gestia.test'])->assertFailed();
+    expect(sasAudit('console.password_reset'))->toBe(0);
+
+    $this->artisan('platform:reset-password', ['email' => 'Duena@Gestia.test'])
+        ->expectsQuestion('Clave nueva', 'Nueva-Clave-Consola-2026')->expectsQuestion('Repita la clave nueva', 'Nueva-Clave-Consola-2026')->assertSuccessful();
+
+    sasCall($token, 'GET', '/me')->assertStatus(401);
+    $user = PlatformUser::query()->where('email', 'duena@gestia.test')->firstOrFail();
+    expect(Hash::check('Nueva-Clave-Consola-2026', (string) $user->password_hash))->toBeTrue()->and($user->failed_attempts)->toBe(0);
+    expect(sasAudit('console.password_reset'))->toBe(1);
+    expect(json_encode(DB::table('platform_audit_events')->where('action', 'console.password_reset')->first()))->not->toContain('Nueva-Clave');
+});
