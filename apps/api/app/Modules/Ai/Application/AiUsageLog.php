@@ -29,6 +29,7 @@ final class AiUsageLog
      * @param  list<string>  $permissions
      * @param  list<string>  $citations
      * @param  array<string, mixed>|null  $references  entidades referenciadas (por defecto, los artículos de ayuda citados)
+     * @param  'user'|'mcp_client'|'automation'  $actorKind
      */
     public function record(
         string $useCase,
@@ -44,11 +45,15 @@ final class AiUsageLog
         int $outputTokens,
         ?string $blockReason = null,
         ?array $references = null,
+        string $actorKind = 'user',
+        ?string $apiTokenId = null,
     ): string {
         return (string) DB::table('ai_interactions')->insertGetId([
             'tenant_id' => TenancyScope::requireTenant(),
             'user_id' => $userId,
-            'actor_kind' => 'user',
+            // API-5 · Las llamadas de un asistente externo por MCP quedan como «mcp_client» con su token.
+            'actor_kind' => $actorKind,
+            'api_token_id' => $apiTokenId,
             'use_case' => $useCase,
             'prompt_enc' => FieldCipher::encrypt(mb_substr($question, 0, 2000)),
             'response_enc' => $response === null ? null : FieldCipher::encrypt($response),

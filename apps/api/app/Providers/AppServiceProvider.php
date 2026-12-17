@@ -10,6 +10,7 @@ use App\Shared\Features\FeatureFlags;
 use App\Shared\Files\Contracts\FileStorageService;
 use App\Shared\Files\FileService;
 use App\Shared\Home\HomeRegistry;
+use App\Shared\Identity\ApiTokenContext;
 use App\Shared\Imports\ImportRegistry;
 use App\Shared\Inbox\InboxRegistry;
 use App\Shared\Integrations\IntegrationManager;
@@ -57,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TenantCache::class);
         $this->app->singleton(PermissionResolver::class);
         $this->app->singleton(SupportContext::class);
+        // API-1 · Token de API de la petición en curso.
+        $this->app->singleton(ApiTokenContext::class);
         $this->app->singleton(ModuleGate::class);
         $this->app->singleton(DataScope::class);
         $this->app->singleton(SearchRegistry::class);

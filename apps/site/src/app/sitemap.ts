@@ -4,7 +4,7 @@ import { LOCALES, href } from '@/lib/i18n'
 import { ARTICLES, LEGAL_DOCS, SOLUTIONS, articleIndexable, hasPending } from '@/lib/pages'
 import { siteUrl } from '@/lib/seo'
 
-const PAGES = ['/', '/suite', '/precios', '/demo', '/contacto', '/partners', '/libro-de-reclamaciones', ...PRODUCT_SLUGS.map((s) => `/${s}`)]
+const PAGES = ['/', '/suite', '/precios', '/demo', '/contacto', '/partners', '/desarrolladores', '/libro-de-reclamaciones', ...PRODUCT_SLUGS.map((s) => `/${s}`)]
 
 /**
  * WEB-9 · Solo páginas publicadas e indexables. Las traducidas llevan sus alternativas por idioma; el contenido que

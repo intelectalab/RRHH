@@ -64,6 +64,7 @@ use App\Modules\Helpdesk\Infrastructure\Models\Ticket;
 use App\Modules\Helpdesk\Infrastructure\Models\TicketCategory;
 use App\Modules\Helpdesk\Infrastructure\Models\TicketQueue;
 use App\Modules\Helpdesk\Infrastructure\Models\TicketResponseTemplate;
+use App\Modules\Identity\Infrastructure\Models\ApiToken;
 use App\Modules\Identity\Infrastructure\Models\SupportAccessGrant;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Imports\Infrastructure\Models\SetupChecklistItem;
@@ -172,6 +173,8 @@ final class CrossTenantHarness
 {
     /** @var array<string, class-string<Model>> Excepciones a la convención: esquema OpenAPI => modelo */
     public const MODEL_OVERRIDES = [
+        // API-5 · Revocar la conexión de un asistente: el token de otra organización no existe.
+        '/mcp/authorizations/{id}/revoke' => ApiToken::class,
         // ENC-3 · «Mis encuestas»: el formulario de una encuesta de otra organización no existe.
         '/me/surveys/{id}' => Survey::class,
         // SST-3 · SST-6 · SST-7 · Hallazgos, plan anual y miembros del comité (rutas sin GET propio del recurso).

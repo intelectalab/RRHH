@@ -51,6 +51,10 @@
     "simulator": {
       "title": "Simulador de custo de pessoal · GestiaHR",
       "description": "Calcule quanto custa um colaborador na folha com as normas peruanas vigentes."
+    },
+    "developers": {
+      "title": "Desenvolvedores · API do GestiaHR",
+      "description": "API REST versionada com tokens e escopos, webhooks assinados e servidor MCP para assistentes de IA."
     }
   },
   "nav": {
@@ -69,7 +73,8 @@
     "login": "Entrar",
     "partners": "Parceiros",
     "how": "Como funciona",
-    "included": "O que inclui"
+    "included": "O que inclui",
+    "developers": "Desenvolvedores"
   },
   "status": {
     "available": "Disponível",
@@ -716,5 +721,26 @@
     "process_regular": "Mês",
     "process_gratification": "Gratificação",
     "process_cts": "CTS"
+  },
+  "developers": {
+    "title": "Desenvolvedores",
+    "text": "Conecte o GestiaHR ao seu ERP, ao seu sistema contábil ou às suas próprias ferramentas com uma API versionada, webhooks assinados e um servidor MCP.",
+    "openapi": "Baixar o contrato OpenAPI",
+    "start_title": "Primeiros passos",
+    "start_steps": [
+      "Um administrador cria um token em Configurações → API e integrações e escolhe seus escopos.",
+      "O token é mostrado uma única vez: guarde-o em local seguro.",
+      "Envie-o em cada chamada no cabeçalho Authorization. Passar do limite de chamadas responde 429 com o tempo de espera."
+    ],
+    "webhooks_title": "Webhooks",
+    "webhooks_text": "Receba avisos assinados quando um colaborador entra ou sai, seus dados de trabalho mudam, férias são aprovadas, a folha é fechada ou um candidato é contratado. Cada aviso traz um identificador para deduplicar e só identificadores; o detalhe é consultado pela API. Se o seu receptor falhar, há novas tentativas com espera crescente.",
+    "mcp_title": "Servidor MCP",
+    "mcp_text": "Um assistente de IA compatível com MCP pode consultar indicadores com as permissões da pessoa que o conecta a partir da sua conta. Só há ferramentas de consulta: nenhuma contrata, desliga, pune, promove ou muda salários.",
+    "sandbox_title": "Ambiente de testes",
+    "sandbox_text": "Teste a API na organização de demonstração, com dados fictícios: um token criado ali nunca toca dados reais.",
+    "reference_title": "Referência",
+    "reference_count": "{n} operações em {groups} grupos, geradas a partir do contrato OpenAPI.",
+    "unavailable": "A referência não está disponível no momento. Baixe o contrato OpenAPI.",
+    "changelog_title": "Registro de mudanças"
   }
 }

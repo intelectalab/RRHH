@@ -854,6 +854,13 @@ final class DomainEventTypes
     /** ALE-3 · Alerta descartada con motivo. */
     public const ALERT_DISMISSED = 'alert.dismissed.v1';
 
+    // API-1 · API-4 · Credenciales de API y entregas de webhook agotadas (M-API §11).
+    public const API_CREDENTIAL_CREATED = 'api.credential_created.v1';
+
+    public const API_CREDENTIAL_REVOKED = 'api.credential_revoked.v1';
+
+    public const WEBHOOK_DELIVERY_FAILED = 'webhook.delivery_failed.v1';
+
     /**
      * Catálogo de esquemas de payload versionados por tipo de evento.
      *
@@ -1713,6 +1720,9 @@ final class DomainEventTypes
         self::ALERT_RAISED => ['version' => 1, 'required_fields' => ['alert_id', 'rule_key', 'severity', 'subject_type'], 'description' => 'Alerta explicada levantada por el motor (ALE-1); el detalle y los registros se leen con los permisos de cada usuario'],
         self::ALERT_RESOLVED => ['version' => 1, 'required_fields' => ['alert_id', 'rule_key', 'automatic'], 'description' => 'Alerta resuelta por una persona o porque su causa desapareció (RN-ALE-03)'],
         self::ALERT_DISMISSED => ['version' => 1, 'required_fields' => ['alert_id', 'rule_key'], 'description' => 'Alerta descartada con motivo (ALE-3); el motivo no viaja en el evento'],
+        self::API_CREDENTIAL_CREATED => ['version' => 1, 'required_fields' => ['api_token_id', 'kind', 'created_by'], 'description' => 'Token de API creado (API-1); el secreto nunca viaja en el evento'],
+        self::API_CREDENTIAL_REVOKED => ['version' => 1, 'required_fields' => ['api_token_id', 'kind'], 'description' => 'Token de API revocado (API-1)'],
+        self::WEBHOOK_DELIVERY_FAILED => ['version' => 1, 'required_fields' => ['webhook_delivery_id', 'webhook_endpoint_id', 'event_type', 'attempts'], 'description' => 'Entrega de webhook agotada tras todos sus intentos (API-4, RN-API-05)'],
     ];
 
     /**

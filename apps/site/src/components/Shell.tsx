@@ -90,6 +90,7 @@ export async function SiteShell({ lang, catalog, path, children }: { lang: Local
               <li><Link href={href(lang, '/demo')}>{t.nav.demo}</Link></li>
               <li><Link href={href(lang, '/contacto')}>{t.nav.contact}</Link></li>
               <li><Link href={href(lang, '/partners')}>{t.nav.partners}</Link></li>
+              <li><Link href={href(lang, '/desarrolladores')}>{t.nav.developers}</Link></li>
               <li><Link href={href(lang, '/ingresar')}>{t.nav.login}</Link></li>
             </ul>
           </div>

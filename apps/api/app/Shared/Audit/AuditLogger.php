@@ -2,6 +2,7 @@
 
 namespace App\Shared\Audit;
 
+use App\Shared\Identity\ApiTokenContext;
 use App\Shared\Security\PartnerContext;
 use App\Shared\Security\SupportContext;
 use App\Shared\Tenancy\TenancyScope;
@@ -41,13 +42,21 @@ final class AuditLogger
         $changed = $this->changedFields($before, $after);
         [$before, $after] = [$this->protect($entityType, $before), $this->protect($entityType, $after)];
 
+        // API-1 · Lo que se hace con un token de API queda marcado «api_token» (auditoría de origen, M-API §13).
+        $actorKind = match (true) {
+            app(SupportContext::class)->active() => 'platform_support',
+            $actorId === null => 'system',
+            app(ApiTokenContext::class)->active() => 'api_token',
+            app(PartnerContext::class)->isDelegate($actorId) => 'partner',
+            default => 'user',
+        };
+
         DB::table('audit_events')->insert([
             'tenant_id' => TenancyScope::requireTenant(),
             'actor_user_id' => $actorId,
             // SAS-8 · RN-SAS-08: lo que hace el soporte de GestiaHR queda marcado «soporte».
             // EST-2 · RN-EST-06: lo que hace una persona de un estudio contable queda marcado «partner».
-            'actor_kind' => app(SupportContext::class)->active() ? 'platform_support'
-                : ($actorId === null ? 'system' : (app(PartnerContext::class)->isDelegate($actorId) ? 'partner' : 'user')),
+            'actor_kind' => $actorKind,
             'action' => $action,
             'entity_type' => $entityType,
             'entity_id' => $entityId,

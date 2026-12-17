@@ -1925,6 +1925,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api-request-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API-3 · Registro de llamadas de los tokens (filter[api_token_id], filter[status]=success|error, filter[from], filter[to]; por defecto los últimos 30 días): método, ruta sin ids, estado, latencia y fecha, con el resumen del periodo en meta.summary */
+        get: operations["getApiRequestLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api-scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API-1 · Alcances que el usuario puede conceder a un token: sus permisos de acción y de campo (RN-API-02), con módulo y si son sensibles. También se admite el prefijo «modulo.recurso.*» */
+        get: operations["getApiScopes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api-tokens": {
         parameters: {
             query?: never;
@@ -9677,7 +9711,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Catálogo de eventos de dominio publicables por webhook */
+        /** API-4 · Catálogo de eventos publicables por webhook: nombre, recurso que el receptor consulta por la API, campos del cuerpo (solo identificadores y fechas, RN-API-04) y permiso para leer el detalle */
         get: operations["getEvents"];
         put?: never;
         post?: never;
@@ -13692,8 +13726,43 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Punto de entrada del servidor MCP (JSON-RPC sobre HTTP) */
+        /** API-5 · Servidor MCP (JSON-RPC 2.0 sobre HTTP; un mensaje o un lote): initialize, ping, tools/list y tools/call. Herramientas de solo consulta con los permisos del usuario que autorizó (RN-API-07); cada llamada queda en la bitácora de IA. Las notificaciones responden 202 sin cuerpo */
         post: operations["postMcp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mcp/authorizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API-5 · Asistentes de IA que el propio usuario conectó por MCP (tokens «mcp» a su nombre) */
+        get: operations["getMcpAuthorizations"];
+        put?: never;
+        /** API-5 · Consentimiento: autorizar un asistente externo (client_name, expires_in_days hasta mcp.dias_vigencia_token). Crea un token «mcp» con ai.mcp.use y los permisos de lectura de las herramientas que el usuario puede usar; el secreto (token) se muestra una sola vez junto a mcp_url */
+        post: operations["postMcpAuthorizations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mcp/authorizations/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** API-5 · Revocar la conexión de un asistente propio (409 si ya estaba revocada) */
+        post: operations["postMcpAuthorizationsIdRevoke"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23913,6 +23982,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/developer/changelog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API-2 · API-3 · Registro de cambios, versiones con su estado y fechas de retiro, y política de versionado (RN-API-06) */
+        get: operations["getPublicDeveloperChangelog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/developer/openapi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API-2 · Contrato OpenAPI completo de la API (YAML), base de la referencia del portal de desarrolladores */
+        get: operations["getPublicDeveloperOpenapi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/developer/reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API-2 · Índice navegable de la referencia generado desde el contrato: operaciones por grupo con resumen y permiso (sin la consola SaaS) */
+        get: operations["getPublicDeveloperReference"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/developer/sandbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API-2 · Entorno de pruebas: dirección de la organización de demostración (datos ficticios) y si el host actual lo es */
+        get: operations["getPublicDeveloperSandbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/grievance-channels/{slug}": {
         parameters: {
             query?: never;
@@ -33534,21 +33671,39 @@ export interface components {
             /** @description Identificador opaco */
             id: string;
             name: string;
+            /** @enum {string} */
+            kind: "service" | "personal" | "mcp";
             scopes: string[];
+            token_prefix: string;
+            token?: string | null;
+            ip_allowlist?: string[] | null;
+            rate_limit_per_minute?: number | null;
             /** Format: date-time */
             expires_at?: string | null;
             /** Format: date-time */
             last_used_at?: string | null;
+            /** Format: date-time */
+            revoked_at?: string | null;
+            /** @description Identificador opaco */
+            owner_user_id?: string | null;
+            owner_name?: string | null;
+            needs_review: boolean;
+            review_reasons?: string[] | null;
             /** @enum {string} */
-            status: "active" | "revoked";
+            status: "active" | "revoked" | "expired";
             /** Format: date-time */
             created_at?: string;
+            mcp_url?: string | null;
             /** Format: date-time */
             updated_at?: string;
         };
         ApiTokenInput: {
             name?: string;
+            /** @enum {string} */
+            kind?: "service" | "personal" | "mcp";
             scopes?: string[];
+            ip_allowlist?: string[] | null;
+            rate_limit_per_minute?: number | null;
             /** Format: date-time */
             expires_at?: string | null;
         };
@@ -42759,13 +42914,20 @@ export interface components {
             endpoint_id: string;
             event: string;
             /** @description Identificador opaco */
-            event_id: string;
+            event_id?: string | null;
             attempts: number;
             response_code?: number | null;
+            response_body?: string | null;
+            duration_ms?: number | null;
             /** Format: date-time */
             next_attempt_at?: string | null;
+            /** Format: date-time */
+            delivered_at?: string | null;
             /** @enum {string} */
             status: "pending" | "delivered" | "failed" | "exhausted";
+            payload?: {
+                [key: string]: unknown;
+            } | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -42774,20 +42936,32 @@ export interface components {
         WebhookEndpoint: {
             /** @description Identificador opaco */
             id: string;
+            name: string;
             url: string;
             events: string[];
+            api_version: string;
+            secret?: string | null;
             secret_hint: string;
             /** @enum {string} */
             status: "active" | "paused" | "failing";
+            allowed_actions?: string[] | null;
+            failure_count: number;
+            /** Format: date-time */
+            last_success_at?: string | null;
+            /** Format: date-time */
+            last_failure_at?: string | null;
             /** Format: date-time */
             created_at?: string;
+            last_test?: {
+                [key: string]: unknown;
+            } | null;
             /** Format: date-time */
             updated_at?: string;
         };
         WebhookEndpointInput: {
+            name?: string;
             url?: string;
             events?: string[];
-            secret_hint?: string;
         };
         WorkSchedule: {
             /** @description Identificador opaco */
@@ -47350,6 +47524,50 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getApiRequestLogs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getApiScopes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getApiTokens: {
@@ -75259,6 +75477,153 @@ export interface operations {
         };
         requestBody: {
             content: {
+                "application/json": {
+                    /** @enum {string} */
+                    jsonrpc: "2.0";
+                    id?: unknown;
+                    method?: string;
+                    params?: {
+                        [key: string]: unknown;
+                    };
+                    result?: unknown;
+                    error?: {
+                        code?: number;
+                        message?: string;
+                    } | null;
+                } | {
+                    /** @enum {string} */
+                    jsonrpc: "2.0";
+                    id?: unknown;
+                    method?: string;
+                    params?: {
+                        [key: string]: unknown;
+                    };
+                    result?: unknown;
+                    error?: {
+                        code?: number;
+                        message?: string;
+                    } | null;
+                }[];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        jsonrpc: "2.0";
+                        id?: unknown;
+                        method?: string;
+                        params?: {
+                            [key: string]: unknown;
+                        };
+                        result?: unknown;
+                        error?: {
+                            code?: number;
+                            message?: string;
+                        } | null;
+                    } | {
+                        /** @enum {string} */
+                        jsonrpc: "2.0";
+                        id?: unknown;
+                        method?: string;
+                        params?: {
+                            [key: string]: unknown;
+                        };
+                        result?: unknown;
+                        error?: {
+                            code?: number;
+                            message?: string;
+                        } | null;
+                    }[];
+                };
+            };
+            /** @description Solo notificaciones: aceptadas, sin cuerpo */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMcpAuthorizations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    postMcpAuthorizations: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postMcpAuthorizationsIdRevoke: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
                 "application/json": components["schemas"]["GenericInput"];
             };
         };
@@ -75275,6 +75640,8 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
         };
@@ -97574,6 +97941,86 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getPublicDeveloperChangelog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+        };
+    };
+    getPublicDeveloperOpenapi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Contrato OpenAPI */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/yaml": string;
+                };
+            };
+        };
+    };
+    getPublicDeveloperReference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+        };
+    };
+    getPublicDeveloperSandbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
         };
     };
     getPublicGrievanceChannelsSlug: {

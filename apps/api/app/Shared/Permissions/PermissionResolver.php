@@ -2,6 +2,8 @@
 
 namespace App\Shared\Permissions;
 
+use App\Shared\Identity\ApiScopes;
+use App\Shared\Identity\ApiTokenContext;
 use App\Shared\Security\SupportContext;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +23,10 @@ final class PermissionResolver
         // SAS-8 · RN-SAS-08: en una sesión de soporte sin autorización «full» los permisos sensibles no surten efecto.
         $support = app(SupportContext::class);
         $withoutSensitive = ! $support->allowsSensitive();
-        $key = TenancyScope::requireTenant().'|'.$userId.($withoutSensitive ? '|support' : '');
+        // API-1 · RN-API-01 · RN-API-02: con un token de API, los permisos del dueño se recortan a los alcances del token.
+        $token = app(ApiTokenContext::class)->current();
+        $scopes = $token !== null && $token['owner_user_id'] === $userId ? $token['scopes'] : null;
+        $key = TenancyScope::requireTenant().'|'.$userId.($withoutSensitive ? '|support' : '').($scopes !== null ? '|token:'.$token['id'] : '');
         if (isset($this->memo[$key])) {
             return $this->memo[$key];
         }
@@ -67,6 +72,13 @@ final class PermissionResolver
             ->pluck('r.system_role_code')
             ->map(fn ($c) => (string) $c)
             ->unique()->values()->all();
+
+        if ($scopes !== null) {
+            $actions = array_filter($actions, fn (string $code): bool => ApiScopes::allows($scopes, $code), ARRAY_FILTER_USE_KEY);
+            $fields = array_filter($fields, fn (string $code): bool => ApiScopes::allows($scopes, $code), ARRAY_FILTER_USE_KEY);
+            // Un token no hereda los atajos de los roles de sistema (administrador de la organización): solo sus alcances.
+            $systemRoles = [];
+        }
 
         ksort($actions);
         ksort($fields);
