@@ -8504,7 +8504,8 @@
     "kind_assessment": "Assessment",
     "kind_references": "References",
     "kind_offer": "Offer",
-    "kind_hired": "Hired"
+    "kind_hired": "Hired",
+    "position_pick": "Choose a position"
   },
   "careers": {
     "jobs": "Jobs",

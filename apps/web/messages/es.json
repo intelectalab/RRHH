@@ -8504,7 +8504,8 @@
     "kind_assessment": "Evaluación",
     "kind_references": "Referencias",
     "kind_offer": "Oferta",
-    "kind_hired": "Contratado"
+    "kind_hired": "Contratado",
+    "position_pick": "Elige una posición"
   },
   "careers": {
     "jobs": "Empleos",

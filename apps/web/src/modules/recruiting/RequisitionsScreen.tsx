@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { loadOptions, type Option } from '@/modules/careers/careers'
 import { api } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -48,6 +49,7 @@ export function RequisitionsScreen() {
   const [tab, setTab] = useState('requisitions')
   const [selected, setSelected] = useState<string | null>(null)
   const [candidate, setCandidate] = useState<string | null>(null)
+  const [positions, setPositions] = useState<Option[]>([])
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : t('ats.error'))
 
@@ -61,6 +63,15 @@ export function RequisitionsScreen() {
   }, [t])
 
   useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    if (can('recruiting.requisitions.create')) loadOptions('/positions', 'title').then(setPositions).catch(() => setPositions([]))
+  }, [can])
+
+  // Al elegir la posición se propone su nombre como puesto (se puede editar).
+  const pickPosition = (id: string) => {
+    const p = positions.find((x) => x.id === id)
+    setForm((f) => ({ ...f, position_id: id, title: f.title === '' && p ? p.name : f.title }))
+  }
 
   const create = async () => {
     try {
@@ -98,18 +109,21 @@ export function RequisitionsScreen() {
           <section className="card" style={{ padding: 16, display: 'grid', gap: 8 }}>
             <h2>{t('ats.new')}</h2>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <div><label className="form-label" htmlFor="ats-pos">{t('ats.position_id')}</label><input id="ats-pos" className="form-control" value={form.position_id} onChange={(e) => setForm({ ...form, position_id: e.target.value })} /></div>
+              <div><label className="form-label" htmlFor="ats-pos">{t('ats.position_id')}</label><select id="ats-pos" className="form-control" value={form.position_id} onChange={(e) => pickPosition(e.target.value)}>
+                  <option value="">{t('ats.position_pick')}</option>
+                  {positions.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select></div>
               <div><label className="form-label" htmlFor="ats-title">{t('ats.job_title')}</label><input id="ats-title" className="form-control" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
               <div><label className="form-label" htmlFor="ats-mod">{t('ats.modality')}</label>
                 <select id="ats-mod" className="form-control" value={form.work_modality} onChange={(e) => setForm({ ...form, work_modality: e.target.value })}>
                   {['onsite', 'remote', 'hybrid'].map((m) => <option key={m} value={m}>{t(`careers.modality_${m}`)}</option>)}
                 </select></div>
-              <div><label className="form-label" htmlFor="ats-min">{t('ats.salary_min')}</label><input id="ats-min" inputMode="decimal" className="form-control" value={form.salary_min} onChange={(e) => setForm({ ...form, salary_min: e.target.value })} /></div>
-              <div><label className="form-label" htmlFor="ats-max">{t('ats.salary_max')}</label><input id="ats-max" inputMode="decimal" className="form-control" value={form.salary_max} onChange={(e) => setForm({ ...form, salary_max: e.target.value })} /></div>
+              <div><label className="form-label" htmlFor="ats-min">{t('ats.salary_min')}</label><input id="ats-min" inputMode="decimal" autoComplete="off" className="form-control" value={form.salary_min} onChange={(e) => setForm({ ...form, salary_min: e.target.value })} /></div>
+              <div><label className="form-label" htmlFor="ats-max">{t('ats.salary_max')}</label><input id="ats-max" inputMode="decimal" autoComplete="off" className="form-control" value={form.salary_max} onChange={(e) => setForm({ ...form, salary_max: e.target.value })} /></div>
             </div>
             <div><label className="form-label" htmlFor="ats-desc">{t('ats.description')}</label><textarea id="ats-desc" className="form-control" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
             <div><label className="form-label" htmlFor="ats-req">{t('ats.requirements')}</label><textarea id="ats-req" className="form-control" rows={3} value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} /></div>
-            <div><button type="button" className="btn btn-primary" disabled={!form.title} onClick={() => void create()}>{t('ats.create')}</button></div>
+            <div><button type="button" className="btn btn-primary" disabled={!form.title || !form.position_id} onClick={() => void create()}>{t('ats.create')}</button></div>
           </section>
         )}
         {can('recruiting.requisitions.publish') && (
