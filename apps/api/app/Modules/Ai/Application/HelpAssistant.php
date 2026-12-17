@@ -154,18 +154,28 @@ final class HelpAssistant
         if ($words === []) {
             return [];
         }
-        $scored = [];
+        // Cada palabra pesa según lo rara que es en el corpus (IDF): «constancia» distingue más que «trabajo».
+        $docs = [];
         foreach ($corpus as $a) {
-            $title = $this->fold((string) $a['title']);
-            $summary = $this->fold((string) ($a['summary'] ?? ''));
-            $body = $this->fold((string) $a['body']);
-            $score = 0;
-            foreach ($words as $w) {
-                $stem = mb_substr($w, 0, max(4, mb_strlen($w) - 2));
-                $score += (str_contains($title, $stem) ? 3 : 0) + (str_contains($summary, $stem) ? 2 : 0) + (str_contains($body, $stem) ? 1 : 0);
+            $docs[] = [$this->fold((string) $a['title']), $this->fold((string) ($a['summary'] ?? '')), $this->fold((string) $a['body']), $a];
+        }
+        $stems = array_map(fn (string $w): string => mb_substr($w, 0, max(4, mb_strlen($w) - 2)), $words);
+        $weights = [];
+        foreach ($stems as $stem) {
+            $df = count(array_filter($docs, fn (array $d): bool => str_contains($d[0].' '.$d[1].' '.$d[2], $stem)));
+            $weights[$stem] = log((count($docs) + 1) / ($df + 0.5));
+        }
+        $scored = [];
+        foreach ($docs as [$title, $summary, $body, $a]) {
+            $raw = 0;
+            $score = 0.0;
+            foreach ($stems as $stem) {
+                $hit = (str_contains($title, $stem) ? 3 : 0) + (str_contains($summary, $stem) ? 2 : 0) + (str_contains($body, $stem) ? 1 : 0);
+                $raw += $hit;
+                $score += $hit * $weights[$stem];
             }
-            if ($score >= 2) {
-                $scored[] = [$score, (string) ($a['slug'] ?? $a['id']), $a];
+            if ($raw >= 2) {
+                $scored[] = [round($score, 6), (string) ($a['slug'] ?? $a['id']), $a];
             }
         }
         usort($scored, fn (array $x, array $y): int => [$y[0], $x[1]] <=> [$x[0], $y[1]]);

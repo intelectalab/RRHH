@@ -42,6 +42,7 @@ final class RecordApiTokenCall
                     'status_code' => $response->getStatusCode(),
                     'duration_ms' => (int) round((hrtime(true) - $started) / 1e6),
                     'ip' => $request->ip(),
+                    'occurred_at' => now(),
                     'request_id' => preg_match('/^[0-9a-f-]{36}$/i', $requestId) === 1 ? $requestId : null,
                 ]);
             } catch (Throwable $e) {

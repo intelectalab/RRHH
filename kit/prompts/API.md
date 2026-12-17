@@ -3,7 +3,7 @@
 API pública versionada con tokens y scopes, webhooks firmados y servidor MCP para asistentes externos.
 
 - **Fase:** Fase 9 · Ecosistema y expansión. **Módulo comercial:** API e integraciones.
-- **Actividades:** 5 (3 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 14.
+- **Actividades:** 5 (3 historias y 2 tareas); 0 del MVP. **Operaciones de API:** 23.
 - **Especificación:** `kit/docs/modulos/M-API.md`.
 
 ## Prompt para una sesión nueva de Claude Code

@@ -1,13 +1,13 @@
 # AVANCE — GestiaHR
 
-Actualizado el **2026-12-12** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
+Actualizado el **2026-12-17** con `python3 scripts/gen_avance.py` desde `kit/backlog/backlog.json` (kit v1.13). El estado, la fecha y la nota de cada actividad se editan aquí al cerrarla; al regenerar se conservan.
 
 > **Leyenda de estado:** `pendiente` · `en_curso` · `hecha` · `bloqueada`. La columna MVP marca el primer corte comercial (`kit/backlog/ruta-mvp.md`).
 
 | Medida | Actividades | Hechas | En curso | Avance |
 |---|---|---|---|---|
 | Primer corte comercial (MVP) | 241 | 240 | 1 | 99,6 % |
-| Backlog completo | 512 | 479 | 1 | 93,6 % |
+| Backlog completo | 512 | 506 | 1 | 98,8 % |
 
 <!-- TABLE_START -->
 | Código | Título | Épica | Fase | Tipo | MVP | Estado | Fecha | Nota |
@@ -477,23 +477,23 @@ Actualizado el **2026-12-12** con `python3 scripts/gen_avance.py` desde `kit/bac
 | IAR-10 | Activación del asistente de ayuda desde la administración | IAR | Fase 8 · Inteligencia | Story | sí | hecha | 2026-11-20 | Activación del asistente por plan, organización, roles y límite, auditada; Configuración → Asistente. |
 | IAR-11 | Calidad de las respuestas del asistente de ayuda | IAR | Fase 8 · Inteligencia | Task | sí | hecha | 2026-11-20 | Valoración de respuestas, tablero de calidad y casos de evaluación por rol en CI. |
 | IAR-12 | Asistente de ayuda con los datos del propio usuario | IAR | Fase 8 · Inteligencia | Story | — | hecha | 2026-12-12 | Tanda 32 |
-| API-1 | API pública con tokens y scopes | API | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| API-2 | Portal de desarrolladores | API | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| API-3 | Límites de uso y versionado | API | Fase 9 · Ecosistema y expansión | Task | — | pendiente | — |  |
-| API-4 | Webhooks | API | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| API-5 | Servidor MCP | API | Fase 9 · Ecosistema y expansión | Task | — | pendiente | — |  |
-| INT-1 | Marco y catálogo de integraciones | INT | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| INT-2 | Conector contable y de ERP | INT | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| INT-3 | Conectores bancarios | INT | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| INT-4 | Conectores de relojes biométricos | INT | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| INT-5 | Inicio de sesión único (SSO) | INT | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| INT-6 | Calendario y correo | INT | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| INT-7 | Conectores de selección y aprendizaje externos | INT | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| WHA-1 | Vinculación de identidad y sesión en WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Task | — | pendiente | — |  |
-| WHA-2 | Menú conversacional y consultas | WHA | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| WHA-3 | Boletas y constancias por WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| WHA-4 | Solicitud de vacaciones por WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
-| WHA-5 | Marcación por WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Story | — | pendiente | — |  |
+| API-1 | API pública con tokens y scopes | API | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| API-2 | Portal de desarrolladores | API | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| API-3 | Límites de uso y versionado | API | Fase 9 · Ecosistema y expansión | Task | — | hecha | 2026-12-17 | Tanda 33 |
+| API-4 | Webhooks | API | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| API-5 | Servidor MCP | API | Fase 9 · Ecosistema y expansión | Task | — | hecha | 2026-12-17 | Tanda 33 |
+| INT-1 | Marco y catálogo de integraciones | INT | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| INT-2 | Conector contable y de ERP | INT | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| INT-3 | Conectores bancarios | INT | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| INT-4 | Conectores de relojes biométricos | INT | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| INT-5 | Inicio de sesión único (SSO) | INT | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| INT-6 | Calendario y correo | INT | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| INT-7 | Conectores de selección y aprendizaje externos | INT | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| WHA-1 | Vinculación de identidad y sesión en WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Task | — | hecha | 2026-12-17 | Tanda 33 |
+| WHA-2 | Menú conversacional y consultas | WHA | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| WHA-3 | Boletas y constancias por WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| WHA-4 | Solicitud de vacaciones por WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
+| WHA-5 | Marcación por WhatsApp | WHA | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-17 | Tanda 33 |
 | PAI-1 | Contrato del paquete de país | PAI | Fase 9 · Ecosistema y expansión | Task | — | hecha | 2026-12-12 | Tanda 32 |
 | PAI-2 | Conformidad del paquete Perú | PAI | Fase 9 · Ecosistema y expansión | Task | — | parcial | 2026-12-12 | Tanda 32 · el núcleo ya no supone Perú; el cálculo legal de planilla sigue en Modules/Payroll |
 | PAI-3 | Paquete de un segundo país como prueba | PAI | Fase 9 · Ecosistema y expansión | Task | — | hecha | 2026-12-12 | Tanda 32 |
@@ -509,19 +509,19 @@ Actualizado el **2026-12-12** con `python3 scripts/gen_avance.py` desde `kit/bac
 | EST-5 | Portal de la empresa cliente | EST | Fase 9 · Ecosistema y expansión | Story | — | hecha | 2026-12-12 | Tanda 32 |
 | QA-1 | Estrategia de pruebas y definición de hecho | QA | Transversal · Calidad | Task | sí | hecha | 2026-11-20 | Estrategia de pruebas y definición de hecho; CI sin cobertura y cobertura semanal aparte con mínimo 70 %. |
 | QA-2 | Recorrido de extremo a extremo de cimientos y Core HR | QA | Transversal · Calidad | Task | sí | hecha | 2026-11-21 | Recorridos e2e Playwright en CI sobre base limpia: consola crea organización y su admin entra por su subdominio; ingreso con correo y con documento; alta con contrato firmado; vacaciones aprobadas por jefe y RR.HH. con saldo; firma por /mi/firmas; un rol sin permiso de sueldos no los ve en pantalla, API ni exportación (docs/estrategia-de-pruebas.md §5). |
-| QA-3 | Recorrido de extremo a extremo de tiempo | QA | Transversal · Calidad | Task | — | pendiente | — |  |
-| QA-4 | Recorrido de extremo a extremo de nómina | QA | Transversal · Calidad | Task | — | pendiente | — |  |
+| QA-3 | Recorrido de extremo a extremo de tiempo | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
+| QA-4 | Recorrido de extremo a extremo de nómina | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
 | QA-5 | Pruebas doradas de planilla validadas por especialista laboral | QA | Transversal · Calidad | Task | — | pendiente | — |  |
-| QA-6 | Recorrido de extremo a extremo de talento, desarrollo y compensación | QA | Transversal · Calidad | Task | — | pendiente | — |  |
-| QA-7 | Recorrido de extremo a extremo de experiencia, operación y cumplimiento | QA | Transversal · Calidad | Task | — | pendiente | — |  |
-| QA-8 | Recorrido de extremo a extremo de inteligencia y ecosistema | QA | Transversal · Calidad | Task | — | pendiente | — |  |
-| QA-9 | Pruebas de concurrencia | QA | Transversal · Calidad | Task | — | pendiente | — |  |
-| QA-10 | Accesibilidad | QA | Transversal · Calidad | Task | — | pendiente | — |  |
+| QA-6 | Recorrido de extremo a extremo de talento, desarrollo y compensación | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
+| QA-7 | Recorrido de extremo a extremo de experiencia, operación y cumplimiento | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
+| QA-8 | Recorrido de extremo a extremo de inteligencia y ecosistema | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
+| QA-9 | Pruebas de concurrencia | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
+| QA-10 | Accesibilidad | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
 | QA-11 | Pruebas de carga con 50 000 colaboradores | QA | Transversal · Calidad | Task | — | pendiente | — |  |
-| QA-12 | Revisión de seguridad | QA | Transversal · Calidad | Task | — | pendiente | — |  |
-| QA-13 | Verificación de protección de datos | QA | Transversal · Calidad | Task | — | pendiente | — |  |
+| QA-12 | Revisión de seguridad | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
+| QA-13 | Verificación de protección de datos | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
 | QA-14 | Migración de los datos de una empresa | QA | Transversal · Calidad | Task | — | pendiente | — |  |
-| QA-15 | Material de ayuda | QA | Transversal · Calidad | Task | — | pendiente | — |  |
+| QA-15 | Material de ayuda | QA | Transversal · Calidad | Task | — | hecha | 2026-12-17 | Tanda 33 |
 | QA-16 | Salida a producción | QA | Transversal · Calidad | Task | — | pendiente | — |  |
 | QA-17 | Salida a producción del primer corte comercial | QA | Transversal · Calidad | Task | sí | en_curso | 2026-11-21 | Infraestructura lista: docker-compose.prod.yml con Caddy (HTTPS automático y certificados bajo demanda solo para hosts autorizados por la API), imágenes de producción, correo real por SMTP, scripts de despliegue, reversión, copia y prueba de restauración, despliegue por SSH desde GitHub y guía docs/despliegue.md. Falta para cerrarla: piloto con planilla en paralelo, parámetros y casos dorados validados por el especialista y proveedores reales. |
 <!-- TABLE_END -->

@@ -3,7 +3,7 @@
 Marco de conectores desacoplados para ERP, bancos, biométricos, SSO, calendario y otros.
 
 - **Fase:** Fase 9 · Ecosistema y expansión. **Módulo comercial:** API e integraciones.
-- **Actividades:** 7 (7 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 9.
+- **Actividades:** 7 (7 historias y 0 tareas); 0 del MVP. **Operaciones de API:** 31.
 - **Especificación:** `kit/docs/modulos/M-INT.md`.
 
 ## Prompt para una sesión nueva de Claude Code

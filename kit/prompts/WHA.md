@@ -3,7 +3,7 @@
 Canal de WhatsApp para boletas, vacaciones, constancias y marcación, sobre la capa de mensajería.
 
 - **Fase:** Fase 9 · Ecosistema y expansión. **Módulo comercial:** WhatsApp.
-- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 3.
+- **Actividades:** 5 (4 historias y 1 tareas); 0 del MVP. **Operaciones de API:** 10.
 - **Especificación:** `kit/docs/modulos/M-WHA.md`.
 
 ## Prompt para una sesión nueva de Claude Code
