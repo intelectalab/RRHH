@@ -307,3 +307,15 @@ test('cambiar la clave desde la terminal cierra las sesiones, desbloquea y audit
     expect(sasAudit('console.password_reset'))->toBe(1);
     expect(json_encode(DB::table('platform_audit_events')->where('action', 'console.password_reset')->first()))->not->toContain('Nueva-Clave');
 });
+
+test('corregir el nombre o el rol de un usuario de la consola desde la terminal queda auditado', function (): void {
+    sasEnrolled('duena@gestia.test');
+    $this->artisan('platform:update-admin', ['email' => 'duena@gestia.test'])->assertFailed();
+    $this->artisan('platform:update-admin', ['email' => 'duena@gestia.test', '--role' => 'root'])->assertFailed();
+    $this->artisan('platform:update-admin', ['email' => 'nadie@gestia.test', '--name' => 'X'])->assertFailed();
+
+    $this->artisan('platform:update-admin', ['email' => 'Duena@gestia.test', '--name' => 'Ana Pérez', '--role' => 'support'])->assertSuccessful();
+    $user = PlatformUser::query()->where('email', 'duena@gestia.test')->firstOrFail();
+    expect($user->full_name)->toBe('Ana Pérez')->and($user->role)->toBe('support');
+    expect(sasAudit('console.user_updated'))->toBe(1);
+});

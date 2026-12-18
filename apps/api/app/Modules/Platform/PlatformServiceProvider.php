@@ -14,6 +14,7 @@ use App\Modules\Platform\Console\RunTrialLifecycleCommand;
 use App\Modules\Platform\Console\RunWebSiteTasksCommand;
 use App\Modules\Platform\Console\SnapshotUsageCommand;
 use App\Modules\Platform\Console\SyncBundledHelpCommand;
+use App\Modules\Platform\Console\UpdatePlatformAdminCommand;
 use App\Modules\Platform\Domain\Web\SiteKnowledge;
 use App\Modules\Platform\Http\Middleware\ConsoleBoundary;
 use App\Modules\Platform\Http\Middleware\EnsureConsoleSecondFactor;
@@ -90,7 +91,7 @@ final class PlatformServiceProvider extends ServiceProvider
         $router->aliasMiddleware(RequirePlatformPermission::ALIAS, RequirePlatformPermission::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreatePlatformAdminCommand::class, ImportPensionFundRatesCommand::class, ResetPlatformMfaCommand::class, ResetPlatformPasswordCommand::class, RunTrialLifecycleCommand::class, SnapshotUsageCommand::class, SyncBundledHelpCommand::class, RunBackupsCommand::class, RunBillingDunningCommand::class, RunWebSiteTasksCommand::class]);
+            $this->commands([CreatePlatformAdminCommand::class, ImportPensionFundRatesCommand::class, ResetPlatformMfaCommand::class, ResetPlatformPasswordCommand::class, UpdatePlatformAdminCommand::class, RunTrialLifecycleCommand::class, SnapshotUsageCommand::class, SyncBundledHelpCommand::class, RunBackupsCommand::class, RunBillingDunningCommand::class, RunWebSiteTasksCommand::class]);
             // SAS-4 · RN-SAS-04: vencimiento de pruebas y fin de la gracia, una vez al día.
             $this->app->booted(function (): void {
                 $schedule = $this->app->make(Schedule::class);

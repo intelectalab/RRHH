@@ -125,6 +125,8 @@ Para cambiar la clave de un usuario de la consola (la pide oculta dos veces y ci
 docker compose -f docker-compose.prod.yml run --rm api php artisan platform:reset-password tu@correo.pe
 ```
 
+Para corregir el nombre o el rol: `php artisan platform:update-admin tu@correo.pe --name="Nombre Apellido"` (o `--role=support`).
+
 Si perdió el teléfono del segundo factor: `php artisan platform:reset-mfa tu@correo.pe` (mismo prefijo).
 
 Revisa en el navegador:
