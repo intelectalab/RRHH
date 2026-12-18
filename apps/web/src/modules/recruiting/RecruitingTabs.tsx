@@ -70,7 +70,7 @@ export function BoardTab({ requisitionId, onOpenCandidate }: { requisitionId: st
   }
 
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
       {error && <Notice tone="error">{error}</Notice>}
       <p className="sub2">{t('ats.board_closed', { rejected: board.closed.rejected, withdrawn: board.closed.withdrawn, hired: board.closed.hired })}</p>
       <Kanban columns={board.columns.map((c) => ({ id: c.stage.id, title: c.stage.name }))} cards={cards}

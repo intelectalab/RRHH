@@ -911,7 +911,9 @@ button.portal-nav-i { background: none; border: 0; font: inherit; cursor: pointe
 .chart-celda.nivel-4 { background: var(--heat-4); color: var(--heat-ink); }
 .hc-graficos, .cat-graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 
-/* UI-12 · Tablero kanban: columnas con desplazamiento horizontal en el móvil; arrastre por puntero. */
+/* UI-12 · Tablero kanban: columnas con desplazamiento horizontal en el móvil; arrastre por puntero.
+   min-width: 0 evita que el tablero ensanche su contenedor (grid o flex): el desplazamiento queda dentro del tablero. */
+.kanban { min-width: 0; max-width: 100%; }
 .kanban-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 12px; overflow-x: auto; padding: 12px; }
 .kanban-col { background: var(--sup2); border: 1px solid var(--bd); border-radius: var(--r); padding: 8px; min-height: 140px; }
 .kanban-col.destino { border-style: dashed; border-color: var(--pe-500); }
