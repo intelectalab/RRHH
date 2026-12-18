@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       ...legal.map((s): [string, string] => [s, `/legal/${s}`]),
       ['libro-reclamaciones', '/libro-de-reclamaciones'],
       ['reclamo-confirmado', '/libro-de-reclamaciones'],
+      ['calculadora', '/simulador'],
     ]
     return map.flatMap(([from, to]) => [
       { source: `/${from}`, destination: to, permanent: true },
