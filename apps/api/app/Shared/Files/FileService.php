@@ -82,10 +82,14 @@ class FileService implements FileStorageService
         $month = date('m');
         $storageKey = "tenants/{$resolvedTenantId}/{$year}/{$month}/{$fileId}_{$cleanName}";
 
-        // Almacenar en disco configurado (S3/MinIO)
+        // Almacenar en disco configurado (S3: Backblaze B2 en producción, MinIO en desarrollo; o local)
         /** @var string $diskName */
         $diskName = config('files.disk', 's3');
-        Storage::disk($diskName)->put($storageKey, $contents);
+        // El disco no lanza excepciones (throw => false): si la subida falla, se corta aquí para no registrar
+        // en la base un archivo que no quedó guardado (p. ej. credenciales o bucket de B2 mal configurados).
+        if (! Storage::disk($diskName)->put($storageKey, $contents)) {
+            throw new \RuntimeException("No se pudo guardar el archivo en el almacenamiento (disco {$diskName}).");
+        }
 
         /** @var string $scanStatus */
         $scanStatus = config('files.scan_status_default', StoredFile::SCAN_CLEAN);
