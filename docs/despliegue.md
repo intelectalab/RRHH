@@ -234,6 +234,40 @@ Restaurar de verdad (pide escribir RESTAURAR y antes hace otra copia):
 scripts/restore.sh 20261121T033000Z-diaria
 ```
 
+### 9.1 Archivos en Backblaze B2
+
+Mientras se prueba en el VPS, los archivos subidos quedan en el volumen `files` (`FILESYSTEM_DISK=local`) y `backup.sh` los copia. Antes de cargar datos reales, pásalos a Backblaze B2, que es compatible con S3: el código no cambia, solo el `.env`.
+
+1. **En B2:**
+   - crea un bucket **privado**, por ejemplo `gestiahr-archivos`;
+   - crea una clave de aplicación con acceso **solo a ese bucket** (lectura y escritura);
+   - anota el *keyID*, la *applicationKey* (se muestra una sola vez) y el endpoint S3 del bucket (`s3.<región>.backblazeb2.com`).
+2. **En el `.env` del servidor** (nunca en el repositorio):
+
+   ```
+   FILESYSTEM_DISK=s3
+   AWS_ACCESS_KEY_ID=<keyID>
+   AWS_SECRET_ACCESS_KEY=<applicationKey>
+   AWS_DEFAULT_REGION=<región>
+   AWS_BUCKET=gestiahr-archivos
+   AWS_ENDPOINT=https://s3.<región>.backblazeb2.com
+   AWS_USE_PATH_STYLE_ENDPOINT=true
+   AWS_REQUEST_CHECKSUM_CALCULATION=when_required
+   AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+   ```
+
+   Las dos últimas hacen que el SDK de AWS solo envíe sumas de verificación cuando la operación las exige; así se evitan rechazos de cabeceras que B2 no acepta.
+3. **Copia los archivos que ya existen** al bucket, conservando la ruta `tenants/<organización>/...`. Por ejemplo, con `rclone` configurado con la misma clave:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml run --rm --no-deps -T --entrypoint tar api -C /app/storage/app/private -czf - . > /tmp/archivos.tar.gz
+   mkdir -p /tmp/archivos && tar -xzf /tmp/archivos.tar.gz -C /tmp/archivos
+   rclone copy /tmp/archivos b2:gestiahr-archivos --checksum
+   ```
+4. **Aplica y comprueba:** `docker compose -f docker-compose.prod.yml up -d`, sube un documento de prueba, descárgalo (la URL firmada debe apuntar a `backblazeb2.com` y caducar a los minutos) y verifica que aparece en el bucket.
+
+Con los archivos en B2, `backup.sh` ya no los incluye: activa en el bucket la conservación de versiones anteriores (*lifecycle* «Keep prior versions») para poder recuperar un archivo borrado o sobrescrito.
+
 ## 10. Procedimiento ante incidentes
 
 1. **Ver qué falla:**
