@@ -151,7 +151,11 @@ test('COL-11 · un cese con fecha futura no altera la relación hasta ese día; 
     // Hasta la fecha la asignación sigue abierta.
     expect(TenancyScope::runAs(CES_TENANT, fn () => DB::table('employment_assignments')->where('employment_id', $id)->whereNull('valid_to')->count()))->toBe(1);
 
+    // A la 01:00 UTC en Lima todavía es el día anterior (CFG-2): no debe aplicarse.
     $this->travelTo(now()->addDays(10)->setTime(1, 0));
+    Artisan::call('employments:apply-terminations');
+    expect(cesCall($this->admin, 'get', "/employments/{$id}")->json('data.status'))->toBe('terminating');
+    $this->travelTo(now()->setTime(6, 0));
     Artisan::call('employments:apply-terminations');
     $after = cesCall($this->admin, 'get', "/employments/{$id}");
     expect($after->json('data.status'))->toBe('terminated')

@@ -202,8 +202,8 @@ test('reorganizar con fecha efectiva no altera la estructura de periodos anterio
         ->and($history->json('data.1.valid_to'))->toBe('2026-11-30')
         ->and($history->json('data.1.parent_name'))->toBe('Operaciones');
 
-    // El 1 de diciembre el cambio rige solo: la foto y la ruta se actualizan.
-    Carbon::setTestNow('2026-12-01 00:15:00');
+    // El 1 de diciembre en Lima (05:00 UTC) el cambio rige solo: la foto y la ruta se actualizan.
+    Carbon::setTestNow('2026-12-01 05:15:00');
     Artisan::call('org:apply-structure-changes');
     $row = TenancyScope::runAs(OU_TENANT, fn () => DB::table('org_units')->where('id', $log)->first(['parent_id', 'path']));
     expect($row->parent_id)->toBe($com)->and($row->path)->toBe('/'.$g.'/'.$com.'/'.$log);

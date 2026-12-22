@@ -178,7 +178,11 @@ test('HIS-4: el día de su fecha el movimiento programado se aplica solo y emite
     $date = now()->addDays(10)->toDateString();
     $id = (string) movCall($this->rrhh, 'post', $this->path, ['effective_on' => $date, 'changes' => ['org_unit_id' => $this->unit2]])->assertCreated()->json('data.id');
 
+    // A las 00:30 UTC en Lima todavía es el día anterior (CFG-2): no debe aplicarse.
     Carbon::setTestNow(Carbon::parse($date)->setTime(0, 30));
+    $this->artisan('personnel-actions:apply-due')->assertSuccessful();
+    expect(movAssignments($this->employment))->toHaveCount(1);
+    Carbon::setTestNow(Carbon::parse($date)->setTime(6, 0));
     $this->artisan('personnel-actions:apply-due')->assertSuccessful();
 
     $rows = movAssignments($this->employment);
