@@ -6,7 +6,9 @@ use App\Modules\WhatsApp\Infrastructure\Models\WhatsAppConversation;
 use App\Modules\WhatsApp\Infrastructure\Models\WhatsAppMessage;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Integrations\IntegrationManager;
+use App\Shared\Integrations\Ports\WebhookEnvelope;
 use App\Shared\Messaging\InboundMessage;
+use App\Shared\Messaging\ProviderUpdates;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Tenancy\TenancyScope;
@@ -33,7 +35,18 @@ final class WebhookIngress
         private readonly ModuleGate $modules,
         private readonly Contacts $contacts,
         private readonly ConversationEngine $engine,
+        private readonly ProviderUpdates $deliveries,
     ) {}
+
+    public function challenge(string $mode, string $token, string $challenge): string
+    {
+        $secret = TenancyScope::current() === null ? '' : $this->settings->webhookSecret();
+        if ($mode !== 'subscribe' || $secret === '' || ! hash_equals($secret, $token) || preg_match('/^[A-Za-z0-9_-]{1,200}$/', $challenge) !== 1) {
+            throw new AyniException('forbidden', 403, (string) trans('whatsapp.webhook.invalid_signature'));
+        }
+
+        return $challenge;
+    }
 
     /**
      * @param  array<string, mixed>  $payload
@@ -50,6 +63,11 @@ final class WebhookIngress
             throw new AyniException('invalid_signature', 400, (string) trans('whatsapp.webhook.invalid_signature'));
         }
 
+        if ($port instanceof WebhookEnvelope) {
+            $envelope = $port->open($payload);
+            $this->deliveries->apply($envelope['statuses'], $envelope['templates']);
+            $payload = ['messages' => $envelope['messages']];
+        }
         $items = isset($payload['messages']) && is_array($payload['messages']) ? array_values($payload['messages']) : [$payload];
         $result = ['received' => count($items), 'processed' => 0, 'duplicates' => 0, 'ignored' => 0];
         if (! $this->modules->isEnabled(self::MODULE)) {

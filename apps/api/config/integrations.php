@@ -38,7 +38,20 @@ return [
      * implementa App\Shared\Integrations\Ports\MessagingPort. Agregar un proveedor es registrar aquí su
      * adaptador; los módulos que envían mensajes no cambian.
      */
-    'messaging_providers' => [],
+    'messaging_providers' => [
+        'meta_cloud' => \App\Shared\Integrations\WhatsApp\MetaCloudAdapter::class,
+    ],
+
+    /*
+     * WHA-1 · App de Meta de la plataforma (proveedor de Meta). app_secret firma los webhooks de todos los números;
+     * system_token es opcional: solo se usa si la organización no guardó su propio token.
+     */
+    'meta' => [
+        'app_secret' => env('META_APP_SECRET', ''),
+        'system_token' => env('META_SYSTEM_TOKEN', ''),
+        'graph_version' => env('META_GRAPH_VERSION', 'v25.0'),
+        'graph_url' => env('META_GRAPH_URL', 'https://graph.facebook.com'),
+    ],
 
     /*
      * INT-1 · Conectores reales del catálogo: código (integration_connectors.code) → clase que implementa

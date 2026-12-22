@@ -102,6 +102,10 @@ return [
     ],
     'settings' => [
         'incomplete' => 'To enable the channel you need the company number and the webhook secret.',
+        'meta_incomplete' => 'To enable WhatsApp with Meta, the phone number ID, the WhatsApp account ID or the access token is missing.',
+        'connect_unavailable' => 'Save and enable the channel with the Meta provider first.',
+        'platform_missing' => 'The Meta app secret is missing on the GestiaHR server. Contact support.',
+        'connect_failed' => 'Meta rejected the connection (code :code). Check the IDs, the token and its permissions.',
         'reason' => 'WhatsApp channel settings',
     ],
     'webhook' => [

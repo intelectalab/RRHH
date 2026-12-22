@@ -3,6 +3,10 @@
 namespace App\Modules\WhatsApp\Application;
 
 use App\Shared\Audit\AuditLogger;
+use App\Shared\Exceptions\AyniException;
+use App\Shared\Integrations\WhatsApp\MetaApiException;
+use App\Shared\Integrations\WhatsApp\MetaCloudAdapter;
+use App\Shared\Integrations\WhatsApp\MetaCredentials;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
@@ -43,6 +47,7 @@ final class ChannelSettings
         private readonly ParameterResolver $parameters,
         private readonly AuditLogger $audit,
         private readonly TenantDirectory $tenants,
+        private readonly MetaCloudAdapter $meta,
     ) {}
 
     /**
@@ -59,6 +64,9 @@ final class ChannelSettings
             'webhook_url' => $this->baseUrl().'/api/v1/channels/whatsapp/webhook',
             'webhook_secret_set' => ($config['webhook_secret'] ?? '') !== '',
             'access_token_set' => ($config['access_token'] ?? '') !== '',
+            'phone_number_id' => ($config['phone_number_id'] ?? '') !== '' ? $config['phone_number_id'] : null,
+            'business_account_id' => ($config['business_account_id'] ?? '') !== '' ? $config['business_account_id'] : null,
+            'platform_ready' => $this->platformReady($channel?->provider),
             'providers' => $this->providers(),
         ];
         foreach (self::PARAMETERS as $field => $code) {
@@ -79,15 +87,19 @@ final class ChannelSettings
         $channel = $this->channel();
         $enabling = ($input['enabled'] ?? ($channel?->status === 'active')) === true;
         $config = $this->config($channel);
-        foreach (['webhook_secret', 'access_token'] as $secret) {
-            if (array_key_exists($secret, $input) && is_string($input[$secret]) && $input[$secret] !== '') {
-                $config[$secret] = $input[$secret];
+        foreach (['webhook_secret', 'access_token', 'phone_number_id', 'business_account_id'] as $key) {
+            if (array_key_exists($key, $input) && is_string($input[$key]) && $input[$key] !== '') {
+                $config[$key] = $input[$key];
             }
         }
         $provider = (string) ($input['provider'] ?? $channel->provider ?? 'default');
         $number = array_key_exists('business_number', $input) ? $input['business_number'] : $channel?->sender_identity;
         if ($enabling && (($config['webhook_secret'] ?? '') === '' || ! is_string($number) || $number === '')) {
             throw ValidationException::withMessages(['enabled' => [(string) trans('whatsapp.settings.incomplete')]]);
+        }
+        if ($enabling && $provider === MetaCredentials::PROVIDER && (($config['phone_number_id'] ?? '') === '' || ($config['business_account_id'] ?? '') === ''
+            || (($config['access_token'] ?? '') === '' && (string) config('integrations.meta.system_token', '') === ''))) {
+            throw ValidationException::withMessages(['enabled' => [(string) trans('whatsapp.settings.meta_incomplete')]]);
         }
 
         DB::transaction(function () use ($input, $channel, $enabling, $config, $provider, $number): void {
@@ -122,6 +134,36 @@ final class ChannelSettings
         $channel = $this->channel();
 
         return $channel === null || $channel->status !== 'active' ? '' : (string) ($this->config($channel)['webhook_secret'] ?? '');
+    }
+
+    /**
+     * WHA-1 · Prueba las credenciales con Meta y deja los mensajes de la organización apuntando a su webhook.
+     *
+     * @return array{display_number: string|null, verified_name: string|null, quality: string|null}
+     */
+    public function connect(): array
+    {
+        $channel = $this->activeChannel();
+        if ($channel === null || $channel->provider !== MetaCredentials::PROVIDER) {
+            throw new AyniException('invalid_transition', 409, (string) trans('whatsapp.settings.connect_unavailable'));
+        }
+        if (! $this->platformReady($channel->provider)) {
+            throw new AyniException('provider_not_configured', 409, (string) trans('whatsapp.settings.platform_missing'));
+        }
+        try {
+            $result = $this->meta->connect($this->baseUrl().'/api/v1/channels/whatsapp/webhook', $this->webhookSecret());
+        } catch (MetaApiException $e) {
+            throw new AyniException('provider_rejected', 422, (string) trans('whatsapp.settings.connect_failed', ['code' => $e->metaCode ?? $e->httpStatus]));
+        }
+        $this->audit->record('whatsapp.connected', 'message_channel', (string) $channel->id, null, ['provider' => $channel->provider, 'quality' => $result['quality']]);
+
+        return $result;
+    }
+
+    /** La clave secreta de la app de Meta es de la plataforma: sin ella ningún webhook se puede comprobar. */
+    private function platformReady(?string $provider): bool
+    {
+        return $provider !== MetaCredentials::PROVIDER || (string) config('integrations.meta.app_secret', '') !== '';
     }
 
     public function activeChannel(): ?\stdClass

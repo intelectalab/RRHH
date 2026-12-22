@@ -12,6 +12,7 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     // WHA-1 · WHA-2 · Configuración del canal (número, proveedor, secreto del webhook, trámites y entrega de documentos).
     Route::get('/channels/whatsapp/settings', [WhatsAppSettingsController::class, 'show'])->middleware('permission:integrations.whatsapp.view');
     Route::put('/channels/whatsapp/settings', [WhatsAppSettingsController::class, 'update'])->middleware('permission:integrations.whatsapp.update');
+    Route::post('/channels/whatsapp/connect', [WhatsAppSettingsController::class, 'connect'])->middleware('permission:integrations.whatsapp.update');
     // WHA-1 · Mi número vinculado; desvincular es una acción (regla 3).
     Route::get('/me/whatsapp', [MyWhatsAppController::class, 'show'])->middleware('permission:integrations.whatsapp.use');
     Route::post('/me/whatsapp/unlink', [MyWhatsAppController::class, 'unlink'])->middleware('permission:integrations.whatsapp.use');
@@ -25,6 +26,7 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
 
 // WHA-1 · Webhook del proveedor (sin sesión; organización por el host y firma verificada).
 Route::prefix('api/v1')->middleware(['api', 'throttle:600,1'])->group(function (): void {
+    Route::get('/channels/whatsapp/webhook', [WhatsAppWebhookController::class, 'verify']);
     Route::post('/channels/whatsapp/webhook', [WhatsAppWebhookController::class, 'receive']);
 });
 

@@ -65,7 +65,10 @@ final class DeliverMessage implements DomainEventSubscriber
             $variables = (array) json_decode(Crypt::decryptString($payload['variables_enc']), true);
             $text = $this->renderer->render($payload['template_code'], $channel, $payload['locale'], $variables);
             $port = $this->integrations->messagingFor($this->provider($channel));
-            $message = new OutboundMessage($channel, FieldCipher::decrypt((string) $delivery->recipient_address_enc), $text['body'], $delivery->id, $providerTemplate);
+            $message = new OutboundMessage($channel, FieldCipher::decrypt((string) $delivery->recipient_address_enc), $text['body'], $delivery->id, $providerTemplate,
+                templateCode: $payload['template_code'],
+                templateValues: array_map('strval', $this->renderer->values($payload['locale'], $variables)),
+                templateOrder: $this->renderer->variableOrder($payload['template_code'], $channel, $payload['locale']));
             try {
                 $id = $port->send($message);
                 $delivery->forceFill(['status' => 'sent', 'provider' => $port->providerName(), 'provider_message_id' => $id, 'sent_at' => now(), 'attempts' => $delivery->attempts + 1, 'error' => null])->save();

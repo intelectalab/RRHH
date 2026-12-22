@@ -8,11 +8,18 @@ namespace App\Shared\Messaging;
  */
 final class OutboundMessage
 {
+    /**
+     * @param  array<string, string>  $templateValues  valor de cada variable de la plantilla
+     * @param  list<string>  $templateOrder  variables en el orden en que aparecen en el texto aprobado
+     */
     public function __construct(
         public readonly string $channel,
         public readonly string $to,
         public readonly string $body,
         public readonly string $reference,
         public readonly ?string $providerTemplateRef = null,
+        public readonly ?string $templateCode = null,
+        public readonly array $templateValues = [],
+        public readonly array $templateOrder = [],
     ) {}
 }

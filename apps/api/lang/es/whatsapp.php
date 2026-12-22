@@ -102,6 +102,10 @@ return [
     ],
     'settings' => [
         'incomplete' => 'Para activar el canal hace falta el número de la empresa y el secreto del webhook.',
+        'meta_incomplete' => 'Para activar WhatsApp con Meta faltan el identificador del número, el de la cuenta de WhatsApp o el token de acceso.',
+        'connect_unavailable' => 'Guarda y activa primero el canal con el proveedor de Meta.',
+        'platform_missing' => 'Falta la clave secreta de la app de Meta en el servidor de GestiaHR. Avisa a soporte.',
+        'connect_failed' => 'Meta no aceptó la conexión (código :code). Revisa los identificadores, el token y sus permisos.',
         'reason' => 'Configuración del canal de WhatsApp',
     ],
     'webhook' => [

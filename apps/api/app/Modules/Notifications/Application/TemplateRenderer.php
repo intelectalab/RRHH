@@ -18,7 +18,19 @@ final class TemplateRenderer
     {
         $locale = in_array($locale, NotificationCatalog::LOCALES, true) ? $locale : 'es';
         [$subject, $body] = $this->source($category, $channel, $locale);
+        $variables = $this->values($locale, $variables);
 
+        return ['subject' => $this->fill($subject, $variables), 'body' => $this->fill($body, $variables)];
+    }
+
+    /**
+     * Variables como se muestran: el trámite con su nombre y las fechas en el idioma del destinatario.
+     *
+     * @param  array<string, string|int|null>  $variables
+     * @return array<string, string|int|null>
+     */
+    public function values(string $locale, array $variables): array
+    {
         // El tipo de trámite se muestra con su nombre en el idioma del destinatario.
         if (isset($variables['type']) && is_string($variables['type'])) {
             $key = 'notifications.subject_types.'.$variables['type'];
@@ -35,7 +47,7 @@ final class TemplateRenderer
             }
         }
 
-        return ['subject' => $this->fill($subject, $variables), 'body' => $this->fill($body, $variables)];
+        return $variables;
     }
 
     /**
@@ -73,6 +85,18 @@ final class TemplateRenderer
         $body = $entry['body'] ?? null;
 
         return [is_string($subject) ? $subject : $category, is_string($body) ? $body : ''];
+    }
+
+    /**
+     * Variables del texto vigente en orden de aparición, con repeticiones (así las numera el proveedor de WhatsApp).
+     *
+     * @return list<string>
+     */
+    public function variableOrder(string $category, string $channel, string $locale): array
+    {
+        preg_match_all('/\{([a-z_]+)\}/', $this->source($category, $channel, $locale)[1], $m);
+
+        return $m[1];
     }
 
     /**

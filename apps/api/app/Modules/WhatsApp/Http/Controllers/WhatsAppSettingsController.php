@@ -20,6 +20,12 @@ final class WhatsAppSettingsController
         return response()->json(['data' => $this->settings->show()]);
     }
 
+    /** WHA-1 · Probar las credenciales y conectar el número con Meta. */
+    public function connect(): JsonResponse
+    {
+        return response()->json(['data' => $this->settings->connect()]);
+    }
+
     public function update(Request $request): JsonResponse
     {
         $input = $request->validate([
@@ -27,6 +33,8 @@ final class WhatsAppSettingsController
             'provider' => ['sometimes', 'string', Rule::in($this->settings->providers())],
             'business_number' => ['sometimes', 'nullable', 'string', 'regex:/^\+[1-9]\d{6,14}$/'],
             'webhook_secret' => ['sometimes', 'nullable', 'string', 'min:16', 'max:200'],
+            'phone_number_id' => ['sometimes', 'nullable', 'string', 'regex:/^\d{5,30}$/'],
+            'business_account_id' => ['sometimes', 'nullable', 'string', 'regex:/^\d{5,30}$/'],
             'access_token' => ['sometimes', 'nullable', 'string', 'min:8', 'max:2000'],
             'allowed_actions' => ['sometimes', 'array'],
             'allowed_actions.*' => ['string', Rule::in(['boleta', 'vacaciones', 'constancia', 'marcacion'])],
