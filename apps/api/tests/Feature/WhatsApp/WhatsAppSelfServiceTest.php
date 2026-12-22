@@ -12,6 +12,7 @@ use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Identity\Infrastructure\Models\UserIdentity;
 use App\Modules\WhatsApp\Application\ConversationEngine;
 use App\Shared\Files\FileService;
+use App\Shared\Help\ChannelAssistant;
 use App\Shared\Integrations\Fake\FakeMessagingAdapter;
 use App\Shared\Integrations\IntegrationManager;
 use App\Shared\LegalParameters\LegalParameters;
@@ -477,3 +478,48 @@ test('WHA-1 · RRHH revoca un número, el cese lo revoca y otra organización no
         ->and(DB::table('whatsapp_contacts')->where('person_id', $this->org['bossPerson'])->value('revoke_reason'))->toBe('employment_ended'));
     expect(whaSay(WHA_MARTA, '1'))->toContain('escribe el número de tu documento');
 });
+
+test('WHA-2 · IAR-9 · el ayudante de IA entiende texto libre, pero no envía trámites', function (): void {
+    $asked = 0;
+    app()->instance(ChannelAssistant::class, new class($asked) implements ChannelAssistant
+    {
+        public function __construct(public int &$asked) {}
+
+        public function option(string $text, array $options, string $userId, string $locale): ?string
+        {
+            $this->asked++;
+
+            return str_contains($text, 'descansar') ? '6' : (str_contains($text, 'aprobar') ? '8' : null);
+        }
+
+        public function answer(string $text, string $userId, string $locale): ?string
+        {
+            return str_contains($text, 'aguinaldo') ? 'Se paga con la gratificación.' : null;
+        }
+    });
+    whaLink(WHA_JUAN, '45678912', $this->employee);
+    // Abre la opción 6 (pide fechas); no crea ninguna solicitud.
+    expect(whaSay(WHA_JUAN, 'quiero descansar unos días'))->toBe(whaSayAgain('6'));
+    TenancyScope::runAs(WHA_TENANT, fn () => expect(DB::table('vacation_requests')->count())->toBe(0));
+    whaSay(WHA_JUAN, 'CANCELAR');
+    expect(whaSay(WHA_JUAN, 'cuándo dan el aguinaldo'))->toContain('gratificación')->toContain('MENU');
+    // Una opción que la persona no puede usar no se abre aunque la IA la proponga.
+    expect(whaSay(WHA_JUAN, 'quiero aprobar algo'))->toBe((string) trans('whatsapp.option_unavailable', [], 'es'));
+    // Lo sensible va a RRHH sin pasar por la IA.
+    $before = $asked;
+    whaSay(WHA_JUAN, 'quiero hacer una denuncia');
+    expect($asked)->toBe($before);
+});
+
+test('WHA-2 · RN-WHA-07 · sin activar el ayudante de IA, el texto libre recibe el aviso del menú', function (): void {
+    whaLink(WHA_JUAN, '45678912', $this->employee);
+    expect(whaSay(WHA_JUAN, 'cuándo dan el aguinaldo'))->toBe((string) trans('whatsapp.not_understood', [], 'es'));
+});
+
+/** Respuesta de la opción escrita como número, para compararla con la que abrió la IA. */
+function whaSayAgain(string $option): string
+{
+    whaSay(WHA_JUAN, 'CANCELAR');
+
+    return whaSay(WHA_JUAN, $option);
+}

@@ -7,6 +7,7 @@ use App\Modules\Payroll\Application\ConceptAccounting;
 use App\Modules\Payroll\Application\PayrollOpeningBalances;
 use App\Modules\Payroll\Application\PayrollPayments;
 use App\Modules\Payroll\Application\Settlements\SettlementDocuments;
+use App\Modules\Payroll\Application\ServicePeriodFindings;
 use App\Modules\Payroll\Console\AlertSettlementDeadlines;
 use App\Modules\Payroll\Console\NotifyPayrollObligations;
 use App\Modules\Payroll\Console\ReconcileWalletPayouts;
@@ -43,6 +44,7 @@ use App\Shared\Payroll\JournalEntryViews;
 use App\Shared\Payroll\OpeningBalances;
 use App\Shared\Payroll\PaymentBatches;
 use App\Shared\Payroll\PayslipDelivery;
+use App\Shared\Payroll\PeriodFindings;
 use App\Shared\Setup\CountryPackRegistry;
 use App\Shared\Signatures\SignatureSubjectRegistry;
 use App\Shared\Workflow\ApprovalOutcomeRegistry;
@@ -72,6 +74,7 @@ final class PayrollServiceProvider extends ServiceProvider
         $this->app->bind(PaymentBatches::class, PayrollPayments::class);
         $this->app->bind(JournalEntryViews::class, JournalEntries::class);
         // WHA-3 · Entrega de la boleta por WhatsApp con enlace de un solo uso.
+        $this->app->bind(PeriodFindings::class, ServicePeriodFindings::class);
         $this->app->bind(PayslipDelivery::class, ServicePayslipDelivery::class);
     }
 

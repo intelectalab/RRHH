@@ -9,6 +9,7 @@ use App\Modules\WhatsApp\Infrastructure\Models\WhatsAppConversation;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Documents\CertificateRequestChannel;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Help\ChannelAssistant;
 use App\Shared\Imports\ImportLookups;
 use App\Shared\Messaging\InboundMessage;
 use App\Shared\Outbox\Contracts\OutboxWriter;
@@ -33,7 +34,8 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * WHA-1 a WHA-5 · Conversación guiada de autoservicio por WhatsApp (sin IA, con opciones numeradas).
+ * WHA-1 a WHA-5 · Conversación guiada de autoservicio por WhatsApp con opciones numeradas. Funciona sin IA; si la organización
+ * activa el asistente de ayuda, también entiende texto libre (ver assist).
  *
  * - RN-WHA-01 · Un número sin vincular no recibe ningún dato: solo se le pide el documento y un código que llega por
  *   otro medio (correo o SMS al dato registrado). La respuesta es la misma exista o no el documento.
@@ -54,6 +56,9 @@ final class ConversationEngine
 
     private const MAX_ATTEMPTS = 3;
 
+    /** Un «ok» o un número suelto no se envía a la IA. */
+    private const MIN_ASSIST_LENGTH = 6;
+
     private const LINK_PURPOSE = 'whatsapp_link';
 
     private const STEP_UP_PURPOSE = 'whatsapp_step_up';
@@ -70,6 +75,7 @@ final class ConversationEngine
         private readonly ChannelSettings $settings,
         private readonly StepUpCodes $codes,
         private readonly PermissionResolver $permissions,
+        private readonly ChannelAssistant $assistant,
         private readonly OwnEmployments $employments,
         private readonly VacationBalances $balances,
         private readonly ScheduledWork $schedule,
@@ -295,6 +301,35 @@ final class ConversationEngine
             $this->handoff($conversation, 'sensitive');
 
             return;
+        }
+        $this->assist($contact, $conversation, $text, $userId, $employment, $perms);
+    }
+
+    /**
+     * Texto libre con el ayudante de IA, si la organización lo activó para la persona: abre una opción del menú, con las
+     * mismas verificaciones de siempre, o responde con la ayuda. Nunca envía una solicitud, marca ni aprueba.
+     *
+     * @param  array{id: string}  $employment
+     */
+    private function assist(WhatsAppContact $contact, WhatsAppConversation $conversation, string $text, string $userId, array $employment, EffectivePermissions $perms): void
+    {
+        if (mb_strlen($text) >= self::MIN_ASSIST_LENGTH) {
+            $options = [];
+            foreach ($this->available($perms) as $number) {
+                $options[(string) $number] = (string) trans('whatsapp.assistant.'.MenuOption::all()[$number]['key'], [], $this->locale);
+            }
+            $option = $this->assistant->option($text, $options, $userId, $this->locale);
+            if ($option !== null) {
+                $this->option($contact, $conversation, $option, $userId, $employment, $perms);
+
+                return;
+            }
+            $answer = $this->assistant->answer($text, $userId, $this->locale);
+            if ($answer !== null) {
+                $this->say($conversation, 'assistant.answer', ['text' => $answer]);
+
+                return;
+            }
         }
         $this->say($conversation, 'not_understood');
     }

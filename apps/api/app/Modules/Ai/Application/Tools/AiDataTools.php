@@ -7,7 +7,9 @@ use App\Shared\Labor\MasterData;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\VacationBalances;
+use App\Shared\Workflow\ApprovalRequests;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -27,6 +29,7 @@ final class AiDataTools
         private readonly DataScope $scope,
         private readonly VacationBalances $vacations,
         private readonly MasterData $masterData,
+        private readonly ApprovalRequests $approvals,
     ) {}
 
     /**
@@ -60,6 +63,8 @@ final class AiDataTools
             'leavers' => $this->movements('termination_date', $userId, $def['permission'], $from, $to),
             'turnover_rate' => $this->turnover($userId, $def['permission'], $from, $to),
             'average_salary' => $this->averageSalary($userId, $def['permission'], $to),
+            'expiring_contracts' => $this->expiringContracts($userId, $def['permission'], $arguments['period'] ?? 'quarter'),
+            'my_pending_approvals' => ['value' => (string) $this->approvals->pendingCountFor($userId), 'filters' => ['as_of' => LocalDate::string(), 'scope' => 'own'], 'detail_path' => '/aprobaciones'],
             'my_vacation_balance' => $this->myVacation($this->own($userId, $arguments), $to),
             'my_last_payslip' => $this->myPayslip($this->own($userId, $arguments)),
             default => throw new AyniException('not_found', 404, (string) trans('errors.not_found')),
@@ -217,6 +222,22 @@ final class AiDataTools
         $id = $q->orderByRaw("CASE e.status WHEN 'active' THEN 0 WHEN 'suspended' THEN 1 ELSE 2 END")->orderByDesc('e.hire_date')->value('e.id');
 
         return $id === null ? null : (string) $id;
+    }
+
+    /**
+     * Contratos vigentes que vencen desde hoy hasta un mes, tres meses o un año después.
+     *
+     * @return array{value: string, filters: array<string, mixed>, detail_path: string}
+     */
+    private function expiringContracts(string $userId, string $perm, string $period): array
+    {
+        $today = LocalDate::today();
+        $to = $today->addMonthsNoOverflow(['month' => 1, 'year' => 12][$period] ?? 3)->toDateString();
+        $q = DB::table('contracts as c')->join('employments as e', 'e.id', '=', 'c.employment_id')->whereNull('c.deleted_at')->whereNull('e.deleted_at')
+            ->where('c.status', 'active')->whereBetween('c.valid_to', [$today->toDateString(), $to]);
+        $restricted = $this->applyScope($q, $userId, $perm);
+
+        return ['value' => (string) $q->count(), 'filters' => ['from' => $today->toDateString(), 'to' => $to, 'scope' => $restricted ? 'restricted' : 'organization'], 'detail_path' => '/personas/contratos'];
     }
 
     private function applyScope(Builder $q, string $userId, string $perm): bool

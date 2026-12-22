@@ -2,6 +2,7 @@
 
 namespace App\Modules\Ai\Application;
 
+use App\Modules\Ai\Domain\Ports\AiProvider;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
@@ -13,13 +14,17 @@ use Illuminate\Support\Facades\DB;
  */
 final class AiAccess
 {
-    public function __construct(private readonly AiUseCaseSettings $settings) {}
+    public function __construct(private readonly AiUseCaseSettings $settings, private readonly AiProvider $provider) {}
 
     /**
      * @return array{available: bool, notice: string|null, question_limit: int|null, limit_period: string|null, remaining: int|null}
      */
     public function availability(string $useCase, string $userId): array
     {
+        // En producción sin proveedor configurado la IA no aparece: nunca responde el proveedor de prueba a una persona.
+        if ($this->provider->isFake() && app()->isProduction()) {
+            return ['available' => false, 'notice' => null, 'question_limit' => null, 'limit_period' => null, 'remaining' => null];
+        }
         $s = $this->settings->get($useCase);
         $roles = DB::table('user_roles')->where('user_id', $userId)
             ->where(fn ($w) => $w->whereNull('valid_from')->orWhere('valid_from', '<=', LocalDate::string()))

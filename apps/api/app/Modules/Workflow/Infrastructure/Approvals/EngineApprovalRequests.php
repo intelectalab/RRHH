@@ -71,6 +71,14 @@ final class EngineApprovalRequests implements ApprovalRequests
             ->map(fn (ApprovalRequest $r): array => ['approval_request_id' => (string) $r->id, 'subject_id' => (string) $r->subject_id])->all());
     }
 
+    public function pendingCountFor(string $userId): int
+    {
+        $query = ApprovalRequest::query()->whereIn('status', self::OPEN);
+        $this->presenter->applyScope($query, $userId, null, true);
+
+        return $query->count();
+    }
+
     public function decide(string $approvalRequestId, string $userId, string $decision, ?string $comment): string
     {
         $request = ApprovalRequest::query()->findOrFail($approvalRequestId);

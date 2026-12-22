@@ -42,10 +42,10 @@ final class AiUseCaseSettings
 
     /** Caso de uso → nombres con que sus usos quedan en la bitácora (para contar el límite de preguntas). */
     public const LOG_USE_CASES = [
-        self::HELP_ASSISTANT => ['ayuda'],
+        self::HELP_ASSISTANT => ['ayuda', 'ayuda_canal'],
         self::HELP_ASSISTANT_PERSONAL => ['ayuda_datos'],
         self::DRAFTING => ['redaccion'],
-        self::SUMMARIES => ['resumen_cv', 'resumen_encuesta'],
+        self::SUMMARIES => ['resumen_cv', 'resumen_encuesta', 'revision_planilla'],
         self::DATA_QUERY => ['consulta_datos', 'explicacion_metrica'],
     ];
 

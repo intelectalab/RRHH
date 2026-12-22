@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'assistant' => [
+        'balance' => 'Check how many vacation days they have left',
+        'schedule' => 'Check their schedule for today and tomorrow',
+        'requests' => 'See the status of requests already sent',
+        'payslip' => 'Receive their latest payslip',
+        'certificates' => 'Request or receive an employment certificate',
+        'vacation' => 'Request new vacation',
+        'punch' => 'Clock in or out',
+        'approvals' => 'See the requests waiting for their approval',
+        'handoff' => 'Talk to a person in Human Resources',
+        'answer' => ":text\n\nType MENU to see the options.",
+    ],
     'link' => [
         'welcome' => "Hello, welcome to the :organization self-service on WhatsApp.\nTo start, type your ID document number.",
         'document_invalid' => 'Type only your ID document number (letters and digits).',

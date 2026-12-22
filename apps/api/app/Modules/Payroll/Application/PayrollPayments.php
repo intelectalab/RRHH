@@ -95,17 +95,20 @@ final class PayrollPayments implements PaymentBatches
 
                 continue;
             }
-            $byBank[$account['bank_code']][] = ['employment_id' => (string) $r->employment_id, 'account_id' => $account['id'], 'amount' => $net, 'currency' => (string) $r->currency];
+            // Una billetera digital no se paga con el archivo de un banco: va en su propio lote (DS 011-2026-EF).
+            $channel = $account['account_type'] === 'wallet' ? 'wallet' : 'bank_file';
+            $byBank[$channel.'|'.$account['bank_code']][] = ['employment_id' => (string) $r->employment_id, 'account_id' => $account['id'], 'amount' => $net, 'currency' => (string) $r->currency];
         }
         ksort($byBank);
         $batchIds = DB::transaction(function () use ($p, $byBank, $group, $date, $userId): array {
             $tenant = TenancyScope::requireTenant();
             $ids = [];
-            foreach ($byBank as $bank => $items) {
+            foreach ($byBank as $key => $items) {
+                [$channel, $bank] = explode('|', (string) $key, 2);
                 $total = array_reduce($items, fn (BigDecimal $c, array $i): BigDecimal => $c->plus($i['amount']), BigDecimal::zero());
                 $batchId = (string) DB::table('payroll_payment_batches')->insertGetId([
                     'tenant_id' => $tenant, 'payroll_period_id' => $p->id, 'legal_entity_id' => $group->legal_entity_id, 'kind' => 'salary',
-                    'channel' => 'bank_file', 'bank_code' => (string) $bank, 'status' => 'draft', 'total_amount' => (string) $total,
+                    'channel' => $channel, 'bank_code' => $bank, 'status' => 'draft', 'total_amount' => (string) $total,
                     'currency' => $group->currency, 'payment_date' => $date, 'items_count' => count($items),
                 ]);
                 foreach ($items as $i) {
@@ -115,7 +118,7 @@ final class PayrollPayments implements PaymentBatches
                     ]);
                 }
                 $this->audit->record('payroll_payment_batch.created', 'payroll_payment_batch', $batchId, null,
-                    ['payroll_period_id' => $p->id, 'bank_code' => (string) $bank, 'items' => count($items), 'total' => (string) $total, 'requested_by' => $userId]);
+                    ['payroll_period_id' => $p->id, 'channel' => $channel, 'bank_code' => $bank, 'items' => count($items), 'total' => (string) $total, 'requested_by' => $userId]);
                 $ids[] = $batchId;
             }
 

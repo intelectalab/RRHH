@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'assistant' => [
+        'balance' => 'Consultar cuántos días de vacaciones le quedan',
+        'schedule' => 'Consultar su horario de hoy y mañana',
+        'requests' => 'Ver el estado de las solicitudes que ya envió',
+        'payslip' => 'Recibir su última boleta de pago',
+        'certificates' => 'Pedir o recibir una constancia o certificado de trabajo',
+        'vacation' => 'Pedir vacaciones nuevas',
+        'punch' => 'Marcar su entrada o salida',
+        'approvals' => 'Ver las solicitudes que tiene por aprobar',
+        'handoff' => 'Hablar con una persona de Recursos Humanos',
+        'answer' => ":text\n\nEscribe MENU para ver las opciones.",
+    ],
     'link' => [
         'welcome' => "Hola, te damos la bienvenida al autoservicio de :organization por WhatsApp.\nPara empezar, escribe el número de tu documento de identidad.",
         'document_invalid' => 'Escribe solo el número de tu documento de identidad (letras y números).',

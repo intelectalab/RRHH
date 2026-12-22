@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'unavailable' => 'La IA no está disponible en este momento. Inténtalo de nuevo en unos minutos.',
+    'channel' => ['sources' => 'Fuente: :titles'],
+    'payroll' => [
+        'none' => 'No hay hallazgos sin revisar en el último cálculo de este periodo.',
+        'no_summary' => 'No se pudo armar el resumen. Revisa la lista de hallazgos.',
+        'explanation' => 'Resumen de IA de :count hallazgo(s) que detectó el cálculo. No recalcula, no marca nada como revisado ni cierra el periodo: revisa cada caso antes de decidir.',
+        'question' => 'Agrupa los hallazgos por causa probable y di qué revisar primero, empezando por los críticos. Menciona cada hallazgo por su número. No calcules montos.',
+        'variation' => 'Variación: :pct %.',
+        'concepts' => 'Conceptos con más cambio: :concepts.',
+        'no_person' => 'Sin trabajador asociado',
+        'finding' => [
+            'critical' => 'Hallazgo :n (crítico)',
+            'warning' => 'Hallazgo :n (advertencia)',
+        ],
+        'rules' => [
+            'not_calculated' => 'El trabajador quedó sin cálculo por un error.',
+            'negative_net' => 'El neto es negativo: los descuentos superan los ingresos.',
+            'net_drop' => 'El neto bajó más que el umbral respecto del periodo anterior.',
+            'net_increase' => 'El neto subió más que el umbral respecto del periodo anterior.',
+            'concept_variation' => 'Un concepto varió más que su umbral respecto del periodo anterior.',
+        ],
+    ],
     'help' => [
         'explanation' => 'Respuesta armada solo con :count artículo(s) del centro de ayuda que puedes abrir; revisa las fuentes citadas. El asistente no ve tus datos ni ejecuta acciones.',
         'no_sources' => 'No encontré en la ayuda que puedes ver un artículo que responda tu pregunta. Puedes derivarla a RRHH.',
@@ -26,6 +48,8 @@ return [
         'leavers' => ['name' => 'Salidas', 'definition' => 'Relaciones laborales con fecha de cese dentro del periodo, dentro de tu alcance.', 'unit' => 'personas'],
         'turnover_rate' => ['name' => 'Tasa de rotación', 'definition' => 'Salidas del periodo sobre la dotación promedio (inicio y fin del periodo), en porcentaje.', 'unit' => '%'],
         'average_salary' => ['name' => 'Sueldo base promedio', 'definition' => 'Promedio del sueldo base vigente por moneda de las personas activas de tu alcance. Dato sensible: exige permiso por campo.', 'unit' => ''],
+        'expiring_contracts' => ['name' => 'Contratos por vencer', 'definition' => 'Contratos vigentes que vencen desde hoy en el próximo mes, trimestre o año, dentro de tu alcance.', 'unit' => 'contratos'],
+        'my_pending_approvals' => ['name' => 'Mis aprobaciones pendientes', 'definition' => 'Solicitudes que esperan tu decisión en el centro de aprobaciones.', 'unit' => 'solicitudes'],
         'my_vacation_balance' => ['name' => 'Mi saldo de vacaciones', 'definition' => 'Días de vacaciones disponibles de tu relación laboral a hoy, como en Mi espacio.', 'unit' => 'días'],
         'my_last_payslip' => ['name' => 'Mi última boleta', 'definition' => 'Neto de tu última boleta publicada, como en Mi espacio.', 'unit' => ''],
     ],

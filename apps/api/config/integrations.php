@@ -54,6 +54,19 @@ return [
     ],
 
     /*
+     * IAR-1 · Proveedor de IA: «anthropic» u «openai» (también servicios con la misma API, con AI_BASE_URL). El modelo
+     * y la clave son obligatorios; sin ellos la IA queda como no disponible en producción.
+     */
+    'ai' => [
+        'provider' => env('AI_PROVIDER', ''),
+        'model' => env('AI_MODEL', ''),
+        'key' => env('AI_API_KEY', ''),
+        'url' => env('AI_BASE_URL', ''),
+        'timeout' => (int) env('AI_TIMEOUT_SECONDS', 25),
+        'max_tokens' => (int) env('AI_MAX_TOKENS', 1500),
+    ],
+
+    /*
      * INT-1 · Conectores reales del catálogo: código (integration_connectors.code) → clase que implementa
      * App\Shared\Integrations\Ports\ConnectorPort. Sin registro, fuera de producción responde el conector falso.
      */

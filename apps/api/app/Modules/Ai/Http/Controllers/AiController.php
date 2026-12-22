@@ -10,6 +10,7 @@ use App\Modules\Ai\Application\AiUsageLog;
 use App\Modules\Ai\Application\AiUseCaseSettings;
 use App\Modules\Ai\Application\HelpAssistant;
 use App\Modules\Ai\Application\HelpAssistantQuality;
+use App\Modules\Ai\Application\PayrollFindingsReview;
 use App\Modules\Ai\Application\PersonalHelpAssistant;
 use App\Modules\Ai\Application\Tools\AiToolRegistry;
 use App\Shared\Permissions\EffectivePermissions;
@@ -106,6 +107,12 @@ final class AiController
         $reason = $data['reason'] ?? null;
 
         return response()->json(['data' => $this->drafts->discard($id, is_string($reason) ? $reason : null, $this->userId($request))]);
+    }
+
+    /** IAR-5 · PER-7 · Explicación de los hallazgos de un periodo de planilla. */
+    public function summarizePayrollPeriod(Request $request, PayrollFindingsReview $payroll, string $periodId): JsonResponse
+    {
+        return response()->json(['data' => $payroll->review($request, $periodId, $this->userId($request), $this->permissions($request), $this->locale($request))]);
     }
 
     public function summarizeCandidate(Request $request, string $candidateId): JsonResponse

@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'unavailable' => 'A IA não está disponível no momento. Tente novamente em alguns minutos.',
+    'channel' => ['sources' => 'Fonte: :titles'],
+    'payroll' => [
+        'none' => 'Não há ocorrências sem revisão no último cálculo deste período.',
+        'no_summary' => 'Não foi possível montar o resumo. Revise a lista de ocorrências.',
+        'explanation' => 'Resumo de IA de :count ocorrência(s) detectada(s) pelo cálculo. Não recalcula, não marca nada como revisado nem fecha o período: revise cada caso antes de decidir.',
+        'question' => 'Agrupe as ocorrências por causa provável e diga o que revisar primeiro, começando pelas críticas. Mencione cada ocorrência pelo número. Não calcule valores.',
+        'variation' => 'Variação: :pct %.',
+        'concepts' => 'Verbas com maior mudança: :concepts.',
+        'no_person' => 'Sem trabalhador associado',
+        'finding' => [
+            'critical' => 'Ocorrência :n (crítica)',
+            'warning' => 'Ocorrência :n (aviso)',
+        ],
+        'rules' => [
+            'not_calculated' => 'O trabalhador ficou sem cálculo por causa de um erro.',
+            'negative_net' => 'O líquido é negativo: os descontos superam os proventos.',
+            'net_drop' => 'O líquido caiu mais que o limite em relação ao período anterior.',
+            'net_increase' => 'O líquido subiu mais que o limite em relação ao período anterior.',
+            'concept_variation' => 'Uma verba variou mais que o seu limite em relação ao período anterior.',
+        ],
+    ],
     'help' => [
         'explanation' => 'Resposta montada apenas com :count artigo(s) da central de ajuda que você pode abrir; confira as fontes citadas. O assistente não vê seus dados nem executa ações.',
         'no_sources' => 'Não encontrei na ajuda que você pode ver um artigo que responda à sua pergunta. Você pode encaminhá-la ao RH.',
@@ -26,6 +48,8 @@ return [
         'leavers' => ['name' => 'Desligamentos', 'definition' => 'Vínculos com data de desligamento dentro do período, dentro do seu escopo.', 'unit' => 'pessoas'],
         'turnover_rate' => ['name' => 'Taxa de rotatividade', 'definition' => 'Desligamentos do período sobre o quadro médio (início e fim do período), em percentual.', 'unit' => '%'],
         'average_salary' => ['name' => 'Salário-base médio', 'definition' => 'Média do salário-base vigente por moeda das pessoas ativas do seu escopo. Dado sensível: exige permissão por campo.', 'unit' => ''],
+        'expiring_contracts' => ['name' => 'Contratos a vencer', 'definition' => 'Contratos vigentes que vencem a partir de hoje no próximo mês, trimestre ou ano, dentro do seu alcance.', 'unit' => 'contratos'],
+        'my_pending_approvals' => ['name' => 'Minhas aprovações pendentes', 'definition' => 'Solicitações que aguardam a sua decisão na central de aprovações.', 'unit' => 'solicitações'],
         'my_vacation_balance' => ['name' => 'Meu saldo de férias', 'definition' => 'Dias de férias disponíveis do seu vínculo hoje, como em Meu espaço.', 'unit' => 'dias'],
         'my_last_payslip' => ['name' => 'Meu último holerite', 'definition' => 'Líquido do seu último holerite publicado, como em Meu espaço.', 'unit' => ''],
     ],

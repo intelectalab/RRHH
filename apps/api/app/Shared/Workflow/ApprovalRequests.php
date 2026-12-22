@@ -37,6 +37,9 @@ interface ApprovalRequests
      */
     public function pendingFor(string $userId, string $subjectType): array;
 
+    /** Tareas pendientes del usuario en su centro de aprobaciones, de cualquier tipo de trámite. */
+    public function pendingCountFor(string $userId): int;
+
     /**
      * WHA-4 · Usuarios que hoy pueden decidir el paso en curso (asignados o con el rol asignado), para avisarles.
      *

@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'unavailable' => 'AI is not available right now. Try again in a few minutes.',
+    'channel' => ['sources' => 'Source: :titles'],
+    'payroll' => [
+        'none' => 'There are no unreviewed findings in the latest calculation for this period.',
+        'no_summary' => 'The summary could not be prepared. Check the list of findings.',
+        'explanation' => 'AI summary of :count finding(s) detected by the calculation. It does not recalculate, mark anything as reviewed or close the period: check each case before deciding.',
+        'question' => 'Group the findings by likely cause and say what to check first, starting with the critical ones. Refer to each finding by its number. Do not calculate amounts.',
+        'variation' => 'Variation: :pct %.',
+        'concepts' => 'Items with the largest change: :concepts.',
+        'no_person' => 'No employee linked',
+        'finding' => [
+            'critical' => 'Finding :n (critical)',
+            'warning' => 'Finding :n (warning)',
+        ],
+        'rules' => [
+            'not_calculated' => 'The employee was not calculated because of an error.',
+            'negative_net' => 'Net pay is negative: deductions exceed earnings.',
+            'net_drop' => 'Net pay fell by more than the threshold compared with the previous period.',
+            'net_increase' => 'Net pay rose by more than the threshold compared with the previous period.',
+            'concept_variation' => 'An item changed by more than its threshold compared with the previous period.',
+        ],
+    ],
     'help' => [
         'explanation' => 'Answer built only from :count help center article(s) you can open; check the cited sources. The assistant does not see your data or take actions.',
         'no_sources' => 'I could not find an article in the help you can see that answers your question. You can forward it to HR.',
@@ -26,6 +48,8 @@ return [
         'leavers' => ['name' => 'Exits', 'definition' => 'Employments with a termination date within the period, within your scope.', 'unit' => 'people'],
         'turnover_rate' => ['name' => 'Turnover rate', 'definition' => 'Exits in the period over average headcount (start and end of the period), as a percentage.', 'unit' => '%'],
         'average_salary' => ['name' => 'Average base salary', 'definition' => 'Average current base salary per currency of active people in your scope. Sensitive data: requires a field permission.', 'unit' => ''],
+        'expiring_contracts' => ['name' => 'Expiring contracts', 'definition' => 'Active contracts ending from today within the next month, quarter or year, within your scope.', 'unit' => 'contracts'],
+        'my_pending_approvals' => ['name' => 'My pending approvals', 'definition' => 'Requests waiting for your decision in the approval center.', 'unit' => 'requests'],
         'my_vacation_balance' => ['name' => 'My vacation balance', 'definition' => 'Vacation days available on your employment today, as in My space.', 'unit' => 'days'],
         'my_last_payslip' => ['name' => 'My last payslip', 'definition' => 'Net pay of your last published payslip, as in My space.', 'unit' => ''],
     ],

@@ -31,6 +31,8 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     // IAR-5 · Resúmenes de CV (sin puntuar ni ordenar) y de comentarios de encuestas (con umbral de anonimato).
     Route::post('/ai/summaries/candidates/{candidate_id}', [AiController::class, 'summarizeCandidate'])->middleware('permission:ai.summaries.create');
     Route::post('/ai/summaries/surveys/{survey_id}/comments', [AiController::class, 'summarizeSurveyComments'])->middleware('permission:ai.summaries.create');
+    // IAR-5 · PER-7 · Ayudante de planilla: explica los hallazgos ya detectados; no calcula ni decide.
+    Route::post('/ai/summaries/payroll-periods/{period_id}', [AiController::class, 'summarizePayrollPeriod'])->middleware('permission:ai.summaries.create');
     // IAR-6 · IAR-7 · IAR-8 · Consulta en lenguaje natural con herramientas tipadas, explicación de métricas y catálogo de herramientas.
     Route::post('/ai/data-query', [AiController::class, 'dataQuery'])->middleware('permission:ai.conversations.query_data');
     Route::post('/ai/metrics/explain', [AiController::class, 'explainMetric'])->middleware('permission:ai.conversations.query_data');

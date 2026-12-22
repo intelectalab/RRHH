@@ -2356,6 +2356,7 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | POST | `/ai/drafts/{id}/discard` | `ai.drafts.create` | 8 |
 | POST | `/ai/summaries/candidates/{candidate_id}` | `ai.summaries.create` | 8 |
 | POST | `/ai/summaries/surveys/{survey_id}/comments` | `ai.summaries.create` | 8 |
+| POST | `/ai/summaries/payroll-periods/{period_id}` | `ai.summaries.create` | 8 |
 | POST | `/ai/data-query` | `ai.conversations.query_data` | 8 |
 | POST | `/ai/metrics/explain` | `ai.conversations.query_data` | 8 |
 | GET | `/ai/tools` | `ai.conversations.query_data` | 8 |
@@ -2415,8 +2416,10 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | Método | Ruta | Permiso | Fase |
 |---|---|---|---|
 | POST | `/channels/whatsapp/webhook` | público | 9 |
+| GET | `/channels/whatsapp/webhook` | público | 9 |
 | GET | `/channels/whatsapp/settings` | `integrations.whatsapp.view` | 9 |
 | PUT | `/channels/whatsapp/settings` | `integrations.whatsapp.update` | 9 |
+| POST | `/channels/whatsapp/connect` | `integrations.whatsapp.update` | 9 |
 | GET | `/me/whatsapp` | `integrations.whatsapp.use` | 9 |
 | POST | `/me/whatsapp/unlink` | `integrations.whatsapp.use` | 9 |
 | GET | `/whatsapp/contacts` | `integrations.whatsapp.view` | 9 |

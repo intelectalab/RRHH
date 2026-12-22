@@ -8,9 +8,13 @@
  * PER-10 · Lotes por banco con las cuentas de COL-8, archivo por formato (ADR 0020), confirmación idempotente y estado pagado.
  */
 
+use App\Modules\Ai\Domain\AiCompletion;
+use App\Modules\Ai\Domain\AiPrompt;
+use App\Modules\Ai\Infrastructure\FakeAiProvider;
 use App\Modules\Identity\Infrastructure\Models\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Payroll\Application\PayrollRuns;
+use App\Shared\Cache\CacheVersions;
 use App\Shared\Integrations\Fake\FakeConnectorAdapter;
 use App\Shared\Integrations\IntegrationManager;
 use App\Shared\Outbox\Models\OutboxEvent;
@@ -367,4 +371,63 @@ test('INT-3 · el lote se envía al banco con doble aprobación, un reintento no
             ->and($items[$this->b]->status)->toBe('rejected')->and($items[$this->b]->rejection_reason)->toBe('Cuenta cerrada');
     });
     $this->assertMatchesOpenApi(prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$batch}/fetch-results"), 'post', '/payroll-payment-batches/{id}/fetch-results', 409);
+});
+
+test('PER-10 · la cuenta de billetera digital va en un lote aparte y no se envía por el banco', function (): void {
+    $jan = prvPeriod($this, 1);
+    prvCalculate($this, $jan);
+    prvCloseFlow($this, $jan);
+    TenancyScope::runAs(PRV_TENANT, function (): void {
+        foreach ([$this->a => ['savings', '19100000000001'], $this->b => ['wallet', '987654321']] as $employment => [$type, $account]) {
+            DB::table('person_bank_accounts')->insert(['tenant_id' => PRV_TENANT, 'person_id' => DB::table('employments')->where('id', $employment)->value('person_id'),
+                'employment_id' => $employment, 'purpose' => 'salary', 'bank_code' => 'BCP', 'account_type' => $type, 'account_number_enc' => FieldCipher::encrypt($account),
+                'currency' => 'PEN', 'status' => 'active', 'valid_from' => '2025-01-01']);
+        }
+    });
+    $r = prvCall($this->payroll, 'POST', "/payroll-periods/{$jan}/payment-batches", ['payment_date' => '2026-01-28'])->assertCreated();
+    $this->assertMatchesOpenApi($r, 'post', '/payroll-periods/{id}/payment-batches', 201);
+    expect(collect($r->json('data.batches'))->pluck('items_count', 'channel')->all())->toBe(['bank_file' => 1, 'wallet' => 1])->and($r->json('data.totals.balanced'))->toBeTrue();
+    $wallet = (string) collect($r->json('data.batches'))->firstWhere('channel', 'wallet')['id'];
+    prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$wallet}/generate")->assertOk();
+    $bank = (string) prvCall($this->admin, 'POST', '/integrations', ['connector_code' => 'bcp_conexion_directa', 'name' => 'BCP directo',
+        'config' => ['client_id' => 'gestia', 'debit_account' => '191-0000001'], 'credentials' => ['client_secret' => 'h2h-secret']])->assertCreated()->json('data.id');
+    prvCall($this->payroll, 'POST', "/payroll-payment-batches/{$wallet}/request-transmission", ['integration_id' => $bank])->assertStatus(422);
+});
+
+test('IAR-5 · PER-7 · el ayudante de planilla explica los hallazgos sin enviar nombres ni montos y no cambia nada', function (): void {
+    DB::table('feature_flags')->insertOrIgnore(['code' => 'ai_summaries', 'name' => 'ai_summaries', 'default_enabled' => false, 'is_beta' => false, 'status' => 'active']);
+    foreach ([PRV_TENANT, PRV_OTHER] as $tenant) {
+        TenancyScope::runAs($tenant, fn () => DB::table('tenant_feature_flags')->insert(['tenant_id' => $tenant, 'feature_flag_code' => 'ai_summaries', 'enabled' => true]));
+        $role = TenancyScope::runAs($tenant, fn (): string => (string) Role::query()->where('system_role_code', 'admin_empresa')->value('id'));
+        app(CacheVersions::class)->bump('feature_flags');
+        prvCall($tenant === PRV_TENANT ? $this->admin : $this->other, 'PATCH', '/ai/use-case-settings/summaries', ['enabled' => true, 'role_ids' => [$role]])->assertOk();
+    }
+    prvCall($this->admin, 'POST', '/payroll-variance-thresholds', ['legal_entity_id' => $this->entity, 'threshold_pct' => 20])->assertCreated();
+    $jan = prvPeriod($this, 1);
+    prvCalculate($this, $jan);
+    prvCloseFlow($this, $jan);
+    $feb = prvPeriod($this, 2);
+    prvCalculate($this, $feb);
+    $finding = prvCall($this->admin, 'GET', "/payroll-periods/{$feb}/anomalies")->assertOk()->json('data.0');
+
+    $seen = new ArrayObject;
+    app(FakeAiProvider::class)->respondWith(function (AiPrompt $p) use ($seen): AiCompletion {
+        $seen[] = $p;
+
+        return new AiCompletion('Revisa primero h1.', 'x', ['h1'], 1, 1, 'spy');
+    });
+    $path = "/ai/summaries/payroll-periods/{$feb}";
+    $r = prvCall($this->admin, 'POST', $path);
+    app(FakeAiProvider::class)->respondWith(null);
+    $this->assertMatchesOpenApi($r, 'post', '/ai/summaries/payroll-periods/{period_id}', 200);
+    expect($r->json('data.findings_total'))->toBe(1)->and($r->json('data.citations.0.id'))->toBe($finding['id'])->and($r->json('data.citations.0.label'))->toBe($finding['employee_name'])
+        ->and($r->json('data.decides'))->toBeFalse();
+    $sent = (string) json_encode($seen[0], JSON_UNESCAPED_UNICODE);
+    foreach ([$finding['employee_name'], $finding['employee_code'], $finding['previous_value'], $finding['current_value']] as $private) {
+        expect($sent)->not->toContain((string) $private);
+    }
+    expect(prvCall($this->admin, 'GET', "/payroll-periods/{$feb}/anomalies")->json('data.0.status'))->toBe('open');
+
+    $this->assertMatchesOpenApi(prvCall($this->employee, 'POST', $path), 'post', '/ai/summaries/payroll-periods/{period_id}', 403);
+    $this->assertMatchesOpenApi(prvCall($this->other, 'POST', $path), 'post', '/ai/summaries/payroll-periods/{period_id}', 404);
 });
