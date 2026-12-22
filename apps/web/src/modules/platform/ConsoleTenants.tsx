@@ -12,7 +12,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { EmptyState, ErrorState } from '@/ui/components/States'
 import { StatusBadge, type StatusTone } from '@/ui/components/Status'
-import { useConsole, useConsoleTabs } from './ConsoleShell'
+import { useConsole } from './ConsoleShell'
 import { consoleApi, type ConsoleTenant, type ConsoleTenantStatus } from './consoleApi'
 
 const PER_PAGE = 25
@@ -31,7 +31,6 @@ export function tenantTone(status: string): StatusTone {
 export function ConsoleTenants() {
   const { t, locale } = useT()
   const me = useConsole()
-  const tabs = useConsoleTabs()
   const router = useRouter()
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('')
@@ -60,7 +59,7 @@ export function ConsoleTenants() {
       <PageHeader
         title={t('console.tenants_title')}
         sub={t('console.tenants_sub')}
-        tabs={tabs}
+       
         actions={canCreate ? <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}><Icon name="plus" /> {t('console.tenant_new')}</button> : undefined}
       />
       <main className="main" id="contenido" tabIndex={-1}>

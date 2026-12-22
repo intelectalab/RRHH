@@ -12,7 +12,7 @@ import { SidePanel } from '@/ui/components/SidePanel'
 import { EmptyState, ErrorState } from '@/ui/components/States'
 import { StatusBadge, Tag, type StatusTone } from '@/ui/components/Status'
 import { useMoney } from './ConsolePlans'
-import { useConsole, useConsoleTabs } from './ConsoleShell'
+import { useConsole } from './ConsoleShell'
 import { consoleApi, type ConsolePlanFit, type ConsoleAddon, type ConsolePlan, type ConsoleSubscription, type ConsoleSubscriptionEvent, type ConsoleSubscriptionStatus } from './consoleApi'
 import { useMetricLabel } from '@/modules/usage/UsageTable'
 
@@ -38,7 +38,6 @@ export function subscriptionTone(status: string): StatusTone {
 /** SAS-4 · Suscripciones: plan, complementos, prueba y estado de cada organización. */
 export function ConsoleSubscriptions() {
   const { t, locale } = useT()
-  const tabs = useConsoleTabs()
   const money = useMoney()
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
@@ -66,7 +65,7 @@ export function ConsoleSubscriptions() {
 
   return (
     <>
-      <PageHeader title={t('console.subs_title')} sub={t('console.subs_sub')} tabs={tabs} />
+      <PageHeader title={t('console.subs_title')} sub={t('console.subs_sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         <div className="filtros" role="search">
           <label className="vh" htmlFor="sb-status">{t('console.tenant_status')}</label>

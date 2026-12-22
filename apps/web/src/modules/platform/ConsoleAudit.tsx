@@ -5,7 +5,6 @@ import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState, ErrorState } from '@/ui/components/States'
-import { useConsoleTabs } from './ConsoleShell'
 import { consoleApi, type ConsoleAuditEvent } from './consoleApi'
 
 const PER_PAGE = 25
@@ -20,7 +19,6 @@ export function actionLabel(t: (k: string) => string, action: string): string {
 /** SAS-1 · Auditoría propia de la consola (solo inserción). */
 export function ConsoleAudit() {
   const { t, locale } = useT()
-  const tabs = useConsoleTabs()
   const [page, setPage] = useState(1)
   const [rows, setRows] = useState<ConsoleAuditEvent[] | null>(null)
   const [total, setTotal] = useState(0)
@@ -42,7 +40,7 @@ export function ConsoleAudit() {
 
   return (
     <>
-      <PageHeader title={t('console.audit_title')} sub={t('console.audit_sub')} tabs={tabs} />
+      <PageHeader title={t('console.audit_title')} sub={t('console.audit_sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         {failed && <ErrorState text={t('console.load_error')} retryLabel={t('common.retry')} onRetry={load} />}
         {!failed && !rows && <span className="esq" style={{ width: 320 }} />}

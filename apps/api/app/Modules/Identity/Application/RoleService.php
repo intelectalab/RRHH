@@ -99,9 +99,12 @@ final class RoleService
                 $role->save();
             }
 
-            $scope = isset($input['scope']) ? RoleScopes::toDb($input['scope']) : RoleScopes::toDb((string) $before['scope']);
-            if ($codes !== null || isset($input['scope'])) {
-                $this->syncGrants($role, $codes ?? array_merge((array) $before['permissions'], (array) $before['field_permissions']), $scope);
+            // Solo se reescribe el alcance de los permisos existentes cuando la persona lo cambió de verdad:
+            // un rol duplicado mezcla alcances (propio, equipo, asignado) y guardarlo no debe aplanarlos.
+            $scope = RoleScopes::toDb((string) ($input['scope'] ?? $before['scope']));
+            $scopeChanged = isset($input['scope']) && $input['scope'] !== $before['scope'];
+            if ($codes !== null || $scopeChanged) {
+                $this->syncGrants($role, $codes ?? array_merge((array) $before['permissions'], (array) $before['field_permissions']), $scope, $scopeChanged);
                 // El cambio de matriz también versiona el rol.
                 DB::table('roles')->where('id', $role->id)->update(['updated_at' => now()]);
             }
@@ -224,10 +227,12 @@ final class RoleService
     /**
      * @param  array<int, string>  $codes
      */
-    private function syncGrants(Role $role, array $codes, string $scope): void
+    private function syncGrants(Role $role, array $codes, string $scope, bool $rescope = true): void
     {
         $role->grants()->whereNotIn('permission_code', $codes)->delete();
-        $role->grants()->whereIn('permission_code', $codes)->where('scope', '!=', $scope)->update(['scope' => $scope]);
+        if ($rescope) {
+            $role->grants()->whereIn('permission_code', $codes)->where('scope', '!=', $scope)->update(['scope' => $scope]);
+        }
 
         $existing = $role->grants()->pluck('permission_code')->all();
         foreach (array_diff($codes, $existing) as $code) {

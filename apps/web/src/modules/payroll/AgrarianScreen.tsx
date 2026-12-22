@@ -10,7 +10,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 type DocumentOption = { id: string; title: string }
 type Option = { id: string; employment_id: string; benefit_payment: 'prorated_daily' | 'semiannual'; document_id: string | null; valid_from: string; valid_to: string | null }
@@ -190,7 +190,7 @@ export function AgrarianScreen() {
               <label className="form-label" htmlFor="agr-entity">{t('agr.entity')}</label>
               <select id="agr-entity" className="form-select" value={entity} onChange={(e) => { setEntity(e.target.value); setPreferential(null) }}>
                 <option value="">{t('agr.choose')}</option>
-                {entities.map((x) => <option key={x.id} value={x.id}>{x.legal_name}</option>)}
+                {entities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
               </select>
             </div>
             {entity === '' && <EmptyState title={t('agr.empty_title')} text={t('agr.empty_text')} />}

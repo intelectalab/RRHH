@@ -9,7 +9,7 @@ const EMPTY: OrgOptions = { org_unit: [], job_profile: [], site: [], legal_entit
 
 async function options(path: string): Promise<Option[]> {
   try {
-    const r = await api.get<{ data: Array<{ id: string; name?: string | null; legal_name?: string | null; title?: string | null }> }>(`${path}?per_page=200`)
+    const r = await api.get<{ data: Array<{ id: string; name?: string | null; legal_name?: string | null; title?: string | null }> }>(`${path}?per_page=100`)
     return r.data.map((x) => ({ id: x.id, name: x.name ?? x.legal_name ?? x.title ?? x.id }))
   } catch {
     // Sin permiso para ese catálogo: el selector queda vacío y la API valida igual.

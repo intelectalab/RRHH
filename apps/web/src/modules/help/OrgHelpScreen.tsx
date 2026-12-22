@@ -169,12 +169,12 @@ function OrgArticleEditor({ article, onClose, onSaved }: { article: OrgArticle |
   useEffect(() => {
     Promise.all([
       api.get<{ data: Array<{ id: string; name: string }> }>('/roles?per_page=100').catch(() => ({ data: [] })),
-      api.get<{ data: Array<{ id: string; legal_name: string; trade_name?: string | null }> }>('/legal-entities?status=active&per_page=100').catch(() => ({ data: [] })),
+      api.get<{ data: Array<{ id: string; name: string; trade_name?: string | null }> }>('/legal-entities?status=active&per_page=100').catch(() => ({ data: [] })),
       api.get<{ data: Array<{ id: string; name: string }> }>('/sites?per_page=100').catch(() => ({ data: [] })),
       api.get<{ data: Array<{ id: string; display_name: string }> }>('/users?per_page=100&status=active').catch(() => ({ data: [] })),
     ]).then(([r, e, s, u]) => setOptions({
       roles: r.data.map((x) => ({ id: x.id, name: x.name })),
-      entities: e.data.map((x) => ({ id: x.id, name: x.trade_name || x.legal_name })),
+      entities: e.data.map((x) => ({ id: x.id, name: x.trade_name || x.name })),
       sites: s.data.map((x) => ({ id: x.id, name: x.name })),
       users: u.data.map((x) => ({ id: x.id, name: x.display_name })),
     }))

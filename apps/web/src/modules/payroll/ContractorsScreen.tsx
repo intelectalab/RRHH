@@ -12,7 +12,7 @@ import { StatusBadge } from '@/ui/components/Status'
 import { useToast } from '@/ui/components/Toast'
 
 type Money = { amount: string; currency: string }
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 type Engagement = { id: string; title: string; starts_on: string; ends_on: string | null; fee?: Money; status: string; responsible_name?: string | null; is_exclusive: boolean; has_fixed_schedule: boolean; allowed_actions: string[] }
 type Suspension = { id: string; fiscal_year: number; reference: string; valid_from: string; valid_to: string | null; status: string; allowed_actions: string[] }
 type Contractor = {
@@ -229,7 +229,7 @@ export function ContractorsScreen() {
         {error && <Notice tone="error">{error}</Notice>}
         {(tab === 'payments' || tab === 'reports' || (tab === 'contractors' && can('payroll.contractors.create'))) && entities.length > 1 && (
           <div><label className="form-label" htmlFor="loc-entity">{t('loc.entity')}</label>
-            <select id="loc-entity" className="form-control" value={entity} onChange={(e) => setEntity(e.target.value)}>{entities.map((x) => <option key={x.id} value={x.id}>{x.legal_name}</option>)}</select></div>
+            <select id="loc-entity" className="form-control" value={entity} onChange={(e) => setEntity(e.target.value)}>{entities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
         )}
 
         {tab === 'contractors' && !contractor && (

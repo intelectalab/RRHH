@@ -47,7 +47,7 @@ export function PayEquityScreen() {
       setPolicies((await api.get<{ data: SalaryPolicy[] }>('/salary-policies')).data)
       setComms((await api.get<{ data: PolicyCommunication[] }>('/salary-policy-communications?per_page=200')).data)
       setReports((await api.get<{ data: EquityReport[] }>('/pay-equity-reports')).data)
-      setEntities((await api.get<{ data: Option[] }>('/legal-entities?per_page=200')).data)
+      setEntities((await api.get<{ data: Option[] }>('/legal-entities?per_page=100')).data)
       setError(null)
     } catch (e) { setError(e instanceof Error ? e.message : t('com.error')) }
   }, [t])

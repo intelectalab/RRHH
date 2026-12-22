@@ -12,7 +12,7 @@ import { StatusBadge } from '@/ui/components/Status'
 import { Tabs, type TabItem } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 type Bank = { id: string; name: string; legal_entity_name: string; registry_code: string | null; status: string; contains_sensitive: boolean; allowed_actions: string[] }
 type Processor = { id: string; name: string; kind: string; country_code: string | null; integration_code: string | null; status: string; allowed_actions: string[] }
 type Officer = { id: string; full_name: string; email: string; appointed_on: string; current: boolean; allowed_actions: string[] }
@@ -102,7 +102,7 @@ function RegisterTab({ onError, onDone }: Props) {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
             <Field id="pb-entity" label={t('pri.company')}>
               <select id="pb-entity" className="form-control" value={bank.legal_entity_id} onChange={(e) => setBank({ ...bank, legal_entity_id: e.target.value })}>
-                <option value="">{t('pri.choose')}</option>{entities.map((e) => <option key={e.id} value={e.id}>{e.legal_name}</option>)}
+                <option value="">{t('pri.choose')}</option>{entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
               </select></Field>
             <Field id="pb-name" label={t('pri.name')}><input id="pb-name" className="form-control" value={bank.name} onChange={(e) => setBank({ ...bank, name: e.target.value })} /></Field>
             <Field id="pb-purpose" label={t('pri.purpose')}><input id="pb-purpose" className="form-control" value={bank.purpose} onChange={(e) => setBank({ ...bank, purpose: e.target.value })} /></Field>

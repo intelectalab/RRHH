@@ -195,6 +195,7 @@ return [
         'payroll_unavailable' => 'Payroll is not available for companies in :country: its country pack does not include payroll. Core HR, time and non-legal modules do work.',
         'names' => ['pe-base' => 'Peru · starter configuration', 'co-base' => 'Colombia · skeleton (architecture test)'],
         'components' => [
+            'payroll_concepts' => 'Payroll concepts',
             'contract_types' => 'Contract types and modalities',
             'absence_types' => 'Absence types and statutory leave',
             'holidays' => 'National holidays',

@@ -13,7 +13,7 @@ import { StatusBadge } from '@/ui/components/Status'
 import { useToast } from '@/ui/components/Toast'
 import type { MailboxCheck, Notice } from './types'
 
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 
 const TONE: Record<Notice['status'], 'ok' | 'wa' | 'er' | 'gr' | 'in'> = { new: 'in', assigned: 'in', in_preparation: 'wa', answered: 'ok', overdue: 'er', archived: 'gr' }
 
@@ -46,7 +46,7 @@ export function MailboxScreen() {
     void api.get<{ data: Entity[] }>('/legal-entities?per_page=100').then((r) => setEntities(r.data)).catch(onError)
   }, [load, onError])
 
-  const name = (id: string) => entities.find((e) => e.id === id)?.legal_name ?? id
+  const name = (id: string) => entities.find((e) => e.id === id)?.name ?? id
   const act = async (fn: () => Promise<unknown>, msg: string) => {
     try { await fn(); setError(null); toast(msg); await load() } catch (e) { onError(e) }
   }
@@ -84,7 +84,7 @@ export function MailboxScreen() {
             <div><label className="form-label" htmlFor="mb-entity">{t('cum.company')}</label>
               <select id="mb-entity" className="form-control" value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
                 <option value="">{t('cum.choose')}</option>
-                {entities.map((e) => <option key={e.id} value={e.id}>{e.legal_name}</option>)}
+                {entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
               </select></div>
             <div><label className="form-label" htmlFor="mb-ref">{t('cum.notice_reference')}</label>
               <input id="mb-ref" className="form-control" value={form.notice_reference} onChange={(e) => setForm({ ...form, notice_reference: e.target.value })} /></div>

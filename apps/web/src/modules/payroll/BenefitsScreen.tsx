@@ -13,7 +13,7 @@ import { ACTIVITIES, DEPOSIT_TONE, DISTRIBUTION_TONE, type CtsDeposit, type Prof
 import { periodCode, type PayrollPeriod } from './periods'
 import type { Money } from './review'
 
-type Entity = { id: string; legal_name?: string; trade_name?: string | null }
+type Entity = { id: string; name?: string; trade_name?: string | null }
 
 /**
  * Nómina → Beneficios sociales (BSO-2 y BSO-3): depósitos de CTS de un periodo de CTS con el registro del depósito y
@@ -113,7 +113,7 @@ export function BenefitsScreen() {
     } catch (e) { fail(e) }
   }
 
-  const entityName = (id: string) => { const e = entities.find((x) => x.id === id); return e?.trade_name || e?.legal_name || '' }
+  const entityName = (id: string) => { const e = entities.find((x) => x.id === id); return e?.trade_name || e?.name || '' }
 
   return (
     <>
@@ -170,7 +170,7 @@ export function BenefitsScreen() {
                 <div className="card-body" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
                   <label>{t('nben.entity')}
                     <select value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
-                      {entities.map((e) => <option key={e.id} value={e.id}>{e.trade_name || e.legal_name}</option>)}
+                      {entities.map((e) => <option key={e.id} value={e.id}>{e.trade_name || e.name}</option>)}
                     </select>
                   </label>
                   <label>{t('nben.fiscal_year')}<input type="number" value={form.fiscal_year} onChange={(e) => setForm({ ...form, fiscal_year: e.target.value })} /></label>

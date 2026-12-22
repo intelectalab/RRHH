@@ -195,6 +195,7 @@ return [
         'payroll_unavailable' => 'A folha não está disponível para empresas de :country: o pacote do país não inclui a folha. Core HR, tempo e os módulos não legais funcionam.',
         'names' => ['pe-base' => 'Peru · configuração inicial', 'co-base' => 'Colômbia · esqueleto (teste de arquitetura)'],
         'components' => [
+            'payroll_concepts' => 'Rubricas da folha',
             'contract_types' => 'Tipos de contrato e modalidades',
             'absence_types' => 'Tipos de ausência e licenças legais',
             'holidays' => 'Feriados nacionais',

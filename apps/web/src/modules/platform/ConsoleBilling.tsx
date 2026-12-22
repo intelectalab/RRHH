@@ -10,7 +10,7 @@ import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState, ErrorState } from '@/ui/components/States'
 import { StatusBadge, Tag } from '@/ui/components/Status'
-import { useConsole, useConsoleTabs } from './ConsoleShell'
+import { useConsole } from './ConsoleShell'
 import { consoleApi, type ConsoleSubscription } from './consoleApi'
 
 type PaymentForm = { amount: string; paid_on: string; method: string; reference: string; gateway_ref: string }
@@ -23,7 +23,6 @@ type PaymentForm = { amount: string; paid_on: string; method: string; reference:
 export function ConsoleBilling() {
   const { t, locale } = useT()
   const me = useConsole()
-  const tabs = useConsoleTabs()
   const can = (p: string) => me.permissions.includes(p)
   const [status, setStatus] = useState('')
   const [invoices, setInvoices] = useState<BillingInvoice[] | null>(null)
@@ -78,7 +77,7 @@ export function ConsoleBilling() {
 
   return (
     <>
-      <PageHeader title={t('console.billing.title')} sub={t('console.billing.sub')} tabs={tabs} />
+      <PageHeader title={t('console.billing.title')} sub={t('console.billing.sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         {error && <Notice tone="error">{error}</Notice>}
         <div className="fila-entre mb-3" style={{ flexWrap: 'wrap', gap: 8 }}>

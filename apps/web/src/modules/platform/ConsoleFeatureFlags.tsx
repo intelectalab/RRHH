@@ -10,7 +10,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { EmptyState, ErrorState } from '@/ui/components/States'
 import { StatusBadge, Tag } from '@/ui/components/Status'
-import { useConsole, useConsoleTabs } from './ConsoleShell'
+import { useConsole } from './ConsoleShell'
 import { consoleApi, type ConsoleFeatureFlag, type ConsoleFlagOverride, type ConsoleTenant, type FlagTarget } from './consoleApi'
 
 /** Orden en que se evalúan las reglas (RN-SAS-07); la activación por organización va antes que todas. */
@@ -25,7 +25,6 @@ type RuleForm = { target_kind: FlagTarget; target_value: string; enabled: boolea
 export function ConsoleFeatureFlags() {
   const { t } = useT()
   const me = useConsole()
-  const tabs = useConsoleTabs()
   const [flags, setFlags] = useState<ConsoleFeatureFlag[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [editing, setEditing] = useState<ConsoleFeatureFlag | 'new' | null>(null)
@@ -56,7 +55,7 @@ export function ConsoleFeatureFlags() {
       <PageHeader
         title={t('console.flags_title')}
         sub={t('console.flags_sub')}
-        tabs={tabs}
+       
         actions={can('platform.feature_flags.create') ? <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}><Icon name="plus" /> {t('console.flag_new')}</button> : undefined}
       />
       <main className="main" id="contenido" tabIndex={-1}>

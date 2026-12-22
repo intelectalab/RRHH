@@ -57,7 +57,7 @@ export function SalaryBandsScreen() {
     void (async () => {
       try {
         const out = { job_profile_id: [] as Option[], job_level_id: [] as Option[], job_category_id: [] as Option[] }
-        for (const [k, path] of Object.entries(CATALOGS) as Array<[keyof typeof CATALOGS, string]>) out[k] = (await api.get<{ data: Option[] }>(`${path}?per_page=200`)).data
+        for (const [k, path] of Object.entries(CATALOGS) as Array<[keyof typeof CATALOGS, string]>) out[k] = (await api.get<{ data: Option[] }>(`${path}?per_page=100`)).data
         setCatalogs(out)
       } catch { /* sin catálogos: la banda se crea con los criterios disponibles */ }
     })()

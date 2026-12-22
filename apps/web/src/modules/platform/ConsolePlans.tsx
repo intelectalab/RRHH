@@ -9,7 +9,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { EmptyState, ErrorState } from '@/ui/components/States'
 import { StatusBadge, Tag, type StatusTone } from '@/ui/components/Status'
-import { useConsole, useConsoleTabs } from './ConsoleShell'
+import { useConsole } from './ConsoleShell'
 import { consoleApi, type ConsoleAddon, type ConsoleModuleInfo, type ConsoleMoney, type ConsolePlan } from './consoleApi'
 
 export function planTone(status: string): StatusTone {
@@ -31,7 +31,6 @@ export function useMoney() {
 export function ConsolePlans() {
   const { t } = useT()
   const me = useConsole()
-  const tabs = useConsoleTabs()
   const money = useMoney()
   const [plans, setPlans] = useState<ConsolePlan[] | null>(null)
   const [catalog, setCatalog] = useState<ConsoleModuleInfo[]>([])
@@ -77,7 +76,7 @@ export function ConsolePlans() {
       <PageHeader
         title={t('console.plans_title')}
         sub={t('console.plans_sub')}
-        tabs={tabs}
+       
         actions={can('platform.plans.create') ? <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}><Icon name="plus" /> {t('console.plan_new')}</button> : undefined}
       />
       <main className="main" id="contenido" tabIndex={-1}>

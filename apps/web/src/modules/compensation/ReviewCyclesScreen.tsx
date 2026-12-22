@@ -57,7 +57,7 @@ export function ReviewCyclesScreen() {
     if (!can('compensation.cycles.create') && !can('compensation.cycles.update')) return
     void (async () => {
       try {
-        setEntities((await api.get<{ data: Option[] }>('/legal-entities?per_page=200')).data)
+        setEntities((await api.get<{ data: Option[] }>('/legal-entities?per_page=100')).data)
         setUnits((await api.get<{ data: Option[] }>('/org-units?per_page=200')).data)
       } catch { /* sin catálogos */ }
     })()

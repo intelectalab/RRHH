@@ -5,7 +5,6 @@ import { formatDateTime, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState, ErrorState } from '@/ui/components/States'
-import { useConsoleTabs } from './ConsoleShell'
 import { consoleApi, type ConsoleMetrics, type ConsolePlan } from './consoleApi'
 
 type Money = { amount: string; currency: string }
@@ -23,7 +22,6 @@ function daysAgo(n: number): string {
  */
 export function ConsoleDashboard() {
   const { t, locale } = useT()
-  const tabs = useConsoleTabs()
   const [data, setData] = useState<ConsoleMetrics | null>(null)
   const [failed, setFailed] = useState(false)
   const [from, setFrom] = useState(daysAgo(30))
@@ -61,7 +59,7 @@ export function ConsoleDashboard() {
 
   return (
     <>
-      <PageHeader title={t('console.dashboard_title')} sub={t('console.dashboard_sub')} tabs={tabs} />
+      <PageHeader title={t('console.dashboard_title')} sub={t('console.dashboard_sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         <form className="d-flex flex-wrap gap-2 align-items-end mb-3" onSubmit={(e) => e.preventDefault()} aria-label={t('console.metrics.filters')}>
           <div>

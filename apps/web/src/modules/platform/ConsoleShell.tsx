@@ -1,15 +1,20 @@
 'use client'
 
+import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useT } from '@/lib/useT'
 import { BrandMark } from '@/ui/components/BrandMark'
+import { BrandName } from '@/ui/components/BrandName'
 import { Icon } from '@/ui/components/Icon'
-import type { Tab } from '@/ui/components/PageHeader'
+import { initials } from '@/ui/components/PersonPicker'
 import { ShellTitleProvider, useShellTitle } from '@/modules/session/ShellTitle'
 import { consoleApi, type ConsoleMe } from './consoleApi'
+import { activeConsoleHref, consoleMenu, CONSOLE_GROUPS, type ConsoleLink } from './consoleMenu'
 
 const Ctx = createContext<ConsoleMe | null>(null)
+/** La misma clave que usa la aplicación: quien contrae la barra la ve contraída en ambas. */
+const MIN_KEY = 'gestia.side_min'
 
 /** Usuario de la consola con el segundo paso ya superado. */
 export function useConsole(): ConsoleMe {
@@ -18,62 +23,110 @@ export function useConsole(): ConsoleMe {
   return me
 }
 
-/** Pestañas de la consola según los permisos del rol interno (el servidor también los valida). */
-export function useConsoleTabs(): Tab[] {
-  const { t } = useT()
-  const me = useConsole()
-  const pathname = usePathname()
-  const tabs: Array<Tab & { perm: string | string[] }> = [
-    { href: '/plataforma', label: t('console.tab_dashboard'), active: pathname === '/plataforma', perm: 'platform.metrics.view' },
-    { href: '/plataforma/organizaciones', label: t('console.tab_tenants'), active: pathname.startsWith('/plataforma/organizaciones'), perm: 'platform.tenants.view' },
-    { href: '/plataforma/planes', label: t('console.tab_plans'), active: pathname.startsWith('/plataforma/planes'), perm: 'platform.plans.view' },
-    { href: '/plataforma/suscripciones', label: t('console.tab_subscriptions'), active: pathname.startsWith('/plataforma/suscripciones'), perm: 'platform.subscriptions.view' },
-    { href: '/plataforma/cobros', label: t('console.tab_billing'), active: pathname.startsWith('/plataforma/cobros'), perm: 'platform.billing.view' },
-    { href: '/plataforma/funciones', label: t('console.tab_flags'), active: pathname.startsWith('/plataforma/funciones'), perm: 'platform.feature_flags.view' },
-    // WEB-13 · Sitio web: se ve con cualquiera de los permisos de sus secciones.
-    { href: '/plataforma/sitio-web', label: t('console.tab_web'), active: pathname.startsWith('/plataforma/sitio-web'), perm: ['platform.web_leads.view', 'platform.web_complaints.view', 'platform.web_settings.view', 'platform.web_demo_bookings.view'] },
-    { href: '/plataforma/ayuda', label: t('console.tab_help'), active: pathname.startsWith('/plataforma/ayuda'), perm: 'platform.help_articles.view' },
-    { href: '/plataforma/soporte', label: t('console.tab_support'), active: pathname.startsWith('/plataforma/soporte'), perm: 'platform.support_sessions.view' },
-    { href: '/plataforma/monitoreo', label: t('console.tab_health'), active: pathname.startsWith('/plataforma/monitoreo'), perm: 'platform.health.view' },
-    { href: '/plataforma/copias', label: t('console.tab_backups'), active: pathname.startsWith('/plataforma/copias'), perm: 'platform.backups.view' },
-    { href: '/plataforma/configuracion', label: t('console.tab_settings'), active: pathname.startsWith('/plataforma/configuracion'), perm: 'platform.settings.view' },
-    { href: '/plataforma/auditoria', label: t('console.tab_audit'), active: pathname.startsWith('/plataforma/auditoria'), perm: 'platform.audit.view' },
-    { href: '/plataforma/registros', label: t('console.tab_records'), active: pathname.startsWith('/plataforma/registros'), perm: 'platform.logs.view' },
-  ]
-  return tabs.filter((tab) => (Array.isArray(tab.perm) ? tab.perm : [tab.perm]).some((p) => me.permissions.includes(p))).map(({ perm: _perm, ...tab }) => tab)
-}
-
 function Frame({ me, children }: { me: ConsoleMe; children: ReactNode }) {
   const { t } = useT()
   const router = useRouter()
+  const pathname = usePathname()
   const title = useShellTitle()
+  const [drawer, setDrawer] = useState(false)
+  const [min, setMin] = useState(false)
+
+  useEffect(() => {
+    try { setMin(window.localStorage.getItem(MIN_KEY) === '1') } catch { /* sin almacenamiento: barra completa */ }
+  }, [])
+  useEffect(() => setDrawer(false), [pathname])
+  useEffect(() => {
+    if (!drawer) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawer(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [drawer])
 
   async function logout() {
     try { await consoleApi.post('/auth/logout', {}) } finally { router.replace('/plataforma/ingresar') }
   }
 
+  function toggleMin() {
+    setMin((v) => {
+      try { window.localStorage.setItem(MIN_KEY, v ? '0' : '1') } catch { /* preferencia solo en memoria */ }
+      return !v
+    })
+  }
+
+  const items = consoleMenu(me.permissions)
+  const current = activeConsoleHref(pathname, items)
+  const navLink = (m: ConsoleLink) => (
+    <Link key={m.href} href={m.href} className={`nav${m.href === current ? ' on' : ''}`} aria-current={m.href === current ? 'page' : undefined} title={min ? t(m.key) : undefined}>
+      <Icon name={m.icon} size={20} />
+      <span className="l">{t(m.key)}</span>
+    </Link>
+  )
+
   return (
-    <div className="consola">
+    <div className={`app${min ? ' min' : ''}${drawer ? ' sopen' : ''}`}>
       <a href="#contenido" className="saltar">{t('shell.skip')}</a>
-      <header className="top">
-        <span className="consola-logo logo" aria-hidden="true"><BrandMark /></span>
-        <div className="top-t">
-          <span className="crumb">{[t('console.crumb'), me.user.role_label].join(' · ')}</span>
-          {title && <h1 className="ttl">{title}</h1>}
+      <aside className="side" id="menu-principal" aria-label={t('console.menu')}>
+        <div className="brand">
+          <Link className="logo" href="/plataforma" aria-label={t('console.home_aria')}>
+            <BrandMark />
+            <BrandName />
+          </Link>
+          <button type="button" className="sbtn side-min" onClick={toggleMin} aria-label={t(min ? 'shell.expand_menu' : 'shell.collapse_menu')} aria-pressed={min}>
+            <Icon name="sidebar" />
+          </button>
+          <button type="button" className="sbtn side-close" onClick={() => setDrawer(false)} aria-label={t('shell.close_menu')}>
+            <Icon name="close" />
+          </button>
         </div>
-        <span className="consola-user small text-secondary">{me.user.full_name}</span>
-        <button type="button" className="btn btn-sec btn-sm" onClick={() => void logout()}>
-          <Icon name="signOut" /> {t('console.logout')}
-        </button>
-      </header>
-      <div className="app-content">{children}</div>
+        <div className="side-user">
+          <span className="av" aria-hidden="true">{initials(me.user.full_name)}</span>
+          <div>
+            <b>{me.user.full_name}</b>
+            <span className="r">{me.user.role_label}</span>
+          </div>
+        </div>
+        <nav className="side-nav">
+          {CONSOLE_GROUPS.map((g) => {
+            const inGroup = items.filter((m) => m.group === g)
+            if (inGroup.length === 0) return null
+            return (
+              <div key={g} className="side-grupo" role="group" aria-labelledby={`side-g-${g}`}>
+                <div className="side-sec" id={`side-g-${g}`}>{t(`console.group_${g}`)}</div>
+                {inGroup.map(navLink)}
+              </div>
+            )
+          })}
+        </nav>
+        <div className="side-foot">
+          <div className="side-sec">{t('shell.account_section')}</div>
+          {items.filter((m) => m.group === 'account').map(navLink)}
+          <button type="button" className="nav" onClick={() => void logout()} title={min ? t('shell.logout') : undefined}>
+            <Icon name="signOut" size={20} />
+            <span className="l">{t('shell.logout')}</span>
+          </button>
+        </div>
+      </aside>
+      {drawer && <div className="side-velo" onClick={() => setDrawer(false)} aria-hidden="true" />}
+
+      <div className="app-main">
+        <header className="top">
+          <button type="button" className="ibtn top-menu" onClick={() => setDrawer(true)} aria-label={t('shell.open_menu')} aria-expanded={drawer} aria-controls="menu-principal">
+            <Icon name="menu" />
+          </button>
+          <div className="top-t">
+            <span className="crumb">{[t('console.crumb'), me.user.role_label].join(' · ')}</span>
+            {title && <h1 className="ttl">{title}</h1>}
+          </div>
+        </header>
+        <div className="app-content">{children}</div>
+      </div>
     </div>
   )
 }
 
 /**
- * SAS-1 · Armazón de la consola (docs/10 §3.12): el mismo de la aplicación sin barra lateral;
- * cabecera de una línea con miga, título y Salir, y pestañas con desplazamiento horizontal.
+ * SAS-1 · Armazón de la consola (docs/10 §3.12): el mismo de la aplicación, con la barra lateral azul.
+ * El menú sale de los permisos del rol interno; el servidor también los valida.
  */
 export function ConsoleShell({ children }: { children: ReactNode }) {
   const router = useRouter()

@@ -11,7 +11,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { ErrorState } from '@/ui/components/States'
 import { StatusBadge, Tag } from '@/ui/components/Status'
-import { useConsole, useConsoleTabs } from './ConsoleShell'
+import { useConsole } from './ConsoleShell'
 import { tenantTone } from './ConsoleTenants'
 import { UsageTable, useMetricLabel } from '@/modules/usage/UsageTable'
 import { consoleApi, type ConsoleFlagEvaluation, type ConsolePlan, type ConsoleStatusEvent, type ConsoleTenantDetail, type ConsoleTenantModule, type ConsoleUsage } from './consoleApi'
@@ -35,7 +35,6 @@ function moduleTone(state: ConsoleTenantModule['state']) {
 export function ConsoleTenantDetail({ id }: { id: string }) {
   const { t, locale } = useT()
   const me = useConsole()
-  const tabs = useConsoleTabs()
   const [tenant, setTenant] = useState<ConsoleTenantDetail | null>(null)
   const [events, setEvents] = useState<ConsoleStatusEvent[]>([])
   const [failed, setFailed] = useState(false)
@@ -81,7 +80,7 @@ export function ConsoleTenantDetail({ id }: { id: string }) {
       <PageHeader
         title={tenant.name}
         sub={<><StatusBadge tone={tenantTone(tenant.status)}>{t(`console.tstatus.${tenant.status}`)}</StatusBadge> <span className="text-secondary">{tenant.slug}</span></>}
-        tabs={tabs}
+       
         actions={(
           <div className="consola-acciones">
             {can('platform.tenants.update') && <button type="button" className="btn btn-sec" onClick={() => setEditing(true)}>{t('console.edit')}</button>}

@@ -195,6 +195,7 @@ return [
         'payroll_unavailable' => 'La nómina no está disponible para empresas de :country: su paquete de país no incluye la planilla. Core HR, tiempo y los módulos no legales sí funcionan.',
         'names' => ['pe-base' => 'Perú · configuración inicial', 'co-base' => 'Colombia · esqueleto (prueba de arquitectura)'],
         'components' => [
+            'payroll_concepts' => 'Conceptos de planilla',
             'contract_types' => 'Tipos de contrato y modalidades',
             'absence_types' => 'Tipos de ausencia y licencias de ley',
             'holidays' => 'Feriados nacionales',

@@ -223,18 +223,22 @@ function Shell({ children }: { children: ReactNode }) {
     })
   }
 
-  const active = (href: string, exact = false) => (href === '/' ? pathname === '/' : exact ? pathname === href || pathname.startsWith(`${href}/`) : pathname.startsWith(href.split('/').slice(0, 2).join('/')))
   const role = session.roles[0]?.name ?? ''
   // SAS-5: el menú muestra los módulos activos y los retirados que siguen en solo lectura (RN-SAS-06).
   const visibleModules = [...session.modules, ...(session.modules_read_only ?? [])]
   const items = MENU.filter((m) => visibleModules.includes(m.module) && m.visible(can))
   const showSettings = session.modules.includes('base') && SETTINGS_PERMS.some((p) => can(p))
+  // Una sola opción activa: la coincidencia más larga; si la pantalla no está en el menú, la primera de su sección.
+  const hrefs = [...items.map((m) => m.href), '/cuenta/seguridad', '/configuracion']
+  const activeHref = pathname === '/' ? '/' : hrefs.filter((h) => h !== '/' && (pathname === h || pathname.startsWith(`${h}/`))).sort((a, b) => b.length - a.length)[0]
+    ?? hrefs.find((h) => h !== '/' && h.split('/')[1] === pathname.split('/')[1])
+  const active = (href: string) => href === activeHref
   // Miga de pan: organización · grupo de la pantalla abierta (en el inicio, el rol).
-  const current = items.filter((m) => m.href !== '/' && active(m.href, m.exact)).sort((a, b) => b.href.length - a.href.length)[0]
+  const current = items.filter((m) => m.href !== '/' && active(m.href)).sort((a, b) => b.href.length - a.href.length)[0]
   const crumb = [session.tenant?.name, current ? t(`shell.group_${current.group}`) : role].filter(Boolean).join(' · ')
 
-  const navLink = (href: string, label: string, icon: IconName, count = 0, exact = false) => (
-    <Link key={href} href={href} className={`nav${active(href, exact) ? ' on' : ''}`} aria-current={active(href, exact) ? 'page' : undefined} title={min ? label : undefined}>
+  const navLink = (href: string, label: string, icon: IconName, count = 0) => (
+    <Link key={href} href={href} className={`nav${active(href) ? ' on' : ''}`} aria-current={active(href) ? 'page' : undefined} title={min ? label : undefined}>
       <Icon name={icon} size={20} />
       <span className="l">{label}</span>
       {count > 0 && <span className="badge-n" aria-label={t('shell.inbox_aria', { n: count })}>{count}</span>}
@@ -272,7 +276,7 @@ function Shell({ children }: { children: ReactNode }) {
             return (
               <div key={g} className="side-grupo" role="group" aria-labelledby={`side-g-${g}`}>
                 <div className="side-sec" id={`side-g-${g}`}>{t(`shell.group_${g}`)}</div>
-                {inGroup.map((m) => navLink(m.href, t(m.key), m.icon, m.count ? (inbox?.[m.count] ?? 0) : 0, m.exact))}
+                {inGroup.map((m) => navLink(m.href, t(m.key), m.icon, m.count ? (inbox?.[m.count] ?? 0) : 0))}
               </div>
             )
           })}

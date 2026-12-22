@@ -11,7 +11,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { EmptyState, ErrorState } from '@/ui/components/States'
 import { StatusBadge, Tag } from '@/ui/components/Status'
-import { useConsole, useConsoleTabs } from './ConsoleShell'
+import { useConsole } from './ConsoleShell'
 import { consoleApi } from './consoleApi'
 import { ConsoleHelpInsights } from './ConsoleHelpInsights'
 
@@ -37,7 +37,6 @@ const SCREEN_KEYS = Array.from(new Set(HELP_SCREENS.map((s) => s.key)))
 export function ConsoleHelpArticles() {
   const { t, locale } = useT()
   const me = useConsole()
-  const tabs = useConsoleTabs()
   const [rows, setRows] = useState<ConsoleHelpArticle[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [status, setStatus] = useState('')
@@ -72,7 +71,7 @@ export function ConsoleHelpArticles() {
       <PageHeader
         title={t('console.help_title')}
         sub={t('console.help_sub')}
-        tabs={tabs}
+       
         actions={can('platform.help_articles.create') ? <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}><Icon name="plus" /> {t('console.help_new')}</button> : undefined}
       />
       <main className="main" id="contenido" tabIndex={-1}>

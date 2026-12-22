@@ -134,7 +134,7 @@ function ReportTab({ onError }: { onError: (e: unknown) => void }) {
   const [data, setData] = useState<RecognitionReport | null>(null)
 
   useEffect(() => {
-    api.get<{ data: Array<{ id: string; legal_name: string }> }>('/legal-entities?per_page=100').then((r) => setEntities(r.data.map((x) => ({ id: x.id, name: x.legal_name })))).catch(() => setEntities([]))
+    api.get<{ data: Array<{ id: string; name: string }> }>('/legal-entities?per_page=100').then((r) => setEntities(r.data.map((x) => ({ id: x.id, name: x.name })))).catch(() => setEntities([]))
     loadOptions('/sites').then(setSites).catch(() => setSites([]))
   }, [])
   useEffect(() => {

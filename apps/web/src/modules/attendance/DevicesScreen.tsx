@@ -333,7 +333,7 @@ function UnmatchedTab({ toast }: { toast: Toast }) {
     { key: 'source', label: t('att.source'), render: (r) => t(`att.source_${r.source}`) },
   ]
   const filters: TableFilter[] = [
-    { key: 'status', label: t('att.status'), options: ['pending', 'resolved', 'discarded'].map((s) => ({ value: s, label: t(`att.unmatched_${s}`) })) },
+    { key: 'status', label: t('att.status'), options: ['pending', 'resolved', 'discarded'].map((s) => ({ value: s, label: t(`att.unmatched_status_${s}`) })) },
   ]
 
   return (

@@ -300,7 +300,7 @@ final class HeadcountService
             if ($list === [] && ! $budget instanceof HeadcountBudget) {
                 continue;
             }
-            $counts = $this->counts($list);
+            $counts = $this->counts($list, $date);
             $row = [
                 'org_unit_id' => (string) $u->id,
                 'org_unit_name' => (string) $u->name,
@@ -508,23 +508,30 @@ final class HeadcountService
      * @param  array<int, Position>  $positions
      * @return array{proposed: int, approved: int, filled: int, vacant: int, recruiting: int, frozen: int}
      */
-    private function counts(array $positions): array
+    private function counts(array $positions, string $date): array
     {
+        // Ocupantes vigentes por posición: una posición compartida puede estar cubierta solo en parte.
+        $occupied = $positions === [] ? [] : DB::table('employment_assignments as a')->join('employments as e', 'e.id', '=', 'a.employment_id')
+            ->whereIn('a.position_id', array_map(fn (Position $p) => $p->id, $positions))->whereNull('e.deleted_at')
+            ->where('a.valid_from', '<=', $date)->where(fn ($q) => $q->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $date))
+            ->where(fn ($q) => $q->whereNull('e.termination_date')->orWhere('e.termination_date', '>=', $date))
+            ->groupBy('a.position_id')->selectRaw('a.position_id, count(distinct a.employment_id) as n')->pluck('n', 'position_id')->all();
         $c = ['proposed' => 0, 'approved' => 0, 'filled' => 0, 'vacant' => 0, 'recruiting' => 0, 'frozen' => 0];
         foreach ($positions as $p) {
             $seats = $p->seats;
+            $taken = min($seats, (int) ($occupied[$p->id] ?? 0));
             match ($p->status) {
                 'proposed' => $c['proposed'] += $seats,
-                'filled' => $c['filled'] += $seats,
                 'frozen' => $c['frozen'] += $seats,
                 'recruiting' => $c['recruiting'] += $seats,
                 default => null,
             };
             if (in_array($p->status, ['approved', 'open', 'recruiting'], true)) {
-                $c['vacant'] += $seats;
+                $c['vacant'] += $seats - $taken;
             }
             if (in_array($p->status, self::COUNTED, true)) {
                 $c['approved'] += $seats;
+                $c['filled'] += $taken;
             }
         }
 

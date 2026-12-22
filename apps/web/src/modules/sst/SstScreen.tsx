@@ -170,7 +170,7 @@ function IncidentsTab({ onError, onDone }: Props) {
             </select></div>
           <div><label className="form-label" htmlFor="sst-entity">{t('sst.entity')}</label>
             <select id="sst-entity" className="form-control" value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
-              <option value="">—</option>{entities.map((x) => <option key={x.id} value={x.id}>{text(x.legal_name)}</option>)}
+              <option value="">—</option>{entities.map((x) => <option key={x.id} value={x.id}>{text(x.name)}</option>)}
             </select></div>
           <div><label className="form-label" htmlFor="sst-when">{t('sst.occurred_at')}</label>
             <input id="sst-when" className="form-control" type="datetime-local" value={form.occurred_at} onChange={(e) => setForm({ ...form, occurred_at: e.target.value })} /></div>

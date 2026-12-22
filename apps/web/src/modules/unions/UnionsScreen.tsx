@@ -14,7 +14,7 @@ import { StatusBadge } from '@/ui/components/Status'
 import { Tabs, type TabItem } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 type Union = { id: string; name: string; legal_entity_name: string; registry_number: string | null; dues_calculation: 'fixed' | 'percentage'; dues_amount: { amount: string; currency: string } | null; dues_percentage: string | null; status: 'active' | 'inactive' }
 type Membership = { id: string; union_name: string; employee_name: string; is_representative: boolean; representative_role: string | null; dues_authorized: boolean; valid_from: string; valid_to: string | null; state: 'current' | 'future' | 'ended' }
 type Agreement = { id: string; union_name: string; title: string; valid_from: string; valid_to: string | null; coverage: string; status: 'negotiating' | 'active' | 'expired'; continuity_decision: string | null; allowed_actions: string[] }
@@ -95,7 +95,7 @@ function UnionsTab({ onError, onDone }: Props) {
           <div><label className="form-label" htmlFor="su-entity">{t('sin.company')}</label>
             <select id="su-entity" className="form-control" value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
               <option value="">{t('sin.choose')}</option>
-              {entities.map((e) => <option key={e.id} value={e.id}>{e.legal_name}</option>)}
+              {entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select></div>
           <div><label className="form-label" htmlFor="su-name">{t('sin.name')}</label>
             <input id="su-name" className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>

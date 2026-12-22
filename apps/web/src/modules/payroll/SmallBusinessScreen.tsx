@@ -11,7 +11,7 @@ import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 import { ALERT_TONE, type AnnualFigure, type SmallBusinessStatus } from './payrollRuns'
 
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 
 /**
  * Planilla → Micro y pequeña empresa (NOM-10). Por razón social: régimen y acreditación, ventas en UIT de los
@@ -95,7 +95,7 @@ export function SmallBusinessScreen() {
           <label className="form-label" htmlFor="myp-entity">{t('myp.entity')}</label>
           <select id="myp-entity" className="form-select" value={entity} onChange={(e) => setEntity(e.target.value)}>
             <option value="">{t('myp.choose')}</option>
-            {entities.map((x) => <option key={x.id} value={x.id}>{x.legal_name}</option>)}
+            {entities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
         </div>
         {error && <Notice tone="error">{error}</Notice>}

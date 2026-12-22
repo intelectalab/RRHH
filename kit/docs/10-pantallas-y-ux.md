@@ -225,7 +225,7 @@ El título vive en la cabecera: la pantalla no lo repite. Bajo la cabecera, cada
 
 **Ingreso.** Dos columnas: panel de marca (mensaje, tres beneficios, degradado de la paleta; sin fotografías) y formulario (organización, perfil con icono, usuario, contraseña, botón Ingresar). Debajo, «Otros accesos»: consola de la plataforma y estudio contable. En celular las columnas se apilan y el formulario queda en una tarjeta. En el prototipo las credenciales vienen precargadas y rotuladas como demostración, y hay una fila «Entrar rápido como…» por organización que el producto no tendrá.
 
-**Consola de la plataforma y cartera del estudio.** Mismo armazón sin barra lateral: cabecera de una línea con miga, título y Salir, y pestañas con desplazamiento horizontal.
+**Consola de la plataforma y cartera del estudio.** Mismo armazón que la aplicación, con la barra lateral azul (`--side`): menú por grupos según permisos, Configuración y Salir al pie, y cabecera con miga y título.
 
 ## 4. Navegación por rol
 

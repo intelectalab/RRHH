@@ -54,7 +54,7 @@ export function VacationPlanningScreen() {
       void api.get<{ data: AccumulationAlert[] }>('/vacation-accumulation-alerts').then((r) => setAlerts(sortAlerts(r.data))).catch(() => setAlerts([]))
     }
     if (canSchedule) {
-      void api.get<{ data: { id: string; legal_name: string }[] }>('/legal-entities?per_page=100').then((r) => setEntities(r.data.map((e) => ({ id: e.id, name: e.legal_name })))).catch(() => setEntities([]))
+      void api.get<{ data: { id: string; name: string }[] }>('/legal-entities?per_page=100').then((r) => setEntities(r.data.map((e) => ({ id: e.id, name: e.name })))).catch(() => setEntities([]))
       void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
     }
   }, [canSeeAlerts, canSchedule, loadSchedules, t])

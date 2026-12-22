@@ -9,7 +9,7 @@ import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState, ErrorState } from '@/ui/components/States'
 import { StatusBadge, Tag, type StatusTone } from '@/ui/components/Status'
-import { useConsole, useConsoleTabs } from './ConsoleShell'
+import { useConsole } from './ConsoleShell'
 import {
   consoleApi, type ConsoleBackup, type ConsoleBackupRestore, type ConsoleHealth, type ConsoleNotice,
   type ConsoleSetting, type ConsoleSupportSession, type ConsoleTenant,
@@ -31,10 +31,9 @@ export function bytesLabel(locale: string, bytes: number | null): string {
 }
 
 function Page({ title, sub, actions, children }: { title: string; sub: string; actions?: ReactNode; children: ReactNode }) {
-  const tabs = useConsoleTabs()
   return (
     <>
-      <PageHeader title={title} sub={sub} tabs={tabs} actions={actions} />
+      <PageHeader title={title} sub={sub} actions={actions} />
       <main className="main" id="contenido" tabIndex={-1}>{children}</main>
     </>
   )

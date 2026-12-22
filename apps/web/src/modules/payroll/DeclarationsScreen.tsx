@@ -17,7 +17,7 @@ type Filing = {
   draft_only: boolean; due_on: string | null; overdue: boolean; external_reference: string | null; observation: string | null
   validation_report: { valid: boolean; errors: Issue[]; warnings: Issue[]; draft_reasons: string[] } | null; files: FilingFile[]
 }
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 type Period = { id: string; period_year: number; period_number: number; status: string; legal_entity_id?: string }
 type RegistryEvent = { id: string; name: string | null; employee_code: string | null; kind: string; event_date: string; due_on: string | null; due_pending_validation: boolean; status: string }
 type Template = { code: string; name: string; bank_code: string | null; origin: string; verified: boolean; status: string }
@@ -132,7 +132,7 @@ export function DeclarationsScreen() {
           <div>
             <label className="form-label" htmlFor="dec-entity">{t('dec.entity')}</label>
             <select id="dec-entity" className="form-control" value={entity} onChange={(e) => setEntity(e.target.value)}>
-              {entities.map((e) => <option key={e.id} value={e.id}>{e.legal_name}</option>)}
+              {entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select>
           </div>
           {tab === 'filings' && (

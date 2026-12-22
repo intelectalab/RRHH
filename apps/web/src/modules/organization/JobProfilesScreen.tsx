@@ -311,6 +311,7 @@ function CatalogTable({ kind, reloadKey, onChanged, toast }: { kind: Kind; reloa
   return (
     <>
       <DataTable<CatalogItem>
+        key={kind}
         resource={`job_${kind}`}
         endpoint={ENDPOINT[kind]}
         defaultSort={kind === 'family' ? 'name' : 'rank'}

@@ -10,7 +10,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { EmptyState, ErrorState } from '@/ui/components/States'
 import { StatusBadge, type StatusTone } from '@/ui/components/Status'
-import { useConsole, useConsoleTabs } from './ConsoleShell'
+import { useConsole } from './ConsoleShell'
 import { consoleApi } from './consoleApi'
 
 type Row = Record<string, unknown> & { id: string }
@@ -49,14 +49,13 @@ const s = (v: unknown): string => (v === null || v === undefined ? '' : String(v
 export function ConsoleWebSite() {
   const { t } = useT()
   const me = useConsole()
-  const tabs = useConsoleTabs()
   const can = (p: string) => me.permissions.includes(p)
   const visible = SECTIONS.filter((x) => can(x.perm))
   const [section, setSection] = useState<Section>(visible[0]?.key ?? 'summary')
 
   return (
     <>
-      <PageHeader title={t('console.web.title')} sub={t('console.web.sub')} tabs={tabs} />
+      <PageHeader title={t('console.web.title')} sub={t('console.web.sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         <div className="seg mb-3" role="tablist" aria-label={t('console.web.title')}>
           {visible.map((x) => (

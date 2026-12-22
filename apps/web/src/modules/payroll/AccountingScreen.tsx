@@ -11,7 +11,7 @@ import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
 type Money = { amount: string; currency: string }
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 type KindTotals = { amount: Money; accumulated: Money; previous: Money; paid: Money; adjustment: Money }
 type ProvisionRun = { id: string; period_code: string; status: string; totals: Record<string, KindTotals>; employments: number; journal_entry_id: string | null }
 type EntryLine = { account_code: string; account_name: string | null; cost_center_id: string | null; cost_center_code: string | null; debit: Money; credit: Money }
@@ -149,7 +149,7 @@ export function AccountingScreen() {
           <div>
             <label className="form-label" htmlFor="acc-entity">{t('acc.entity')}</label>
             <select id="acc-entity" className="form-control" value={entity} onChange={(e) => setEntity(e.target.value)}>
-              {entities.map((e) => <option key={e.id} value={e.id}>{e.legal_name}</option>)}
+              {entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select>
           </div>
           <div>

@@ -10,7 +10,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 type Work = {
   id: string; code: string; name: string; budget: { amount: string; currency: string } | null; budget_in_uit: number | null
@@ -144,7 +144,7 @@ export function ConstructionScreen() {
           <label className="form-label" htmlFor="cc-entity">{t('civil.entity')}</label>
           <select id="cc-entity" className="form-select" value={entity} onChange={(e) => { setEntity(e.target.value); setWork(null) }}>
             <option value="">{t('civil.choose')}</option>
-            {entities.map((x) => <option key={x.id} value={x.id}>{x.legal_name}</option>)}
+            {entities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
         </div>
         {error && <Notice tone="error">{error}</Notice>}

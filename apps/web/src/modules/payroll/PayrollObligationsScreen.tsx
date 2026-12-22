@@ -12,7 +12,7 @@ import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; legal_name: string }
+type Entity = { id: string; name: string }
 type Obligation = {
   code: string; name: string; period_key: string; due_on: string | null
   status: 'met' | 'pending' | 'due_soon' | 'overdue' | 'no_data' | 'attention' | 'not_applicable'
@@ -80,7 +80,7 @@ export function PayrollObligationsScreen() {
         <div className="card" style={{ padding: 16 }}>
           <label className="form-label" htmlFor="pobl-entity">{t('pobl.entity')}</label>
           <select id="pobl-entity" className="form-control" style={{ maxWidth: 420 }} value={entity} onChange={(e) => setEntity(e.target.value)}>
-            {(entities ?? []).map((e) => <option key={e.id} value={e.id}>{e.legal_name}</option>)}
+            {(entities ?? []).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
           </select>
         </div>
         {error && <Notice tone="error">{error}</Notice>}
