@@ -335,3 +335,19 @@ test('IAR-12 · el asistente con datos propios se activa aparte y nunca responde
     iauCall($this->stranger, 'post', '/ai/help-assistant/my-data', ['question' => '¿Cuál fue mi última boleta?', 'employment_id' => $this->org['employment']])->assertForbidden();
     TenancyScope::runAs(IAU_TENANT, fn () => expect(DB::table('ai_interactions')->where('user_id', $this->juan->id)->where('use_case', 'ayuda_datos')->count())->toBe(1));
 });
+
+test('IAR-6 · contratos por vencer y aprobaciones pendientes responden con una cifra de solo lectura y exigen su permiso', function (): void {
+    TenancyScope::runAs(IAU_TENANT, function (): void {
+        $type = DB::table('contract_types')->value('id') ?? DB::table('contract_types')->insertGetId(['tenant_id' => IAU_TENANT, 'code' => 'PF', 'name' => 'Plazo fijo', 'category' => 'fixed_term']);
+        DB::table('contracts')->where('employment_id', $this->org['employment'])->delete();
+        DB::table('contracts')->insert(['tenant_id' => IAU_TENANT, 'employment_id' => $this->org['employment'], 'contract_type_id' => $type, 'status' => 'active',
+            'valid_from' => '2025-04-01', 'valid_to' => '2026-04-05']);
+    });
+    $month = iauCall($this->admin, 'post', '/ai/data-query', ['question' => '¿Qué contratos por vencer hay este mes?'])->assertOk();
+    $this->assertMatchesOpenApi($month, 'post', '/ai/data-query', 200);
+    expect($month->json('data.metric.tool'))->toBe('expiring_contracts')->and($month->json('data.metric.value'))->toBe('1');
+    $denied = iauCall($this->noSalary, 'post', '/ai/data-query', ['question' => '¿Qué contratos por vencer hay?'])->assertOk();
+    expect($denied->json('data.metric.missing_permission'))->toBe('contracts.contracts.view')->and($denied->json('data.metric.value'))->toBeNull();
+    $approvals = iauCall($this->boss, 'post', '/ai/data-query', ['question' => '¿Cuántas aprobaciones pendientes tengo?'])->assertOk();
+    expect($approvals->json('data.metric.tool'))->toBe('my_pending_approvals')->and($approvals->json('data.metric.value'))->toBe('0');
+});

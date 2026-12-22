@@ -11,6 +11,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +64,7 @@ final class FollowUpService
      */
     public function checkpoints(OnboardingProcess $process, ?string $today = null): array
     {
-        $today ??= today()->toDateString();
+        $today ??= LocalDate::string();
 
         return array_values(DB::table('onboarding_checkpoints')->where('onboarding_process_id', $process->id)->orderBy('day_offset')->get()
             ->map(fn (\stdClass $c): array => [
@@ -114,7 +115,7 @@ final class FollowUpService
         if ($process->status !== 'in_progress') {
             return [];
         }
-        $today ??= today()->toDateString();
+        $today ??= LocalDate::string();
         $tasks ??= OnboardingTask::query()->where('onboarding_process_id', $process->id)->get();
         $causes = [];
         foreach ($tasks as $t) {
@@ -187,7 +188,7 @@ final class FollowUpService
         if ($process->employment_id === null) {
             return false;
         }
-        $manager = $this->masterData->managerAt((string) $process->employment_id, today()->toDateString());
+        $manager = $this->masterData->managerAt((string) $process->employment_id, LocalDate::string());
         if ($manager === null) {
             return false;
         }

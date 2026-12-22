@@ -2,16 +2,16 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
-import { formatDate } from '@/lib/format'
+import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 import { DAY_TONE, monthOf, type PeriodSummary } from './periodSummary'
 
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 
 /**
  * Tiempo → Resumen del periodo (AUS-5, AUS-6). Lo que la planilla tomará de ausencias: cada día explicado (los
@@ -22,20 +22,10 @@ export function PeriodSummaryScreen() {
   const { t, locale } = useT()
   const { can } = useSession()
   const { toast, node: toastNode } = useToast()
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
-  const [form, setForm] = useState(() => ({ employment_id: '', ...monthOf(new Date().toISOString().slice(0, 10)) }))
+  const [form, setForm] = useState(() => ({ employment_id: '', ...monthOf(localToday()) }))
   const [summary, setSummary] = useState<PeriodSummary | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100')
-      .then((r) => {
-        setEmployments(r.data)
-        if (r.data.length === 1) setForm((f) => ({ ...f, employment_id: r.data[0]?.id ?? '' }))
-      })
-      .catch(() => setEmployments([]))
-  }, [])
 
   const load = async () => {
     if (form.employment_id === '') return
@@ -73,11 +63,7 @@ export function PeriodSummaryScreen() {
       <main className="main" id="contenido" tabIndex={-1}>
         <form className="card" onSubmit={submit} style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <div>
-            <label className="form-label" htmlFor="aps-employment">{t('aps.employee')}</label>
-            <select id="aps-employment" className="form-select" value={form.employment_id} onChange={(e) => setForm((f) => ({ ...f, employment_id: e.target.value }))}>
-              <option value="">{t('aps.choose')}</option>
-              {employments.map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code} · {m.employee_code}</option>)}
-            </select>
+            <EmploymentPicker label={t('aps.employee')} value={form.employment_id} onChange={(v) => setForm((f) => ({ ...f, employment_id: v }))} autoSelect />
           </div>
           <div>
             <label className="form-label" htmlFor="aps-from">{t('aps.from')}</label>

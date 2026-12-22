@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
-import { formatDate } from '@/lib/format'
+import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 import { AGREEMENT_TONE, type AgreementKind, type VacationAgreement } from './vacationPlanning'
 
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 
 /**
  * Tiempo → Acuerdos de vacaciones (VAC-6): fraccionamiento, adelanto y venta de días. RRHH crea el acuerdo, lo
@@ -24,8 +24,7 @@ export function VacationAgreementsScreen() {
   const { toast, node: toastNode } = useToast()
   const canManage = can('time.vacation_balances.adjust')
   const [rows, setRows] = useState<VacationAgreement[]>([])
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
-  const [form, setForm] = useState<{ employment_id: string; kind: AgreementKind; days: string; effective_on: string }>({ employment_id: '', kind: 'sale', days: '', effective_on: new Date().toISOString().slice(0, 10) })
+  const [form, setForm] = useState<{ employment_id: string; kind: AgreementKind; days: string; effective_on: string }>({ employment_id: '', kind: 'sale', days: '', effective_on: localToday() })
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -36,7 +35,6 @@ export function VacationAgreementsScreen() {
   useEffect(() => {
     void load().catch((e) => setError(e instanceof Error ? e.message : t('vag.error')))
     if (canManage) {
-      void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
     }
   }, [canManage, load, t])
 
@@ -59,7 +57,7 @@ export function VacationAgreementsScreen() {
     if (!file) return
     const data = new FormData()
     data.append('file', file)
-    data.append('signed_on', new Date().toISOString().slice(0, 10))
+    data.append('signed_on', localToday())
     void run(() => api.postForm(`/vacation-agreements/${a.id}/register-signature`, data), 'vag.signed')
   }
 
@@ -77,11 +75,7 @@ export function VacationAgreementsScreen() {
         {canManage && (
           <form className="card" onSubmit={create} style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
             <div>
-              <label className="form-label" htmlFor="vag-emp">{t('vag.employee')}</label>
-              <select id="vag-emp" className="form-select" required value={form.employment_id} onChange={(e) => setForm((f) => ({ ...f, employment_id: e.target.value }))}>
-                <option value="">{t('vag.choose')}</option>
-                {employments.map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code}</option>)}
-              </select>
+              <EmploymentPicker label={t('vag.employee')} value={form.employment_id} onChange={(v) => setForm((f) => ({ ...f, employment_id: v }))} required />
             </div>
             <div>
               <label className="form-label" htmlFor="vag-kind">{t('vag.kind')}</label>

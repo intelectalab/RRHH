@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { ExportButton } from '@/modules/exports/ExportButton'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
@@ -13,7 +14,6 @@ import { useToast } from '@/ui/components/Toast'
 import { LINE_TONE, lineActions, sortAlerts, type AccumulationAlert, type ScheduleLine, type VacationSchedule } from './vacationPlanning'
 
 type Option = { id: string; name: string }
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 
 /**
  * Tiempo → Programación anual (VAC-5). RRHH abre el rol de una empresa y un año, propone fechas, convierte lo
@@ -31,7 +31,6 @@ export function VacationPlanningScreen() {
   const [lines, setLines] = useState<ScheduleLine[]>([])
   const [alerts, setAlerts] = useState<AccumulationAlert[]>([])
   const [entities, setEntities] = useState<Option[]>([])
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [openForm, setOpenForm] = useState({ legal_entity_id: '', year: String(new Date().getFullYear() + 1) })
   const [proposal, setProposal] = useState({ employment_id: '', starts_on: '', ends_on: '' })
   const [error, setError] = useState<string | null>(null)
@@ -55,7 +54,6 @@ export function VacationPlanningScreen() {
     }
     if (canSchedule) {
       void api.get<{ data: { id: string; name: string }[] }>('/legal-entities?per_page=100').then((r) => setEntities(r.data.map((e) => ({ id: e.id, name: e.name })))).catch(() => setEntities([]))
-      void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
     }
   }, [canSeeAlerts, canSchedule, loadSchedules, t])
 
@@ -147,11 +145,7 @@ export function VacationPlanningScreen() {
             {current?.status === 'open' && canSchedule && (
               <form onSubmit={propose} style={{ padding: '0 16px 16px', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <div>
-                  <label className="form-label" htmlFor="vpl-emp">{t('vpl.employee')}</label>
-                  <select id="vpl-emp" className="form-select" required value={proposal.employment_id} onChange={(e) => setProposal((p) => ({ ...p, employment_id: e.target.value }))}>
-                    <option value="">{t('vpl.choose')}</option>
-                    {employments.map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code}</option>)}
-                  </select>
+                  <EmploymentPicker label={t('vpl.employee')} value={proposal.employment_id} onChange={(v) => setProposal((p) => ({ ...p, employment_id: v }))} required />
                 </div>
                 <div>
                   <label className="form-label" htmlFor="vpl-from">{t('vpl.from')}</label>

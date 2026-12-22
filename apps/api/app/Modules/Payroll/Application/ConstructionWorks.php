@@ -319,7 +319,12 @@ final class ConstructionWorks
     {
         $work = DB::table('pe_construction_works')->where('id', $r->construction_work_id)->first(['code', 'name']);
 
+        $person = DB::table('employments AS e')->join('people AS p', 'p.id', '=', 'e.person_id')->where('e.id', $r->employment_id)
+            ->first(['e.employee_code', 'p.first_names', 'p.paternal_surname', 'p.maternal_surname']);
+
         return [
+            'person_name' => $person === null ? null : trim($person->first_names.' '.$person->paternal_surname.' '.($person->maternal_surname ?? '')),
+            'employee_code' => $person?->employee_code,
             'id' => (string) $r->id, 'employment_id' => (string) $r->employment_id, 'construction_work_id' => (string) $r->construction_work_id,
             'construction_work_code' => (string) ($work->code ?? ''), 'construction_work_name' => (string) ($work->name ?? ''),
             'category' => (string) $r->category, 'specialty_code' => $r->specialty_code === null ? null : (string) $r->specialty_code,

@@ -8,13 +8,13 @@ import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useDateTime } from '@/modules/session/useDateTime'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { ABSENCE_TONE, SUBSIDY_TONE, absenceFiles, absenceReason, type Absence, type AbsenceSimulation, type MedicalCertificate } from './absences'
 import { toggleExtension } from './subsidies'
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 type TypeOption = { id: string; name: string; status: string; is_confidential: boolean; rules: { unit: 'days' | 'hours' } | null }
 
 /** Cantidad tal como la calculó el servidor: «4 días» o «2.5 horas». */
@@ -39,7 +39,6 @@ export function AbsenceDates({ absence }: { absence: Pick<Absence, 'starts_on' |
 export function AbsenceFormPanel({ employmentId, onClose, onSaved }: { employmentId?: string; onClose: () => void; onSaved: (id: string) => void }) {
   const { t } = useT()
   const { can } = useSession()
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [types, setTypes] = useState<TypeOption[]>([])
   const [form, setForm] = useState({ employment_id: employmentId ?? '', absence_type_id: '', starts_on: '', ends_on: '', start_time: '', end_time: '', reason: '', exception_reason: '' })
   const [simulation, setSimulation] = useState<AbsenceSimulation | null>(null)
@@ -54,14 +53,7 @@ export function AbsenceFormPanel({ employmentId, onClose, onSaved }: { employmen
 
   useEffect(() => {
     void api.get<{ data: TypeOption[] }>('/absence-types?per_page=100').then((r) => setTypes(r.data.filter((x) => x.status === 'active'))).catch(() => setTypes([]))
-    if (employmentId) return
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100')
-      .then((r) => {
-        setEmployments(r.data)
-        if (r.data.length === 1) setForm((f) => ({ ...f, employment_id: r.data[0]?.id ?? '' }))
-      })
-      .catch(() => setEmployments([]))
-  }, [employmentId])
+  }, [])
 
   const body = () => ({
     employment_id: form.employment_id, absence_type_id: form.absence_type_id, starts_on: form.starts_on,
@@ -131,12 +123,7 @@ export function AbsenceFormPanel({ employmentId, onClose, onSaved }: { employmen
       </>}
     >
       <form id="ausencia" onSubmit={submit} noValidate>
-        {!employmentId && field('employment_id', t('abs.employee'), (
-          <select id="ab-employment_id" className={cls('employment_id', 'form-select')} value={form.employment_id} onChange={set('employment_id')}>
-            <option value="">{t('abs.choose')}</option>
-            {employments.map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code} · {m.employee_code}</option>)}
-          </select>
-        ))}
+        {!employmentId && <div className="mb-3"><EmploymentPicker label={t('abs.employee')} value={form.employment_id} onChange={(v) => set('employment_id')({ target: { value: v } })} autoSelect error={errors.employment_id} /></div>}
         {field('absence_type_id', t('abs.type'), (
           <select id="ab-absence_type_id" className={cls('absence_type_id', 'form-select')} value={form.absence_type_id} onChange={set('absence_type_id')}>
             <option value="">{t('abs.choose')}</option>

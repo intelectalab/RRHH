@@ -8,6 +8,8 @@ import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentMultiPicker } from '@/modules/people/EmploymentPicker'
+import { useCompany } from '@/modules/session/CompanyProvider'
 import { DataTable, type TableColumn, type TableFilter } from '@/ui/components/DataTable'
 import { Icon } from '@/ui/components/Icon'
 import { Modal } from '@/ui/components/Modal'
@@ -20,7 +22,6 @@ import type { DocumentFolder } from './documents'
 import { REQUEST_TONE, type DocumentRequestRow, type RequestStatus } from './templates'
 import { useQuickCreateRequest } from '@/modules/session/quickCreateRegistry'
 
-type EmploymentOption = { id: string; person_name?: string | null; employee_code?: string | null; legal_entity_id?: string; legal_entity_name?: string | null }
 type RequestForm = { category_id: string; mode: 'people' | 'company'; employment_ids: string[]; legal_entity_id: string; title: string; instructions: string; due_on: string }
 
 const STATUSES: RequestStatus[] = ['requested', 'submitted', 'rejected', 'approved', 'cancelled']
@@ -35,7 +36,6 @@ export function DocumentRequestsScreen() {
   const { toast, node: toastNode } = useToast()
   const [form, setForm] = useState<RequestForm | null>(null)
   const [folders, setFolders] = useState<DocumentFolder[]>([])
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [general, setGeneral] = useState<string | null>(null)
   const startRequest = () => { setErrors({}); setGeneral(null); setForm({ category_id: '', mode: 'people', employment_ids: [], legal_entity_id: '', title: '', instructions: '', due_on: '' }) }
@@ -46,7 +46,6 @@ export function DocumentRequestsScreen() {
   useEffect(() => {
     if (!form || folders.length > 0) return
     void api.get<{ data: DocumentFolder[] }>('/document-categories').then((r) => setFolders(r.data)).catch(() => setFolders([]))
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
   }, [form, folders.length])
 
   const date = (v: string | null | undefined) => (v ? formatDate(locale, v) : '—')
@@ -68,7 +67,7 @@ export function DocumentRequestsScreen() {
     { key: 'overdue', label: t('dreq.f_overdue'), options: [{ value: 'true', label: t('dreq.overdue') }] },
   ]
   const types = folders.filter((f) => f.code !== 'contracts').flatMap((f) => f.types.filter((ty) => ty.status === 'active').map((ty) => ({ ...ty, folder: f.name })))
-  const companies = Array.from(new Map(employments.filter((e) => e.legal_entity_id).map((e) => [e.legal_entity_id as string, e.legal_entity_name ?? e.legal_entity_id])).entries())
+  const { companies } = useCompany()
 
   async function submit() {
     if (!form) return
@@ -147,19 +146,11 @@ export function DocumentRequestsScreen() {
             </label>
           </fieldset>
           {form.mode === 'people' ? (
-            <div style={{ maxHeight: 200, overflowY: 'auto' }}>
-              {employments.map((e) => (
-                <label key={e.id} className="form-check">
-                  <input type="checkbox" className="form-check-input" checked={form.employment_ids.includes(e.id)}
-                    onChange={(ev) => setForm({ ...form, employment_ids: ev.target.checked ? [...form.employment_ids, e.id] : form.employment_ids.filter((x) => x !== e.id) })} />
-                  <span className="form-check-label">{e.person_name ?? e.employee_code}</span>
-                </label>
-              ))}
-            </div>
+            <EmploymentMultiPicker label={t('dreq.mode_people')} value={form.employment_ids} onChange={(ids) => setForm({ ...form, employment_ids: ids })} />
           ) : (
             <select aria-label={t('dreq.f_company')} className="form-select" value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
               <option value="">{t('dreq.all_companies')}</option>
-              {companies.map(([cid, cname]) => <option key={cid} value={cid}>{cname}</option>)}
+              {companies.map((c) => <option key={c.id} value={c.id}>{c.trade_name ?? c.name}</option>)}
             </select>
           )}
           {err('employment_ids')}

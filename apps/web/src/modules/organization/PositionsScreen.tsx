@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
+import { localToday } from '@/lib/format'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
 import { useDateTime } from '@/modules/session/useDateTime'
@@ -166,7 +167,7 @@ function PositionPanel({ position, options, onClose, onSaved }: { position: Posi
     site_id: position?.site_id ?? '',
     cost_center_id: position?.cost_center_id ?? '',
     reports_to_position_id: position?.reports_to_position_id ?? '',
-    valid_from: position?.valid_from ?? new Date().toISOString().slice(0, 10),
+    valid_from: position?.valid_from ?? localToday(),
     valid_to: position?.valid_to ?? '',
     is_shared: Boolean(position?.is_shared),
     seats: String(position?.seats ?? 1),
@@ -277,7 +278,7 @@ function PositionPanel({ position, options, onClose, onSaved }: { position: Posi
 function ActionPanel({ position, action, onClose, onDone, toast }: { position: Position; action: string; onClose: () => void; onDone: () => void; toast: Toast }) {
   const { t } = useT()
   const [reason, setReason] = useState('')
-  const [effectiveOn, setEffectiveOn] = useState(new Date().toISOString().slice(0, 10))
+  const [effectiveOn, setEffectiveOn] = useState(localToday())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const needsReason = NEEDS_REASON.includes(action)

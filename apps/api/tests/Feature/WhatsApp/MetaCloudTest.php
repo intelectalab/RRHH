@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\AttendanceFixtures as F;
 
@@ -51,7 +52,7 @@ afterEach(fn () => TenancyScope::clear());
 function metaCall($user, string $method, string $path, array $body = []): TestResponse
 {
     TenancyScope::clear();
-    $headers = ['X-Tenant-ID' => META_TENANT] + ($method === 'POST' ? ['Idempotency-Key' => (string) Illuminate\Support\Str::uuid()] : []);
+    $headers = ['X-Tenant-ID' => META_TENANT] + ($method === 'POST' ? ['Idempotency-Key' => (string) Str::uuid()] : []);
 
     return test()->actingAs($user, 'ayni')->withHeaders($headers)->json($method, '/api/v1'.$path, $body);
 }

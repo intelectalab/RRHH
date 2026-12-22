@@ -10,6 +10,7 @@ use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -450,7 +451,7 @@ final class Reviews
             'participant_id' => (string) $r->performance_cycle_participant_id, 'employment_id' => (string) $r->evaluee_employment_id, 'person_name' => $evaluee,
             'reviewer_employment_id' => $r->reviewer_employment_id, 'reviewer_name' => $this->access->nameOf($r->reviewer_employment_id),
             'relationship' => (string) $r->relationship, 'status' => (string) $r->status, 'nomination_status' => (string) $r->nomination_status,
-            'due_on' => $r->evaluation_due_on, 'overdue' => $r->evaluation_due_on !== null && in_array($r->status, ['pending', 'in_progress'], true) && CarbonImmutable::parse((string) $r->evaluation_due_on)->lt(today()),
+            'due_on' => $r->evaluation_due_on, 'overdue' => $r->evaluation_due_on !== null && in_array($r->status, ['pending', 'in_progress'], true) && CarbonImmutable::parse((string) $r->evaluation_due_on)->lt(LocalDate::today()),
             'started_at' => $this->ts($r->started_at), 'submitted_at' => $this->ts($r->submitted_at), 'reopen_reason' => $r->reopen_reason,
             'cancellation_reason' => $r->cancellation_reason,
             'allowed_actions' => $r->cycle_status === 'in_progress' && $r->nomination_status === 'approved' ? $this->machine->allowedActions((string) $r->status) : [],

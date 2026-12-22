@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { useTimeZone } from '@/modules/session/useDateTime'
@@ -27,7 +28,7 @@ function todayIn(timeZone: string | undefined): string {
   try {
     return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
   } catch {
-    return new Date().toISOString().slice(0, 10)
+    return localToday()
   }
 }
 

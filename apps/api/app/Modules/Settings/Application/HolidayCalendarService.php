@@ -7,6 +7,7 @@ use App\Modules\Settings\Infrastructure\Models\HolidayCalendar;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -72,8 +73,8 @@ final class HolidayCalendarService
                 'date' => $h->holiday_date->toDateString(),
                 'name' => $h->name,
                 'kind' => $h->kind,
-                'locked' => $h->holiday_date->lt(today()),
-                'removable' => ! $h->holiday_date->lt(today()) && $h->kind !== 'national',
+                'locked' => $h->holiday_date->lt(LocalDate::today()),
+                'removable' => ! $h->holiday_date->lt(LocalDate::today()) && $h->kind !== 'national',
                 // Feriado nacional de un año que el paquete de país aún no da por verificado.
                 'to_validate' => $h->kind === 'national' && ! ($years[(int) $h->holiday_date->format('Y')]['verified'] ?? false),
             ])->all(),
@@ -129,7 +130,7 @@ final class HolidayCalendarService
                 if ($h === null) {
                     continue;
                 }
-                if ($h->holiday_date->lt(today())) {
+                if ($h->holiday_date->lt(LocalDate::today())) {
                     throw new AyniException('business_rule_violated', 422, (string) trans('settings.past_holiday_locked'));
                 }
                 if ($h->kind === 'national') {

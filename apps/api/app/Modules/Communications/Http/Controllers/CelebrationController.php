@@ -4,6 +4,7 @@ namespace App\Modules\Communications\Http\Controllers;
 
 use App\Modules\Communications\Application\Celebrations;
 use App\Modules\Communications\Application\Posts;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ final class CelebrationController extends CommunicationsController
     public function index(Request $request): JsonResponse
     {
         try {
-            $from = CarbonImmutable::parse($request->string('from')->toString() ?: today()->toDateString())->startOfDay();
+            $from = CarbonImmutable::parse($request->string('from')->toString() ?: LocalDate::string())->startOfDay();
             $to = CarbonImmutable::parse($request->string('to')->toString() ?: $from->addDays(30)->toDateString())->startOfDay();
         } catch (\Throwable) {
             throw Posts::invalid('from', (string) trans('communications.posts.date_invalid'));

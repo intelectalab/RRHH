@@ -6,7 +6,7 @@ import { PORTAL_NAV } from '@/modules/selfservice/portal'
 import { formFrom, settingsBody, settingsTabs, statusTone, toggleAction, waLink, type WhatsAppSettings } from '@/modules/whatsapp/whatsapp'
 
 const settings: WhatsAppSettings = {
-  enabled: true, provider: 'default', business_number: '+51999000111', webhook_url: 'https://org.gestiahr.test/api/v1/channels/whatsapp/webhook',
+  enabled: true, provider: 'default', business_number: '+51999000111', webhook_url: 'https://org.gestiahr.test/api/v1/channels/whatsapp/webhook', phone_number_id: null, business_account_id: null, platform_ready: true,
   webhook_secret_set: true, access_token_set: false, providers: ['default'], allowed_actions: ['boleta', 'vacaciones'], document_delivery: 'link',
   step_up_minutes: 15, session_minutes: 30, link_minutes: 30, linked_contacts: 2, pending_handoffs: 1,
 }
@@ -56,5 +56,13 @@ describe('WHA · autoservicio por WhatsApp', () => {
     expect(Object.keys(pt.wha).sort()).toEqual(keys)
     expect(en.portal.nav_whatsapp).toBeTruthy()
     expect(pt.cfg.card_whatsapp_help).toBeTruthy()
+  })
+})
+
+describe('WHA-1 · conexión con Meta', () => {
+  it('los identificadores solo viajan si el proveedor es Meta', () => {
+    const form = { ...formFrom({ ...settings, provider: META_PROVIDER, phone_number_id: '123', business_account_id: '456' }) }
+    expect(settingsBody(form)).toMatchObject({ provider: 'meta_cloud', phone_number_id: '123', business_account_id: '456' })
+    expect(settingsBody({ ...form, provider: 'default' })).not.toHaveProperty('phone_number_id')
   })
 })

@@ -4778,6 +4778,7 @@
     "notice_hint": "Vacío: usa el parámetro de la organización."
   },
   "dtpl": {
+    "recipients": "Colaboradores",
     "title": "Plantillas de documentos",
     "sub": "Certificados, constancias y cartas que se generan con los datos vigentes de la ficha.",
     "new": "Nueva plantilla",
@@ -6138,6 +6139,8 @@
     "saved": "Guardado."
   },
   "nrev": {
+    "ai_explain": "Explicar los hallazgos con IA",
+    "ai_working": "Preparando la explicación…",
     "title": "Revisión de planilla",
     "sub": "Comparación con el periodo anterior y anomalías explicadas antes de aprobar.",
     "error": "No se pudo cargar la revisión.",
@@ -12274,6 +12277,13 @@
     "color_placeholder": "#RRGGBB"
   },
   "wha": {
+    "provider_meta": "WhatsApp oficial (Meta)",
+    "meta_help": "Copia los dos identificadores desde el administrador de WhatsApp de Meta. Guarda, activa el canal y luego pulsa «Conectar con Meta».",
+    "meta_platform_missing": "Falta la clave secreta de la app de Meta en el servidor. Pídesela al administrador de la plataforma.",
+    "phone_number_id": "Identificador del número (Phone number ID)",
+    "business_account_id": "Identificador de la cuenta de WhatsApp (WABA ID)",
+    "connect": "Conectar con Meta",
+    "connected": "Número conectado. Ya puede recibir mensajes.",
     "title": "Autoservicio por WhatsApp",
     "sub": "Canal de la organización, números vinculados y conversaciones derivadas a RRHH.",
     "error": "No se pudo completar la acción.",

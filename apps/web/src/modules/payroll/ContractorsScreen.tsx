@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -177,7 +177,7 @@ export function ContractorsScreen() {
       if (action === 'reject' || action === 'void') body.reason = window.prompt(t('loc.reason_prompt')) ?? ''
       if (action === 'mark-paid') {
         body.payment_reference = window.prompt(t('loc.reference_prompt')) ?? ''
-        body.paid_on = window.prompt(t('loc.paid_on_prompt'), new Date().toISOString().slice(0, 10)) ?? null
+        body.paid_on = window.prompt(t('loc.paid_on_prompt'), localToday()) ?? null
       }
       await api.post(`/contractor-invoices/${i.id}/${action}`, body)
       toast(t('loc.done'))
@@ -199,7 +199,7 @@ export function ContractorsScreen() {
 
   const prepare = async () => {
     try {
-      const date = window.prompt(t('loc.payment_date_prompt'), new Date().toISOString().slice(0, 10))
+      const date = window.prompt(t('loc.payment_date_prompt'), localToday())
       if (!date) return
       const r = await api.post<{ data: { batches: Batch[]; without_account: unknown[] } }>('/contractor-payment-batches', { legal_entity_id: entity, payment_date: date })
       toast(r.data.without_account.length > 0 ? t('loc.batches_without_account', { count: r.data.without_account.length }) : t('loc.batches_created'))

@@ -3,9 +3,9 @@
 namespace App\Modules\Notifications\Http\Controllers;
 
 use App\Modules\Notifications\Application\Email\EmailFeedback;
+use App\Shared\Cache\EmailReferences;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Integrations\Email\EmailFeedbackEvent;
-use App\Shared\Integrations\Email\EmailReferences;
 use App\Shared\Integrations\Email\InvalidWebhookSignature;
 use App\Shared\Integrations\IntegrationManager;
 use App\Shared\Tenancy\TenancyScope;

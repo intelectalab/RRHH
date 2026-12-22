@@ -10,7 +10,7 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { StatusBadge } from '@/ui/components/Status'
 import { Tabs, type TabItem } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
-import { WHA_ACTIONS, formFrom, settingsBody, settingsTabs, statusTone, toggleAction, type SettingsForm, type WhatsAppSettings } from './whatsapp'
+import { META_PROVIDER, WHA_ACTIONS, formFrom, settingsBody, settingsTabs, statusTone, toggleAction, type SettingsForm, type WhatsAppSettings } from './whatsapp'
 
 type Contact = { id: string; person_name: string | null; phone_last4: string; status: string; verified_at: string | null; revoked_at: string | null; revoke_reason: string | null; last_message_at: string | null; allowed_actions: string[] }
 type Message = { direction: string; kind: string; occurred_at: string; text: string | null }
@@ -65,11 +65,23 @@ export function WhatsAppSettingsScreen() {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
         <div><label className="form-label" htmlFor="wha-provider">{t('wha.provider')}</label>
           <select id="wha-provider" className="form-control" disabled={!edit} value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value })}>
-            {settings.providers.map((p) => <option key={p} value={p}>{p === 'default' ? t('wha.provider_default') : p}</option>)}
+            {settings.providers.map((p) => <option key={p} value={p}>{p === 'default' ? t('wha.provider_default') : p === META_PROVIDER ? t('wha.provider_meta') : p}</option>)}
           </select></div>
         <div><label className="form-label" htmlFor="wha-number">{t('wha.business_number')}</label>
           <input id="wha-number" className="form-control" placeholder="+51999000111" disabled={!edit} value={form.business_number} onChange={(e) => setForm({ ...form, business_number: e.target.value })} /></div>
       </div>
+      {form.provider === META_PROVIDER && (
+        <>
+          <p className="muted">{t('wha.meta_help')}</p>
+          {settings.provider === META_PROVIDER && !settings.platform_ready && <Notice tone="warn">{t('wha.meta_platform_missing')}</Notice>}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+            <div><label className="form-label" htmlFor="wha-phone-id">{t('wha.phone_number_id')}</label>
+              <input id="wha-phone-id" className="form-control" inputMode="numeric" disabled={!edit} value={form.phone_number_id} onChange={(e) => setForm({ ...form, phone_number_id: e.target.value })} /></div>
+            <div><label className="form-label" htmlFor="wha-waba">{t('wha.business_account_id')}</label>
+              <input id="wha-waba" className="form-control" inputMode="numeric" disabled={!edit} value={form.business_account_id} onChange={(e) => setForm({ ...form, business_account_id: e.target.value })} /></div>
+          </div>
+        </>
+      )}
       <div><label className="form-label" htmlFor="wha-webhook">{t('wha.webhook_url')}</label>
         <input id="wha-webhook" className="form-control" readOnly value={settings.webhook_url} /></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
@@ -98,7 +110,10 @@ export function WhatsAppSettingsScreen() {
             <input id={`wha-${k}`} className="form-control" inputMode="numeric" disabled={!edit} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></div>
         ))}
       </div>
-      {edit && <div><button type="button" className="btn btn-primary" onClick={() => void run(() => api.request('/channels/whatsapp/settings', 'PUT', settingsBody(form)), t('wha.saved'))}>{t('wha.save')}</button></div>}
+      {edit && <div><button type="button" className="btn btn-primary" onClick={() => void run(() => api.request('/channels/whatsapp/settings', 'PUT', settingsBody(form)), t('wha.saved'))}>{t('wha.save')}</button>{' '}
+        {settings.enabled && settings.provider === META_PROVIDER && settings.platform_ready && (
+          <button type="button" className="btn btn-sec" onClick={() => void run(() => api.post('/channels/whatsapp/connect'), t('wha.connected'))}>{t('wha.connect')}</button>
+        )}</div>}
     </section>
   )
 

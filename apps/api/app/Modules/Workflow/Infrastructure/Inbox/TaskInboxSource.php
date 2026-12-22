@@ -5,6 +5,7 @@ namespace App\Modules\Workflow\Infrastructure\Inbox;
 use App\Modules\Workflow\Application\TaskService;
 use App\Modules\Workflow\Infrastructure\Models\Task;
 use App\Shared\Inbox\InboxSource;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -33,7 +34,7 @@ final class TaskInboxSource implements InboxSource
                 'title' => $t->title,
                 'subtitle' => null,
                 'due_at' => $t->due_on?->toDateString(),
-                'overdue' => $t->due_on !== null && $t->due_on->lt(today()),
+                'overdue' => $t->due_on !== null && $t->due_on->lt(LocalDate::today()),
                 'created_at' => $t->created_at?->toIso8601String(),
                 'href' => '/tareas?id='.$t->id,
             ])->values()->all();

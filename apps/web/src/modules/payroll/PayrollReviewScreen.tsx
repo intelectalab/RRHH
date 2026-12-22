@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import type { AiSummary, AiUseCaseAvailability } from '@/modules/ai/ai'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -26,7 +27,18 @@ export function PayrollReviewScreen() {
   const [variance, setVariance] = useState<Variance | null>(null)
   const [anomalies, setAnomalies] = useState<Anomaly[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [assistant, setAssistant] = useState(false)
+  const [summary, setSummary] = useState<AiSummary | null>(null)
+  const [thinking, setThinking] = useState(false)
   const amounts = can('payroll.results.view')
+  const mayAssist = amounts && can('ai.summaries.create')
+
+  // IAR-5 · El ayudante aparece solo si la organización lo activó para el usuario.
+  useEffect(() => {
+    if (!mayAssist) return
+    api.get<{ data: AiUseCaseAvailability[] }>('/ai/availability').then((r) => setAssistant(r.data.some((a) => a.use_case === 'summaries' && a.available))).catch(() => setAssistant(false))
+  }, [mayAssist])
+  useEffect(() => setSummary(null), [selected])
 
   useEffect(() => {
     api.get<{ data: PayrollPeriod[] }>('/payroll-periods')
@@ -64,6 +76,15 @@ export function PayrollReviewScreen() {
     } catch (e) {
       toast(e instanceof Error ? e.message : t('nrev.error'), 'error')
     }
+  }
+
+  const explain = async () => {
+    setThinking(true)
+    try {
+      setSummary((await api.post<{ data: AiSummary }>(`/ai/summaries/payroll-periods/${selected}`)).data)
+    } catch (e) {
+      toast(e instanceof Error ? e.message : t('nrev.error'), 'error')
+    } finally { setThinking(false) }
   }
 
   const simulate = async () => {
@@ -107,6 +128,20 @@ export function PayrollReviewScreen() {
               <h2>{t('nrev.anomalies')}</h2>
               {variance.threshold_pct && <span className="sub2">{t('nrev.threshold', { pct: variance.threshold_pct })}</span>}
             </div>
+            {assistant && anomalies.some(isOpen) && (
+              <div style={{ padding: '0 16px 16px' }} aria-live="polite">
+                <button type="button" className="btn btn-sec btn-sm" disabled={thinking} onClick={() => void explain()}>{thinking ? t('nrev.ai_working') : t('nrev.ai_explain')}</button>
+                {summary && (
+                  <div className="card" style={{ padding: 12, marginTop: 8 }}>
+                    <span className="tag pe">{t('ai.ws_ai_draft')}</span>
+                    <p className="mt-2" style={{ whiteSpace: 'pre-line' }}>{summary.summary}</p>
+                    {summary.citations.length > 0 && <ul className="small">{summary.citations.map((c) => <li key={c.id}><b>{c.label}:</b> {c.excerpt}</li>)}</ul>}
+                    <p className="small text-secondary mb-0">{summary.explanation}</p>
+                    {summary.provider_is_fake && <p className="small text-secondary mb-0">{t('ai.fake_provider')}</p>}
+                  </div>
+                )}
+              </div>
+            )}
             {anomalies.length === 0 && <p className="sub2" style={{ padding: '0 16px 16px' }}>{t('nrev.no_anomalies')}</p>}
             {anomalies.length > 0 && (
               <div className="tabla-wrap">

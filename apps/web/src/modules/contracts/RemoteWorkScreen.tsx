@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { EmptyState, ErrorState } from '@/ui/components/States'
@@ -90,17 +91,10 @@ export function RemoteWorkScreen() {
 
 function CreatePanel({ onClose, onCreated }: { onClose: () => void; onCreated: (r: RemoteWork) => void }) {
   const { t } = useT()
-  const [people, setPeople] = useState<Option[]>([])
   const [form, setForm] = useState({ employment_id: '', modality: 'partial', starts_on: '', requested_on: localToday(), requested_by: 'employee', request_reason: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [general, setGeneral] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    void api.get<{ data: Array<{ id: string; person_name?: string; employee_code?: string }> }>('/employments?per_page=100&filter[status]=active')
-      .then((r) => setPeople(r.data.map((e) => ({ id: e.id, label: `${e.person_name ?? ''} ${e.employee_code ?? ''}`.trim() }))))
-      .catch(() => setPeople([]))
-  }, [])
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -129,12 +123,7 @@ function CreatePanel({ onClose, onCreated }: { onClose: () => void; onCreated: (
     }>
       <form id="rw-new" onSubmit={(e) => void submit(e)} noValidate>
         {general && <div className="alert alert-danger" role="alert">{general}</div>}
-        <label className="form-label" htmlFor="rw-emp">{t('remote_work.employee')}</label>
-        <select id="rw-emp" className="form-select" required value={form.employment_id} onChange={(e) => setForm({ ...form, employment_id: e.target.value })} aria-invalid={!!errors.employment_id}>
-          <option value="">—</option>
-          {people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-        </select>
-        {errors.employment_id && <div className="invalid-feedback d-block">{errors.employment_id}</div>}
+        <EmploymentPicker label={t('remote_work.employee')} value={form.employment_id} onChange={(v) => setForm({ ...form, employment_id: v })} aria-invalid={!!errors.employment_id} required error={errors.employment_id} />
         <label className="form-label mt-3" htmlFor="rw-mod">{t('remote_work.modality')}</label>
         <select id="rw-mod" className="form-select" value={form.modality} onChange={(e) => setForm({ ...form, modality: e.target.value })}>
           <option value="partial">{t('remote_work.modality_partial')}</option>

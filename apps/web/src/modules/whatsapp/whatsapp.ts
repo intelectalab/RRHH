@@ -5,11 +5,18 @@
 
 export const WHA_ACTIONS = ['boleta', 'vacaciones', 'constancia', 'marcacion'] as const
 
+/** Proveedor de la API oficial de WhatsApp (Meta). */
+export const META_PROVIDER = 'meta_cloud'
+
 export type WhatsAppSettings = {
   enabled: boolean
   provider: string | null
   business_number: string | null
   webhook_url: string
+  phone_number_id: string | null
+  business_account_id: string | null
+  /** Falso si el proveedor es Meta y la plataforma todavía no tiene la clave secreta de su app. */
+  platform_ready: boolean
   webhook_secret_set: boolean
   access_token_set: boolean
   providers: string[]
@@ -26,6 +33,8 @@ export type SettingsForm = {
   enabled: boolean
   provider: string
   business_number: string
+  phone_number_id: string
+  business_account_id: string
   webhook_secret: string
   access_token: string
   allowed_actions: string[]
@@ -40,6 +49,8 @@ export function formFrom(s: WhatsAppSettings): SettingsForm {
     enabled: s.enabled,
     provider: s.provider ?? 'default',
     business_number: s.business_number ?? '',
+    phone_number_id: s.phone_number_id ?? '',
+    business_account_id: s.business_account_id ?? '',
     webhook_secret: '',
     access_token: '',
     allowed_actions: [...s.allowed_actions],
@@ -64,6 +75,10 @@ export function settingsBody(f: SettingsForm): Record<string, unknown> {
   }
   for (const k of ['step_up_minutes', 'session_minutes', 'link_minutes'] as const) {
     if (/^\d+$/.test(f[k].trim())) body[k] = Number(f[k].trim())
+  }
+  if (f.provider === META_PROVIDER) {
+    body.phone_number_id = f.phone_number_id.trim()
+    body.business_account_id = f.business_account_id.trim()
   }
   if (f.webhook_secret.trim() !== '') body.webhook_secret = f.webhook_secret.trim()
   if (f.access_token.trim() !== '') body.access_token = f.access_token.trim()

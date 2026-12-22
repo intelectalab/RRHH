@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
@@ -166,7 +167,6 @@ function CycleDetail({ id, toast, onBack }: { id: string; toast: Toast; onBack: 
   const [cycle, setCycle] = useState<ReviewCycle | null>(null)
   const [people, setPeople] = useState<Participant[]>([])
   const [progress, setProgress] = useState<Progress | null>(null)
-  const [employments, setEmployments] = useState<Option[]>([])
   const [adding, setAdding] = useState('')
 
   const load = useCallback(async () => {
@@ -180,7 +180,6 @@ function CycleDetail({ id, toast, onBack }: { id: string; toast: Toast; onBack: 
   }, [id])
   useEffect(() => { void load() }, [load])
   useEffect(() => {
-    if (can('performance.cycles.update')) void api.get<{ data: Option[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
   }, [can])
 
   const act = async (path: string, body: Record<string, unknown> = {}) => {
@@ -232,11 +231,7 @@ function CycleDetail({ id, toast, onBack }: { id: string; toast: Toast; onBack: 
         <h3 className="h6">{t('des.participants', { count: cycle.counts.participants })}</h3>
         {['draft', 'in_progress'].includes(cycle.status) && can('performance.cycles.update') && (
           <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-            <label className="visually-hidden" htmlFor="dc-add">{t('des.add_person')}</label>
-            <select id="dc-add" className="form-control" style={{ maxWidth: 320 }} value={adding} onChange={(e) => setAdding(e.target.value)}>
-              <option value="">{t('des.add_person')}</option>
-              {employments.map((e) => <option key={e.id} value={e.id}>{`${e.person_name ?? ''} · ${e.employee_code ?? ''}`}</option>)}
-            </select>
+            <EmploymentPicker label={t('des.add_person')} value={adding} onChange={(v) => setAdding(v)} />
             <button type="button" className="btn btn-sec btn-sm" disabled={!adding} onClick={() => { void act(`/review-cycles/${id}/participants`, { employment_id: adding }); setAdding('') }}>{t('des.add')}</button>
           </div>
         )}

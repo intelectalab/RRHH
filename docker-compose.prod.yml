@@ -17,7 +17,7 @@ x-api-env: &api-env
   APP_URL: https://api.${BASE_DOMAIN}
   LOG_CHANNEL: stderr
   TENANCY_BASE_DOMAIN: ${BASE_DOMAIN}
-  TENANCY_APP_URL: https://{slug}.${BASE_DOMAIN}
+  TENANCY_APP_URL: https://{slug}${TENANCY_HOST_SEPARATOR-.}${BASE_DOMAIN}
   TRUSTED_PROXIES: "*"
   IDENTITY_SECURE_COOKIES: "true"
   DB_CONNECTION: pgsql
@@ -33,9 +33,24 @@ x-api-env: &api-env
   QUEUE_CONNECTION: redis
   SESSION_DRIVER: redis
   FILESYSTEM_DISK: local
-  EMAIL_PROVIDER: smtp
+  # Correo: uno o varios proveedores en orden de uso (elasticemail, postmark, smtp).
+  EMAIL_PROVIDER: ${EMAIL_PROVIDER:-smtp}
+  ELASTICEMAIL_API_KEY: ${ELASTICEMAIL_API_KEY:-}
+  ELASTICEMAIL_WEBHOOK_SECRET: ${ELASTICEMAIL_WEBHOOK_SECRET:-}
+  POSTMARK_TOKEN: ${POSTMARK_TOKEN:-}
+  POSTMARK_WEBHOOK_USER: ${POSTMARK_WEBHOOK_USER:-gestiahr}
+  POSTMARK_WEBHOOK_PASSWORD: ${POSTMARK_WEBHOOK_PASSWORD:-}
+  # WhatsApp oficial (Meta): app de la plataforma.
+  META_APP_SECRET: ${META_APP_SECRET:-}
+  META_SYSTEM_TOKEN: ${META_SYSTEM_TOKEN:-}
+  META_GRAPH_VERSION: ${META_GRAPH_VERSION:-v25.0}
+  # IA: anthropic u openai (también servicios compatibles con AI_BASE_URL). Vacío: la IA queda apagada en producción.
+  AI_PROVIDER: ${AI_PROVIDER:-}
+  AI_MODEL: ${AI_MODEL:-}
+  AI_API_KEY: ${AI_API_KEY:-}
+  AI_BASE_URL: ${AI_BASE_URL:-}
   MAIL_MAILER: smtp
-  MAIL_HOST: ${MAIL_HOST:?Falta MAIL_HOST}
+  MAIL_HOST: ${MAIL_HOST:-}
   MAIL_PORT: ${MAIL_PORT:-587}
   MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
   MAIL_USERNAME: ${MAIL_USERNAME:-}

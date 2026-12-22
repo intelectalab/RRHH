@@ -1,10 +1,10 @@
 <?php
 
 use App\Modules\Notifications\Application\Email\EmailFeedback;
+use App\Shared\Cache\EmailReferences;
 use App\Shared\Integrations\Email\ElasticEmailAdapter;
 use App\Shared\Integrations\Email\EmailBody;
 use App\Shared\Integrations\Email\EmailProviderException;
-use App\Shared\Integrations\Email\EmailReferences;
 use App\Shared\Integrations\Email\FailoverEmailAdapter;
 use App\Shared\Integrations\Email\InvalidWebhookSignature;
 use App\Shared\Integrations\Email\PostmarkEmailAdapter;

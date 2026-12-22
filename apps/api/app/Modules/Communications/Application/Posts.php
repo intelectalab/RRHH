@@ -11,6 +11,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -211,7 +212,7 @@ final class Posts
         }
 
         return DB::table('user_roles as ur')->join('roles as r', 'r.id', '=', 'ur.role_id')->where('ur.user_id', $authorUserId)
-            ->where(fn ($w) => $w->whereNull('ur.valid_to')->orWhere('ur.valid_to', '>=', today()->toDateString()))
+            ->where(fn ($w) => $w->whereNull('ur.valid_to')->orWhere('ur.valid_to', '>=', LocalDate::string()))
             ->whereIn('r.system_role_code', array_map('strval', $roles))->exists();
     }
 
@@ -625,7 +626,7 @@ final class Posts
 
     private function managerUser(string $employmentId): ?string
     {
-        $date = today()->toDateString();
+        $date = LocalDate::string();
         $manager = DB::table('employment_assignments')->where('employment_id', $employmentId)->whereNull('deleted_at')->where('valid_from', '<=', $date)
             ->where(fn ($w) => $w->whereNull('valid_to')->orWhere('valid_to', '>=', $date))->value('manager_employment_id');
         if ($manager === null) {

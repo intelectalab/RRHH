@@ -5,13 +5,13 @@ import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
 type Entity = { id: string; name: string }
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 type DocumentOption = { id: string; title: string }
 type Option = { id: string; employment_id: string; benefit_payment: 'prorated_daily' | 'semiannual'; document_id: string | null; valid_from: string; valid_to: string | null }
 type Worker = { person_id: string; full_name: string; previous_hires: number; last_termination_date: string | null }
@@ -33,7 +33,6 @@ export function AgrarianScreen() {
   const { toast, node: toastNode } = useToast()
   const [entities, setEntities] = useState<Entity[]>([])
   const [entity, setEntity] = useState('')
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [employment, setEmployment] = useState('')
   const [options, setOptions] = useState<Option[]>([])
   const [documents, setDocuments] = useState<DocumentOption[]>([])
@@ -47,7 +46,6 @@ export function AgrarianScreen() {
     void api.get<{ data: Entity[] }>('/legal-entities?per_page=100')
       .then((r) => { setEntities(r.data); if (r.data.length === 1) setEntity(r.data[0]?.id ?? '') })
       .catch(() => setEntities([]))
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
   }, [])
 
   const loadOptions = useCallback(async () => {
@@ -136,11 +134,7 @@ export function AgrarianScreen() {
             <div className="card-header"><h2>{t('agr.options')}</h2></div>
             <p className="sub2" style={{ padding: '0 16px' }}>{t('agr.options_help')}</p>
             <div style={{ padding: '0 16px 16px' }}>
-              <label className="form-label" htmlFor="agr-emp">{t('agr.worker')}</label>
-              <select id="agr-emp" className="form-select" value={employment} onChange={(e) => setEmployment(e.target.value)}>
-                <option value="">{t('agr.choose')}</option>
-                {employments.map((x) => <option key={x.id} value={x.id}>{x.person_name ?? ''} · {x.employee_code}</option>)}
-              </select>
+              <EmploymentPicker label={t('agr.worker')} value={employment} onChange={(v) => setEmployment(v)} />
             </div>
             {employment !== '' && (
               <div className="tabla-wrap">

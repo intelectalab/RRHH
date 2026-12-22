@@ -4778,6 +4778,7 @@
     "notice_hint": "Vazio: usa o parâmetro da organização."
   },
   "dtpl": {
+    "recipients": "Colaboradores",
     "title": "Modelos de documentos",
     "sub": "Certificados, declarações e cartas gerados com os dados vigentes da ficha.",
     "new": "Novo modelo",
@@ -6138,6 +6139,8 @@
     "saved": "Salvo."
   },
   "nrev": {
+    "ai_explain": "Explicar as ocorrências com IA",
+    "ai_working": "Preparando a explicação…",
     "title": "Revisão da folha",
     "sub": "Comparação com o período anterior e anomalias explicadas antes de aprovar.",
     "error": "Não foi possível carregar a revisão.",
@@ -12274,6 +12277,13 @@
     "color_placeholder": "#RRGGBB"
   },
   "wha": {
+    "provider_meta": "WhatsApp oficial (Meta)",
+    "meta_help": "Copie os dois identificadores do Gerenciador do WhatsApp da Meta. Salve, ative o canal e depois clique em “Conectar com a Meta”.",
+    "meta_platform_missing": "Falta a chave secreta do app da Meta no servidor. Peça ao administrador da plataforma.",
+    "phone_number_id": "Identificador do número (Phone number ID)",
+    "business_account_id": "Identificador da conta do WhatsApp (WABA ID)",
+    "connect": "Conectar com a Meta",
+    "connected": "Número conectado. Já pode receber mensagens.",
     "title": "Autoatendimento por WhatsApp",
     "sub": "Canal da organização, números vinculados e conversas encaminhadas ao RH.",
     "error": "Não foi possível concluir a ação.",

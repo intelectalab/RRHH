@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -75,7 +75,7 @@ export function BenefitsScreen() {
   useEffect(() => { void loadDeposits(selected) }, [selected, loadDeposits])
 
   const deposit = (d: CtsDeposit) => {
-    const date = window.prompt(t('nben.deposited_on'), new Date().toISOString().slice(0, 10))
+    const date = window.prompt(t('nben.deposited_on'), localToday())
     if (!date) return
     const reference = window.prompt(t('nben.reference'))
     if (!reference) return

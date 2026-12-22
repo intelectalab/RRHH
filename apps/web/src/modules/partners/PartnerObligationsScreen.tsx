@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate } from '@/lib/format'
+import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState, ErrorState } from '@/ui/components/States'
@@ -25,7 +25,7 @@ export function PartnerObligationsScreen() {
   }, [])
   useEffect(load, [load])
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localToday()
 
   return (
     <>

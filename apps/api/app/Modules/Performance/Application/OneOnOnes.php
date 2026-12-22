@@ -14,6 +14,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -79,7 +80,7 @@ final class OneOnOnes
     public function create(string $userId, array $input): OneOnOneSeries
     {
         $report = (string) $input['report_employment_id'];
-        $manager = $this->masterData->managerAt($report, today()->toDateString());
+        $manager = $this->masterData->managerAt($report, LocalDate::string());
         if ($manager === null || ! in_array($manager, $this->myEmployments($userId), true)) {
             throw new AyniException('forbidden', 403, (string) trans('performance.one_on_ones.only_manager'));
         }
@@ -342,7 +343,7 @@ final class OneOnOnes
             'author_name' => DB::table('users')->where('id', $i->author_user_id)->value('display_name'),
             'owner_employment_id' => $i->owner_employment_id, 'owner_name' => $i->owner_employment_id === null ? null : $this->personName($i->owner_employment_id),
             'due_on' => $i->due_on?->toDateString(), 'status' => $i->status,
-            'overdue' => $i->kind === 'commitment' && $i->status === 'open' && $i->due_on !== null && $i->due_on->toDateString() < today()->toDateString(),
+            'overdue' => $i->kind === 'commitment' && $i->status === 'open' && $i->due_on !== null && $i->due_on->toDateString() < LocalDate::string(),
             'completed_at' => $i->completed_at?->toIso8601String(),
             'allowed_actions' => $i->kind === 'commitment' ? $this->commitments->allowedActions($i->status) : [],
             'created_at' => $i->created_at?->toIso8601String(),

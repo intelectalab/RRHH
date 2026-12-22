@@ -13,6 +13,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Files\FileService;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -271,7 +272,7 @@ final class OnboardingProcessController
             'tasks_done' => $tasks->where('is_required', true)->where('status', 'done')->count(),
             'my_tasks' => $mine->map(fn (OnboardingTask $t): array => ['id' => $t->id, 'title' => $t->title, 'description' => $t->description,
                 'due_on' => $t->due_on?->toDateString(), 'status' => $t->status, 'is_required' => (bool) $t->is_required,
-                'overdue' => in_array($t->status, ['pending', 'in_progress'], true) && $t->due_on !== null && $t->due_on->lt(today())])->values()->all(),
+                'overdue' => in_array($t->status, ['pending', 'in_progress'], true) && $t->due_on !== null && $t->due_on->lt(LocalDate::today())])->values()->all(),
             'checkpoints' => array_map(fn (array $c): array => ['day_offset' => $c['day_offset'], 'due_on' => $c['due_on'], 'status' => $c['status'], 'held_at' => $c['held_at']],
                 $this->followUp->checkpoints($process)),
             'completed_at' => $process->completed_at?->toIso8601String(),
@@ -313,7 +314,7 @@ final class OnboardingProcessController
             'template_name' => $p->onboarding_template_id === null ? null : DB::table('onboarding_templates')->where('id', $p->onboarding_template_id)->value('name'),
             'progress' => (int) $p->progress_pct, 'tasks_total' => $tasks->where('status', '!=', 'skipped')->count(),
             'tasks_done' => $tasks->where('status', 'done')->count(),
-            'overdue_tasks' => $open->filter(fn (OnboardingTask $t): bool => $t->due_on !== null && $t->due_on->lt(today()))->count(),
+            'overdue_tasks' => $open->filter(fn (OnboardingTask $t): bool => $t->due_on !== null && $t->due_on->lt(LocalDate::today()))->count(),
             'required_total' => $tasks->where('status', '!=', 'skipped')->where('is_required', true)->count(),
             'required_done' => $tasks->where('is_required', true)->where('status', 'done')->count(),
             'delayed' => ($causes = $this->followUp->delayCauses($p, $tasks)) !== [], 'delay_causes' => $causes,
@@ -329,7 +330,7 @@ final class OnboardingProcessController
                 'assignee_name' => $t->assignee_user_id === null ? null : DB::table('users')->where('id', $t->assignee_user_id)->value('display_name'),
                 'due_on' => $t->due_on?->toDateString(), 'status' => $t->status, 'is_required' => (bool) $t->is_required,
                 'is_compliance' => (bool) $t->is_compliance, 'weight' => (int) $t->weight,
-                'overdue' => in_array($t->status, ['pending', 'in_progress'], true) && $t->due_on !== null && $t->due_on->lt(today()),
+                'overdue' => in_array($t->status, ['pending', 'in_progress'], true) && $t->due_on !== null && $t->due_on->lt(LocalDate::today()),
                 'completed_at' => $t->completed_at?->toIso8601String(), 'skip_reason' => $t->skip_reason, 'completion_note' => $t->completion_note,
                 'mine' => $this->isAssignee($request, $p, $t),
             ])->values()->all();

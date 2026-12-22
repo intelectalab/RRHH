@@ -10,6 +10,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -223,7 +224,7 @@ final class ContinuousFeedback
             'meetings_cancelled' => (clone $meetings)->where('status', 'cancelled')->count(),
             'commitments_open' => (clone $commitments)->where('status', 'open')->count(),
             'commitments_done' => (clone $commitments)->where('status', 'done')->count(),
-            'commitments_overdue' => (clone $commitments)->where('status', 'open')->where('due_on', '<', today()->toDateString())->count(),
+            'commitments_overdue' => (clone $commitments)->where('status', 'open')->where('due_on', '<', LocalDate::string())->count(),
             'feedback_by_kind' => collect(self::KINDS)->mapWithKeys(fn (string $k): array => [$k => (clone $feedback)->where('kind', $k)->count()])->all(),
             'requests_pending' => (clone $requests)->where('status', 'pending')->count(),
             'requests_answered' => (clone $requests)->where('status', 'answered')->count(),
@@ -313,7 +314,7 @@ final class ContinuousFeedback
      */
     private function isCurrentManager(string $employmentId, array $mine): bool
     {
-        $manager = $this->masterData->managerAt($employmentId, today()->toDateString());
+        $manager = $this->masterData->managerAt($employmentId, LocalDate::string());
 
         return $manager !== null && in_array($manager, $mine, true);
     }

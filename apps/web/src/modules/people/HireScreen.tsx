@@ -8,6 +8,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from './EmploymentPicker'
 import { Card } from '@/ui/components/Card'
 import { Icon } from '@/ui/components/Icon'
 import { Notice } from '@/ui/components/Notice'
@@ -18,7 +19,6 @@ import { peopleTabs } from './peopleTabs'
 
 type Match = { exists: boolean; document_number_masked: string; person: null | { id: string; full_name: string; employments: Array<{ id: string; legal_entity_name: string; employee_code: string; hire_date: string; termination_date: string | null; status: string }> } }
 type Step = 'document' | 'person' | 'job' | 'contract' | 'review'
-type Manager = { id: string; person_name: string | null; employee_code: string }
 
 const STEPS: Step[] = ['document', 'person', 'job', 'contract', 'review']
 /** A qué paso vuelve el formulario si la API observa un campo. */
@@ -49,7 +49,6 @@ export function HireScreen() {
   const router = useRouter()
   const [options, setOptions] = useState<HireOptions | null>(null)
   const [failed, setFailed] = useState(false)
-  const [managers, setManagers] = useState<Manager[]>([])
   const [form, setForm] = useState<Form>({ ...EMPTY, hire_date: localToday() })
   const [step, setStep] = useState<Step>('document')
   const [match, setMatch] = useState<Match | null>(null)
@@ -67,7 +66,6 @@ export function HireScreen() {
       const first = r.data.legal_entities[0]
       if (first) setForm((f) => ({ ...f, legal_entity_id: f.legal_entity_id || first.id, salary_currency: first.currency }))
     }).catch(() => setFailed(true))
-    api.get<{ data: Manager[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setManagers(r.data)).catch(() => setManagers([]))
   }, [])
 
   const entity = form.legal_entity_id
@@ -267,7 +265,7 @@ export function HireScreen() {
               <div className="col-md-6">{field('org_unit_id', t('emp.f_unit'), select('org_unit_id', ofEntity(options.org_units, entity).map((u) => ({ value: u.id, label: u.name })), t('emp.choose')))}</div>
               <div className="col-md-6">{field('site_id', t('emp.f_site'), select('site_id', ofEntity(options.sites, entity).map((s) => ({ value: s.id, label: s.name })), t('emp.choose')))}</div>
               <div className="col-md-6">{field('cost_center_id', t('emp.f_cost_center'), select('cost_center_id', ofEntity(options.cost_centers, entity).map((c) => ({ value: c.id, label: `${c.code} · ${c.name}` })), t('emp.none')))}</div>
-              <div className="col-md-6">{field('manager_employment_id', t('emp.f_manager'), select('manager_employment_id', managers.map((m) => ({ value: m.id, label: `${m.person_name ?? '—'} · ${m.employee_code}` })), t('emp.manager_by_position')))}</div>
+              <div className="col-md-6"><EmploymentPicker label={t('emp.f_manager')} value={form.manager_employment_id} onChange={(v) => set('manager_employment_id')({ target: { value: v } })} hint={t('emp.manager_by_position')} error={errors.manager_employment_id} /></div>
               <div className="col-md-6">{field('work_modality', t('emp.f_modality'), select('work_modality', ['onsite', 'remote', 'hybrid'].map((m) => ({ value: m, label: t(`emp.modality_${m}`) }))))}</div>
               <div className="col-md-6">{field('kind', t('emp.f_kind'), select('kind', ['employee', 'intern', 'apprentice'].map((k) => ({ value: k, label: t(`emp.kind_${k}`) }))))}</div>
               <div className="col-md-6">{field('worker_category', t('emp.f_category'), select('worker_category', ['executive', 'employee', 'worker'].map((k) => ({ value: k, label: t(`emp.category_${k}`) }))))}</div>

@@ -2,6 +2,7 @@
 
 namespace App\Shared\Integrations\Email;
 
+use App\Shared\Cache\EmailReferences;
 use App\Shared\Integrations\Logging\IntegrationCallRecorder;
 use App\Shared\Integrations\Ports\EmailPort;
 use Illuminate\Support\Facades\Http;

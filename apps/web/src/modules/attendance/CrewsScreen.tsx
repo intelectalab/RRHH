@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { DataTable, type TableColumn } from '@/ui/components/DataTable'
 import { Modal } from '@/ui/components/Modal'
 import { Notice } from '@/ui/components/Notice'
@@ -18,7 +19,6 @@ import { currentPosition, readImage } from './offlineQueue'
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
 type Option = { id: string; name: string }
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 
 /**
  * Tiempo → Cuadrillas (ASI-5). El supervisor marca la entrada o salida de los integrantes de su cuadrilla, uno a
@@ -174,17 +174,8 @@ function CrewsAdmin({ toast }: { toast: Toast }) {
   )
 }
 
-function useEmployments(): EmploymentOption[] {
-  const [rows, setRows] = useState<EmploymentOption[]>([])
-  useEffect(() => {
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setRows(r.data)).catch(() => setRows([]))
-  }, [])
-  return rows
-}
-
 function CrewForm({ crew, onClose, onSaved, toast }: { crew: AttendanceCrew | null; onClose: () => void; onSaved: () => void; toast: Toast }) {
   const { t } = useT()
-  const employments = useEmployments()
   const [sites, setSites] = useState<Option[]>([])
   const [points, setPoints] = useState<Geofence[]>([])
   const [form, setForm] = useState({ name: crew?.name ?? '', supervisor_employment_id: crew?.supervisor_employment_id ?? '', site_id: crew?.site_id ?? '', geofence_id: crew?.geofence_id ?? '' })
@@ -222,12 +213,7 @@ function CrewForm({ crew, onClose, onSaved, toast }: { crew: AttendanceCrew | nu
           {errors.name && <div className="invalid-feedback" role="alert">{errors.name}</div>}
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="crew-sup">{t('crew.supervisor')} *</label>
-          <select id="crew-sup" className={`form-select${errors.supervisor_employment_id ? ' is-invalid' : ''}`} value={form.supervisor_employment_id} onChange={(e) => setForm((f) => ({ ...f, supervisor_employment_id: e.target.value }))}>
-            <option value="">{t('crew.choose')}</option>
-            {employments.map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code}</option>)}
-          </select>
-          {errors.supervisor_employment_id && <div className="invalid-feedback" role="alert">{errors.supervisor_employment_id}</div>}
+          <EmploymentPicker label={t('crew.supervisor')} value={form.supervisor_employment_id} onChange={(v) => setForm((f) => ({ ...f, supervisor_employment_id: v }))} required error={errors.supervisor_employment_id} />
         </div>
         <div className="mb-3">
           <label className="form-label" htmlFor="crew-site">{t('att.site')}</label>
@@ -251,7 +237,6 @@ function CrewForm({ crew, onClose, onSaved, toast }: { crew: AttendanceCrew | nu
 function CrewPanel({ id, onClose, onEdit, onChanged, toast }: { id: string; onClose: () => void; onEdit: (c: AttendanceCrew) => void; onChanged: () => void; toast: Toast }) {
   const { t, locale } = useT()
   const { can } = useSession()
-  const employments = useEmployments()
   const [crew, setCrew] = useState<AttendanceCrew | null>(null)
   const [form, setForm] = useState({ employment_id: '', valid_from: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -305,12 +290,7 @@ function CrewPanel({ id, onClose, onEdit, onChanged, toast }: { id: string; onCl
           {canEdit && (
             <form onSubmit={(e) => { e.preventDefault(); void run(() => api.post(`/attendance-crews/${crew.id}/members`, { employment_id: form.employment_id, ...(form.valid_from ? { valid_from: form.valid_from } : {}) }), 'crew.member_added') }} noValidate>
               <div className="mb-2">
-                <label className="form-label" htmlFor="crew-add">{t('crew.add_member')}</label>
-                <select id="crew-add" className={`form-select${errors.employment_id ? ' is-invalid' : ''}`} value={form.employment_id} onChange={(e) => setForm((f) => ({ ...f, employment_id: e.target.value }))}>
-                  <option value="">{t('crew.choose')}</option>
-                  {employments.map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code}</option>)}
-                </select>
-                {errors.employment_id && <div className="invalid-feedback" role="alert">{errors.employment_id}</div>}
+                <EmploymentPicker label={t('crew.add_member')} value={form.employment_id} onChange={(v) => setForm((f) => ({ ...f, employment_id: v }))} error={errors.employment_id} />
               </div>
               <div className="mb-2">
                 <label className="form-label" htmlFor="crew-from">{t('crew.valid_from')}</label>

@@ -9,6 +9,7 @@ use App\Shared\Pagination\CursorPaginator;
 use App\Shared\Pagination\PaginationParams;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,7 @@ final class TaskController
             $query->where('status', $status);
         }
         if (in_array($request->input('filter.overdue', $request->query('overdue')), ['1', 'true'], true)) {
-            $query->whereIn('status', ['pending', 'in_progress'])->where('due_on', '<', today()->toDateString());
+            $query->whereIn('status', ['pending', 'in_progress'])->where('due_on', '<', LocalDate::string());
         }
         $q = trim((string) $request->query('q', ''));
         if ($q !== '') {

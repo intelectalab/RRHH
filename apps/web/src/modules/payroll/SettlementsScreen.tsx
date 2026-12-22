@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -31,7 +31,7 @@ export function SettlementsScreen() {
   const [detail, setDetail] = useState<Settlement | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [person, setPerson] = useState<Person | null>(null)
-  const [dates, setDates] = useState<[string, string]>([new Date().toISOString().slice(0, 10), ''])
+  const [dates, setDates] = useState<[string, string]>([localToday(), ''])
   const [severance, setSeverance] = useState(false)
   const [pending, setPending] = useState(false)
   const [simulation, setSimulation] = useState<Simulation | null>(null)
@@ -61,7 +61,7 @@ export function SettlementsScreen() {
       body.reason = reason
     }
     if (action === 'mark-paid') {
-      const paid = window.prompt(t('nliq.paid_on'), new Date().toISOString().slice(0, 10))
+      const paid = window.prompt(t('nliq.paid_on'), localToday())
       if (!paid) return
       body.paid_on = paid
       const reference = window.prompt(t('nliq.payment_reference'))

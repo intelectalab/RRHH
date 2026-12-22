@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { DataTable, type TableColumn, type TableFilter } from '@/ui/components/DataTable'
 import { Modal } from '@/ui/components/Modal'
 import { Notice } from '@/ui/components/Notice'
@@ -19,7 +20,6 @@ import { DEVICE_CONNECTORS, DEVICE_KINDS, deviceActions, type AttendanceNetwork,
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
 type Option = { id: string; name: string }
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 
 /**
  * Tiempo → Dispositivos de marcación (ASI-2, ASI-4, ASI-7): kioskos y relojes de cada sede con su credencial
@@ -181,7 +181,6 @@ function DevicePanel({ id, onClose, onChanged, onToken, toast }: { id: string; o
   const { can } = useSession()
   const [device, setDevice] = useState<PunchDevice | null>(null)
   const [maps, setMaps] = useState<Array<{ id: string; device_user_id: string; employee_name: string; employee_code: string }>>([])
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [mapForm, setMapForm] = useState({ device_user_id: '', employment_id: '' })
   const [editing, setEditing] = useState(false)
   const [summary, setSummary] = useState<IngestSummary | null>(null)
@@ -197,7 +196,6 @@ function DevicePanel({ id, onClose, onChanged, onToken, toast }: { id: string; o
   }
   useEffect(() => {
     void load().catch(() => toast(t('att.load_error'), 'error'))
-    if (can('time.devices.update')) void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
@@ -279,11 +277,7 @@ function DevicePanel({ id, onClose, onChanged, onToken, toast }: { id: string; o
                     <input id="map-user" className="form-control" value={mapForm.device_user_id} onChange={(e) => setMapForm((f) => ({ ...f, device_user_id: e.target.value }))} />
                   </div>
                   <div className="col-8">
-                    <label className="form-label" htmlFor="map-emp">{t('att.employee')}</label>
-                    <select id="map-emp" className="form-select" value={mapForm.employment_id} onChange={(e) => setMapForm((f) => ({ ...f, employment_id: e.target.value }))}>
-                      <option value="">—</option>
-                      {employments.map((o) => <option key={o.id} value={o.id}>{o.person_name ?? o.employee_code} · {o.employee_code}</option>)}
-                    </select>
+                    <EmploymentPicker label={t('att.employee')} value={mapForm.employment_id} onChange={(v) => setMapForm((f) => ({ ...f, employment_id: v }))} />
                   </div>
                   <div className="col-12"><button type="submit" className="btn btn-sec btn-sm">{t('att.map_save')}</button></div>
                 </form>
@@ -360,12 +354,10 @@ function UnmatchedTab({ toast }: { toast: Toast }) {
 
 function ResolveModal({ item, onClose, onDone, toast }: { item: UnmatchedPunch; onClose: () => void; onDone: () => void; toast: Toast }) {
   const { t } = useT()
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [employment, setEmployment] = useState('')
   const [remember, setRemember] = useState(true)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
   }, [])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -387,12 +379,7 @@ function ResolveModal({ item, onClose, onDone, toast }: { item: UnmatchedPunch; 
     </>}>
       <form id="att-resolve" onSubmit={submit} noValidate>
         <div className="mb-3">
-          <label className="form-label" htmlFor="rs-emp">{t('att.employee')} *</label>
-          <select id="rs-emp" className={`form-select${error ? ' is-invalid' : ''}`} value={employment} onChange={(e) => setEmployment(e.target.value)}>
-            <option value="">—</option>
-            {employments.map((o) => <option key={o.id} value={o.id}>{o.person_name ?? o.employee_code} · {o.employee_code}</option>)}
-          </select>
-          {error && <div className="invalid-feedback" role="alert">{error}</div>}
+          <EmploymentPicker label={t('att.employee')} value={employment} onChange={(v) => setEmployment(v)} required error={error || undefined} />
         </div>
         <div className="form-check">
           <input id="rs-remember" type="checkbox" className="form-check-input" checked={remember} onChange={(e) => setRemember(e.target.checked)} />

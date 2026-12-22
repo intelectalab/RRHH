@@ -7,6 +7,7 @@ import { formErrors } from '@/lib/errors'
 import { formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentMultiPicker, EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Card } from '@/ui/components/Card'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -19,7 +20,6 @@ import {
   type BatchItem, type DocumentTemplate, type GenerationBatch, type TemplatePreview, type TemplateVariable,
 } from './templates'
 
-type EmploymentOption = { id: string; person_name?: string | null; employee_code?: string | null }
 
 /**
  * DOC-4 · DOC-5 · Editor de plantilla: el cuerpo se edita como borrador con el catálogo de variables seguras a la
@@ -38,7 +38,6 @@ export function DocumentTemplateEditor({ id }: { id: string }) {
   const [name, setName] = useState('')
   const [header, setHeader] = useState(false)
   const [vars, setVars] = useState<TemplateVariable[]>([])
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [previewFor, setPreviewFor] = useState('')
   const [preview, setPreview] = useState<TemplatePreview | null>(null)
   const [selected, setSelected] = useState<string[]>([])
@@ -63,10 +62,7 @@ export function DocumentTemplateEditor({ id }: { id: string }) {
   useEffect(() => { void load() }, [load])
   useEffect(() => {
     void api.get<{ data: TemplateVariable[] }>('/document-templates/variables').then((r) => setVars(r.data)).catch(() => setVars([]))
-    if (!canGenerate) return
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100')
-      .then((r) => { setEmployments(r.data); setPreviewFor(r.data[0]?.id ?? '') }).catch(() => setEmployments([]))
-  }, [canGenerate])
+  }, [])
 
   // DOC-5 · Avance del lote en segundo plano: se consulta hasta que termina.
   useEffect(() => {
@@ -150,10 +146,7 @@ export function DocumentTemplateEditor({ id }: { id: string }) {
               <Card title={t('dtpl.card_preview')}>
                 <div className="d-flex gap-2 align-items-end">
                   <div className="flex-grow-1">
-                    <label className="form-label" htmlFor="tpe-emp">{t('dtpl.f_preview_for')}</label>
-                    <select id="tpe-emp" className="form-select" value={previewFor} onChange={(e) => setPreviewFor(e.target.value)}>
-                      {employments.map((e) => <option key={e.id} value={e.id}>{e.person_name ?? e.employee_code}</option>)}
-                    </select>
+                    <EmploymentPicker label={t('dtpl.f_preview_for')} value={previewFor} onChange={(v) => setPreviewFor(v)} />
                   </div>
                   <button type="button" className="btn btn-sec" disabled={busy || previewFor === ''} onClick={() => void doPreview()}>{t('dtpl.preview')}</button>
                 </div>
@@ -170,19 +163,8 @@ export function DocumentTemplateEditor({ id }: { id: string }) {
             {canGenerate && allowed.includes('generate') && (
               <Card title={t('dtpl.card_generate')}>
                 <p className="small text-secondary">{t('dtpl.generate_hint')}</p>
-                <div style={{ maxHeight: 220, overflowY: 'auto' }}>
-                  {employments.map((e) => (
-                    <label key={e.id} className="form-check">
-                      <input type="checkbox" className="form-check-input" checked={selected.includes(e.id)}
-                        onChange={(ev) => setSelected(ev.target.checked ? [...selected, e.id] : selected.filter((x) => x !== e.id))} />
-                      <span className="form-check-label">{e.person_name ?? e.employee_code}</span>
-                    </label>
-                  ))}
-                </div>
+                <EmploymentMultiPicker label={t('dtpl.recipients')} value={selected} onChange={setSelected} />
                 <div className="d-flex gap-2 mt-2">
-                  <button type="button" className="btn btn-ter btn-sm" onClick={() => setSelected(selected.length === employments.length ? [] : employments.map((e) => e.id))}>
-                    {selected.length === employments.length ? t('dtpl.select_none') : t('dtpl.select_all')}
-                  </button>
                   <button type="button" className="btn btn-primary" disabled={busy || selected.length === 0} onClick={() => void generate()}>
                     {t('dtpl.generate', { n: formatNumber(locale, String(selected.length)) })}
                   </button>
@@ -195,7 +177,7 @@ export function DocumentTemplateEditor({ id }: { id: string }) {
                     <ul className="sec-lista mt-2">
                       {items.map((i) => (
                         <li key={i.employment_id}>
-                          {i.person_name ?? employments.find((e) => e.id === i.employment_id)?.person_name ?? i.employment_id}{' · '}
+                          {i.person_name ?? i.employment_id}{' · '}
                           {i.status === 'generated' && i.document_id
                             ? <Link href={`/personas/colaboradores/${i.employment_id}?tab=documents`}>{t('dtpl.item_generated', { v: i.version ?? 1 })}</Link>
                             : i.status === 'failed' ? <span className="text-danger">{i.error}</span> : t('dtpl.item_pending')}

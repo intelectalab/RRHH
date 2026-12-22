@@ -2,23 +2,23 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
 type Entity = { id: string; name: string }
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 type Work = {
   id: string; code: string; name: string; budget: { amount: string; currency: string } | null; budget_in_uit: number | null
   special_regime_applies: boolean | null; regime_applied: string; starts_on: string; ends_on: string | null
   status: 'planned' | 'in_progress' | 'suspended' | 'finished'; assigned_workers: number
 }
 type Assignment = {
-  id: string; employment_id: string; construction_work_id: string; category: 'operario' | 'oficial' | 'peon'
+  id: string; employment_id: string; person_name?: string | null; employee_code?: string | null; construction_work_id: string; category: 'operario' | 'oficial' | 'peon'
   specialty_code: string | null; valid_from: string; valid_to: string | null
 }
 
@@ -37,7 +37,6 @@ export function ConstructionScreen() {
   const [works, setWorks] = useState<Work[]>([])
   const [work, setWork] = useState<Work | null>(null)
   const [assignments, setAssignments] = useState<Assignment[]>([])
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [form, setForm] = useState({ code: '', name: '', amount: '', starts_on: '' })
   const [assign, setAssign] = useState({ employment_id: '', category: 'peon', specialty_code: '', valid_from: '' })
   const [error, setError] = useState<string | null>(null)
@@ -47,7 +46,6 @@ export function ConstructionScreen() {
       .then((r) => { setEntities(r.data); if (r.data.length === 1) setEntity(r.data[0]?.id ?? '') })
       .catch(() => setEntities([]))
     if (can('payroll.construction_assignments.create')) {
-      void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
     }
   }, [can])
 
@@ -120,7 +118,7 @@ export function ConstructionScreen() {
   }
 
   const endAssignment = async (a: Assignment) => {
-    const date = window.prompt(t('civil.end_prompt'), new Date().toISOString().slice(0, 10))
+    const date = window.prompt(t('civil.end_prompt'), localToday())
     if (date === null || date === '') return
     try {
       await api.post(`/construction-assignments/${a.id}/cancel`, { effective_on: date })
@@ -129,11 +127,6 @@ export function ConstructionScreen() {
     } catch (err) {
       toast(err instanceof Error ? err.message : t('civil.error'), 'error')
     }
-  }
-
-  const name = (id: string) => {
-    const e = employments.find((x) => x.id === id)
-    return e ? `${e.person_name ?? ''} · ${e.employee_code}` : id.slice(0, 8)
   }
 
   return (
@@ -200,7 +193,7 @@ export function ConstructionScreen() {
                   {assignments.length === 0 && <tr><td colSpan={6} className="sub2">{t('civil.no_assignments')}</td></tr>}
                   {assignments.map((a) => (
                     <tr key={a.id}>
-                      <td>{name(a.employment_id)}</td>
+                      <td>{a.person_name ?? '—'}{a.employee_code && ` · ${a.employee_code}`}</td>
                       <td>{t(`civil.cat_${a.category}`)}</td>
                       <td>{a.specialty_code ?? '—'}</td>
                       <td>{formatDate(locale, a.valid_from)}</td>
@@ -214,11 +207,7 @@ export function ConstructionScreen() {
             {work.status !== 'finished' && can('payroll.construction_assignments.create') && (
               <form onSubmit={(e) => void addAssignment(e)} style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <div style={{ minWidth: 220 }}>
-                  <label className="form-label" htmlFor="cc-emp">{t('civil.col_worker')}</label>
-                  <select id="cc-emp" className="form-select" value={assign.employment_id} onChange={(e) => setAssign((a) => ({ ...a, employment_id: e.target.value }))} required>
-                    <option value="">{t('civil.choose')}</option>
-                    {employments.map((x) => <option key={x.id} value={x.id}>{x.person_name ?? ''} · {x.employee_code}</option>)}
-                  </select>
+                  <EmploymentPicker label={t('civil.col_worker')} value={assign.employment_id} onChange={(v) => setAssign((a) => ({ ...a, employment_id: v }))} required />
                 </div>
                 <div>
                   <label className="form-label" htmlFor="cc-cat">{t('civil.col_category')}</label>

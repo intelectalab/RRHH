@@ -4778,6 +4778,7 @@
     "notice_hint": "Empty: uses the organization parameter."
   },
   "dtpl": {
+    "recipients": "Employees",
     "title": "Document templates",
     "sub": "Certificates, letters and statements generated from current employee data.",
     "new": "New template",
@@ -6138,6 +6139,8 @@
     "saved": "Saved."
   },
   "nrev": {
+    "ai_explain": "Explain the findings with AI",
+    "ai_working": "Preparing the explanation…",
     "title": "Payroll review",
     "sub": "Comparison with the previous period and explained anomalies before approval.",
     "error": "The review could not be loaded.",
@@ -12274,6 +12277,13 @@
     "color_placeholder": "#RRGGBB"
   },
   "wha": {
+    "provider_meta": "Official WhatsApp (Meta)",
+    "meta_help": "Copy both identifiers from Meta's WhatsApp Manager. Save, turn the channel on and then press “Connect with Meta”.",
+    "meta_platform_missing": "The Meta app secret is missing on the server. Ask the platform administrator for it.",
+    "phone_number_id": "Phone number ID",
+    "business_account_id": "WhatsApp Business account ID (WABA ID)",
+    "connect": "Connect with Meta",
+    "connected": "Number connected. It can now receive messages.",
     "title": "WhatsApp self-service",
     "sub": "Organization channel, linked numbers and conversations forwarded to HR.",
     "error": "The action could not be completed.",

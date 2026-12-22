@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type ReactNode } from 'react'
 import { useT } from '@/lib/useT'
+import { localToday } from '@/lib/format'
 import { searchActiveUsers } from '@/modules/identity/peopleSearch'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Button } from '@/ui/components/Button'
@@ -68,7 +69,7 @@ export function ComponentCatalog() {
     { id: 'k2', column: 'todo', title: s('demo_card2') },
     { id: 'k3', column: 'doing', title: s('demo_card3') },
   ])
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localToday()
   const [calItems, setCalItems] = useState<CalendarItem[]>([
     { key: 'c1', title: s('demo_event1'), starts_on: today, ends_on: today, dot: 'tasks', movable: true },
     { key: 'c2', title: s('demo_event2'), starts_on: addDaysIso(today, 3), ends_on: addDaysIso(today, 3), dot: 'holidays' },

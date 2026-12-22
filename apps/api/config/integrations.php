@@ -1,5 +1,7 @@
 <?php
 
+use App\Shared\Integrations\WhatsApp\MetaCloudAdapter;
+
 return [
     /*
      * Fuera de producción los puertos usan implementaciones falsas. Con 'mailpit', el correo y los
@@ -39,7 +41,7 @@ return [
      * adaptador; los módulos que envían mensajes no cambian.
      */
     'messaging_providers' => [
-        'meta_cloud' => \App\Shared\Integrations\WhatsApp\MetaCloudAdapter::class,
+        'meta_cloud' => MetaCloudAdapter::class,
     ],
 
     /*

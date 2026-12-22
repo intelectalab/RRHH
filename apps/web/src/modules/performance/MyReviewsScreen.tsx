@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
@@ -185,7 +186,6 @@ function MyNetwork({ id, canNominate, toast }: { id: string; canNominate: boolea
   const { t } = useT()
   const fail = useFail(toast)
   const [network, setNetwork] = useState<Network | null>(null)
-  const [people, setPeople] = useState<Option[]>([])
   const [pick, setPick] = useState('')
   const [note, setNote] = useState('')
 
@@ -195,7 +195,6 @@ function MyNetwork({ id, canNominate, toast }: { id: string; canNominate: boolea
   }, [id])
   useEffect(() => { void load() }, [load])
   useEffect(() => {
-    if (canNominate) void api.get<{ data: Option[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setPeople(r.data)).catch(() => setPeople([]))
   }, [canNominate])
 
   const propose = async () => {
@@ -216,13 +215,9 @@ function MyNetwork({ id, canNominate, toast }: { id: string; canNominate: boolea
         <li key={r.id}>{t(`des.rel_${r.relationship}`)}{r.reviewer_name && ` · ${r.reviewer_name}`} · {t(`des.rstatus_${r.status}`)}
           {r.nomination_status !== 'approved' && ` · ${t(`des.nstatus_${r.nomination_status}`)}`}</li>
       ))}</ul>
-      {canNominate && people.length > 0 && (
+      {canNominate && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
-          <div><label className="form-label" htmlFor="nw-peer">{t('des.propose_peer')}</label>
-            <select id="nw-peer" className="form-control" value={pick} onChange={(e) => setPick(e.target.value)}>
-              <option value="">{t('des.choose')}</option>
-              {people.map((p) => <option key={p.id} value={p.id}>{p.person_name}</option>)}
-            </select></div>
+          <div><EmploymentPicker label={t('des.propose_peer')} value={pick} onChange={(v) => setPick(v)} /></div>
           <div><label className="form-label" htmlFor="nw-note">{t('des.note')}</label><input id="nw-note" className="form-control" value={note} onChange={(e) => setNote(e.target.value)} /></div>
           <button type="button" className="btn btn-sec" disabled={!pick} onClick={() => void propose()}>{t('des.propose')}</button>
         </div>

@@ -8,12 +8,12 @@ import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useDateTime } from '@/modules/session/useDateTime'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { VACATION_TONE, type VacationOverlaps, type VacationRequest, type VacationSimulation } from './vacationRequests'
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 
 export function VacationDates({ request }: { request: Pick<VacationRequest, 'starts_on' | 'ends_on'> }) {
   const { t, locale } = useT()
@@ -29,7 +29,6 @@ export function VacationDates({ request }: { request: Pick<VacationRequest, 'sta
 export function VacationRequestFormPanel({ employmentId, onClose, onSaved }: { employmentId?: string; onClose: () => void; onSaved: (id: string) => void }) {
   const { t } = useT()
   const { can } = useSession()
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [form, setForm] = useState({ employment_id: employmentId ?? '', starts_on: '', ends_on: '', notes: '', exception_reason: '' })
   const [simulation, setSimulation] = useState<VacationSimulation | null>(null)
   const [busy, setBusy] = useState(false)
@@ -39,14 +38,7 @@ export function VacationRequestFormPanel({ employmentId, onClose, onSaved }: { e
   const hr = can('time.vacation_requests.validate')
 
   useEffect(() => {
-    if (employmentId) return
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100')
-      .then((r) => {
-        setEmployments(r.data)
-        if (r.data.length === 1) setForm((f) => ({ ...f, employment_id: r.data[0]?.id ?? '' }))
-      })
-      .catch(() => setEmployments([]))
-  }, [employmentId])
+  }, [])
 
   const body = () => ({
     employment_id: form.employment_id, starts_on: form.starts_on, ends_on: form.ends_on || form.starts_on,
@@ -109,12 +101,7 @@ export function VacationRequestFormPanel({ employmentId, onClose, onSaved }: { e
       </>}
     >
       <form id="vacaciones" onSubmit={submit} noValidate>
-        {!employmentId && field('employment_id', t('vreq.employee'), (
-          <select id="vr-employment_id" className={cls('employment_id', 'form-select')} value={form.employment_id} onChange={set('employment_id')}>
-            <option value="">{t('vreq.choose')}</option>
-            {employments.map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code} · {m.employee_code}</option>)}
-          </select>
-        ))}
+        {!employmentId && <div className="mb-3"><EmploymentPicker label={t('vreq.employee')} value={form.employment_id} onChange={(v) => set('employment_id')({ target: { value: v } })} autoSelect error={errors.employment_id} /></div>}
         <div className="row g-2">
           <div className="col-6">{field('starts_on', t('vreq.starts_on'), <input id="vr-starts_on" type="date" className={cls('starts_on')} value={form.starts_on} onChange={set('starts_on')} />)}</div>
           <div className="col-6">{field('ends_on', t('vreq.ends_on'), <input id="vr-ends_on" type="date" className={cls('ends_on')} value={form.ends_on} min={form.starts_on || undefined} onChange={set('ends_on')} />)}</div>

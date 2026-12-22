@@ -14,6 +14,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -218,7 +219,7 @@ final class ProbationService
         if ($person === null) {
             return false;
         }
-        $managers = array_filter([$review->manager_employment_id, $this->masterData->managerAt($review->employment_id, today()->toDateString())]);
+        $managers = array_filter([$review->manager_employment_id, $this->masterData->managerAt($review->employment_id, LocalDate::string())]);
 
         return $managers !== [] && DB::table('employments')->whereIn('id', $managers)->where('person_id', $person)->exists();
     }
@@ -253,7 +254,7 @@ final class ProbationService
             'manager_employment_id' => $r->manager_employment_id,
             'manager_name' => $manager === null ? null : trim($manager->first_names.' '.$manager->paternal_surname),
             'probation_ends_on' => $r->probation_ends_on?->toDateString(),
-            'days_left' => $r->probation_ends_on === null ? null : (int) today()->diffInDays($r->probation_ends_on, false),
+            'days_left' => $r->probation_ends_on === null ? null : (int) LocalDate::today()->diffInDays($r->probation_ends_on, false),
             'status' => $r->status, 'review_template_id' => $r->review_template_id,
             'score' => $r->score === null ? null : (string) $r->score, 'recommendation' => $r->recommendation, 'recommendation_comment' => $r->recommendation_comment,
             'submitted_by_name' => $this->userName($r->submitted_by_user_id), 'submitted_at' => $r->submitted_at?->toIso8601String(),

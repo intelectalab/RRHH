@@ -6,6 +6,7 @@ use App\Modules\Performance\Application\ReviewerNetwork;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,7 @@ final class RemindPendingReviews extends Command
                 foreach (DB::table('performance_cycles')->whereNull('deleted_at')->where('status', 'in_progress')->whereNotNull('evaluation_due_on')->get() as $c) {
                     $due = CarbonImmutable::parse((string) $c->evaluation_due_on);
                     $grace = (int) ($parameters->value('desempeno.dias_gracia', $c->legal_entity_id) ?? 0);
-                    if (today()->gte($due->subDays(3)) && today()->lte($due->addDays($grace))) {
+                    if (LocalDate::today()->gte($due->subDays(3)) && LocalDate::today()->lte($due->addDays($grace))) {
                         $sent += $network->remind($c, false);
                     }
                 }

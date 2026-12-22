@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '../EmploymentPicker'
 import { Card } from '@/ui/components/Card'
 import { Modal } from '@/ui/components/Modal'
 import { Notice } from '@/ui/components/Notice'
@@ -47,7 +48,6 @@ function MovementsHistory({ header, reload, toast }: ProfileTabContext) {
   const [failed, setFailed] = useState(false)
   const [mode, setMode] = useState<Mode | null>(null)
   const [options, setOptions] = useState<HireOptions | null>(null)
-  const [managers, setManagers] = useState<Employment[]>([])
   const [form, setForm] = useState<Form | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [general, setGeneral] = useState<string | null>(null)
@@ -104,7 +104,6 @@ function MovementsHistory({ header, reload, toast }: ProfileTabContext) {
     if (!options) {
       try {
         setOptions((await api.get<{ data: HireOptions }>('/employment-options')).data)
-        setManagers((await api.get<{ data: Employment[] }>('/employments?filter[status]=active&sort=person_name&per_page=100')).data.filter((m) => m.id !== header.id))
       } catch {
         setGeneral(t('common.load_error'))
       }
@@ -277,7 +276,8 @@ function MovementsHistory({ header, reload, toast }: ProfileTabContext) {
                 {select('org_unit_id', t('emp.f_unit'), ofEntity(options.org_units, entity).map((u) => ({ value: u.id, label: u.name })))}
                 {select('site_id', t('emp.f_site'), ofEntity(options.sites, entity).map((s) => ({ value: s.id, label: s.name })))}
                 {select('cost_center_id', t('emp.f_cost_center'), ofEntity(options.cost_centers, entity).map((c) => ({ value: c.id, label: `${c.code} · ${c.name}` })), t('emp.none'))}
-                {select('manager_employment_id', t('emp.f_manager'), managers.map((m) => ({ value: m.id, label: `${m.person_name ?? '—'} · ${m.employee_code}` })), t('emp.manager_by_position'))}
+                <div className="mb-3"><EmploymentPicker label={t('emp.f_manager')} value={form.manager_employment_id} exclude={header.id} hint={t('emp.manager_by_position')} error={errors.manager_employment_id}
+                  onChange={(v) => setForm((f) => (f ? { ...f, manager_employment_id: v } : f))} /></div>
               </>
             )}
             {select('work_modality', t('emp.f_modality'), ['onsite', 'remote', 'hybrid'].map((m) => ({ value: m, label: t(`emp.modality_${m}`) })))}

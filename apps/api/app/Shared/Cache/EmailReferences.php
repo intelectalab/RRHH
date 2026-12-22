@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Shared\Integrations\Email;
+namespace App\Shared\Cache;
 
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Support\Facades\Cache;
 
 /**
  * NOT-3 · Recuerda de qué organización es cada correo enviado. El proveedor usa una sola dirección de avisos para toda
- * la cuenta, así que el aviso de rebote puede llegar por cualquier dominio. Guarda solo el identificador, sin dirección.
+ * la cuenta, así que el aviso de rebote puede llegar por cualquier dominio. Guarda solo el identificador, sin dirección;
+ * vive aquí porque la clave es de la plataforma y no de una organización (TEN-6).
  */
 final class EmailReferences
 {

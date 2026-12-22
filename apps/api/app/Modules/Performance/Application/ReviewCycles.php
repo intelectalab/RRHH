@@ -10,6 +10,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -384,7 +385,7 @@ final class ReviewCycles
         $rows = $q->groupBy('p.org_unit_id', 'u.name')->selectRaw("p.org_unit_id, u.name AS org_unit_name, count(DISTINCT p.id) AS participants, count(*) AS reviews,
             count(*) FILTER (WHERE r.status NOT IN ('pending','in_progress')) AS submitted")->orderBy('u.name')->get();
         $byRel = (clone $q)->groupBy('r.relationship')->selectRaw("r.relationship, count(*) AS reviews, count(*) FILTER (WHERE r.status NOT IN ('pending','in_progress')) AS submitted")->get();
-        $overdue = $c->evaluation_due_on !== null && CarbonImmutable::parse((string) $c->evaluation_due_on)->lt(today());
+        $overdue = $c->evaluation_due_on !== null && CarbonImmutable::parse((string) $c->evaluation_due_on)->lt(LocalDate::today());
         $pct = fn ($s, $t): string => (int) $t === 0 ? '0.0' : number_format(100 * (int) $s / (int) $t, 1, '.', '');
 
         return ['cycle_id' => $id, 'evaluation_due_on' => $c->evaluation_due_on, 'overdue' => $overdue,
@@ -496,7 +497,7 @@ final class ReviewCycles
                 ->where('t.performance_cycle_id', $c->id)->where('r.status', '!=', 'published')->exists()) {
             $errors['review_template_id'] = [(string) trans('performance.cycles.template_not_published')];
         }
-        if ($c->evaluation_due_on === null || CarbonImmutable::parse((string) $c->evaluation_due_on)->lt(today())) {
+        if ($c->evaluation_due_on === null || CarbonImmutable::parse((string) $c->evaluation_due_on)->lt(LocalDate::today())) {
             $errors['evaluation_due_on'] = [(string) trans('performance.cycles.due_required')];
         }
         $participants = DB::table('performance_cycle_participants')->where('performance_cycle_id', $c->id)->where('status', '!=', 'excluded')->pluck('id');
@@ -581,7 +582,7 @@ final class ReviewCycles
         }
         $grace = (int) ($this->parameters->value('desempeno.dias_gracia', $c->legal_entity_id) ?? 0);
         $limit = $c->evaluation_due_on === null ? null : CarbonImmutable::parse((string) $c->evaluation_due_on)->addDays($grace);
-        if ($limit === null || ! $limit->lt(today())) {
+        if ($limit === null || ! $limit->lt(LocalDate::today())) {
             throw new AyniException('evaluation_in_progress', 409, (string) trans('performance.cycles.evaluation_in_progress', ['pending' => $pending, 'date' => $limit?->toDateString() ?? '—']));
         }
     }

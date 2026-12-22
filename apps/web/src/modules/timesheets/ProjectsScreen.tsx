@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { DataTable, type TableColumn, type TableFilter } from '@/ui/components/DataTable'
 import { Modal } from '@/ui/components/Modal'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -15,7 +16,6 @@ import { useToast } from '@/ui/components/Toast'
 import { PROJECT_ACTIONS, PROJECT_STATUSES, PROJECT_TONE, projectBody, type Project, type ProjectForm } from './projects'
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 type Option = { id: string; name: string }
 
 /**
@@ -66,17 +66,8 @@ export function ProjectsScreen() {
   )
 }
 
-function useEmployments(): EmploymentOption[] {
-  const [rows, setRows] = useState<EmploymentOption[]>([])
-  useEffect(() => {
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setRows(r.data)).catch(() => setRows([]))
-  }, [])
-  return rows
-}
-
 function ProjectFormModal({ project, onClose, onSaved, toast }: { project: Project | null; onClose: () => void; onSaved: () => void; toast: Toast }) {
   const { t } = useT()
-  const employments = useEmployments()
   const [centers, setCenters] = useState<Option[]>([])
   const [form, setForm] = useState<ProjectForm>({
     code: project?.code ?? '', name: project?.name ?? '', client_name: project?.client_name ?? '', cost_center_id: project?.cost_center_id ?? '',
@@ -137,11 +128,7 @@ function ProjectFormModal({ project, onClose, onSaved, toast }: { project: Proje
           </select>
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="prj-mgr">{t('prj.manager')}</label>
-          <select id="prj-mgr" className="form-select" value={form.manager_employment_id} onChange={(e) => setForm((f) => ({ ...f, manager_employment_id: e.target.value }))}>
-            <option value="">{t('prj.none')}</option>
-            {employments.map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code}</option>)}
-          </select>
+          <EmploymentPicker label={t('prj.manager')} value={form.manager_employment_id} onChange={(v) => setForm((f) => ({ ...f, manager_employment_id: v }))} />
         </div>
         <div className="row g-2">
           <div className="col-sm-6">{date('starts_on', t('prj.starts_on'))}</div>
@@ -160,7 +147,6 @@ function ProjectFormModal({ project, onClose, onSaved, toast }: { project: Proje
 function ProjectPanel({ id, onClose, onEdit, onChanged, toast }: { id: string; onClose: () => void; onEdit: (p: Project) => void; onChanged: () => void; toast: Toast }) {
   const { t, locale } = useT()
   const { can } = useSession()
-  const employments = useEmployments()
   const [project, setProject] = useState<Project | null>(null)
   const [task, setTask] = useState({ code: '', name: '' })
   const [member, setMember] = useState({ employment_id: '', role: '', starts_on: '' })
@@ -252,11 +238,7 @@ function ProjectPanel({ id, onClose, onEdit, onChanged, toast }: { id: string; o
           {editable && (
             <form onSubmit={(e) => { e.preventDefault(); void run(() => api.post(`/projects/${project.id}/members`, { employment_id: member.employment_id, role: member.role || null, starts_on: member.starts_on || null }), 'prj.member_added').then((ok) => { if (ok) setMember({ employment_id: '', role: '', starts_on: '' }) }) }} noValidate>
               <div className="mb-2">
-                <label className="form-label" htmlFor="prj-mem">{t('prj.add_member')}</label>
-                <select id="prj-mem" className={`form-select${errors.employment_id ? ' is-invalid' : ''}`} value={member.employment_id} onChange={(e) => setMember((f) => ({ ...f, employment_id: e.target.value }))}>
-                  <option value="">{t('prj.choose')}</option>
-                  {employments.map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code}</option>)}
-                </select>
+                <EmploymentPicker label={t('prj.add_member')} value={member.employment_id} onChange={(v) => setMember((f) => ({ ...f, employment_id: v }))} />
               </div>
               <div className="row g-2">
                 <div className="col-6">

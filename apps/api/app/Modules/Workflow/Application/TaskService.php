@@ -48,7 +48,7 @@ final class TaskService
             'due_on' => $task->due_on?->toDateString(),
             'priority' => $task->priority,
             'status' => $task->status,
-            'overdue' => $open && $task->due_on !== null && $task->due_on->lt(today()),
+            'overdue' => $open && $task->due_on !== null && $task->due_on->lt(LocalDate::today()),
             'related_type' => $task->subject_type ?? ($task->related_employment_id !== null ? 'employment' : null),
             'related_id' => $task->subject_id ?? $task->related_employment_id,
             'completed_at' => $task->completed_at?->toIso8601String(),
@@ -121,7 +121,7 @@ final class TaskService
     public function notifyOverdue(): int
     {
         $count = 0;
-        Task::query()->whereIn('status', ['pending', 'in_progress'])->whereNotNull('due_on')->where('due_on', '<', today()->toDateString())
+        Task::query()->whereIn('status', ['pending', 'in_progress'])->whereNotNull('due_on')->where('due_on', '<', LocalDate::string())
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('outbox_events')->whereColumn('outbox_events.aggregate_id', 'hr_tasks.id')->where('event_type', DomainEventTypes::TASK_OVERDUE))
             ->orderBy('due_on')->each(function (Task $task) use (&$count): void {
                 $this->outbox->record(DomainEventTypes::TASK_OVERDUE, 'task', $task->id, [

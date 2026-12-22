@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { DataTable, type TableColumn, type TableFilter } from '@/ui/components/DataTable'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
@@ -15,7 +16,6 @@ import { OFFBOARDING_ACTIONS, OFFBOARDING_STATUSES, OFFBOARDING_TONE, type Offbo
 
 type Toast = (text: string, kind?: 'ok' | 'error') => void
 type DocOption = { id: string; title: string }
-type EmploymentOption = { id: string; person_name?: string | null; employee_code: string }
 
 /**
  * Personas → Salidas (OFF-1 a OFF-5). Cada cese abre un proceso: carta y documentos del despido, sucesor, tareas de la
@@ -65,7 +65,6 @@ function OffboardingPanel({ id, onClose, onChanged, toast }: { id: string; onClo
   const { can } = useSession()
   const [process, setProcess] = useState<OffboardingProcess | null>(null)
   const [docs, setDocs] = useState<DocOption[]>([])
-  const [employments, setEmployments] = useState<EmploymentOption[]>([])
   const [form, setForm] = useState({ letter_document_id: '', charge_letter_document_id: '', successor_employment_id: '', dismissal_justification: '' })
 
   const load = useCallback(async () => {
@@ -78,7 +77,6 @@ function OffboardingPanel({ id, onClose, onChanged, toast }: { id: string; onClo
 
   useEffect(() => {
     void load().catch((e: unknown) => toast(e instanceof Error ? e.message : t('off.error'), 'error'))
-    void api.get<{ data: EmploymentOption[] }>('/employments?filter[status]=active&sort=person_name&per_page=100').then((r) => setEmployments(r.data)).catch(() => setEmployments([]))
   }, [load, toast, t])
 
   async function run(fn: () => Promise<unknown>, done: string): Promise<boolean> {
@@ -156,11 +154,7 @@ function OffboardingPanel({ id, onClose, onChanged, toast }: { id: string; onClo
           )}
           {((process.direct_reports ?? 0) > 0 || (process.pending_approvals ?? 0) > 0 || process.successor_employment_id) && (
             <div className="mb-2">
-              <label className="form-label" htmlFor="off-succ">{t('off.successor')}</label>
-              <select id="off-succ" className="form-select" disabled={!editable} value={form.successor_employment_id} onChange={(e) => setForm((f) => ({ ...f, successor_employment_id: e.target.value }))}>
-                <option value="">{t('off.none')}</option>
-                {employments.filter((m) => m.id !== process.employment_id).map((m) => <option key={m.id} value={m.id}>{m.person_name ?? m.employee_code}</option>)}
-              </select>
+              <EmploymentPicker label={t('off.successor')} value={form.successor_employment_id} onChange={(v) => setForm((f) => ({ ...f, successor_employment_id: v }))} exclude={process.employment_id} disabled={!editable} />
               <div className="form-text">{t('off.successor_hint', { reports: process.direct_reports ?? 0, approvals: process.pending_approvals ?? 0 })}</div>
             </div>
           )}

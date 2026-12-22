@@ -4,6 +4,7 @@ namespace App\Modules\Onboarding\Infrastructure\Inbox;
 
 use App\Modules\Onboarding\Infrastructure\Models\OnboardingTask;
 use App\Shared\Inbox\InboxSource;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +34,7 @@ final class OnboardingTaskInboxSource implements InboxSource
                 'title' => (string) $t->title,
                 'subtitle' => $this->subjectName((string) $t->onboarding_process_id),
                 'due_at' => $t->due_on?->toDateString(),
-                'overdue' => $t->due_on !== null && $t->due_on->lt(today()),
+                'overdue' => $t->due_on !== null && $t->due_on->lt(LocalDate::today()),
                 'created_at' => $t->created_at?->toIso8601String(),
                 'href' => '/personas/onboarding?id='.$t->onboarding_process_id,
             ])->values()->all();

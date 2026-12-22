@@ -111,7 +111,7 @@ export type AiDraft = {
 
 /** IAR-5 · Resumen de IA citando la parte del documento en que se basa. */
 export type AiSummary = {
-  id: string
+  id: string | null
   summary: string
   explanation: string
   citations: Array<{ id: string; label: string; excerpt: string }>

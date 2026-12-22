@@ -10,6 +10,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -245,7 +246,7 @@ final class ReviewerNetwork
             ->where('p.performance_cycle_id', $cycle->id)->where('r.nomination_status', 'approved')->whereIn('r.status', ['pending', 'in_progress'])
             ->whereNotNull('r.reviewer_employment_id');
         if (! $force) {
-            $q->where(fn ($w) => $w->whereNull('r.last_reminded_at')->orWhere('r.last_reminded_at', '<', today()));
+            $q->where(fn ($w) => $w->whereNull('r.last_reminded_at')->orWhere('r.last_reminded_at', '<', LocalDate::today()));
         }
         $byReviewer = $q->get(['r.id', 'r.reviewer_employment_id'])->groupBy('reviewer_employment_id');
         $sent = 0;

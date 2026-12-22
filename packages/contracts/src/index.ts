@@ -1150,6 +1150,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/summaries/payroll-periods/{period_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IAR-5 · PER-7 · Ayudante de planilla: explica en lenguaje claro los hallazgos sin revisar del último cálculo, citándolos; no calcula, no revisa ni cierra. Al proveedor no viajan nombres ni montos (exige además payroll.results.view) */
+        post: operations["postAiSummariesPayrollPeriodsPeriodId"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/summaries/surveys/{survey_id}/comments": {
         parameters: {
             query?: never;
@@ -4490,6 +4507,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/channels/whatsapp/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** WHA-1 · Conectar el número con Meta: comprueba el número y pide a Meta que envíe los mensajes a la dirección de la organización; 409 si faltan datos */
+        post: operations["postChannelsWhatsappConnect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/channels/whatsapp/settings": {
         parameters: {
             query?: never;
@@ -4515,7 +4549,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** WHA-1 · Comprobación de la dirección del webhook que hace Meta (hub.mode, hub.verify_token, hub.challenge): responde el reto en texto */
+        get: operations["getChannelsWhatsappWebhook"];
         put?: never;
         /** Entrada de mensajes del proveedor de WhatsApp (firma verificada) */
         post: operations["postChannelsWhatsappWebhook"];
@@ -46254,6 +46289,41 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    postAiSummariesPayrollPeriodsPeriodId: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postAiSummariesSurveysSurveyIdComments: {
         parameters: {
             query?: never;
@@ -53792,6 +53862,39 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    postChannelsWhatsappConnect: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Clave única por intento lógico; repetirla devuelve la respuesta original. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericInput"];
+            };
+        };
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getChannelsWhatsappSettings: {
         parameters: {
             query?: never;
@@ -53841,6 +53944,26 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getChannelsWhatsappWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
         };
     };
     postChannelsWhatsappWebhook: {

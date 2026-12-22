@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -30,7 +30,7 @@ export function LegalParametersScreen() {
     const v = new URLSearchParams(window.location.search).get('vista')
     return isTab(v) ? v : 'parametros'
   })
-  const [asOf, setAsOf] = useState(() => new Date().toISOString().slice(0, 10))
+  const [asOf, setAsOf] = useState(() => localToday())
   const [error, setError] = useState<string | null>(null)
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : t('par.error'))
