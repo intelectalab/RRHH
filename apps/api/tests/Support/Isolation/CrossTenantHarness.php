@@ -603,6 +603,7 @@ final class CrossTenantHarness
         '/ai/drafts/{id}/regenerate' => AiSuggestion::class,
         '/ai/summaries/candidates/{candidate_id}' => Candidate::class,
         '/ai/summaries/surveys/{survey_id}/comments' => Survey::class,
+        '/ai/summaries/payroll-periods/{period_id}' => PayrollPeriod::class,
         // DES-5 · Sesiones de calibración (rutas propias, sin esquema de recurso).
         '/calibration-sessions/{id}' => CalibrationSession::class,
         '/calibration-sessions/{id}/adjustments' => CalibrationSession::class,
