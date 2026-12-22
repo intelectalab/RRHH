@@ -3,7 +3,7 @@ import en from '../../messages/en.json'
 import es from '../../messages/es.json'
 import pt from '../../messages/pt.json'
 import { PORTAL_NAV } from '@/modules/selfservice/portal'
-import { formFrom, settingsBody, settingsTabs, statusTone, toggleAction, waLink, type WhatsAppSettings } from '@/modules/whatsapp/whatsapp'
+import { META_PROVIDER, formFrom, settingsBody, settingsTabs, statusTone, toggleAction, waLink, type WhatsAppSettings } from '@/modules/whatsapp/whatsapp'
 
 const settings: WhatsAppSettings = {
   enabled: true, provider: 'default', business_number: '+51999000111', webhook_url: 'https://org.gestiahr.test/api/v1/channels/whatsapp/webhook', phone_number_id: null, business_account_id: null, platform_ready: true,

@@ -86,5 +86,6 @@ A-06 (particionado) se cierra antes de la fase 2, pero la parte de auditoría ya
 | [0055](0055-que-se-publica-en-el-sitio-al-abrir-la-venta-y-si-.md) | (b) | Aceptada | D-39 |
 | [0056](0056-dominio-propio-por-organizacion-wlb-2-en-el-lanzam.md) | (a), salvo que ventas lo pida como condición | Aceptada | D-40 |
 | [0057](0057-cms-del-sitio-comercial.md) | (a) | Aceptada | D-41 |
+| [0058](0058-proveedores-de-correo-whatsapp-e-ia.md) | Meta directo; Elastic Email con respaldo; IA por elegir | Aceptada en parte | D-11, A-09 |
 
 Las decisiones aceptadas con un pendiente no bloquean el desarrollo: el código usa un parámetro o un adaptador y el valor se completa antes de la salida a producción.
