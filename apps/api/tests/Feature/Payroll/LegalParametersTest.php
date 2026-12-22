@@ -316,7 +316,7 @@ test('PAR-7 · las novedades muestran valor anterior y nuevo, norma y los period
 
     $r = parCall($this->payroll, 'GET', '/legal-updates')->assertOk();
     $this->assertMatchesOpenApi($r, 'get', '/legal-updates', 200);
-    $rmv = collect($r->json('data'))->firstWhere('code', 'rmv');
+    $rmv = collect($r->json('data'))->where('valid_from', '2027-01-01')->firstWhere('code', 'rmv');
     expect($rmv['new_value'])->toBe('1200')->and($rmv['previous_value'])->not->toBeNull()->and($rmv['legal_source'])->toBe('DS de prueba 2027')
         ->and($rmv['valid_from'])->toBe('2027-01-01')->and(collect($rmv['open_periods'])->pluck('id')->all())->toBe([$open])
         ->and(collect($rmv['closed_periods'])->pluck('id')->all())->toBe([$closed])
@@ -324,7 +324,7 @@ test('PAR-7 · las novedades muestran valor anterior y nuevo, norma y los period
     // El periodo cerrado no se tocó.
     expect(DB::table('payroll_periods')->where('id', $closed)->value('status'))->toBe('closed');
     // Otra organización ve la novedad, pero no los periodos de esta.
-    $theirs = collect(parCall($this->other, 'GET', '/legal-updates')->json('data'))->firstWhere('code', 'rmv');
+    $theirs = collect(parCall($this->other, 'GET', '/legal-updates')->json('data'))->where('valid_from', '2027-01-01')->firstWhere('code', 'rmv');
     expect($theirs['open_periods'])->toBe([])->and($theirs['closed_periods'])->toBe([]);
     expect(collect(parCall($this->payroll, 'GET', '/legal-updates?filter[regime]=pe_construccion&from=2020-01-01')->json('data'))->pluck('code'))->toContain('rmv');
     parCall($this->payroll, 'GET', '/legal-updates?from=ayer')->assertStatus(422);
@@ -371,4 +371,17 @@ test('PAR-1 · RN-PAR-02 · la sincronización del paquete cierra una vigencia q
         ->and($q()->where('valid_from', '2028-01-01')->exists())->toBeTrue();
     // Repetirla no cambia nada.
     expect(app(LegalParameters::class)->sync('PE'))->toBe(['inserted' => 0, 'updated' => 0]);
+});
+
+test('PAR-1 · RN-PAR-02 · la RMV sube a 1230 desde octubre de 2026 y el historial conserva 1130, también en una base ya instalada', function (): void {
+    // Una base instalada antes del DS 015-2026-TR: una sola vigencia, abierta.
+    DB::table('legal_parameters')->where('code', 'rmv')->delete();
+    DB::table('legal_parameters')->insert(['country_code' => 'PE', 'code' => 'rmv', 'name' => 'Remuneración mínima vital', 'value_numeric' => '1130', 'unit' => 'amount',
+        'currency' => 'PEN', 'valid_from' => '2025-01-01', 'verified' => true]);
+    $legal = app(LegalParameters::class);
+    $legal->sync('PE');
+    $legal->sync('PE');
+    expect(DB::table('legal_parameters')->where('code', 'rmv')->count())->toBe(2)
+        ->and($legal->at('PE', 'rmv', '2026-09-30')['value'] ?? null)->toBe('1130')
+        ->and($legal->at('PE', 'rmv', '2026-10-01')['value'] ?? null)->toBe('1230');
 });

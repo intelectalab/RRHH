@@ -2,6 +2,7 @@
 
 namespace App\Shared\LegalParameters;
 
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -23,7 +24,7 @@ final class LegalParameters
      */
     public function at(string $country, string $code, CarbonInterface|string|null $date = null, ?string $regime = null): ?array
     {
-        $day = EffectiveDated::day($date ?? now());
+        $day = EffectiveDated::day($date ?? LocalDate::today());
         $query = DB::table('legal_parameters')->where('country_code', $country)->where('code', $code)
             ->where(fn ($q) => $regime === null ? $q->whereNull('labor_regime_code') : $q->whereNull('labor_regime_code')->orWhere('labor_regime_code', $regime));
         EffectiveDated::applyAsOf($query, $day);

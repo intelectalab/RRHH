@@ -11,7 +11,7 @@ use App\Shared\Exceptions\VersionConflictException;
 use App\Shared\Organization\StructureAvailability;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
-use App\Shared\Vigencia\EffectiveDated;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
@@ -334,7 +334,7 @@ final class PositionRequestService
         }
         $center = $get('cost_center_id');
         if ($changed('cost_center_id') && is_string($center)) {
-            $collect(fn () => $this->structure->assertCostCenterAssignable($center, EffectiveDated::day(now()), is_string($entity) ? $entity : null));
+            $collect(fn () => $this->structure->assertCostCenterAssignable($center, LocalDate::string(), is_string($entity) ? $entity : null));
         }
         $boss = $get('reports_to_position_id');
         if ($changed('reports_to_position_id') && is_string($boss)
@@ -396,7 +396,7 @@ final class PositionRequestService
     /** Fecha desde la que rige la plaza: la fecha requerida si es futura; si no, hoy. */
     private function effectiveDay(PositionRequest $request): string
     {
-        $today = EffectiveDated::day(now());
+        $today = LocalDate::string();
         $needed = $request->needed_by?->toDateString();
 
         return $needed !== null && $needed > $today ? $needed : $today;

@@ -11,7 +11,7 @@ use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
 use App\Shared\Query\TableQuery;
-use App\Shared\Vigencia\EffectiveDated;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -61,7 +61,7 @@ final class PositionController
             }
             $ids[$f] = is_string($v) && $v !== '' ? $v : null;
         }
-        $day = is_string($asOf) ? $asOf : EffectiveDated::day(now());
+        $day = is_string($asOf) ? $asOf : LocalDate::string();
         $userId = (string) $request->user()?->getAuthIdentifier();
         $nodes = $this->chart->nodes($day, $this->scope->legalEntityIds($userId, 'org.positions.view'), $ids['legal_entity_id'], $ids['org_unit_id']);
         $nodes = $this->sensitive->presentMany('PositionChartNode', $nodes, $this->permissions($request));

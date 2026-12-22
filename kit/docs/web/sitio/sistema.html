@@ -1825,7 +1825,7 @@ function paramEnv(t,fecha){const e={},src={};[...new Set((t.nomParams||[]).map(p
 function seedParams(t){const N=(clave,nombre,grupo,unidad,valor,ej,fuente,desde,cols)=>t.nomParams.push({id:nid('npa'),pais:'Perú',clave,nombre,grupo,unidad,valor,ejemplo:!!ej,fuente:fuente||'',desde:desde||'2025-01-01',cols:cols||null,creado:'Carga inicial del paquete Perú'});
  N('uit','Unidad Impositiva Tributaria (UIT)','Generales','S/',5350,1,'Vigencia anterior, cargada como referencia histórica','2025-01-01');
  N('uit','Unidad Impositiva Tributaria (UIT)','Generales','S/',5500,0,'DS 301-2025-EF','2026-01-01');
- N('rmv','Remuneración Mínima Vital (RMV)','Generales','S/',1130,0,'Valor de referencia verificado para 2026');
+ N('rmv','Remuneración Mínima Vital (RMV)','Generales','S/',1230,0,'Vigente desde el 01/10/2026 (DS 015-2026-TR)');
  N('horas_dia','Horas de la jornada diaria (para valor hora)','Generales','n',8,1,'');
  N('onp_tasa','ONP · Tasa de aporte','Pensiones','%',13,0,'Sistema Nacional de Pensiones');
  N('afp_aporte','AFP · Aporte obligatorio al fondo','Pensiones','%',10,0,'Sistema Privado de Pensiones');

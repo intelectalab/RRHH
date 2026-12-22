@@ -447,7 +447,7 @@ GestiaHR · kit de desarrollo. Reglas numeradas `RN-<ÉPICA>-nn` con los código
 | RN-PAR-02 | Si se registra un nuevo valor → se inserta con su vigencia y fuente; el anterior queda cerrado, no modificado. | No |
 | RN-PAR-03 | Si un parámetro está en estado «a confirmar» → se puede usar en simulación, pero el cierre de un periodo que lo use exige confirmación expresa del responsable de planilla. | No |
 | RN-PAR-04 | Si falta el parámetro o la tabla del periodo (por ejemplo, comisiones de AFP del mes) → el cálculo de los afectados queda «con error» con mensaje claro. | No |
-| RN-PAR-05 | Si la UIT de referencia es S/ 5 500 y la RMV S/ 1 130 (valores de referencia 2026, parámetros con vigencia) → se cargan como valores iniciales del paquete Perú y todo lo que depende de ellos se deriva, no se copia. | Sí |
+| RN-PAR-05 | Si la UIT de referencia es S/ 5 500 y la RMV S/ 1 230 desde octubre de 2026 (valores de referencia 2026, parámetros con vigencia) → se cargan como valores iniciales del paquete Perú y todo lo que depende de ellos se deriva, no se copia. | Sí |
 | RN-PAR-06 | Si la plataforma publica una actualización → se notifica a Payroll y Administrador de cada organización afectada con la norma y la fecha. | No |
 | RN-PAR-07 | Si la organización registra un valor propio más favorable donde la norma lo permite → se usa el propio; si es menos favorable que el legal → se rechaza. | No |
 | RN-PAR-08 | Si se publica un parámetro con vigencia retroactiva → se listan los periodos cerrados afectados y se proponen diferencias. | No |

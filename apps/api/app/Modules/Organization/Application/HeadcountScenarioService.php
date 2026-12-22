@@ -11,6 +11,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\VersionConflictException;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -56,7 +57,7 @@ final class HeadcountScenarioService
         if ($allowedEntities !== null && ($entity === null || ! in_array($entity, $allowedEntities, true))) {
             throw ValidationException::withMessages(['legal_entity_id' => [(string) trans('organization.scenarios.entity_required')]]);
         }
-        $base = EffectiveDated::day($input['base_as_of'] ?? now());
+        $base = EffectiveDated::day($input['base_as_of'] ?? LocalDate::today());
 
         return DB::transaction(function () use ($input, $entity, $base, $allowedEntities, $userId): HeadcountScenario {
             $scenario = HeadcountScenario::create([

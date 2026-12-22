@@ -11,6 +11,7 @@ use App\Shared\Exceptions\VersionConflictException;
 use App\Shared\Organization\StructureAvailability;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -101,7 +102,7 @@ final class PositionService
         $sites = $names('sites', 'name', 'site_id');
         $centers = $names('cost_centers', 'name', 'cost_center_id');
         $bosses = $names('positions', 'title', 'reports_to_position_id');
-        $occupants = $this->occupantsOf($ids, EffectiveDated::day(now()));
+        $occupants = $this->occupantsOf($ids, LocalDate::string());
         $heads = DB::table('org_units')->whereIn('head_position_id', $ids)->whereNull('deleted_at')->where('status', 'active')
             ->orderBy('name')->get(['id', 'name', 'head_position_id']);
 
@@ -224,7 +225,7 @@ final class PositionService
         $line = [];
         $seen = [$position->id => true];
         $current = $position;
-        $today = EffectiveDated::day(now());
+        $today = LocalDate::string();
         while (count($line) < self::MAX_LINE) {
             $source = $current->reports_to_position_id !== null ? 'position' : 'unit_head';
             $next = $this->effectiveManagerId($current);
@@ -330,7 +331,7 @@ final class PositionService
     public function transition(Position $position, string $action, ?string $reason, ?string $effectiveOn, ?string $userId): Position
     {
         $next = $this->machine->getNextState($position->status, $action);
-        $day = EffectiveDated::day($effectiveOn ?? now());
+        $day = EffectiveDated::day($effectiveOn ?? LocalDate::today());
         if (in_array($action, ['reject', 'freeze', 'close'], true) && ($reason === null || trim($reason) === '')) {
             throw ValidationException::withMessages(['reason' => [(string) trans('organization.positions.reason_required')]]);
         }
@@ -356,7 +357,7 @@ final class PositionService
             $this->recordEvent($locked, $action, $from, $next, $reason, $userId, $day);
             $this->outbox->record(self::EVENTS[$action], 'position', $locked->id, [
                 'position_id' => $locked->id, 'from_status' => $from, 'to_status' => $next, 'reason' => $reason,
-                'occupied_seats' => $this->countOccupants($locked->id, EffectiveDated::day(now())), 'effective_on' => $day,
+                'occupied_seats' => $this->countOccupants($locked->id, LocalDate::string()), 'effective_on' => $day,
             ]);
             $this->audit->record('position.'.str_replace('-', '_', $action), 'position', $locked->id, $before, $this->auditable($locked), $reason);
 
@@ -391,7 +392,7 @@ final class PositionService
      */
     private function assertBudget(Position $position, ?string $reason): ?string
     {
-        $day = max($position->valid_from->toDateString(), EffectiveDated::day(now()));
+        $day = max($position->valid_from->toDateString(), LocalDate::string());
         $cost = $this->headcount->positionCost($position, $day);
         if (! $this->headcount->exceeds($position->org_unit_id, $day, $position->seats, $cost, $position->id)) {
             return $reason;
@@ -417,7 +418,7 @@ final class PositionService
     /** RN-POS-06: no se cierra con ocupantes; tampoco si es responsable de una unidad o jefe directo de otras. */
     private function assertClosable(Position $position): void
     {
-        $today = EffectiveDated::day(now());
+        $today = LocalDate::string();
         if ($this->countOccupants($position->id, $today) > 0) {
             throw new AyniException('business_rule_violated', 422, (string) trans('organization.positions.occupied_cannot_close'));
         }
@@ -450,7 +451,7 @@ final class PositionService
         }
         $entity = $get('legal_entity_id');
         $validFrom = $get('valid_from');
-        $from = $validFrom instanceof \DateTimeInterface ? $validFrom->format('Y-m-d') : (is_string($validFrom) ? $validFrom : EffectiveDated::day(now()));
+        $from = $validFrom instanceof \DateTimeInterface ? $validFrom->format('Y-m-d') : (is_string($validFrom) ? $validFrom : LocalDate::string());
         $validTo = $get('valid_to');
         $to = $validTo instanceof \DateTimeInterface ? $validTo->format('Y-m-d') : (is_string($validTo) ? $validTo : null);
         if ($to !== null && $to < $from) {
@@ -507,7 +508,7 @@ final class PositionService
             $errors['seats'] = [(string) trans('organization.positions.seats_need_shared')];
         }
         if ($position instanceof Position && ($changed('seats') || $changed('is_shared'))) {
-            $occupied = $this->countOccupants($position->id, EffectiveDated::day(now()));
+            $occupied = $this->countOccupants($position->id, LocalDate::string());
             if ($seats < $occupied) {
                 $errors['seats'] = [(string) trans('organization.positions.seats_below_occupied', ['count' => $occupied])];
             }

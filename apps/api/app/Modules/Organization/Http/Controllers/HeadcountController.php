@@ -10,7 +10,7 @@ use App\Shared\Money\MoneyConsolidator;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
-use App\Shared\Vigencia\EffectiveDated;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -232,7 +232,7 @@ final class HeadcountController
     {
         $asOf = $request->query('as_of');
         if ($asOf === null || $asOf === '') {
-            return EffectiveDated::day(now());
+            return LocalDate::string();
         }
         if (! is_string($asOf) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $asOf) !== 1 || strtotime($asOf) === false) {
             throw new InvalidFilterException((string) trans('errors.invalid_filter'), $allowed);

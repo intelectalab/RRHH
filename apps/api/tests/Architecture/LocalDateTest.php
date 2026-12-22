@@ -12,7 +12,7 @@ test('CFG-2 · el código no toma la fecha de hoy en UTC', function (): void {
             continue;
         }
         foreach (file($file->getPathname()) ?: [] as $i => $line) {
-            if (preg_match('/\bnow\(\)->toDateString\(\)|\bnow\(\)->format\(\'Y-m-d\'\)|\bCarbon(Immutable)?::today\(\)|(?<![\w>:$])(?<!function )today\(\)/', $line) === 1) {
+            if (preg_match('/\bnow\(\)->toDateString\(\)|\bnow\(\)->format\(\'Y-m-d\'\)|\bCarbon(Immutable)?::today\(\)|(?<![\w>:$])(?<!function )today\(\)|EffectiveDated::day\([^;]*(?<!\w)now\(\)\)/', $line) === 1) {
                 $violations[] = substr($file->getPathname(), strlen($root) + 1).':'.($i + 1).' → '.trim($line);
             }
         }

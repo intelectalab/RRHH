@@ -797,7 +797,7 @@ body += '''<section class="sec-sm"><div class="wrap calc">
 <div class="box form">
 <label class="f">Sueldo bruto mensual (S/)<input class="in" id="s" type="number" value="3000" min="0" step="50"></label>
 <label class="f">Régimen laboral<select class="in" id="r"><option value="g">Régimen general</option><option value="p">Pequeña empresa</option><option value="m">Microempresa</option></select></label>
-<label class="f">Remuneración mínima vital de referencia (S/)<input class="in" id="rmv" type="number" value="1130"><small>Verifica el monto vigente.</small></label>
+<label class="f">Remuneración mínima vital de referencia (S/)<input class="in" id="rmv" type="number" value="1230"><small>Verifica el monto vigente.</small></label>
 <label class="chk"><input type="checkbox" id="af"> Tiene asignación familiar</label>
 </div>
 <div class="box"><h3>Costo mensual estimado</h3>

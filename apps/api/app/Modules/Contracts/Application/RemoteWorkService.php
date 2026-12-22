@@ -59,7 +59,7 @@ final class RemoteWorkService
         if ($open) {
             throw new AyniException('remote_work_in_progress', 409, (string) trans('contracts.remote_work.active_exists'));
         }
-        $requestedOn = EffectiveDated::day($input['requested_on'] ?? now());
+        $requestedOn = EffectiveDated::day($input['requested_on'] ?? LocalDate::today());
         $values = $this->columns($input) + [
             'employment_id' => $employmentId, 'status' => 'requested', 'requested_on' => $requestedOn,
             'requested_by' => (string) ($input['requested_by'] ?? 'employee'), 'requested_by_user_id' => $userId,

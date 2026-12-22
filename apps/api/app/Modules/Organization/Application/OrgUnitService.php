@@ -671,7 +671,7 @@ final class OrgUnitService
             ->join('people as p', 'p.id', '=', 'e.person_id')
             ->whereIn('a.position_id', $positionIds)
             ->whereIn('e.status', ['active', 'suspended', 'terminating']);
-        EffectiveDated::applyAsOf($q, now(), 'a.valid_from', 'a.valid_to');
+        EffectiveDated::applyAsOf($q, LocalDate::string(), 'a.valid_from', 'a.valid_to');
         $out = [];
         foreach ($q->get(['a.position_id', 'p.first_names', 'p.paternal_surname']) as $r) {
             $out[(string) $r->position_id] ??= trim($r->first_names.' '.($r->paternal_surname ?? ''));

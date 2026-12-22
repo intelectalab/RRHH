@@ -38,7 +38,7 @@ GestiaHR · kit de desarrollo. Desarrolla la corrección C-05 (planilla = motor 
 | Parámetro (código) | Valor de referencia 2026 | Estado |
 |---|---|---|
 | `uit` | S/ 5 500 (DS 301-2025-EF, ejercicio 2026) | Verificado |
-| `rmv` | S/ 1 130 | Referencia |
+| `rmv` | S/ 1 230 desde el 01/10/2026 (DS 015-2026-TR); S/ 1 130 hasta el 30/09/2026 | Referencia |
 | `asignacion_familiar_pct_rmv` | 10 % de la RMV (S/ 113 con la RMV de referencia) | Referencia. Una fuente indica S/ 123, que no cuadra: se usa siempre el porcentaje sobre la RMV vigente |
 | `onp_aporte_pct` | 13 % | Referencia |
 | `afp_aporte_obligatorio_pct` | 10 % | Referencia |
@@ -617,7 +617,7 @@ Ningún cálculo de nómina sale a producción con un punto de esta lista abiert
 
 **Parámetros y tasas**
 
-1. Fecha de inicio y norma de la RMV S/ 1 130 (tomada de fuentes secundarias).
+1. Segundo tramo de la RMV (S/ 1 300): cargarlo cuando se publique su decreto, previsto para el primer semestre de 2027.
 2. Comisiones por AFP y esquema, prima de seguro y remuneración máxima asegurable del periodo; fuente oficial y frecuencia de actualización.
 3. Tasa de ONP (13 %) y de EsSalud (9 %): confirmar en norma y base mínima imponible de EsSalud.
 4. Crédito por EPS contra el aporte a EsSalud y aporte al SIS en microempresa.

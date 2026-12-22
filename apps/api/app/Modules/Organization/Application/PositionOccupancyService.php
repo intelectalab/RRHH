@@ -4,6 +4,7 @@ namespace App\Modules\Organization\Application;
 
 use App\Modules\Organization\Infrastructure\Models\Position;
 use App\Shared\Organization\PositionOccupancy;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -50,7 +51,7 @@ final class PositionOccupancyService implements PositionOccupancy
 
     public function occupiedSeats(string $positionId, ?string $date = null): int
     {
-        return $this->positions->countOccupants($positionId, EffectiveDated::day($date ?? now()));
+        return $this->positions->countOccupants($positionId, EffectiveDated::day($date ?? LocalDate::today()));
     }
 
     public function sync(string $positionId, ?string $userId = null): ?string

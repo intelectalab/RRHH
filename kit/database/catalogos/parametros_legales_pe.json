@@ -36,8 +36,8 @@
     }
   ],
   "totales": {
-    "parametros": 221,
-    "verificados": 142,
+    "parametros": 222,
+    "verificados": 143,
     "sin_verificar": 79
   },
   "parametros": [
@@ -80,11 +80,26 @@
       "valor": 1130,
       "valor_json": null,
       "vigente_desde": "2025-01-01",
-      "vigente_hasta": null,
+      "vigente_hasta": "2026-09-30",
       "inicio_vigencia_verificado": true,
       "verificado": true,
       "base_legal": "DS 006-2024-TR",
-      "nota": "Moneda PEN. Vigente desde el 1 de enero de 2025 y sin cambios en 2026 al corte de esta versión; confirmar antes de cada ejercicio."
+      "nota": "Moneda PEN. Vigente del 1 de enero de 2025 al 30 de setiembre de 2026 (historial para recálculos)."
+    },
+    {
+      "codigo": "rmv",
+      "nombre": "Remuneración mínima vital",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "amount",
+      "valor": 1230,
+      "valor_json": null,
+      "vigente_desde": "2026-10-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": true,
+      "verificado": true,
+      "base_legal": "DS 015-2026-TR",
+      "nota": "Moneda PEN. Primer tramo del aumento. El segundo tramo, a 1300, lo fija otro decreto supremo durante el primer semestre de 2027: cargarlo cuando se publique."
     },
     {
       "codigo": "asignacion_familiar_pct_rmv",

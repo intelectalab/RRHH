@@ -76,7 +76,7 @@ final class AiDataTools
      */
     public function period(string $period, int $back = 0): array
     {
-        $now = now();
+        $now = LocalDate::today();
         [$start, $end] = match ($period) {
             'month' => [$now->copy()->startOfMonth()->subMonthsNoOverflow($back), null],
             'year' => [$now->copy()->startOfYear()->subYears($back), null],
