@@ -10,6 +10,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Talent\CompetencyLevels;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -210,7 +211,7 @@ final class DevelopmentPlans
             if (! DB::table('development_plan_actions')->where('development_plan_id', $id)->where('status', '!=', 'dropped')->exists()) {
                 throw CareersAccess::invalid('actions', (string) trans('careers.plans.actions_required'));
             }
-            $changes += ['activated_at' => now(), 'activated_by_user_id' => $userId, 'starts_on' => $plan->starts_on ?? now()->toDateString()];
+            $changes += ['activated_at' => now(), 'activated_by_user_id' => $userId, 'starts_on' => $plan->starts_on ?? LocalDate::string()];
         } elseif ($action === M::COMPLETE) {
             $changes += ['completed_at' => now(), 'completed_by_user_id' => $userId, 'closing_notes' => $this->text($notes) ?? $plan->closing_notes];
         } elseif ($action === M::CANCEL) {

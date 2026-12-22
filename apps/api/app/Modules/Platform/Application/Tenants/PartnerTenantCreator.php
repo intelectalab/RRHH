@@ -5,6 +5,7 @@ namespace App\Modules\Platform\Application\Tenants;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Tenancy\Provisioning\TenantCreator;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Auth\RequestGuard;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ final class PartnerTenantCreator implements TenantCreator
                 DB::table('tenants')->where('id', $tenantId)->update(['is_partner_managed' => true]);
                 DB::table('partner_firm_tenants')->insert([
                     'partner_firm_id' => $firm->id, 'tenant_id' => $tenantId, 'status' => 'active',
-                    'since' => now()->toDateString(), 'created_by_firm' => true,
+                    'since' => LocalDate::string(), 'created_by_firm' => true,
                 ]);
 
                 return ['tenant_id' => $tenantId, 'slug' => (string) $input['slug']];

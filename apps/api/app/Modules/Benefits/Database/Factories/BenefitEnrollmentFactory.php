@@ -5,6 +5,7 @@ namespace App\Modules\Benefits\Database\Factories;
 use App\Modules\Absences\Database\Factories\AbsenceRequestFactory;
 use App\Modules\Benefits\Infrastructure\Models\Benefit;
 use App\Modules\Benefits\Infrastructure\Models\BenefitEnrollment;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,7 +23,7 @@ class BenefitEnrollmentFactory extends Factory
             'benefit_id' => fn (): string => (string) Benefit::factory()->createOne()->getKey(),
             'employment_id' => fn (): string => AbsenceRequestFactory::employment(),
             'status' => 'requested',
-            'starts_on' => now()->toDateString(),
+            'starts_on' => LocalDate::string(),
         ];
     }
 }

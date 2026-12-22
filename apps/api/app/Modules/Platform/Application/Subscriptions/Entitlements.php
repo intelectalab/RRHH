@@ -7,6 +7,7 @@ use App\Modules\Platform\Infrastructure\Models\PlatformUser;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Features\FeatureFlags;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Usage\UsageLimits;
 use Illuminate\Support\Facades\DB;
 
@@ -96,7 +97,7 @@ final class Entitlements
      */
     private function currentAddons(string $subscriptionId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return DB::table('subscription_addons')->where('subscription_id', $subscriptionId)
             ->where('starts_on', '<=', $today)

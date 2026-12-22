@@ -6,6 +6,7 @@ use App\Shared\Identity\ApiScopes;
 use App\Shared\Identity\ApiTokenContext;
 use App\Shared\Security\SupportContext;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,7 +32,7 @@ final class PermissionResolver
             return $this->memo[$key];
         }
 
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         $rows = DB::table('user_roles as ur')
             ->join('roles as r', function ($join): void {

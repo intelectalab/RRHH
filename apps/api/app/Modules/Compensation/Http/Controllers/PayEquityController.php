@@ -5,6 +5,7 @@ namespace App\Modules\Compensation\Http\Controllers;
 use App\Modules\Compensation\Application\CompensationAccess;
 use App\Modules\Compensation\Application\PayEquity;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -116,7 +117,7 @@ final class PayEquityController
     {
         $input = $request->validate(['legal_entity_id' => ['required', 'uuid'], 'as_of' => ['sometimes', 'date_format:Y-m-d']]);
         $userId = $this->access->userId($request);
-        $data = $this->equity->compute((string) $input['legal_entity_id'], (string) ($input['as_of'] ?? now()->toDateString()));
+        $data = $this->equity->compute((string) $input['legal_entity_id'], (string) ($input['as_of'] ?? LocalDate::string()));
         $this->access->logAccess($userId, 'PayEquityReport', null, null, ['avg_salary', 'median_salary', 'gap_pct']);
 
         return response()->json(['data' => $data]);

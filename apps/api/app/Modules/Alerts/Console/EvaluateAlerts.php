@@ -6,6 +6,7 @@ use App\Modules\Alerts\Application\AlertEngine;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -20,7 +21,7 @@ final class EvaluateAlerts extends Command
     public function handle(TenantDirectory $tenants, AlertEngine $engine, ModuleGate $modules): int
     {
         $option = $this->option('date');
-        $date = is_string($option) && $option !== '' ? $option : now()->toDateString();
+        $date = is_string($option) && $option !== '' ? $option : LocalDate::string();
         $totals = ['rules' => 0, 'raised' => 0, 'updated' => 0, 'resolved' => 0, 'woken' => 0];
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $counts = TenancyScope::runAs($tenantId, function () use ($engine, $modules, $date): array {

@@ -4,6 +4,7 @@ namespace App\Modules\Privacy\Application;
 
 use App\Shared\Notifications\Notifier;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -24,7 +25,7 @@ final class Alerts
     /** @return array{requests: int, incidents: int} */
     public function sweep(): array
     {
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
         $sent = ['requests' => 0, 'incidents' => 0];
         $days = max(0, (int) $this->parameters->value('privacidad.aviso_vencimiento_dias'));
         $requests = DB::table('data_subject_requests')->whereIn('status', ['received', 'verifying_identity', 'in_progress'])->whereNull('due_alerted_at')->get();

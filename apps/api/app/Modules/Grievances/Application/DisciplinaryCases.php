@@ -20,6 +20,7 @@ use App\Shared\Setup\CountryPackData;
 use App\Shared\Signatures\SignatureRequests;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Time\DisciplinarySuspensions;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
@@ -629,7 +630,7 @@ final class DisciplinaryCases
         }
         if (array_key_exists('incident_on', $input)) {
             $d = $input['incident_on'] === null ? null : Errors::date($input['incident_on']);
-            if ($input['incident_on'] !== null && ($d === null || $d > now()->toDateString())) {
+            if ($input['incident_on'] !== null && ($d === null || $d > LocalDate::string())) {
                 throw Errors::invalid('incident_on', 'grievances.discipline.incident_on', 'date');
             }
             $out['incident_on'] = $d;

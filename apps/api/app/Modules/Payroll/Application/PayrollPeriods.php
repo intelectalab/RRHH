@@ -16,6 +16,7 @@ use App\Shared\Partners\ClientApprovalGate;
 use App\Shared\Setup\CountryPackData;
 use App\Shared\Setup\CountryPackManifest;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -583,7 +584,7 @@ final class PayrollPeriods
             'pay_frequency' => $g->pay_frequency, 'labor_regime_code' => $g->labor_regime_code, 'currency' => $g->currency,
             'payment_day' => $g->payment_day, 'cutoff_day' => $g->cutoff_day, 'status' => $g->status,
             'members_count' => DB::table('payroll_group_members')->where('payroll_group_id', $g->id)
-                ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', now()->toDateString()))->count(),
+                ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string()))->count(),
         ], fn ($v) => $v !== null);
     }
 

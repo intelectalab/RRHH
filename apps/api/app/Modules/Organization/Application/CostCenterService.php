@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Exceptions\VersionConflictException;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -129,7 +130,7 @@ final class CostCenterService
         $next = $this->machine->getNextState($center->status, $action);
         $changes = ['status' => $next];
         if ($action === 'close') {
-            $closedOn ??= now()->toDateString();
+            $closedOn ??= LocalDate::string();
             if ($center->opened_on !== null && $closedOn < $center->opened_on->toDateString()) {
                 throw ValidationException::withMessages(['closed_on' => [(string) trans('organization.cost_centers.close_before_open')]]);
             }
@@ -138,7 +139,7 @@ final class CostCenterService
         } elseif ($action === 'reopen') {
             $changes['closed_on'] = null;
         } elseif ($action === 'archive') {
-            $this->guardNothingOpenAfter($center, $center->closed_on?->toDateString() ?? now()->subDay()->toDateString());
+            $this->guardNothingOpenAfter($center, $center->closed_on?->toDateString() ?? LocalDate::today()->subDay()->toDateString());
         } elseif ($action === 'restore') {
             $changes['status'] = $center->closed_on === null ? 'active' : 'closed';
             $this->guardParentUsable($center->parent_id, 'parent_id');

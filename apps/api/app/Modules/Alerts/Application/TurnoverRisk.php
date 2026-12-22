@@ -7,6 +7,7 @@ use App\Shared\Labor\MasterData;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -58,7 +59,7 @@ final class TurnoverRisk
         if (! $this->assessmentApproved()) {
             throw new AyniException('impact_assessment_required', 409, (string) trans('alerts.turnover.assessment_required'), [], ['feature' => self::FEATURE]);
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $q = DB::table('employments as e')->join('people as p', 'p.id', '=', 'e.person_id')
             ->leftJoin('employment_assignments as a', fn ($j) => $j->on('a.employment_id', '=', 'e.id')->whereNull('a.deleted_at')
                 ->where('a.valid_from', '<=', $today)->where(fn ($w) => $w->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $today)))

@@ -7,6 +7,7 @@ use App\Modules\CoreHR\Application\TeamKeyDates;
 use App\Shared\Exceptions\InvalidFilterException;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Query\TableQuery;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ final class MyTeamController
         return response()->json($this->team->list(
             (string) $request->user()?->getAuthIdentifier(),
             $permissions,
-            now()->toDateString(),
+            LocalDate::string(),
             ['level' => $level, 'q' => is_string($request->query('q')) ? $request->query('q') : null],
         ));
     }
@@ -54,7 +55,7 @@ final class MyTeamController
         if (array_diff($kinds, self::KINDS) !== []) {
             throw new InvalidFilterException((string) trans('errors.invalid_filter'), ['kind']);
         }
-        $today = CarbonImmutable::now()->startOfDay();
+        $today = LocalDate::today();
         $date = function (string $name, string $default): CarbonImmutable {
             $value = request()->query($name);
             if ($value === null) {

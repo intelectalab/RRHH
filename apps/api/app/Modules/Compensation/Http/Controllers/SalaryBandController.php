@@ -7,6 +7,7 @@ use App\Modules\Compensation\Application\CompensationAccess;
 use App\Modules\Compensation\Application\SalaryBands;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\SensitiveFields;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -46,7 +47,7 @@ final class SalaryBandController
         $perms = $this->access->permissions($userId);
         $this->sensitive->guardQuery('SalaryBand', $request, $perms);
         $q = DB::table('salary_bands')->whereNull('deleted_at');
-        EffectiveDated::applyAsOf($q, (string) ($input['as_of'] ?? now()->toDateString()));
+        EffectiveDated::applyAsOf($q, (string) ($input['as_of'] ?? LocalDate::string()));
         foreach (($input['filter'] ?? []) as $k => $v) {
             $q->where($k, $v);
         }
@@ -121,7 +122,7 @@ final class SalaryBandController
         $input = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
         $userId = $this->access->userId($request);
         $employment = $this->access->requireEmployment($userId, 'compensation.bands.view', $employmentId);
-        $data = $this->resolver->positionOf($employmentId, (string) ($input['as_of'] ?? now()->toDateString()));
+        $data = $this->resolver->positionOf($employmentId, (string) ($input['as_of'] ?? LocalDate::string()));
         $perms = $this->access->permissions($userId);
         if ($data['band'] !== null) {
             $data['band'] = $this->sensitive->present('SalaryBand', $data['band'], $perms, 'api', (string) $employment->person_id);
@@ -150,7 +151,7 @@ final class SalaryBandController
         if (! $this->access->has($userId, self::SALARY_PERMISSION)) {
             throw new AyniException('forbidden', 403, (string) trans('compensation.salary_permission_required'), [], ['required_permission' => self::SALARY_PERMISSION]);
         }
-        $date = (string) ($input['as_of'] ?? now()->toDateString());
+        $date = (string) ($input['as_of'] ?? LocalDate::string());
         $q = DB::table('employment_assignments as a')->join('employments as e', 'e.id', '=', 'a.employment_id')
             ->join('people as p', 'p.id', '=', 'e.person_id')->leftJoin('org_units as u', 'u.id', '=', 'a.org_unit_id')
             ->whereNull('a.deleted_at')->whereNull('e.deleted_at')->whereIn('e.status', ['active', 'suspended', 'terminating']);

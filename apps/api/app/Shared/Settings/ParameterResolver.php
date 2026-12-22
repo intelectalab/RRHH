@@ -5,6 +5,7 @@ namespace App\Shared\Settings;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -34,7 +35,7 @@ final class ParameterResolver
      */
     public function resolve(string $code, ?string $legalEntityId = null, ?string $asOf = null): array
     {
-        $date = $asOf ?? now()->toDateString();
+        $date = $asOf ?? LocalDate::string();
         if ($legalEntityId !== null) {
             $row = $this->rowAt($code, 'legal_entity', $legalEntityId, $date);
             if ($row !== null) {
@@ -78,7 +79,7 @@ final class ParameterResolver
         if (! $inherit) {
             $value = $this->validate($definition, $value);
         }
-        $from = $validFrom ?? now()->toDateString();
+        $from = $validFrom ?? LocalDate::string();
 
         DB::transaction(function () use ($code, $value, $scope, $legalEntityId, $from, $reason, $inherit): void {
             $scheduled = $this->scoped($code, $scope, $legalEntityId)->where('valid_from', '>', $from)->exists();

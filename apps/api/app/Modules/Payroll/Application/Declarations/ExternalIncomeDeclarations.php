@@ -8,6 +8,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -77,7 +78,7 @@ final class ExternalIncomeDeclarations
     public function create(array $in, ?string $userId): array
     {
         return DB::transaction(function () use ($in, $userId): array {
-            $today = CarbonImmutable::today()->toDateString();
+            $today = LocalDate::string();
             $id = (string) DB::table('external_income_declarations')->insertGetId([
                 'tenant_id' => TenancyScope::requireTenant(), 'employment_id' => $in['employment_id'], 'fiscal_year' => (int) $in['fiscal_year'],
                 'kind' => $in['kind'] ?? 'previous_employer', 'employer_tax_id' => $in['employer_tax_id'] ?? null, 'employer_name' => $in['employer_name'] ?? null,
@@ -99,7 +100,7 @@ final class ExternalIncomeDeclarations
     {
         $d = $this->row($id);
         $next = $this->machine->getNextState((string) $d->status, 'validate');
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
         $year = (int) $d->fiscal_year;
         // Aplica desde el mes de validación del ejercicio en curso; de un ejercicio futuro, desde enero; de uno pasado,
         // solo en el último mes (ajuste final), sin tocar los meses ya cerrados.

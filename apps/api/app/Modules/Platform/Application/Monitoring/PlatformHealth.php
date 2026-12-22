@@ -9,6 +9,7 @@ use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Integrations\IntegrationManager;
 use App\Shared\Tenancy\CrossTenantMaintenance;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Usage\UsageMetrics;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -36,7 +37,7 @@ final class PlatformHealth
      */
     public function summary(?string $tenantId): array
     {
-        $month = now()->startOfMonth()->toDateString();
+        $month = LocalDate::today()->startOfMonth()->toDateString();
         $perTenant = $this->cross->readAcrossTenants(function () use ($tenantId, $month): array {
             $outbox = DB::table('outbox_events')->whereIn('status', ['failed', 'dead'])
                 ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))

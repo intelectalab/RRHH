@@ -11,6 +11,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\VacationBalances;
 use App\Shared\Time\WorkingDays;
 use App\Shared\Workflow\ApprovalRequests;
@@ -163,7 +164,7 @@ final class VacationRequestService
 
         // RN-VAC-05 · Anticipación mínima (parámetro de la organización o empresa). RRHH registra con motivo.
         $notice = $this->parameters->value('vacaciones.anticipacion_minima_dias', $employment->legal_entity_id);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         if (is_numeric($notice) && (int) $notice > 0) {
             $ahead = (int) CarbonImmutable::parse($today)->diffInDays(CarbonImmutable::parse($startsOn), false);
             if ($ahead < (int) $notice) {
@@ -407,7 +408,7 @@ final class VacationRequestService
      */
     public function advance(?string $today = null): array
     {
-        $today ??= now()->toDateString();
+        $today ??= LocalDate::string();
         $counts = ['started' => 0, 'finished' => 0];
         $ids = VacationRequest::query()->where(function ($q) use ($today): void {
             $q->where(fn ($w) => $w->where('status', 'approved')->where('starts_on', '<=', $today))
@@ -587,7 +588,7 @@ final class VacationRequestService
         $this->balances->reserve($request->employment_id, $request->id, (string) $request->days, $request->day('starts_on'), $decidedBy, $advance);
         $this->transition($request, $action, ['decided_at' => now(), 'approved_at' => now()]);
         $this->event(DomainEventTypes::LEAVE_APPROVED, $request, ['approved_by' => $decidedBy, 'registered_directly' => $action === 'register']);
-        $this->advanceOne($request, now()->toDateString());
+        $this->advanceOne($request, LocalDate::string());
     }
 
     /**
@@ -657,7 +658,7 @@ final class VacationRequestService
         }
 
         // Una solicitud aprobada se cancela solo antes del inicio del goce.
-        return $r->status !== 'approved' || $r->day('starts_on') > now()->toDateString();
+        return $r->status !== 'approved' || $r->day('starts_on') > LocalDate::string();
     }
 
     private function assertCancellable(VacationRequest $r): void

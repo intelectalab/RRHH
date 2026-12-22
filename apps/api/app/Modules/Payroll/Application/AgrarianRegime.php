@@ -10,6 +10,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -66,7 +67,7 @@ final class AgrarianRegime
             throw new AyniException('not_found', 404);
         }
         $from = $input['valid_from'];
-        $nextPeriod = CarbonImmutable::today()->startOfMonth()->addMonth()->toDateString();
+        $nextPeriod = LocalDate::today()->startOfMonth()->addMonth()->toDateString();
         // RN-PE-AGR-02 · Rige desde el periodo siguiente: el primer día de un mes posterior al actual (o el ingreso).
         if (! ($from === substr((string) $emp->hire_date, 0, 10) || (CarbonImmutable::parse($from)->day === 1 && $from >= $nextPeriod))) {
             throw self::invalid('valid_from', 'next_period', (string) trans('payroll.agrarian.next_period', ['date' => $nextPeriod]));

@@ -10,6 +10,7 @@ use App\Modules\Payroll\Application\PayrollPayments;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
+use App\Shared\Time\LocalDate;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
@@ -220,7 +221,7 @@ final class ContractorController
         $this->invoiceInScope($request, $id, 'payroll.contractor_invoices.mark_paid');
         $data = $request->validate(['paid_on' => ['nullable', 'date_format:Y-m-d'], 'payment_reference' => ['required', 'string', 'max:120']]);
 
-        return $this->oneInvoice($request, $this->invoices->markPaid($id, $data['paid_on'] ?? now()->toDateString(), $data['payment_reference'], $this->userId($request)));
+        return $this->oneInvoice($request, $this->invoices->markPaid($id, $data['paid_on'] ?? LocalDate::string(), $data['payment_reference'], $this->userId($request)));
     }
 
     public function invoiceFile(Request $request, string $id): Response
@@ -354,7 +355,7 @@ final class ContractorController
             $this->entityInScope($request, $entity, 'payroll.contractors.view');
         }
         $allowed = $this->scope->legalEntityIds((string) $this->userId($request), 'payroll.contractors.view');
-        $rows = $this->reports->laborIndicators($allowed, is_string($entity) ? $entity : null, is_string($asOf) ? $asOf : now()->toDateString());
+        $rows = $this->reports->laborIndicators($allowed, is_string($entity) ? $entity : null, is_string($asOf) ? $asOf : LocalDate::string());
 
         return response()->json(['data' => $rows, 'meta' => ['alerts' => count(array_filter($rows, fn (array $r): bool => $r['alert']))]]);
     }

@@ -8,6 +8,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ final class ObligationEvaluator
      */
     public function evaluateEntity(string $entityId, ?string $asOf = null): int
     {
-        $date = $asOf ?? now()->toDateString();
+        $date = $asOf ?? LocalDate::string();
         $changed = 0;
         foreach (DB::table('compliance_obligation_templates')->where('country_code', CountryPackData::tenantCountry())->orderBy('code')->get() as $tpl) {
             $rule = json_decode((string) $tpl->applicability_rule, true) ?: [];
@@ -63,7 +64,7 @@ final class ObligationEvaluator
             return false;
         }
         $rule = json_decode((string) $tpl->applicability_rule, true) ?: [];
-        $date = $asOf ?? now()->toDateString();
+        $date = $asOf ?? LocalDate::string();
         $changed = false;
         foreach ($this->evaluateTemplate((string) $o->legal_entity_id, (string) $tpl->code, $rule, $date) as $result) {
             if ($result['key'] === (string) $o->obligation_key) {

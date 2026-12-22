@@ -11,6 +11,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Support\Facades\DB;
 
@@ -145,7 +146,7 @@ final class WorkScheduleCatalog
             ->leftJoin('shift_patterns as p', 'p.id', '=', 'h.shift_pattern_id')
             ->where('h.employment_id', $employmentId)->orderByDesc('h.valid_from')
             ->get(['h.id', 'h.work_schedule_id', 'w.name as work_schedule_name', 'w.weekly_hours', 'h.shift_pattern_id', 'p.name as shift_pattern_name', 'h.attendance_exempt', 'h.valid_from', 'h.valid_to']);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return array_values($rows->map(fn ($r): array => [
             'id' => (string) $r->id,
@@ -325,7 +326,7 @@ final class WorkScheduleCatalog
      */
     private function checkLimits(array $data, array $days): array
     {
-        $limits = $this->legalLimits(now()->toDateString());
+        $limits = $this->legalLimits(LocalDate::string());
         $atypical = ($data['kind'] ?? null) === 'atypical';
         $warnings = [];
         $weekly = (string) $data['weekly_hours'];

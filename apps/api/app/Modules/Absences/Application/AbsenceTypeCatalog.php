@@ -7,6 +7,7 @@ use App\Modules\Absences\Infrastructure\Models\AbsenceType;
 use App\Modules\Absences\Infrastructure\Models\AbsenceTypeRule;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -69,7 +70,7 @@ final class AbsenceTypeCatalog
                     'code' => $t['code'], 'name' => $t['name'], 'category' => $t['category'], 'country_code' => $country,
                     'is_system' => true, 'is_confidential' => $t['is_confidential'], 'legal_duration_parameter_code' => $t['legal_duration'],
                 ]);
-                $this->changeRules($type, $t['rules'], now()->toDateString());
+                $this->changeRules($type, $t['rules'], LocalDate::string());
             });
         }
     }
@@ -117,7 +118,7 @@ final class AbsenceTypeCatalog
             $values[$column] = $value;
         }
         $values['tenant_id'] = TenancyScope::requireTenant();
-        $sameDay = $from >= now()->toDateString() ? EffectiveDated::SAME_DAY_REPLACE : EffectiveDated::SAME_DAY_REJECT;
+        $sameDay = $from >= LocalDate::string() ? EffectiveDated::SAME_DAY_REPLACE : EffectiveDated::SAME_DAY_REJECT;
 
         return $this->validity->change('absence_type_rules', ['absence_type_id' => $type->id], $values, $from, $sameDay);
     }

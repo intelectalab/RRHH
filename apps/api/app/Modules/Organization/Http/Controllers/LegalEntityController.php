@@ -10,6 +10,7 @@ use App\Shared\CustomFields\CustomFieldValues;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Query\TableQuery;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -154,7 +155,7 @@ final class LegalEntityController
     public function regimes(Request $request, string $id): JsonResponse
     {
         $entity = $this->find($request, $id, 'org.legal_entities.view');
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $names = DB::table('labor_regimes')->pluck('name', 'code');
         $rows = $entity->regimes()->orderByDesc('valid_from')->get()->map(fn (LegalEntityRegime $r) => [
             'labor_regime_code' => $r->labor_regime_code,

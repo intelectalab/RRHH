@@ -11,6 +11,7 @@ use App\Shared\Files\Models\StoredFile;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -120,7 +121,7 @@ final class PersonalData
                 'address_enc' => FieldCipher::encrypt(trim((string) $input['address'])),
                 'district_code' => $input['district_code'] ?? null,
                 'country_code' => isset($input['country_code']) ? strtoupper((string) $input['country_code']) : CountryPackData::tenantCountry(),
-                'valid_from' => $input['valid_from'] ?? now()->toDateString(),
+                'valid_from' => $input['valid_from'] ?? LocalDate::string(),
                 'is_current' => true,
             ]);
             $first = $previous->first();

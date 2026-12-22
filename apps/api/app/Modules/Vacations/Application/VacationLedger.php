@@ -10,6 +10,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Time\InsufficientVacationBalance;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\VacationBalances;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ final class VacationLedger implements VacationBalances
 
     public function balance(string $employmentId, ?string $asOf = null): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $asOf ??= $today;
         $this->accrual->sync($employmentId, $today);
 
@@ -129,7 +130,7 @@ final class VacationLedger implements VacationBalances
             }
 
             // La reserva descuenta desde que se registra, aunque el goce empiece después.
-            $bookedOn = min($effectiveOn, now()->toDateString());
+            $bookedOn = min($effectiveOn, LocalDate::string());
             $ids = [];
             foreach ($plan as [$periodId, $take]) {
                 $entry = VacationLedgerEntry::query()->create([
@@ -153,7 +154,7 @@ final class VacationLedger implements VacationBalances
                 $this->accrual->insertEntry([
                     'employment_id' => $entry->employment_id, 'vacation_accrual_period_id' => $entry->vacation_accrual_period_id,
                     'entry_type' => LedgerEntryType::REVERSAL, 'days' => (string) BigDecimal::of($entry->days)->negated(),
-                    'effective_on' => now()->toDateString(), 'vacation_request_id' => $vacationRequestId,
+                    'effective_on' => LocalDate::string(), 'vacation_request_id' => $vacationRequestId,
                     'reverses_entry_id' => $entry->id, 'reason' => $reason, 'created_by_user_id' => $userId,
                     'idempotency_key' => 'release:'.$entry->id,
                 ]);
@@ -251,7 +252,7 @@ final class VacationLedger implements VacationBalances
             $this->accrual->sync($employmentId);
             $entry = VacationLedgerEntry::query()->create([
                 'employment_id' => $employmentId, 'vacation_accrual_period_id' => $periodId,
-                'entry_type' => LedgerEntryType::ADJUSTMENT, 'days' => (string) $value->toScale(2), 'effective_on' => now()->toDateString(),
+                'entry_type' => LedgerEntryType::ADJUSTMENT, 'days' => (string) $value->toScale(2), 'effective_on' => LocalDate::string(),
                 'reason' => $reason, 'evidence' => $evidence, 'created_by_user_id' => $userId,
             ]);
             $this->audit->record('vacation_balance.adjusted', 'employment', $employmentId, null,

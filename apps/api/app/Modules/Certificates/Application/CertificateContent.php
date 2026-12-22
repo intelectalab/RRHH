@@ -4,6 +4,7 @@ namespace App\Modules\Certificates\Application;
 
 use App\Shared\Labor\MasterData;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +23,7 @@ final class CertificateContent
      */
     public function build(string $kind, string $employmentId, ?string $purpose, string $locale, ?string $readerUserId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $e = DB::table('employments')->where('id', $employmentId)->first(['id', 'person_id', 'legal_entity_id', 'employee_code', 'hire_date', 'termination_date']);
         abort_if($e === null, 404);
         $p = DB::table('people')->where('id', $e->person_id)->first(['first_names', 'paternal_surname', 'maternal_surname']);

@@ -10,6 +10,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -149,7 +150,7 @@ final class CollectiveAgreements
     {
         $a = $this->find($userId, $id, 'unions.agreements.activate');
         $to = $this->machine->getNextState((string) $a->status, M::ACTIVATE);
-        if ($a->valid_to !== null && (string) $a->valid_to < now()->toDateString()) {
+        if ($a->valid_to !== null && (string) $a->valid_to < LocalDate::string()) {
             throw Access::conflict('agreement_already_expired', (string) trans('unions.errors.already_expired'));
         }
         DB::transaction(function () use ($id, $to, $a): void {

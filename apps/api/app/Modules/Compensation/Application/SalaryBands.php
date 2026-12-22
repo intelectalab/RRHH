@@ -7,6 +7,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -73,7 +74,7 @@ final class SalaryBands
      */
     public function change(\stdClass $band, array $input, string $userId): \stdClass
     {
-        $from = (string) ($input['effective_on'] ?? $input['valid_from'] ?? now()->toDateString());
+        $from = (string) ($input['effective_on'] ?? $input['valid_from'] ?? LocalDate::string());
         $current = $this->resolver->versionAt((string) $band->id, $from);
         if ($current === null) {
             throw new AyniException('invalid_transition', 409, (string) trans('compensation.bands.not_in_force'));

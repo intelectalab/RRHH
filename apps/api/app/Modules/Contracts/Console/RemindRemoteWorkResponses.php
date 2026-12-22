@@ -5,6 +5,7 @@ namespace App\Modules\Contracts\Console;
 use App\Modules\Contracts\Application\RemoteWorkService;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -19,7 +20,7 @@ final class RemindRemoteWorkResponses extends Command
 
     public function handle(TenantDirectory $tenants, RemoteWorkService $service): int
     {
-        $date = is_string($this->option('date')) ? (string) $this->option('date') : now()->toDateString();
+        $date = is_string($this->option('date')) ? (string) $this->option('date') : LocalDate::string();
         $total = 0;
         foreach ($tenants->operableTenantIds() as $tenant) {
             $total += TenancyScope::runAs((string) $tenant, fn (): int => $service->remindDue($date));

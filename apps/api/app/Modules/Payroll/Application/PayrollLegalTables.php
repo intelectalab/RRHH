@@ -9,6 +9,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\LegalParameters\PensionFundRates;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -151,7 +152,7 @@ final class PayrollLegalTables
         ]);
         $this->audit->record('wage_table.verified', 'wage_table', (string) $anchor->id, null, ['table_code' => $code, 'valid_from' => $from, 'acta_reference' => trim($acta)]);
 
-        return $this->wageTableById($id, now()->toDateString());
+        return $this->wageTableById($id, LocalDate::string());
     }
 
     /**

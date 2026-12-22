@@ -20,6 +20,7 @@ use App\Shared\Permissions\SensitiveFields;
 use App\Shared\Query\TableQuery;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -217,8 +218,8 @@ final class EmploymentController
             'contract_types' => $rows(DB::table('contract_types')->whereNull('deleted_at')->orderByDesc('is_system')->orderBy('name'),
                 ['id', 'code', 'name', 'category', 'requires_end_date', 'requires_objective_cause']),
             'labor_regimes' => $rows(DB::table('labor_regimes')->where('country_code', $country)->orderBy('name'), ['code', 'name']),
-            'entity_regimes' => $rows(DB::table('legal_entity_regimes')->where('valid_from', '<=', now()->toDateString())
-                ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', now()->toDateString())), ['legal_entity_id', 'labor_regime_code']),
+            'entity_regimes' => $rows(DB::table('legal_entity_regimes')->where('valid_from', '<=', LocalDate::string())
+                ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string())), ['legal_entity_id', 'labor_regime_code']),
             'document_types' => IdentityDocuments::TYPES,
             'rules' => [
                 'position_required' => $this->parameters->value('posiciones.contratar_solo_con_posicion') === true,

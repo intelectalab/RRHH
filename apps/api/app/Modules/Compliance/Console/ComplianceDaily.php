@@ -8,6 +8,7 @@ use App\Modules\Compliance\Application\ObligationEvaluator;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -25,7 +26,7 @@ final class ComplianceDaily extends Command
     public function handle(TenantDirectory $tenants, ObligationEvaluator $evaluator, MailboxNotices $mailbox, ComplianceLedger $ledger, ModuleGate $modules): int
     {
         $only = $this->option('only');
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         foreach ($tenants->operableTenantIds() as $tenantId) {
             TenancyScope::runAs($tenantId, function () use ($only, $today, $evaluator, $mailbox, $ledger, $modules): void {
                 if (! $modules->isEnabled('compliance')) {

@@ -3,6 +3,7 @@
 namespace App\Shared\Permissions;
 
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Time\LocalDate;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -36,7 +37,7 @@ final class DataScope
             return $this->memo[$key];
         }
 
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $grants = DB::table('user_roles as ur')
             ->join('roles as r', function ($j): void {
                 $j->on('r.id', '=', 'ur.role_id')->on('r.tenant_id', '=', 'ur.tenant_id');
@@ -129,7 +130,7 @@ final class DataScope
      */
     public function employmentScope(string $userId, string $permission, ?string $asOf = null): ?array
     {
-        $date = $asOf ?? now()->toDateString();
+        $date = $asOf ?? LocalDate::string();
         $grants = $this->grants($userId, $permission);
 
         if ($grants->contains(fn ($g) => $g->scope === 'organization')) {
@@ -219,7 +220,7 @@ final class DataScope
      */
     private function grants(string $userId, string $permission): Collection
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         /** @var Collection<int, object{user_role_id: string, scope: string}> */
         return DB::table('user_roles as ur')

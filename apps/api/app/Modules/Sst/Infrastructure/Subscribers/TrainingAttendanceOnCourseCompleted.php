@@ -7,6 +7,7 @@ use App\Shared\Outbox\Contracts\DomainEventSubscriber;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -38,7 +39,7 @@ final class TrainingAttendanceOnCourseCompleted implements DomainEventSubscriber
             $enrollment = (string) ($event->payload['enrollment_id'] ?? '');
             $row = $enrollment === '' ? null : DB::table('enrollments')->where('id', $enrollment)->first(['completed_at', 'score']);
             DB::transaction(fn (): int => $this->trainings->courseCompleted($course, $employment,
-                $row?->completed_at === null ? now()->toDateString() : substr((string) $row->completed_at, 0, 10), $row?->score));
+                $row?->completed_at === null ? LocalDate::string() : substr((string) $row->completed_at, 0, 10), $row?->score));
         });
     }
 }

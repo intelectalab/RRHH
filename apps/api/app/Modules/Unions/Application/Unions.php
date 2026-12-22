@@ -5,6 +5,7 @@ namespace App\Modules\Unions\Application;
 use App\Modules\Unions\Application\UnionAccess as Access;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -93,7 +94,7 @@ final class Unions
         if ((string) $n->status !== 'active') {
             throw Access::conflict('invalid_transition', (string) trans('unions.errors.archived'));
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         if (DB::table('union_memberships')->where('union_id', $id)->whereNull('deleted_at')->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', $today))->exists()) {
             throw Access::conflict('union_has_members', (string) trans('unions.errors.has_members'));
         }

@@ -8,6 +8,7 @@ use App\Shared\Outbox\Contracts\DomainEventSubscriber;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -49,7 +50,7 @@ final class UnionLifecycle implements DomainEventSubscriber
             if ($type === '' || DB::table('absence_types')->where('id', $type)->value('category') !== 'union') {
                 return;
             }
-            $this->leaves->recompute($employment, (int) substr((string) ($event->payload['starts_on'] ?? now()->toDateString()), 0, 4));
+            $this->leaves->recompute($employment, (int) substr((string) ($event->payload['starts_on'] ?? LocalDate::string()), 0, 4));
         });
     }
 }

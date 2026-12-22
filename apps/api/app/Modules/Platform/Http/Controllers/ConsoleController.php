@@ -5,6 +5,7 @@ namespace App\Modules\Platform\Http\Controllers;
 use App\Modules\Platform\Application\Console\BusinessMetrics;
 use App\Modules\Platform\Application\Console\ConsoleDashboard;
 use App\Shared\Exceptions\InvalidFilterException;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,8 +30,8 @@ final class ConsoleController
                 throw new InvalidFilterException((string) trans('errors.invalid_filter'), [$key]);
             }
         }
-        $to = $date('to') ?? now()->toDateString();
-        $from = $date('from') ?? now()->subDays(30)->toDateString();
+        $to = $date('to') ?? LocalDate::string();
+        $from = $date('from') ?? LocalDate::today()->subDays(30)->toDateString();
         $plan = $request->query('plan_id');
         if ($plan !== null && (! is_string($plan) || preg_match('/^[0-9a-f-]{36}$/i', $plan) !== 1 || ! DB::table('plans')->where('id', $plan)->exists())) {
             throw new InvalidFilterException((string) trans('errors.invalid_filter'), ['plan_id']);

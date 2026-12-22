@@ -5,6 +5,7 @@ namespace App\Modules\Grievances\Database\Factories;
 use App\Modules\Grievances\Infrastructure\Models\DisciplinaryCase;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -38,7 +39,7 @@ class DisciplinaryCaseFactory extends Factory
         return [
             'employment_id' => fn (): string => self::employment(),
             'number' => 'DIS-'.Str::upper(Str::random(8)),
-            'opened_on' => now()->toDateString(),
+            'opened_on' => LocalDate::string(),
             'kind' => 'misconduct',
             'summary_enc' => FieldCipher::encrypt('Hechos de prueba'),
             'status' => 'open',

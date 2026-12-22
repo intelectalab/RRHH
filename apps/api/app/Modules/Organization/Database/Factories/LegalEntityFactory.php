@@ -3,6 +3,7 @@
 namespace App\Modules\Organization\Database\Factories;
 
 use App\Modules\Organization\Infrastructure\Models\LegalEntity;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -27,7 +28,7 @@ class LegalEntityFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(function (LegalEntity $entity): void {
-            $entity->regimes()->create(['labor_regime_code' => 'pe_general', 'valid_from' => now()->toDateString()]);
+            $entity->regimes()->create(['labor_regime_code' => 'pe_general', 'valid_from' => LocalDate::string()]);
         });
     }
 }

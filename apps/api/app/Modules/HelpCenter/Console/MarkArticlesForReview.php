@@ -5,6 +5,7 @@ namespace App\Modules\HelpCenter\Console;
 use App\Modules\HelpCenter\Application\OrgArticles;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -20,7 +21,7 @@ final class MarkArticlesForReview extends Command
     public function handle(TenantDirectory $tenants, OrgArticles $articles): int
     {
         $date = $this->option('date');
-        $day = is_string($date) && $date !== '' ? $date : now()->toDateString();
+        $day = is_string($date) && $date !== '' ? $date : LocalDate::string();
         $total = 0;
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $total += TenancyScope::runAs($tenantId, fn (): int => $articles->markReviewDue($day));

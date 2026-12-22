@@ -5,6 +5,7 @@ namespace App\Modules\Performance\Console;
 use App\Modules\Performance\Application\Objectives;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -20,7 +21,7 @@ final class RemindStaleObjectives extends Command
     public function handle(TenantDirectory $tenants, Objectives $objectives): int
     {
         $option = $this->option('date');
-        $date = is_string($option) && $option !== '' ? $option : now()->toDateString();
+        $date = is_string($option) && $option !== '' ? $option : LocalDate::string();
         $count = 0;
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $count += TenancyScope::runAs($tenantId, fn (): int => $objectives->remindStale($date));

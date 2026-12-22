@@ -5,6 +5,7 @@ namespace App\Modules\Surveys\Application;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\PermissionResolver;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -59,7 +60,7 @@ final class SurveyAccess
             return null;
         }
         [$sql, $bindings] = $scope;
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return array_values(DB::table('employment_assignments as a')
             ->whereRaw("a.employment_id IN ({$sql})", $bindings)

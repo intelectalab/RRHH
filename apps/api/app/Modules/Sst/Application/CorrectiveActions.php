@@ -7,6 +7,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -87,7 +88,7 @@ final class CorrectiveActions
         $description = (string) SstSupport::text($in, 'description', true);
         $responsible = (string) SstSupport::userRef($in['responsible_user_id'] ?? null, 'responsible_user_id', true);
         $due = (string) SstSupport::date($in['due_on'] ?? null, 'due_on', true);
-        if ($due < now()->toDateString()) {
+        if ($due < LocalDate::string()) {
             throw SstSupport::invalid('due_on', (string) trans('sst.actions.due_in_past'));
         }
         $entity = SstSupport::ref('legal_entities', $in['legal_entity_id'] ?? null, 'legal_entity_id');
@@ -134,7 +135,7 @@ final class CorrectiveActions
         }
         if (array_key_exists('due_on', $in)) {
             $row['due_on'] = SstSupport::date($in['due_on'], 'due_on', true);
-            if ($row['due_on'] >= now()->toDateString() && (string) $a->status === 'overdue') {
+            if ($row['due_on'] >= LocalDate::string() && (string) $a->status === 'overdue') {
                 // Reprogramar una vencida no la saca de «Vencida»: queda el registro del incumplimiento.
                 $row['due_on'] = $row['due_on'];
             }
@@ -177,7 +178,7 @@ final class CorrectiveActions
                 }
                 $row['evidence_file_id'] = SstSupport::ref('stored_files', $file, 'evidence_file_id', true);
                 $row['executed_at'] = now();
-                $row['completed_on'] = now()->toDateString();
+                $row['completed_on'] = LocalDate::string();
                 break;
             case M::VERIFY:
                 if (! $canVerify) {
@@ -252,7 +253,7 @@ final class CorrectiveActions
      */
     public function sweep(): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $expired = 0;
         $escalated = 0;
         foreach (DB::table('corrective_actions')->whereIn('status', ['open', 'in_progress'])->where('due_on', '<', $today)->get() as $a) {

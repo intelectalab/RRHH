@@ -10,6 +10,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -86,7 +87,7 @@ final class Wall
         }
         $giverEmployment = $own[0] ?? null;
         $entity = $giverEmployment !== null ? (string) DB::table('employments')->where('id', $giverEmployment)->value('legal_entity_id') : (string) reset($recipients);
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
 
         $id = DB::transaction(function () use ($userId, $giverEmployment, $value, $badgeId, $message, $visibility, $entity, $recipients, $today): string {
             $id = (string) DB::table('recognitions')->insertGetId([
@@ -277,7 +278,7 @@ final class Wall
      */
     private function visible(Builder $q, string $userId, bool $wallOnly): void
     {
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
         $own = $this->access->ownEmployments($userId);
         $involvedEmployments = array_values(array_unique(array_merge($own, $this->access->teamEmployments($userId, $today))));
         $moderator = $this->access->has($userId, 'engagement.recognitions.hide');

@@ -3,6 +3,7 @@
 namespace App\Shared\Usage\Sources;
 
 use App\Shared\Cache\TenantCache;
+use App\Shared\Time\LocalDate;
 use App\Shared\Usage\UsageAmount;
 use App\Shared\Usage\UsageMetrics;
 use App\Shared\Usage\UsageSource;
@@ -50,6 +51,6 @@ final class ApiCallsUsageSource implements UsageSource
 
     private function key(): string
     {
-        return 'usage:api_calls:'.now()->format('Y-m');
+        return 'usage:api_calls:'.LocalDate::today()->format('Y-m');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Modules\Recruiting\Application;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -87,7 +88,7 @@ final class TalentPools
             throw ValidationException::withMessages(['candidate_ids' => [(string) trans('validation.array', ['attribute' => 'candidate_ids'])]]);
         }
         $eligible = DB::table('candidates')->whereIn('id', $ids)->whereNull('deleted_at')->whereNull('anonymized_at')->where('talent_pool_opt_in', true)
-            ->where(fn ($w) => $w->whereNull('retention_until')->orWhere('retention_until', '>=', CarbonImmutable::now()->toDateString()))->pluck('id')->map(fn ($v) => (string) $v)->all();
+            ->where(fn ($w) => $w->whereNull('retention_until')->orWhere('retention_until', '>=', LocalDate::string()))->pluck('id')->map(fn ($v) => (string) $v)->all();
         if (count($eligible) !== count($ids)) {
             // Quien no aceptó la base de talento o venció su plazo no se agrega.
             throw new AyniException('candidate_not_in_talent_base', 422, (string) trans('recruiting.talent.not_eligible'), [], ['candidate_ids' => array_values(array_diff($ids, $eligible))]);

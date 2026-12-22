@@ -11,6 +11,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Payroll\JournalEntryViews;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -230,7 +231,7 @@ final class JournalEntries implements JournalEntryViews
             $tenant = TenancyScope::requireTenant();
             $newId = (string) DB::table('journal_entries')->insertGetId(['tenant_id' => $tenant, 'legal_entity_id' => $e->legal_entity_id, 'source' => $e->source,
                 'payroll_period_id' => $e->payroll_period_id, 'provision_run_id' => $e->provision_run_id, 'period_code' => $e->period_code,
-                'entry_date' => now()->toDateString(), 'description' => (string) trans('payroll.accounting.reversal', ['description' => (string) $e->description]),
+                'entry_date' => LocalDate::string(), 'description' => (string) trans('payroll.accounting.reversal', ['description' => (string) $e->description]),
                 'status' => 'draft', 'total_debit' => $e->total_credit, 'total_credit' => $e->total_debit, 'currency' => $e->currency,
                 'balanced' => $e->balanced, 'reverses_entry_id' => $id, 'created_by_user_id' => $userId]);
             foreach (DB::table('journal_entry_lines')->where('journal_entry_id', $id)->get() as $l) {

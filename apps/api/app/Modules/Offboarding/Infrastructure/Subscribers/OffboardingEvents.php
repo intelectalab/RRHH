@@ -9,6 +9,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 
 /**
  * OFF-1 · OFF-4 · OFF-5 · El proceso de salida reacciona al cese y a la liquidación:
@@ -45,7 +46,7 @@ final class OffboardingEvents implements DomainEventSubscriber
             $p = $event->payload;
             $employment = (string) ($p['employment_id'] ?? '');
             if ($event->event_type === DomainEventTypes::EMPLOYEE_TERMINATED) {
-                $this->processes->revokeAccess($employment, (string) ($p['termination_date'] ?? now()->toDateString()));
+                $this->processes->revokeAccess($employment, (string) ($p['termination_date'] ?? LocalDate::string()));
 
                 return;
             }

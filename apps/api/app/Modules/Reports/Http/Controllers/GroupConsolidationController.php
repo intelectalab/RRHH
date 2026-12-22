@@ -4,6 +4,7 @@ namespace App\Modules\Reports\Http\Controllers;
 
 use App\Modules\Reports\Application\GroupConsolidation;
 use App\Shared\Permissions\EffectivePermissions;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -23,6 +24,6 @@ final class GroupConsolidationController extends Controller
         $permissions = $request->attributes->get('effective_permissions');
         $withCost = $permissions instanceof EffectivePermissions && $permissions->has('payroll.periods.view');
 
-        return response()->json(['data' => $this->report->build($currency, (string) ($data['as_of'] ?? now()->toDateString()), $withCost)]);
+        return response()->json(['data' => $this->report->build($currency, (string) ($data['as_of'] ?? LocalDate::string()), $withCost)]);
     }
 }

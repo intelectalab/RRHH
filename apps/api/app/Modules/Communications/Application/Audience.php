@@ -2,6 +2,7 @@
 
 namespace App\Modules\Communications\Application;
 
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -57,7 +58,7 @@ final class Audience
      */
     public function employments(bool $all, array $rows): Builder
     {
-        $date = now()->toDateString();
+        $date = LocalDate::string();
         $q = DB::table('employments as e')
             ->leftJoin('employment_assignments as a', function ($j) use ($date): void {
                 $j->on('a.employment_id', '=', 'e.id')->whereNull('a.deleted_at')->where('a.valid_from', '<=', $date)
@@ -160,7 +161,7 @@ final class Audience
         $person = DB::table('users')->where('id', $userId)->value('person_id');
         $mine = DB::table('employments as e')
             ->leftJoin('employment_assignments as a', function ($j): void {
-                $date = now()->toDateString();
+                $date = LocalDate::string();
                 $j->on('a.employment_id', '=', 'e.id')->whereNull('a.deleted_at')->where('a.valid_from', '<=', $date)
                     ->where(fn ($w) => $w->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $date));
             })

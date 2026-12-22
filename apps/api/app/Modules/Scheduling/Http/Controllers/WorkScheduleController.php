@@ -11,6 +11,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Exceptions\InvalidFilterException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\ScheduledWork;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,7 +61,7 @@ final class WorkScheduleController
         }
         $rows = array_map(fn (WorkSchedule $s) => $this->catalog->present($s), array_values($query->orderBy('status')->orderBy('name')->get()->all()));
 
-        return response()->json(['data' => $rows, 'meta' => ['per_page' => max(1, count($rows)), 'next_cursor' => null, 'legal' => $this->catalog->legalLimits(now()->toDateString())]]);
+        return response()->json(['data' => $rows, 'meta' => ['per_page' => max(1, count($rows)), 'next_cursor' => null, 'legal' => $this->catalog->legalLimits(LocalDate::string())]]);
     }
 
     public function show(string $id): JsonResponse

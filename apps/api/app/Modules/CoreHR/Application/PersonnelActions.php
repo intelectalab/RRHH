@@ -10,6 +10,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use App\Shared\Workflow\ApprovalRequests;
 use Illuminate\Support\Carbon;
@@ -413,7 +414,7 @@ final class PersonnelActions
 
     private function today(): string
     {
-        return Carbon::today()->toDateString();
+        return LocalDate::string();
     }
 
     /**

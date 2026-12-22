@@ -3,6 +3,7 @@
 namespace App\Modules\Recruiting\Application;
 
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ final class RecruitingScope
     /** ¿El usuario tiene el permiso solo sobre lo propio o lo asignado? */
     public function assignedOnly(string $userId, string $permission): bool
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $scopes = DB::table('user_roles as ur')
             ->join('role_permissions as rp', fn ($j) => $j->on('rp.role_id', '=', 'ur.role_id')->on('rp.tenant_id', '=', 'ur.tenant_id'))
             ->join('roles as r', fn ($j) => $j->on('r.id', '=', 'ur.role_id')->on('r.tenant_id', '=', 'ur.tenant_id'))

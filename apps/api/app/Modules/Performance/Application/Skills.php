@@ -10,6 +10,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -96,7 +97,7 @@ final class Skills
         return DB::transaction(function () use ($userId, $row, $skill, $final, $comment, $months): EmploymentSkill {
             $before = $this->snapshot($row);
             $row->fill(['level' => $final, 'status' => 'validated', 'validated_by_user_id' => $userId, 'validated_at' => now(), 'source' => 'manager',
-                'revalidate_on' => CarbonImmutable::now()->addMonths($months)->toDateString(), 'decision_comment' => $comment, 'expiry_alerted_on' => null])->save();
+                'revalidate_on' => LocalDate::today()->addMonths($months)->toDateString(), 'decision_comment' => $comment, 'expiry_alerted_on' => null])->save();
             $this->audit->record('performance.skill.validated', 'employment_skill', (string) $row->id, $before, $this->snapshot($row));
             $this->outbox->record(DomainEventTypes::SKILL_VALIDATED, 'employment_skill', (string) $row->id,
                 ['employment_skill_id' => (string) $row->id, 'employment_id' => (string) $row->employment_id, 'skill_id' => (string) $skill->id, 'level' => $final]);
@@ -120,7 +121,7 @@ final class Skills
 
     public function needsRevalidation(EmploymentSkill $row, ?string $today = null): bool
     {
-        return $row->status === 'validated' && $row->revalidate_on !== null && substr((string) $row->revalidate_on, 0, 10) < ($today ?? now()->toDateString());
+        return $row->status === 'validated' && $row->revalidate_on !== null && substr((string) $row->revalidate_on, 0, 10) < ($today ?? LocalDate::string());
     }
 
     /**
@@ -168,7 +169,7 @@ final class Skills
     public function view(EmploymentSkill $row): array
     {
         $skill = DB::table('skills')->where('id', $row->skill_id)->first(['code', 'name', 'category', 'kind', 'max_level']);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $expiresOn = $row->expires_on === null ? null : substr((string) $row->expires_on, 0, 10);
 
         return [

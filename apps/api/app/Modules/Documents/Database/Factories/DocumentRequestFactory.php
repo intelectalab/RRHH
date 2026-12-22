@@ -4,6 +4,7 @@ namespace App\Modules\Documents\Database\Factories;
 
 use App\Modules\Documents\Infrastructure\Models\DocumentCategory;
 use App\Modules\Documents\Infrastructure\Models\DocumentRequest;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
@@ -23,7 +24,7 @@ class DocumentRequestFactory extends Factory
             'employment_id' => fn (): string => DocumentFactory::employment(),
             'person_id' => fn (array $a): ?string => DB::table('employments')->where('id', $a['employment_id'])->value('person_id'),
             'title' => 'Documento solicitado',
-            'due_on' => now()->addWeek()->toDateString(),
+            'due_on' => LocalDate::today()->addWeek()->toDateString(),
         ];
     }
 }

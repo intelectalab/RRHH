@@ -7,6 +7,7 @@ use App\Modules\Contracts\Application\RemoteWorkService;
 use App\Modules\Contracts\Infrastructure\Models\RemoteWorkAgreement;
 use App\Shared\Exceptions\InvalidFilterException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -171,7 +172,7 @@ final class RemoteWorkController
     {
         $person = DB::table('employments as e')->join('people as p', 'p.id', '=', 'e.person_id')->where('e.id', $a->employment_id)
             ->first(['e.employee_code', 'e.legal_entity_id', 'p.first_names', 'p.preferred_name', 'p.paternal_surname']);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         // Los campos opcionales sin valor no viajan (el contrato no los declara anulables).
         return array_filter([

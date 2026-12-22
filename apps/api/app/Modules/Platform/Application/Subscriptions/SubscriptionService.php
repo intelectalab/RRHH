@@ -14,6 +14,7 @@ use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +104,7 @@ final class SubscriptionService
                 'id' => $id, 'tenant_id' => $tenant->id, 'plan_id' => $plan->id, 'status' => $status,
                 'billing_cycle' => $input['billing_cycle'] ?? $plan->billing_cycle,
                 'price' => $plan->price, 'currency' => $plan->currency,
-                'starts_on' => $input['starts_on'] ?? now()->toDateString(), 'ends_on' => $input['ends_on'] ?? null,
+                'starts_on' => $input['starts_on'] ?? LocalDate::string(), 'ends_on' => $input['ends_on'] ?? null,
                 'trial_ends_on' => $trialEnds,
             ]);
             if ($trialEnds !== null) {
@@ -263,7 +264,7 @@ final class SubscriptionService
             $rowId = (string) Str::uuid();
             DB::table('subscription_addons')->insert([
                 'id' => $rowId, 'subscription_id' => $sub->id, 'addon_id' => $addon->id, 'quantity' => $quantity,
-                'price' => $addon->price, 'currency' => $addon->currency, 'starts_on' => now()->toDateString(),
+                'price' => $addon->price, 'currency' => $addon->currency, 'starts_on' => LocalDate::string(),
             ]);
             $changes = $this->entitlements->sync((string) $sub->id, $actor);
             $this->audit->record('subscription.addon_added', $actor, 'subscription', (string) $sub->id, null, [
@@ -289,7 +290,7 @@ final class SubscriptionService
         }
 
         DB::transaction(function () use ($sub, $row, $actor): void {
-            DB::table('subscription_addons')->where('id', $row->id)->update(['ends_on' => now()->toDateString()]);
+            DB::table('subscription_addons')->where('id', $row->id)->update(['ends_on' => LocalDate::string()]);
             $changes = $this->entitlements->sync((string) $sub->id, $actor);
             $code = DB::table('addons')->where('id', $row->addon_id)->value('code');
             $this->audit->record('subscription.addon_removed', $actor, 'subscription', (string) $sub->id, [
@@ -332,7 +333,7 @@ final class SubscriptionService
      */
     public function runTrialLifecycle(): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $expired = 0;
         foreach (DB::table('subscriptions')->where('status', 'trialing')->where('trial_ends_on', '<', $today)->pluck('id') as $id) {
             $this->transition((string) $id, SubscriptionStateMachine::EXPIRE, null, null);
@@ -411,7 +412,7 @@ final class SubscriptionService
             return Carbon::parse((string) $tenant->trial_ends_at)->toDateString();
         }
 
-        return $plan->trial_days === null ? null : now()->addDays((int) $plan->trial_days)->toDateString();
+        return $plan->trial_days === null ? null : LocalDate::today()->addDays((int) $plan->trial_days)->toDateString();
     }
 
     /**
@@ -421,7 +422,7 @@ final class SubscriptionService
     {
         $planModules = DB::table('plan_modules')->where('plan_id', $planId)->pluck('module_code')->map(fn ($c): string => (string) $c)->all();
         $addonModules = DB::table('subscription_addons AS sa')->join('addon_modules AS am', 'am.addon_id', '=', 'sa.addon_id')
-            ->where('sa.subscription_id', $sub->id)->where(fn ($q) => $q->whereNull('sa.ends_on')->orWhere('sa.ends_on', '>', now()->toDateString()))
+            ->where('sa.subscription_id', $sub->id)->where(fn ($q) => $q->whereNull('sa.ends_on')->orWhere('sa.ends_on', '>', LocalDate::string()))
             ->pluck('am.module_code')->map(fn ($c): string => (string) $c)->all();
         $this->plans->assertDependencies(array_values(array_unique([...$planModules, ...$addonModules])));
     }
@@ -433,7 +434,7 @@ final class SubscriptionService
     {
         $plan = DB::table('plan_modules')->where('plan_id', $sub->plan_id)->pluck('module_code')->map(fn ($c): string => (string) $c)->all();
         $addons = DB::table('subscription_addons AS sa')->join('addon_modules AS am', 'am.addon_id', '=', 'sa.addon_id')
-            ->where('sa.subscription_id', $sub->id)->where(fn ($q) => $q->whereNull('sa.ends_on')->orWhere('sa.ends_on', '>', now()->toDateString()))
+            ->where('sa.subscription_id', $sub->id)->where(fn ($q) => $q->whereNull('sa.ends_on')->orWhere('sa.ends_on', '>', LocalDate::string()))
             ->pluck('am.module_code')->map(fn ($c): string => (string) $c)->all();
 
         return array_values(array_unique([...$plan, ...$addons]));
@@ -443,7 +444,7 @@ final class SubscriptionService
     {
         $row = DB::table('subscription_addons')->where('subscription_id', $subscriptionId)
             ->where(fn ($q) => $q->where('addon_id', $addonOrRowId)->orWhere('id', $addonOrRowId))
-            ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>', now()->toDateString()))
+            ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>', LocalDate::string()))
             ->first();
 
         return $row instanceof \stdClass ? $row : null;
@@ -482,7 +483,7 @@ final class SubscriptionService
     {
         $plan = DB::table('plans')->where('id', $s->plan_id)->first(['id', 'code', 'name', 'version', 'superseded_by_plan_id', 'status']);
         $tenant = DB::table('tenants')->where('id', $s->tenant_id)->first(['name', 'slug', 'status']);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $addons = DB::table('subscription_addons AS sa')->join('addons AS a', 'a.id', '=', 'sa.addon_id')
             ->where('sa.subscription_id', $s->id)->orderBy('sa.starts_on')->orderBy('a.name')
             ->get(['sa.id', 'sa.addon_id', 'a.code', 'a.name', 'a.kind', 'sa.quantity', 'sa.price', 'sa.currency', 'sa.starts_on', 'sa.ends_on']);

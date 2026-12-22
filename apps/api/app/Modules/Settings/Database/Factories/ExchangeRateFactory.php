@@ -3,6 +3,7 @@
 namespace App\Modules\Settings\Database\Factories;
 
 use App\Modules\Settings\Infrastructure\Models\ExchangeRate;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,7 +17,7 @@ class ExchangeRateFactory extends Factory
     {
         return [
             'from_currency' => 'USD', 'to_currency' => 'PEN',
-            'rate_date' => now()->subDays($this->faker->unique()->numberBetween(1, 3000))->toDateString(),
+            'rate_date' => LocalDate::today()->subDays($this->faker->unique()->numberBetween(1, 3000))->toDateString(),
             'rate' => '3.75000000', 'source' => 'Prueba',
         ];
     }

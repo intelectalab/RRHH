@@ -4,7 +4,7 @@ namespace App\Modules\Analytics\Application;
 
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
-use Carbon\CarbonImmutable;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -34,7 +34,7 @@ final class AnalyticsLoader
     {
         $months = $this->parameters->value('analitica.meses_historia');
         $months = max(3, min(120, is_numeric($months) ? (int) $months : 24));
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
         $dates = [];
         for ($i = $months; $i >= 1; $i--) {
             $dates[] = $today->startOfMonth()->subMonthsNoOverflow($i)->endOfMonth()->toDateString();
@@ -149,7 +149,7 @@ final class AnalyticsLoader
 
     private function insertEmploymentEvents(?string $employmentId): int
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $only = $employmentId === null ? '' : ' AND e.id = ?';
         $cols = 'INSERT INTO analytics_event_facts (tenant_id, fact_date, kind, employment_id, legal_entity_id, site_id, org_unit_id, job_profile_id,
               manager_employment_id, quantity, currency, source_type, source_id) ';
@@ -201,7 +201,7 @@ final class AnalyticsLoader
      */
     private function insertOrganizationEvents(array $dates): int
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $cols = 'INSERT INTO analytics_event_facts (tenant_id, fact_date, kind, employment_id, legal_entity_id, site_id, org_unit_id, job_profile_id,
               manager_employment_id, quantity, currency, source_type, source_id) ';
         $rows = DB::affectingStatement($cols."SELECT i.tenant_id, i.occurred_at::date, 'sst_accident', NULL, i.legal_entity_id, i.site_id, NULL, NULL, NULL, 1, NULL, 'sst_incident', i.id

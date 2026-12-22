@@ -9,6 +9,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -199,7 +200,7 @@ final class Assets
         $a = $this->find($id);
         $next = $this->machine->getNextState((string) $a->status, $action);
         $reason = is_string($in['reason'] ?? null) && trim($in['reason']) !== '' ? mb_substr(trim($in['reason']), 0, 2000) : null;
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
 
         return match ($action) {
             M::ASSIGN => $this->assign($a, $in, $userId),
@@ -320,7 +321,7 @@ final class Assets
         if (! DB::table('employments')->where('id', $employment)->whereIn('status', ['active', 'pending', 'suspended'])->exists()) {
             throw AssetsAccess::invalid('employment_id', (string) trans('assets.assignments.employment_inactive'));
         }
-        $on = $this->date($in['assigned_on'] ?? null) ?? CarbonImmutable::now()->toDateString();
+        $on = $this->date($in['assigned_on'] ?? null) ?? LocalDate::string();
         $expected = $this->date($in['expected_return_on'] ?? null);
         if ($expected !== null && $expected < $on) {
             throw AssetsAccess::invalid('expected_return_on', (string) trans('assets.assignments.expected_before'));
@@ -366,7 +367,7 @@ final class Assets
         if ($outcome !== 'available' && $reason === null) {
             throw AssetsAccess::invalid('reason', (string) trans('assets.assets.reason_required'));
         }
-        $on = $this->date($in['returned_on'] ?? null) ?? CarbonImmutable::now()->toDateString();
+        $on = $this->date($in['returned_on'] ?? null) ?? LocalDate::string();
         if ($on < substr((string) $active->assigned_on, 0, 10)) {
             throw AssetsAccess::invalid('returned_on', (string) trans('assets.assignments.returned_before'));
         }

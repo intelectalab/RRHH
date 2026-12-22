@@ -8,6 +8,7 @@ use App\Shared\Compliance\ComplianceLedger;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -73,7 +74,7 @@ final class Elections
         $kind = (string) SstSupport::enum($in, 'body_kind', Committees::KINDS, true);
         $outgoing = SstSupport::ref('sst_committees', $in['outgoing_committee_id'] ?? null, 'outgoing_committee_id');
         $date = (string) SstSupport::date($in['election_date'] ?? null, 'election_date', true);
-        if ($date <= now()->toDateString()) {
+        if ($date <= LocalDate::string()) {
             throw SstSupport::invalid('election_date', (string) trans('sst.elections.date_past'));
         }
         if ($kind === 'supervisor') {
@@ -120,12 +121,12 @@ final class Elections
         $extra = [];
         if ($action === M::CALL) {
             $row['convened_by'] = SstSupport::enum($in, 'convened_by', ['majority_union', 'employer'], $e->convened_by === null, $e->convened_by);
-            $row['call_published_on'] = now()->toDateString();
+            $row['call_published_on'] = LocalDate::string();
         }
         if ($action === M::OPEN_NOMINATIONS) {
             $days = $this->support->legalInt('sst_eleccion_nominacion_dias_habiles');
             $row['nominations_close_on'] = SstSupport::date($in['nominations_close_on'] ?? null, 'nominations_close_on')
-                ?? ($days === null ? null : $this->support->addWorkingDays((string) $e->legal_entity_id, $e->site_id === null ? null : (string) $e->site_id, now()->toDateString(), $days));
+                ?? ($days === null ? null : $this->support->addWorkingDays((string) $e->legal_entity_id, $e->site_id === null ? null : (string) $e->site_id, LocalDate::string(), $days));
         }
         if ($action === M::PUBLISH_CANDIDATES) {
             $eligible = DB::table('sst_election_participants')->where('sst_committee_election_id', $id)->where('role', 'candidate')->whereIn('candidacy_status', ['registered', 'eligible'])->count();
@@ -133,7 +134,7 @@ final class Elections
                 throw SstSupport::conflict('not_enough_candidates', (string) trans('sst.elections.not_enough_candidates', ['seats' => (int) $e->worker_seats]));
             }
             DB::table('sst_election_participants')->where('sst_committee_election_id', $id)->where('role', 'candidate')->where('candidacy_status', 'registered')->update(['candidacy_status' => 'eligible']);
-            $row['candidates_published_on'] = now()->toDateString();
+            $row['candidates_published_on'] = LocalDate::string();
             $extra['candidates'] = $eligible;
         }
         if ($action === M::PROCLAIM) {
@@ -217,7 +218,7 @@ final class Elections
         $to = $this->machine->getNextState((string) $e->status, M::OPEN_VOTING);
 
         return DB::transaction(function () use ($e, $to, $userId): array {
-            $day = now()->toDateString();
+            $day = LocalDate::string();
             $q = DB::table('employments as x')->where('x.legal_entity_id', $e->legal_entity_id)->whereNull('x.deleted_at')->whereIn('x.status', ['active', 'suspended', 'terminating'])
                 ->where('x.hire_date', '<=', $day);
             if ($e->site_id !== null) {
@@ -261,7 +262,7 @@ final class Elections
             throw SstSupport::invalid('candidate_id', (string) trans('sst.validation.reference', ['field' => 'candidate_id']));
         }
         DB::transaction(function () use ($id, $voter, $candidate): void {
-            $updated = DB::table('sst_election_voters')->where('id', $voter->id)->whereNull('voted_on')->update(['voted_on' => now()->toDateString()]);
+            $updated = DB::table('sst_election_voters')->where('id', $voter->id)->whereNull('voted_on')->update(['voted_on' => LocalDate::string()]);
             if ($updated !== 1) {
                 throw SstSupport::conflict('already_voted', (string) trans('sst.elections.already_voted'));
             }
@@ -312,7 +313,7 @@ final class Elections
         $members = [];
         foreach (DB::table('sst_election_participants')->where('sst_committee_election_id', $id)->whereIn('result', ['elected_member', 'elected_alternate'])->get() as $p) {
             $members[] = ['employment_id' => (string) $p->employment_id, 'represents' => 'workers',
-                'role' => $p->result === 'elected_alternate' ? 'alternate' : ((string) $e->body_kind === 'supervisor' ? 'supervisor' : 'member'), 'starts_on' => now()->toDateString()];
+                'role' => $p->result === 'elected_alternate' ? 'alternate' : ((string) $e->body_kind === 'supervisor' ? 'supervisor' : 'member'), 'starts_on' => LocalDate::string()];
         }
         if ((string) $e->body_kind !== 'supervisor') {
             $employer = $in['employer_members'] ?? null;
@@ -325,21 +326,21 @@ final class Elections
                     throw SstSupport::invalid("employer_members.{$n}.employment_id", (string) trans('sst.committees.member_exists'));
                 }
                 $members[] = ['employment_id' => $emp, 'represents' => 'employer', 'role' => SstSupport::enum($m, 'role', ['president', 'secretary', 'member'], false, 'member'),
-                    'starts_on' => now()->toDateString()];
+                    'starts_on' => LocalDate::string()];
             }
         }
         $proclaimed = $this->stageDate($id, 'proclaimed');
         $days = $this->support->legalInt('sst_instalacion_dias_habiles');
         $limit = $proclaimed === null || $days === null ? null : $this->support->addWorkingDays((string) $e->legal_entity_id, $e->site_id === null ? null : (string) $e->site_id, $proclaimed, $days);
-        $late = $limit !== null && now()->toDateString() > $limit;
+        $late = $limit !== null && LocalDate::string() > $limit;
 
         return DB::transaction(function () use ($e, $to, $members, $limit, $late, $userId): array {
             $committee = $this->committees->install((string) $e->legal_entity_id, $e->site_id === null ? null : (string) $e->site_id, (string) $e->body_kind,
-                now()->toDateString(), $members, $e->outgoing_committee_id === null ? null : (string) $e->outgoing_committee_id);
+                LocalDate::string(), $members, $e->outgoing_committee_id === null ? null : (string) $e->outgoing_committee_id);
             $this->outbox->record(DomainEventTypes::SST_COMMITTEE_INSTALLED, 'sst_committee', $committee, ['committee_id' => $committee, 'election_id' => (string) $e->id,
                 'legal_entity_id' => (string) $e->legal_entity_id]);
 
-            return $this->transition($e, M::INSTALL, ['status' => $to, 'resulting_committee_id' => $committee, 'installed_on' => now()->toDateString()],
+            return $this->transition($e, M::INSTALL, ['status' => $to, 'resulting_committee_id' => $committee, 'installed_on' => LocalDate::string()],
                 ['committee_id' => $committee, 'install_limit' => $limit, 'late' => $late], $userId, false);
         });
     }
@@ -473,7 +474,7 @@ final class Elections
     {
         $retain = $this->support->legalInt('sst_conservacion_otros_anios');
         $this->ledger->append('sst_election:'.$id, 'sst.election.'.$stage, 'sst_election', $id, ['election_id' => $id, 'stage' => $stage, 'at' => now()->toIso8601String()] + $payload,
-            $userId, $retain === null ? null : now()->addYears($retain)->toDateString());
+            $userId, $retain === null ? null : LocalDate::today()->addYears($retain)->toDateString());
     }
 
     private function stageDate(string $id, string $stage): ?string

@@ -4,6 +4,7 @@ namespace App\Modules\Vacations\Infrastructure\SelfService;
 
 use App\Modules\Vacations\Domain\VacationRequestStateMachine;
 use App\Shared\SelfService\HomeCard;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\VacationBalances;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +34,7 @@ final class VacationsHomeCard implements HomeCard
     public function card(string $userId, string $employmentId): array
     {
         $balance = $this->balances->balance($employmentId);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         $pending = DB::table('vacation_requests')->where('employment_id', $employmentId)->whereNull('deleted_at')
             ->whereIn('status', VacationRequestStateMachine::PENDING_STATES)->count();

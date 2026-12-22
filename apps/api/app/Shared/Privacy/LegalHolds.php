@@ -2,6 +2,7 @@
 
 namespace App\Shared\Privacy;
 
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -46,7 +47,7 @@ final class LegalHolds
 
     private function active(): Builder
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return DB::table('legal_holds')->whereNull('deleted_at')->where('starts_on', '<=', $today)
             ->where(fn (Builder $q) => $q->whereNull('released_on')->orWhere('released_on', '>', $today));

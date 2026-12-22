@@ -5,6 +5,7 @@ namespace App\Modules\Privacy\Application;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\PermissionResolver;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -64,7 +65,7 @@ final class PrivacyAccess
      */
     public function usersWith(string $permission): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return array_values(DB::table('user_roles as ur')->join('roles as r', 'r.id', '=', 'ur.role_id')->whereNull('r.deleted_at')
             ->join('role_permissions as rp', 'rp.role_id', '=', 'ur.role_id')->join('users as u', 'u.id', '=', 'ur.user_id')

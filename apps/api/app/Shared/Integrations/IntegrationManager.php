@@ -6,6 +6,9 @@ use App\Shared\Integrations\Calendar\ConnectedCalendarAdapter;
 use App\Shared\Integrations\DevInbox\DevInboxEmailAdapter;
 use App\Shared\Integrations\DevInbox\DevInboxMessagingAdapter;
 use App\Shared\Integrations\Dns\SystemDnsAdapter;
+use App\Shared\Integrations\Email\ElasticEmailAdapter;
+use App\Shared\Integrations\Email\FailoverEmailAdapter;
+use App\Shared\Integrations\Email\PostmarkEmailAdapter;
 use App\Shared\Integrations\Email\SmtpEmailAdapter;
 use App\Shared\Integrations\Fake\FakeAccountingErpAdapter;
 use App\Shared\Integrations\Fake\FakeAiAdapter;
@@ -112,8 +115,12 @@ final class IntegrationManager
         }
 
         // QA-17 · Correo real por SMTP (EMAIL_PROVIDER=smtp) en producción y en el ambiente de prueba.
-        if (config('integrations.email_provider') === 'smtp') {
-            return $this->emailAdapter = new SmtpEmailAdapter($this->recorder);
+        // NOT-3 · Admite varios en orden, separados por comas: el siguiente envía si el anterior falla.
+        $names = array_values(array_filter(array_map('trim', explode(',', (string) config('integrations.email_provider')))));
+        if ($names !== []) {
+            $providers = array_map(fn (string $name): EmailPort => $this->emailProvider($name), $names);
+
+            return $this->emailAdapter = count($providers) === 1 ? $providers[0] : new FailoverEmailAdapter($providers);
         }
 
         if (! app()->isProduction()) {
@@ -123,6 +130,22 @@ final class IntegrationManager
         }
 
         throw new RuntimeException('No live Email provider configured for production.');
+    }
+
+    private function emailProvider(string $name): EmailPort
+    {
+        /** @var array<string, string> $c */
+        $c = array_map('strval', (array) config('integrations.email.'.$name, []));
+        if (in_array($name, ['elasticemail', 'postmark'], true) && ($c['key'] ?? '') === '') {
+            throw new RuntimeException('Falta la clave del proveedor de correo '.$name.'.');
+        }
+
+        return match ($name) {
+            'smtp' => new SmtpEmailAdapter($this->recorder),
+            'elasticemail' => new ElasticEmailAdapter($this->recorder, $this->dns(), $c['key'], $c['webhook_secret'] ?? '', $c['url']),
+            'postmark' => new PostmarkEmailAdapter($this->recorder, $c['key'], $c['webhook_user'] ?? '', $c['webhook_password'] ?? '', $c['url']),
+            default => throw new RuntimeException('Proveedor de correo desconocido: '.$name.'.'),
+        };
     }
 
     public function signature(): SignaturePort
@@ -490,7 +513,7 @@ final class IntegrationManager
     public function dns(): DnsPort
     {
         if ($this->dnsAdapter === null) {
-            $this->dnsAdapter = app()->isProduction() ? new SystemDnsAdapter($this->recorder) : new FakeDnsAdapter($this->recorder);
+            $this->dnsAdapter = app()->environment('production', 'staging') ? new SystemDnsAdapter($this->recorder) : new FakeDnsAdapter($this->recorder);
         }
 
         return $this->dnsAdapter;

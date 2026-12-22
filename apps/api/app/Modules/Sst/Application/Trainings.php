@@ -4,6 +4,7 @@ namespace App\Modules\Sst\Application;
 
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -118,7 +119,7 @@ final class Trainings
             throw SstSupport::conflict('invalid_transition', (string) trans('sst.trainings.not_planned'));
         }
         $held = (string) SstSupport::date($in['held_on'] ?? null, 'held_on', true);
-        if ($held > now()->toDateString()) {
+        if ($held > LocalDate::string()) {
             throw SstSupport::invalid('held_on', (string) trans('sst.trainings.future'));
         }
         $attendees = $in['attendees'] ?? null;
@@ -226,7 +227,7 @@ final class Trainings
      */
     public function missing(array $filters): array
     {
-        $day = now()->toDateString();
+        $day = LocalDate::string();
         $out = [];
         $trainings = DB::table('sst_trainings')->whereNull('deleted_at')->where('mandatory', true)->where('status', 'held');
         if (isset($filters['legal_entity_id'])) {
@@ -382,7 +383,7 @@ final class Trainings
         if (! in_array((string) $a->status, ['planned', 'overdue'], true)) {
             throw SstSupport::conflict('invalid_transition', (string) trans('errors.invalid_transition'));
         }
-        $done = SstSupport::date($in['done_on'] ?? null, 'done_on') ?? now()->toDateString();
+        $done = SstSupport::date($in['done_on'] ?? null, 'done_on') ?? LocalDate::string();
         DB::transaction(function () use ($a, $done): void {
             DB::table('sst_program_activities')->where('id', $a->id)->update(['status' => 'done', 'done_on' => $done]);
             $this->audit->record('sst_program.activity_done', 'sst_program', (string) $a->sst_program_id, ['status' => $a->status], ['activity_id' => (string) $a->id, 'status' => 'done']);
@@ -422,7 +423,7 @@ final class Trainings
             'objectives' => $p->objectives, 'status' => (string) $p->status, 'activities_total' => $total, 'activities_done' => $done,
             'compliance_pct' => $total === 0 ? null : (int) floor($done * 100 / $total), 'created_at' => $p->created_at, 'updated_at' => $p->updated_at];
         if ($detail) {
-            $today = now()->toDateString();
+            $today = LocalDate::string();
             $out['activities'] = array_values(DB::table('sst_program_activities')->where('sst_program_id', $p->id)->orderBy('planned_on')->get()
                 ->map(fn (\stdClass $a): array => ['id' => (string) $a->id, 'title' => (string) $a->title, 'planned_on' => $a->planned_on === null ? null : substr((string) $a->planned_on, 0, 10),
                     'done_on' => $a->done_on === null ? null : substr((string) $a->done_on, 0, 10),

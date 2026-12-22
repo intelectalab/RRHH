@@ -14,6 +14,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ final class DocumentService
         $byTitular = $employment !== null && $uploaderPerson !== null && (string) $employment->person_id === $uploaderPerson;
         // DOC-3: lo que se entrega para una solicitud siempre pasa por revisión (la decide el flujo de aprobación).
         $status = ($byTitular && $category->requires_review) || ! empty($data['review']) ? DocumentStateMachine::PENDING : DocumentStateMachine::ACTIVE;
-        if ($status === DocumentStateMachine::ACTIVE && $expires !== null && $expires < now()->toDateString()) {
+        if ($status === DocumentStateMachine::ACTIVE && $expires !== null && $expires < LocalDate::string()) {
             $status = DocumentStateMachine::EXPIRED;
         }
         $visible = $byTitular || (isset($data['visible_to_employee']) ? self::bool($data['visible_to_employee']) : $category->visible_to_employee);
@@ -112,7 +113,7 @@ final class DocumentService
         if ($next === DocumentStateMachine::PENDING && ! ($byTitular && $category->requires_review)) {
             $next = DocumentStateMachine::ACTIVE;
         }
-        if ($next === DocumentStateMachine::ACTIVE && $expires !== null && $expires < now()->toDateString()) {
+        if ($next === DocumentStateMachine::ACTIVE && $expires !== null && $expires < LocalDate::string()) {
             $next = DocumentStateMachine::EXPIRED;
         }
 
@@ -181,7 +182,7 @@ final class DocumentService
         $this->transition($doc, 'approve', [], function () use ($doc): void {
             $this->outbox->record(DomainEventTypes::DOCUMENT_APPROVED, 'document', $doc->id, ['document_id' => $doc->id, 'category_id' => $doc->document_category_id, 'employment_id' => $doc->employment_id]);
         });
-        if ($doc->expires_on !== null && $doc->day('expires_on') < now()->toDateString()) {
+        if ($doc->expires_on !== null && $doc->day('expires_on') < LocalDate::string()) {
             $this->transition($doc, 'expire');
         }
         $this->audit->record('document.approved', 'document', $doc->id, ['status' => DocumentStateMachine::PENDING], ['status' => $doc->status]);
@@ -221,7 +222,7 @@ final class DocumentService
     {
         $this->assertNotManaged($doc);
         $this->transition($doc, 'restore', ['archived_at' => null, 'archive_reason' => null]);
-        if ($doc->expires_on !== null && $doc->day('expires_on') < now()->toDateString()) {
+        if ($doc->expires_on !== null && $doc->day('expires_on') < LocalDate::string()) {
             $this->transition($doc, 'expire');
         }
         $this->audit->record('document.restored', 'document', $doc->id, ['status' => DocumentStateMachine::ARCHIVED], ['status' => $doc->status]);

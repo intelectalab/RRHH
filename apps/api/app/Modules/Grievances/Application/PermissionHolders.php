@@ -2,6 +2,7 @@
 
 namespace App\Modules\Grievances\Application;
 
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,7 +21,7 @@ final class PermissionHolders
             ->join('role_permissions as rp', 'rp.role_id', '=', 'ur.role_id')
             ->where('rp.permission_code', $permission)
             ->whereNull('u.deleted_at')->whereIn('u.status', ['active', 'invited'])
-            ->where(fn ($q) => $q->whereNull('ur.valid_to')->orWhere('ur.valid_to', '>=', now()->toDateString()))
+            ->where(fn ($q) => $q->whereNull('ur.valid_to')->orWhere('ur.valid_to', '>=', LocalDate::string()))
             ->distinct()->pluck('u.id')->map(fn ($id) => (string) $id)->all());
     }
 

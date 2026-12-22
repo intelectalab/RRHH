@@ -10,6 +10,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -132,7 +133,7 @@ final class LegalParameterPublications
             }
             // RN-PAR-06 · Aviso a cada organización del país, con la norma y la fecha (en la misma transacción).
             $dates = array_map(fn ($c) => (string) $c['valid_from'], $changes);
-            $first = $dates === [] ? now()->toDateString() : min($dates);
+            $first = $dates === [] ? LocalDate::string() : min($dates);
             $tenants = DB::table('tenants')->where('country_code', $row->country_code)->whereNull('deleted_at')
                 ->whereNotIn('status', ['cancelled', 'deleted'])->pluck('id');
             $events = [];

@@ -9,6 +9,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Notifications\Notifier;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -267,7 +268,7 @@ final class OrgArticles
         if ($userId === null) {
             return ['roles' => array_values($permissions->systemRoles), 'legal_entity_ids' => [], 'site_ids' => []];
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $roleIds = DB::table('user_roles')->where('user_id', $userId)
             ->where(fn ($w) => $w->whereNull('valid_from')->orWhere('valid_from', '<=', $today))
             ->where(fn ($w) => $w->whereNull('valid_to')->orWhere('valid_to', '>=', $today))
@@ -351,7 +352,7 @@ final class OrgArticles
         if (array_key_exists('kind', $data) && ! in_array($data['kind'], ['article', 'faq'], true)) {
             $errors['kind'] = [(string) trans('help.kind_invalid')];
         }
-        if (($data['review_on'] ?? null) !== null && Carbon::parse((string) $data['review_on'])->lt(now()->startOfDay()) && $current?->review_on !== $data['review_on']) {
+        if (($data['review_on'] ?? null) !== null && Carbon::parse((string) $data['review_on'])->lt(LocalDate::today()) && $current?->review_on !== $data['review_on']) {
             $errors['review_on'] = [(string) trans('help.review_on_past')];
         }
         if ($errors !== []) {
@@ -436,7 +437,7 @@ final class OrgArticles
             'version' => $latest === null ? 0 : (int) $latest->version_number,
             'status' => $a->status,
             'has_unpublished_changes' => $latest === null || $latest->title !== $a->title || $latest->body !== $a->body,
-            'review_due' => $a->status === 'in_review' || ($reviewOn !== null && $a->status === 'published' && $reviewOn <= now()->addDays(max(0, $days))->toDateString()),
+            'review_due' => $a->status === 'in_review' || ($reviewOn !== null && $a->status === 'published' && $reviewOn <= LocalDate::today()->addDays(max(0, $days))->toDateString()),
             'published_at' => $a->published_at?->toIso8601String(),
             'helpful_count' => $votes[0],
             'not_helpful_count' => $votes[1],

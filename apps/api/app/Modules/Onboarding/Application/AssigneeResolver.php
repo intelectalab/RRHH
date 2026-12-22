@@ -3,6 +3,7 @@
 namespace App\Modules\Onboarding\Application;
 
 use App\Shared\Labor\NewHires;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -56,7 +57,7 @@ final class AssigneeResolver
 
     private function firstWithRole(string $roleId): ?string
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $id = DB::table('user_roles as ur')->join('users as u', 'u.id', '=', 'ur.user_id')
             ->where('ur.role_id', $roleId)->where('u.status', 'active')->whereNull('u.deleted_at')
             ->where(fn ($q) => $q->whereNull('ur.valid_from')->orWhere('ur.valid_from', '<=', $today))

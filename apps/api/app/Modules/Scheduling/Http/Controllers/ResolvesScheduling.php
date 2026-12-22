@@ -6,6 +6,7 @@ use App\Modules\Scheduling\Application\ShiftPlanner;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\InvalidFilterException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -100,7 +101,7 @@ trait ResolvesScheduling
     {
         $asOf = $request->query($key);
         if ($asOf === null) {
-            return now()->toDateString();
+            return LocalDate::string();
         }
         if (! is_string($asOf) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $asOf) !== 1 || strtotime($asOf) === false) {
             throw new InvalidFilterException((string) trans('errors.invalid_filter'), [$key]);

@@ -9,6 +9,7 @@ use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\WorkingDays;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -237,7 +238,7 @@ final class SstSupport
     /** Trabajadores con relación laboral vigente en la empresa (y sede, si se indica) a una fecha. */
     public static function headcount(string $legalEntityId, ?string $siteId = null, ?string $asOf = null): int
     {
-        $day = $asOf ?? now()->toDateString();
+        $day = $asOf ?? LocalDate::string();
         $q = DB::table('employments as e')->where('e.legal_entity_id', $legalEntityId)->whereNull('e.deleted_at')
             ->where('e.hire_date', '<=', $day)->where(fn ($w) => $w->whereNull('e.termination_date')->orWhere('e.termination_date', '>=', $day))
             ->whereIn('e.status', ['active', 'suspended', 'terminating']);
@@ -333,7 +334,7 @@ final class SstSupport
      */
     public static function managerUsersOf(string $employmentId): array
     {
-        $day = now()->toDateString();
+        $day = LocalDate::string();
         $manager = DB::table('employment_assignments')->where('employment_id', $employmentId)->where('valid_from', '<=', $day)
             ->where(fn ($w) => $w->whereNull('valid_to')->orWhere('valid_to', '>=', $day))->orderByDesc('valid_from')->value('manager_employment_id');
 

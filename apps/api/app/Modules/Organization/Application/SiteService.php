@@ -10,6 +10,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Exceptions\VersionConflictException;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -142,7 +143,7 @@ final class SiteService
     /** Relaciones laborales activas (o suspendidas o en cese) asignadas hoy a la sede. */
     public function activeEmployments(Site $site): int
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return (int) DB::table('employment_assignments as a')
             ->join('employments as e', 'e.id', '=', 'a.employment_id')

@@ -8,6 +8,7 @@ use App\Modules\Identity\Infrastructure\Models\User;
 use App\Shared\Identity\DelegatedAccounts;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,7 +42,7 @@ final class DelegatedAccountsService implements DelegatedAccounts
             DB::table('user_role_scopes')->where('user_role_id', $ur->id)->delete();
             $ur->delete();
         });
-        $assignment = $user->roleAssignments()->firstOrCreate(['role_id' => $roleId], ['valid_from' => now()->toDateString()]);
+        $assignment = $user->roleAssignments()->firstOrCreate(['role_id' => $roleId], ['valid_from' => LocalDate::string()]);
         DB::table('user_role_scopes')->where('user_role_id', $assignment->id)->delete();
         $assignment->forceFill(['scope_override' => $legalEntityId === null ? null : 'legal_entity'])->save();
         if ($legalEntityId !== null) {

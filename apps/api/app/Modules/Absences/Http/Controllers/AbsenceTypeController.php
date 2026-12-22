@@ -10,6 +10,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Exceptions\InvalidFilterException;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -97,7 +98,7 @@ final class AbsenceTypeController
         if (AbsenceType::query()->withTrashed()->where('code', $data['code'])->exists()) {
             throw new AyniException('duplicate', 409, (string) trans('absences.types.code_exists'));
         }
-        $from = $data['effective_from'] ?? now()->toDateString();
+        $from = $data['effective_from'] ?? LocalDate::string();
 
         $type = DB::transaction(function () use ($data, $country, $from): AbsenceType {
             $t = AbsenceType::query()->create([
@@ -129,7 +130,7 @@ final class AbsenceTypeController
         if (isset($data['code']) && $data['code'] !== $type->code && AbsenceType::query()->withTrashed()->where('code', $data['code'])->exists()) {
             throw new AyniException('duplicate', 409, (string) trans('absences.types.code_exists'));
         }
-        $from = $data['effective_from'] ?? now()->toDateString();
+        $from = $data['effective_from'] ?? LocalDate::string();
         $before = $this->snapshot($type, $from);
 
         DB::transaction(function () use ($type, $data, $from, $before): void {
@@ -158,7 +159,7 @@ final class AbsenceTypeController
             $this->audit->record('absence_type.archived', 'absence_type', $type->id, ['status' => $before], ['status' => $next, 'reason' => is_string($reason) ? $reason : null]);
         });
 
-        return response()->json(['data' => $this->catalog->present($type->refresh(), now()->toDateString())]);
+        return response()->json(['data' => $this->catalog->present($type->refresh(), LocalDate::string())]);
     }
 
     /**
@@ -226,7 +227,7 @@ final class AbsenceTypeController
     {
         $asOf = $request->query('as_of');
         if ($asOf === null) {
-            return now()->toDateString();
+            return LocalDate::string();
         }
         if (! is_string($asOf) || Validator::make(['as_of' => $asOf], ['as_of' => ['date_format:Y-m-d']])->fails()) {
             throw new InvalidFilterException((string) trans('errors.invalid_filter'), ['as_of']);

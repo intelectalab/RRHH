@@ -7,6 +7,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -35,7 +36,7 @@ final class AlertEngine
      */
     public function evaluate(?string $today = null): array
     {
-        $today ??= now()->toDateString();
+        $today ??= LocalDate::string();
         $this->rules->ensureSeeded();
         $totals = ['rules' => 0, 'raised' => 0, 'updated' => 0, 'resolved' => 0, 'woken' => $this->wake()];
         $rules = DB::table('alert_rules')->whereNull('deleted_at')->where('is_active', true)->orderBy('code')->get();

@@ -15,6 +15,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -249,12 +250,12 @@ final class CertificateService
         $extension = $rendered['extension'] ?? 'pdf';
 
         $employment = DB::table('employments')->where('id', $r->employment_id)->first(['person_id', 'legal_entity_id', 'employee_code']);
-        $title = trans('certificates.kinds.'.$r->kind, [], $locale).' · '.now()->toDateString();
+        $title = trans('certificates.kinds.'.$r->kind, [], $locale).' · '.LocalDate::string();
         $documentId = $this->archive->create([
             'category_id' => $this->documentType(), 'title' => $title, 'employment_id' => $r->employment_id,
             'person_id' => $employment?->person_id, 'legal_entity_id' => $employment?->legal_entity_id,
             'subject_type' => self::SUBJECT_TYPE, 'subject_id' => $r->id, 'source' => 'generated', 'status' => 'active',
-            'issued_on' => now()->toDateString(),
+            'issued_on' => LocalDate::string(),
             // La de remuneraciones muestra el sueldo: queda confidencial (la ve el titular y quien tiene el permiso).
             'classification' => $r->kind === 'income_certificate' ? 'confidential' : 'internal', 'visible_to_employee' => true,
         ], $contents, $r->kind.'-'.($employment->employee_code ?? $r->id).'-'.now()->format('Ymd').'.'.$extension, $mime, $userId);

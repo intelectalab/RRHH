@@ -11,6 +11,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -163,7 +164,7 @@ final class OffboardingProcessController
             'to' => ['sometimes', 'date_format:Y-m-d'],
             'legal_entity_id' => ['sometimes', 'nullable', 'uuid'],
         ]);
-        $to = (string) ($input['to'] ?? CarbonImmutable::now()->toDateString());
+        $to = (string) ($input['to'] ?? LocalDate::string());
         $from = (string) ($input['from'] ?? CarbonImmutable::parse($to)->startOfYear()->toDateString());
         if ($from > $to) {
             throw new AyniException('validation_failed', 422, (string) trans('offboarding.turnover.invalid_range'), [['field' => 'from', 'rule' => 'before_or_equal', 'message' => (string) trans('offboarding.turnover.invalid_range')]]);
@@ -194,7 +195,7 @@ final class OffboardingProcessController
     public function myTasks(Request $request): JsonResponse
     {
         $user = $this->userId($request);
-        $roles = DB::table('user_roles')->where('user_id', $user)->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', CarbonImmutable::now()->toDateString()))->pluck('role_id')->all();
+        $roles = DB::table('user_roles')->where('user_id', $user)->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string()))->pluck('role_id')->all();
         $tasks = OffboardingTask::query()->join('onboarding_processes as p', 'p.id', '=', 'onboarding_tasks.onboarding_process_id')
             ->where('p.kind', 'offboarding')->whereIn('p.status', ['in_progress', 'pending_settlement'])
             ->whereIn('onboarding_tasks.status', ['pending', 'in_progress', 'blocked'])

@@ -18,6 +18,7 @@ use App\Shared\Settings\ParameterResolver;
 use App\Shared\Signatures\SignatureRequests;
 use App\Shared\Signatures\SignatureSubjectRegistry;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -433,7 +434,7 @@ final class SignatureService implements SignatureRequests
         $subject = $this->subjectOf($locked);
         $handler = $subject === null ? null : $this->subjects->for($subject[0]);
         if ($handler !== null) {
-            $handler->completed($subject[1], $pdf, $name, now()->toDateString(), $locked->requested_by_user_id);
+            $handler->completed($subject[1], $pdf, $name, LocalDate::string(), $locked->requested_by_user_id);
         } else {
             $this->archive->addVersion($locked->document_id, $pdf, $name, 'application/pdf', $locked->requested_by_user_id,
                 (string) trans('documents.signatures.signed_version'), 'active', 'signature');

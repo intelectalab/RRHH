@@ -9,6 +9,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Signatures\SignatureRequests;
 use App\Shared\Signatures\SignatureSubject;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -70,7 +71,7 @@ final class SettlementDocuments implements SignatureSubject
             $documentId = $this->archive->create([
                 'category_id' => $category, 'title' => $title.' · '.$vars['name'], 'employment_id' => (string) $s->employment_id,
                 'person_id' => $e?->person_id, 'legal_entity_id' => $e?->legal_entity_id, 'subject_type' => $this->subjectType(), 'subject_id' => null,
-                'source' => 'generated', 'status' => 'active', 'issued_on' => now()->toDateString(), 'classification' => 'confidential',
+                'source' => 'generated', 'status' => 'active', 'issued_on' => LocalDate::string(), 'classification' => 'confidential',
                 'visible_to_employee' => false, 'document_template_version_id' => $rendered['template_version_id'] ?? null,
             ], $pdf, $kind.'-'.($vars['code'] !== '' ? $vars['code'] : $settlementId).'.pdf', 'application/pdf', $userId);
             $rowId = (string) DB::table('termination_documents')->insertGetId([

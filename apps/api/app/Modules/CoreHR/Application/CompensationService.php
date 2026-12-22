@@ -14,6 +14,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use App\Shared\Workflow\ApprovalRequests;
 use Brick\Math\BigDecimal;
@@ -83,7 +84,7 @@ final class CompensationService
     public function presentCompensation(Compensation $c): array
     {
         // Componentes vigentes en la fecha de referencia del registro: hoy, acotado a su vigencia.
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $from = $c->valid_from->toDateString();
         $to = $c->valid_to?->toDateString();
         $ref = $today < $from ? $from : ($to !== null && $today > $to ? $to : $today);
@@ -398,7 +399,7 @@ final class CompensationService
             'personnel_action_id' => $change->id,
             'effective_on' => $date,
             'reason' => $change->reason,
-            'retroactive' => $date < now()->toDateString(),
+            'retroactive' => $date < LocalDate::string(),
         ]);
     }
 

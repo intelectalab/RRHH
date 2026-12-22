@@ -7,6 +7,7 @@ return [
     'not_assignee' => 'Esta solicitação não tem tarefa pendente atribuída a você.',
     'invalid_delegate' => 'Escolha outra pessoa ativa que não seja o solicitante.',
     'escalated_reason' => 'O prazo de aprovação venceu.',
+    'reassigned_reason' => 'O papel atribuído não tem ninguém que possa decidir.',
     'nothing_to_publish' => 'Não há alterações para publicar.',
     'levels_required' => 'O fluxo precisa de pelo menos um nível.',
     'invalid_mode' => 'Modo de aprovação inválido.',

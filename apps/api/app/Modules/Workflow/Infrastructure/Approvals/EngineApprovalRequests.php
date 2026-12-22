@@ -7,6 +7,7 @@ use App\Modules\Workflow\Application\ApprovalRequestPresenter;
 use App\Modules\Workflow\Infrastructure\Models\ApprovalRequest;
 use App\Modules\Workflow\Infrastructure\Models\WorkflowStep;
 use App\Modules\Workflow\Infrastructure\Models\WorkflowTask;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Illuminate\Support\Facades\DB;
 
@@ -83,7 +84,7 @@ final class EngineApprovalRequests implements ApprovalRequests
         if (! $request instanceof ApprovalRequest || ! in_array((string) $request->status, self::OPEN, true)) {
             return [];
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $users = [];
         foreach (WorkflowTask::query()->where('workflow_instance_id', $request->id)->where('workflow_step_id', $request->current_step_id)->where('status', 'pending')->get() as $task) {
             if ($task->assignee_user_id !== null) {

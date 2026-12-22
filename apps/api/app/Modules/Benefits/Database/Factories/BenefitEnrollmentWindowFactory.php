@@ -3,6 +3,7 @@
 namespace App\Modules\Benefits\Database\Factories;
 
 use App\Modules\Benefits\Infrastructure\Models\BenefitEnrollmentWindow;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -19,8 +20,8 @@ class BenefitEnrollmentWindowFactory extends Factory
     {
         return [
             'name' => 'Ventana '.Str::random(6),
-            'opens_on' => now()->toDateString(),
-            'closes_on' => now()->addDays(30)->toDateString(),
+            'opens_on' => LocalDate::string(),
+            'closes_on' => LocalDate::today()->addDays(30)->toDateString(),
             'status' => 'active',
         ];
     }

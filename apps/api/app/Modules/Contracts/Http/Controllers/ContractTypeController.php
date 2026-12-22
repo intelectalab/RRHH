@@ -7,6 +7,7 @@ use App\Modules\Contracts\Infrastructure\Models\ContractType;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -62,7 +63,7 @@ final class ContractTypeController
             return $t;
         });
 
-        return response()->json(['data' => $this->catalog->present($type, now()->toDateString())], 201);
+        return response()->json(['data' => $this->catalog->present($type, LocalDate::string())], 201);
     }
 
     public function update(Request $request, string $id): JsonResponse
@@ -121,7 +122,7 @@ final class ContractTypeController
     {
         $asOf = $request->query('as_of');
         if ($asOf === null) {
-            return now()->toDateString();
+            return LocalDate::string();
         }
         $request->validate(['as_of' => ['date_format:Y-m-d']]);
 

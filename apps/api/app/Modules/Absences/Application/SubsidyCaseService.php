@@ -6,6 +6,7 @@ use App\Modules\Absences\Domain\SubsidyCaseStateMachine;
 use App\Modules\Absences\Infrastructure\Models\AbsenceSubsidyCase;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -55,7 +56,7 @@ final class SubsidyCaseService
                     'amount_reimbursed' => $this->amount($input, 'amount_reimbursed', $locked, true),
                 ],
             };
-            if ($action === SubsidyCaseStateMachine::FILE && $changes['filed_on'] !== null && $changes['filed_on'] > now()->toDateString()) {
+            if ($action === SubsidyCaseStateMachine::FILE && $changes['filed_on'] !== null && $changes['filed_on'] > LocalDate::string()) {
                 throw ValidationException::withMessages(['filed_on' => [(string) trans('absences.subsidies.future_date')]]);
             }
             $locked->forceFill(['status' => $next] + $changes);
@@ -95,7 +96,7 @@ final class SubsidyCaseService
             'absence_status' => $absence?->status,
             'year' => $c->year,
             'filing_due_on' => $due,
-            'is_overdue' => $due !== null && $c->status === 'pending_filing' && $due < now()->toDateString(),
+            'is_overdue' => $due !== null && $c->status === 'pending_filing' && $due < LocalDate::string(),
             'filed_on' => $c->day('filed_on'),
             'filing_reference' => $c->filing_reference,
             'amount_requested' => $money($c->amount_requested),

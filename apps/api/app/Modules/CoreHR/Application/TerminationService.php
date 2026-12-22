@@ -12,6 +12,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -107,7 +108,7 @@ final class TerminationService
             $locked->termination_date = Carbon::parse($date);
             $locked->lock_version++;
             $locked->save();
-            $this->statusEvent($locked, $from, $to, (string) $reason->code, now()->toDateString(), $userId, null);
+            $this->statusEvent($locked, $from, $to, (string) $reason->code, LocalDate::string(), $userId, null);
             $this->outbox->record(DomainEventTypes::OFFBOARDING_STARTED, 'employment', $locked->id, [
                 'employment_id' => $locked->id, 'termination_id' => $terminationId, 'person_id' => $locked->person_id,
                 'legal_entity_id' => $locked->legal_entity_id, 'termination_date' => $date, 'last_working_day' => $lastDay,
@@ -119,7 +120,7 @@ final class TerminationService
                 'status' => $to, 'termination_date' => $date, 'last_working_day' => $lastDay, 'termination_reason' => (string) $reason->code,
                 'initiated_by' => $initiatedBy, 'is_rehire_eligible' => $eligible, 'has_detail' => $detail !== null,
             ]);
-            if ($date <= now()->toDateString()) {
+            if ($date <= LocalDate::string()) {
                 // Cese de hoy o de una fecha pasada: rige ya.
                 $locked = $this->effect($locked, $userId);
             }
@@ -152,7 +153,7 @@ final class TerminationService
         if ($reason === null || trim($reason) === '') {
             throw ValidationException::withMessages(['reason' => [(string) trans('people.reason_required')]]);
         }
-        if ($employment->termination_date !== null && $employment->termination_date->toDateString() <= now()->toDateString()) {
+        if ($employment->termination_date !== null && $employment->termination_date->toDateString() <= LocalDate::string()) {
             throw new AyniException('invalid_transition', 409, (string) trans('people.termination.already_effective'));
         }
         if (DB::table('settlements')->where('employment_id', $employment->id)->where('status', 'paid')->whereNull('deleted_at')->exists()) {
@@ -173,7 +174,7 @@ final class TerminationService
             $locked->termination_date = null;
             $locked->lock_version++;
             $locked->save();
-            $this->statusEvent($locked, $from, $to, 'termination_cancelled', now()->toDateString(), $userId, $reason);
+            $this->statusEvent($locked, $from, $to, 'termination_cancelled', LocalDate::string(), $userId, $reason);
             $this->outbox->record(DomainEventTypes::OFFBOARDING_CANCELLED, 'employment', $locked->id, [
                 'employment_id' => $locked->id, 'termination_id' => $termination['id'] ?? null, 'person_id' => $locked->person_id,
                 'legal_entity_id' => $locked->legal_entity_id, 'termination_date' => $previousDate,
@@ -194,7 +195,7 @@ final class TerminationService
     {
         $applied = 0;
         $blocked = [];
-        $due = Employment::query()->where('status', 'terminating')->whereDate('termination_date', '<=', now()->toDateString())->orderBy('termination_date')->get();
+        $due = Employment::query()->where('status', 'terminating')->whereDate('termination_date', '<=', LocalDate::string())->orderBy('termination_date')->get();
         foreach ($due as $employment) {
             try {
                 $this->makeEffective($employment);
@@ -239,7 +240,7 @@ final class TerminationService
         $from = $locked->status;
         $to = $this->machine->getNextState($from, 'make-effective');
         $date = $locked->termination_date?->toDateString();
-        if ($date === null || $date > now()->toDateString()) {
+        if ($date === null || $date > LocalDate::string()) {
             throw new AyniException('invalid_transition', 409, (string) trans('people.termination.not_due'));
         }
         $positions = DB::table('employment_assignments')->where('employment_id', $locked->id)->whereNotNull('position_id')

@@ -6,6 +6,7 @@ use App\Modules\Platform\Application\Console\ConsoleAudit;
 use App\Modules\Platform\Application\LegalUpdates\LegalParameterPublications;
 use App\Modules\Platform\Infrastructure\Models\PlatformUser;
 use App\Shared\LegalParameters\PensionFundRates;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -69,7 +70,7 @@ final class LegalUpdatesController extends Controller
 
     public function rates(Request $request): JsonResponse
     {
-        $asOf = (string) $request->query('as_of', now()->toDateString());
+        $asOf = (string) $request->query('as_of', LocalDate::string());
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $asOf) !== 1) {
             throw ValidationException::withMessages(['as_of' => trans('payroll.parameters.invalid_date')]);
         }

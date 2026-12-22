@@ -4,6 +4,7 @@ namespace App\Modules\Organization\Application;
 
 use App\Shared\Permissions\DataScope;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +57,7 @@ final class PeopleDirectory
      */
     public function page(Request $request, array $filters, int $page, int $perPage): array
     {
-        $day = now()->toDateString();
+        $day = LocalDate::string();
         $query = $this->visible($request, $day);
 
         if (($filters['org_unit_id'] ?? null) !== null) {
@@ -97,7 +98,7 @@ final class PeopleDirectory
      */
     public function card(Request $request, string $employmentId): ?array
     {
-        $day = now()->toDateString();
+        $day = LocalDate::string();
         $managers = $this->reportingLines($day);
         $fields = $this->contactFields();
         $self = $this->visible($request, $day)->where('e.id', $employmentId)->first($this->columns($day));

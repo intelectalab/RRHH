@@ -8,6 +8,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -87,7 +88,7 @@ final class HarassmentCommittees
                 DB::table('harassment_committees')->where('id', $c->id)->update($values + ['lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
             }
             if ($members !== null) {
-                $this->syncMembers((string) $c->id, $members, now()->toDateString());
+                $this->syncMembers((string) $c->id, $members, LocalDate::string());
             }
             $this->audit->record('harassment_committee.updated', 'harassment_committee', (string) $c->id, ['status' => $c->status, 'term_end' => $c->term_end], $values + ($members === null ? [] : ['members' => count($members)]));
         });
@@ -103,7 +104,7 @@ final class HarassmentCommittees
      */
     public function requirement(?string $legalEntityId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $entities = DB::table('legal_entities')->whereNull('deleted_at')->when($legalEntityId !== null, fn ($q) => $q->where('id', $legalEntityId))->orderBy('legal_name')->get(['id', 'legal_name', 'country_code']);
         $out = [];
         foreach ($entities as $e) {
@@ -139,7 +140,7 @@ final class HarassmentCommittees
      */
     public function training(?string $legalEntityId): array
     {
-        $today = CarbonImmutable::parse(now()->toDateString());
+        $today = CarbonImmutable::parse(LocalDate::string());
         $learning = $this->modules->isEnabled('learning');
         $courses = DB::table('courses')->where('compliance_tag', 'harassment')->whereNull('deleted_at')->pluck('id')->values()->all();
         $committee = DB::table('harassment_committee_members as m')->join('harassment_committees as c', 'c.id', '=', 'm.harassment_committee_id')
@@ -178,7 +179,7 @@ final class HarassmentCommittees
      */
     private function present(stdClass $c): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $threshold = $this->legal->at(CountryPackData::tenantCountry(), 'hostigamiento_comite_minimo_trabajadores', $today);
         $members = DB::table('harassment_committee_members as m')->join('employments as e', 'e.id', '=', 'm.employment_id')->join('people as p', 'p.id', '=', 'e.person_id')
             ->where('m.harassment_committee_id', $c->id)->orderBy('m.is_alternate')->orderBy('m.represents')
@@ -201,7 +202,7 @@ final class HarassmentCommittees
      */
     private function issues(stdClass $c, ?string $required): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $issues = [];
         if ($required !== null && $c->kind !== $required) {
             $issues[] = 'kind_mismatch';

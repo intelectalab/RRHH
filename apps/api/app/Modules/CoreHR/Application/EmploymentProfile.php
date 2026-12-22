@@ -3,6 +3,7 @@
 namespace App\Modules\CoreHR\Application;
 
 use App\Modules\CoreHR\Infrastructure\Models\Employment;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ final class EmploymentProfile
     public function seniority(Employment $employment, ?string $asOf = null): ?array
     {
         $from = CarbonImmutable::parse(($employment->seniority_date ?? $employment->hire_date)->toDateString());
-        $today = CarbonImmutable::parse($asOf ?? now()->toDateString());
+        $today = CarbonImmutable::parse($asOf ?? LocalDate::string());
         $to = $employment->termination_date !== null && $employment->termination_date->toDateString() < $today->toDateString()
             ? CarbonImmutable::parse($employment->termination_date->toDateString()) : $today;
         if ($to->lessThan($from) || $employment->status === 'cancelled') {
@@ -92,7 +93,7 @@ final class EmploymentProfile
      */
     public function workData(Employment $employment, ?string $asOf = null): array
     {
-        $day = $asOf ?? max(now()->toDateString(), $employment->hire_date->toDateString());
+        $day = $asOf ?? max(LocalDate::string(), $employment->hire_date->toDateString());
         $assignmentQuery = DB::table('employment_assignments')->where('employment_id', $employment->id);
         EffectiveDated::applyAsOf($assignmentQuery, $day);
         $a = $assignmentQuery->orderByDesc('valid_from')->first();

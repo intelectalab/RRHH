@@ -11,6 +11,7 @@ use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
@@ -346,7 +347,7 @@ final class VacationPolicyCatalog
             }
         }
         $values['tenant_id'] = TenancyScope::requireTenant();
-        $sameDay = $from >= now()->toDateString() ? EffectiveDated::SAME_DAY_REPLACE : EffectiveDated::SAME_DAY_REJECT;
+        $sameDay = $from >= LocalDate::string() ? EffectiveDated::SAME_DAY_REPLACE : EffectiveDated::SAME_DAY_REJECT;
 
         return $this->validity->change('vacation_policy_rules', ['vacation_policy_id' => $policy->id], $values, $from, $sameDay);
     }

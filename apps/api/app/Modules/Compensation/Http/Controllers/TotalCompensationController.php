@@ -6,6 +6,7 @@ use App\Modules\Compensation\Application\CompensationAccess;
 use App\Modules\Compensation\Application\TotalCompensation;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ final class TotalCompensationController
         $input = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
         $userId = $this->access->userId($request);
         $employment = $this->access->requireEmployment($userId, 'people.compensations.view', $employmentId);
-        $data = $this->total->of($employmentId, (string) ($input['as_of'] ?? now()->toDateString()));
+        $data = $this->total->of($employmentId, (string) ($input['as_of'] ?? LocalDate::string()));
         $this->access->logAccess($userId, 'TotalCompensation', $employmentId, (string) $employment->person_id, ['base_salary', 'components', 'annual_paid', 'history']);
 
         return response()->json(['data' => $data]);
@@ -45,7 +46,7 @@ final class TotalCompensationController
             if ($this->parameters->value('compensaciones.colaborador_ve_compensacion_total', $entity === null ? null : (string) $entity) !== true) {
                 continue;
             }
-            $rows[] = $this->total->of($employmentId, (string) ($input['as_of'] ?? now()->toDateString()));
+            $rows[] = $this->total->of($employmentId, (string) ($input['as_of'] ?? LocalDate::string()));
         }
         if ($own !== [] && $rows === []) {
             throw new AyniException('business_rule_violated', 422, (string) trans('compensation.total.not_allowed'), [], ['rule' => 'compensaciones.colaborador_ve_compensacion_total']);

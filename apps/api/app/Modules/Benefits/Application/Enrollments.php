@@ -10,6 +10,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -92,7 +93,7 @@ final class Enrollments
             throw BenefitsAccess::invalid('employment_id', (string) trans('benefits.enrollments.employment_invalid'));
         }
         $benefit = $this->catalog->find((string) ($in['benefit_id'] ?? ''), 'benefit_id');
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $startsOn = $this->date($in['starts_on'] ?? null) ?? $today;
         if (! (bool) $benefit->requires_enrollment) {
             throw BenefitsAccess::invalid('benefit_id', (string) trans('benefits.enrollments.not_enrollable'));
@@ -183,7 +184,7 @@ final class Enrollments
         }
         $endsOn = null;
         if ($action === M::END) {
-            $endsOn = $this->date($in['ends_on'] ?? null) ?? now()->toDateString();
+            $endsOn = $this->date($in['ends_on'] ?? null) ?? LocalDate::string();
             if ($e->starts_on !== null && $endsOn < substr((string) $e->starts_on, 0, 10)) {
                 throw BenefitsAccess::invalid('ends_on', (string) trans('benefits.enrollments.ends_before_starts'));
             }
@@ -271,7 +272,7 @@ final class Enrollments
     public function mine(string $userId): array
     {
         $own = $this->access->ownEmployments($userId);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $out = ['employments' => []];
         foreach ($own as $employment) {
             $entity = (string) DB::table('employments')->where('id', $employment)->value('legal_entity_id');
@@ -328,7 +329,7 @@ final class Enrollments
         if (! $this->access->reaches($userId, 'benefits.benefits.view', $employmentId, true)) {
             throw BenefitsAccess::notFound();
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $facts = $this->eligibility->facts($employmentId, $today);
         $out = [];
         foreach (DB::table('benefits')->whereNull('deleted_at')->where('status', 'active')->orderBy('name')->get() as $b) {

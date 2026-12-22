@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -116,7 +117,7 @@ final class ConstructionWorks
         if ($work->status === 'finished') {
             throw new AyniException('invalid_transition', 409, (string) trans('payroll.construction.finished'));
         }
-        $end = $endsOn ?? CarbonImmutable::today()->toDateString();
+        $end = $endsOn ?? LocalDate::string();
         if ($end < substr((string) $work->starts_on, 0, 10)) {
             throw self::invalid('effective_on', 'after_or_equal', (string) trans('payroll.construction.ends_before_start'));
         }
@@ -216,7 +217,7 @@ final class ConstructionWorks
     public function cancelAssignment(string $id, ?string $effectiveOn, ?string $reason): array
     {
         $a = $this->assignmentRow($id);
-        $end = $effectiveOn ?? CarbonImmutable::today()->toDateString();
+        $end = $effectiveOn ?? LocalDate::string();
         $from = substr((string) $a->valid_from, 0, 10);
         if ($a->valid_to !== null && substr((string) $a->valid_to, 0, 10) <= $end) {
             throw new AyniException('invalid_transition', 409, (string) trans('payroll.construction.already_ended'));
@@ -306,8 +307,8 @@ final class ConstructionWorks
             'starts_on' => substr((string) $r->starts_on, 0, 10), 'ends_on' => $r->ends_on === null ? null : substr((string) $r->ends_on, 0, 10),
             'status' => (string) $r->status,
             'assigned_workers' => DB::table('pe_construction_assignments')->where('construction_work_id', $r->id)
-                ->where('valid_from', '<=', CarbonImmutable::today()->toDateString())
-                ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', CarbonImmutable::today()->toDateString()))->count(),
+                ->where('valid_from', '<=', LocalDate::string())
+                ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string()))->count(),
             'created_at' => CarbonImmutable::parse((string) $r->created_at)->toIso8601ZuluString(),
             'updated_at' => CarbonImmutable::parse((string) $r->updated_at)->toIso8601ZuluString(),
         ];

@@ -13,6 +13,7 @@ use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\SetupStep;
 use App\Shared\Setup\SetupStepRegistry;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -70,7 +71,7 @@ final class SetupChecklistService
      */
     public function dismiss(bool $hidden, ?string $reason): array
     {
-        $this->parameters->set(self::DISMISSED_PARAMETER, $hidden, 'organization', null, now()->toDateString(), $reason);
+        $this->parameters->set(self::DISMISSED_PARAMETER, $hidden, 'organization', null, LocalDate::string(), $reason);
 
         return $this->checklist();
     }

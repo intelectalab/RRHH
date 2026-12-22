@@ -10,6 +10,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Security\BlindIndex;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -202,7 +203,7 @@ final class Ppe
      */
     public function kitOf(string $employmentId, ?string $asOf = null): array
     {
-        $a = $this->assignment($employmentId, $asOf ?? CarbonImmutable::now()->toDateString());
+        $a = $this->assignment($employmentId, $asOf ?? LocalDate::string());
         if ($a === null) {
             return [];
         }
@@ -249,7 +250,7 @@ final class Ppe
         if ($employment === '' || ! $this->access->reaches($userId, 'assets.ppe_deliveries.create', $employment)) {
             throw AssetsAccess::invalid('employment_id', (string) trans('assets.assignments.employment_invalid'));
         }
-        $on = $this->date($in['delivered_on'] ?? null) ?? CarbonImmutable::now()->toDateString();
+        $on = $this->date($in['delivered_on'] ?? null) ?? LocalDate::string();
         $items = $in['items'] ?? null;
         if (! is_array($items) || $items === []) {
             throw AssetsAccess::invalid('items', (string) trans('assets.ppe.items_required'));
@@ -373,7 +374,7 @@ final class Ppe
     public function expiring(array $filters, string $userId): array
     {
         $within = isset($filters['within_days']) && ctype_digit($filters['within_days']) ? min(365, (int) $filters['within_days']) : 30;
-        $limit = CarbonImmutable::now()->addDays($within)->toDateString();
+        $limit = LocalDate::today()->addDays($within)->toDateString();
         $q = DB::table('ppe_delivery_items as x')->join('ppe_deliveries as d', 'd.id', '=', 'x.ppe_delivery_id')->join('ppe_items as i', 'i.id', '=', 'x.ppe_item_id')
             ->join('employments as e', 'e.id', '=', 'd.employment_id')->join('people as p', 'p.id', '=', 'e.person_id')->leftJoin('sites as s', 's.id', '=', 'd.site_id')
             ->whereNotNull('x.expires_on')->where('x.expires_on', '<=', $limit)->whereNull('x.replaced_on')->whereNull('x.returned_on')
@@ -385,7 +386,7 @@ final class Ppe
             $q->where('d.employment_id', $filters['employment_id']);
         }
         $this->access->applyScope($q, $userId, 'assets.ppe_deliveries.view', 'd.employment_id', true);
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
 
         return array_values($q->orderBy('x.expires_on')->limit(1000)->get(['x.id', 'x.ppe_item_id', 'x.quantity', 'x.size_value', 'x.expires_on', 'd.employment_id', 'd.site_id',
             'i.name as item_name', 'i.kind', 's.name as site_name', 'p.first_names', 'p.paternal_surname', 'e.employee_code'])
@@ -500,7 +501,7 @@ final class Ppe
      */
     public function uniformOrder(array $filters, string $userId): array
     {
-        $asOf = $this->date($filters['as_of'] ?? null) ?? CarbonImmutable::now()->toDateString();
+        $asOf = $this->date($filters['as_of'] ?? null) ?? LocalDate::string();
         $horizon = $this->date($filters['due_by'] ?? null) ?? CarbonImmutable::parse($asOf)->addDays(30)->toDateString();
         $q = DB::table('employments as e')->join('people as p', 'p.id', '=', 'e.person_id')->whereIn('e.status', ['active', 'suspended'])->whereNull('e.deleted_at');
         if (isset($filters['legal_entity_id'])) {

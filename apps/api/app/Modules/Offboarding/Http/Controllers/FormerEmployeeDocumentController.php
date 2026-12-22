@@ -6,6 +6,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Files\FileService;
 use App\Shared\Identity\FormerEmployeeAccess;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -54,7 +55,7 @@ final class FormerEmployeeDocumentController
         $person = DB::table('users')->where('id', $userId)->value('person_id');
         abort_unless($person !== null, 404);
         $until = $this->access->accessUntil($userId);
-        if ($until !== null && $until < CarbonImmutable::now()->toDateString()) {
+        if ($until !== null && $until < LocalDate::string()) {
             throw new AyniException('former_employee', 403, (string) trans('identity.former_employee_only'));
         }
 

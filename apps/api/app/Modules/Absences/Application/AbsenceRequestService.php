@@ -13,6 +13,7 @@ use App\Shared\Files\Models\StoredFile;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\TimeBankBalances;
 use App\Shared\Workflow\ApprovalRequests;
 use Brick\Math\BigDecimal;
@@ -184,7 +185,7 @@ final class AbsenceRequestService
         }
 
         // Anticipación (RRHH no la necesita: registra lo que ya ocurrió).
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         if ($role !== 'hr' && $rule->min_notice_days !== null && $rule->min_notice_days > 0) {
             $notice = (int) CarbonImmutable::parse($today)->diffInDays(CarbonImmutable::parse($startsOn), false);
             if ($notice < $rule->min_notice_days) {
@@ -482,7 +483,7 @@ final class AbsenceRequestService
      */
     public function advance(?string $today = null): array
     {
-        $today ??= now()->toDateString();
+        $today ??= LocalDate::string();
         $counts = ['started' => 0, 'ended' => 0, 'expired' => 0];
         $ids = AbsenceRequest::query()->where(function ($q) use ($today): void {
             $q->where(fn ($w) => $w->where('status', 'approved')->where('starts_on', '<=', $today))
@@ -758,7 +759,7 @@ final class AbsenceRequestService
      */
     private function advanceOne(AbsenceRequest $absence, AbsenceType $type, ?string $today = null): array
     {
-        $today ??= now()->toDateString();
+        $today ??= LocalDate::string();
         $out = ['started' => 0, 'ended' => 0];
         if ($absence->status === 'approved' && $absence->day('starts_on') <= $today) {
             $this->transition($absence, 'start');
@@ -831,7 +832,7 @@ final class AbsenceRequestService
 
     private function dueOn(AbsenceRequest $absence, AbsenceTypeRule $rule): string
     {
-        $base = max(now()->toDateString(), $absence->day('starts_on'));
+        $base = max(LocalDate::string(), $absence->day('starts_on'));
 
         return CarbonImmutable::parse($base)->addDays((int) $rule->document_grace_days)->toDateString();
     }
@@ -843,7 +844,7 @@ final class AbsenceRequestService
         }
 
         // Una ausencia aprobada se cancela solo antes de su inicio.
-        return $a->status !== 'approved' || $a->day('starts_on') > now()->toDateString();
+        return $a->status !== 'approved' || $a->day('starts_on') > LocalDate::string();
     }
 
     private function assertCancellable(AbsenceRequest $a): void

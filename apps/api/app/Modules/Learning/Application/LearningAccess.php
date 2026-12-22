@@ -5,6 +5,7 @@ namespace App\Modules\Learning\Application;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\PermissionResolver;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -89,7 +90,7 @@ final class LearningAccess
      */
     public function assignment(string $employmentId, ?string $asOf = null): array
     {
-        $date = $asOf ?? now()->toDateString();
+        $date = $asOf ?? LocalDate::string();
         $row = DB::table('employments as e')
             ->leftJoin('employment_assignments as a', function ($j) use ($date): void {
                 $j->on('a.employment_id', '=', 'e.id')->where('a.valid_from', '<=', $date)

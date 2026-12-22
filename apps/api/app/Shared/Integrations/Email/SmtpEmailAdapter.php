@@ -36,7 +36,9 @@ final class SmtpEmailAdapter implements EmailPort
         $start = hrtime(true);
         $reference = 'smtp_'.Str::uuid();
         try {
-            Mail::raw($body, function (Message $m) use ($to, $subject, $attachments, $reference): void {
+            $content = EmailBody::from($subject, $body);
+            Mail::html($content->html, function (Message $m) use ($to, $subject, $attachments, $reference, $content): void {
+                $m->getSymfonyMessage()->text($content->text);
                 $m->to($to)->subject($subject);
                 $m->getHeaders()->addTextHeader('X-Gestia-Reference', $reference);
                 foreach ($attachments as $name => $content) {

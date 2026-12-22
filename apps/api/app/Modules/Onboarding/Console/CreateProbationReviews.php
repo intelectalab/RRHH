@@ -6,6 +6,7 @@ use App\Modules\Onboarding\Application\ProbationService;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -22,7 +23,7 @@ final class CreateProbationReviews extends Command
     public function handle(TenantDirectory $tenants, ProbationService $probation, ModuleGate $modules): int
     {
         $option = $this->option('date');
-        $date = is_string($option) && $option !== '' ? $option : now()->toDateString();
+        $date = is_string($option) && $option !== '' ? $option : LocalDate::string();
         $total = 0;
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $total += TenancyScope::runAs($tenantId, function () use ($probation, $modules, $date): int {

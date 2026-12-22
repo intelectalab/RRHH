@@ -8,6 +8,7 @@ use App\Shared\Labor\MasterData;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
@@ -83,7 +84,7 @@ final class RegistryProfiles
         }
         $current = $this->current($employmentId);
         $from = isset($in['valid_from']) ? (string) $in['valid_from']
-            : ($current === null ? substr((string) $employment->hire_date, 0, 10) : CarbonImmutable::today()->toDateString());
+            : ($current === null ? substr((string) $employment->hire_date, 0, 10) : LocalDate::string());
         if ($current !== null && $from <= substr((string) $current->valid_from, 0, 10)) {
             throw new AyniException('validation_failed', 422, (string) trans('payroll.registry_profiles.before_current'),
                 [['field' => 'valid_from', 'rule' => 'after', 'message' => (string) trans('payroll.registry_profiles.before_current')]]);
@@ -261,7 +262,7 @@ final class RegistryProfiles
             $add('TR-19', 'special_situation_code', $person.'?tab=documentos', 'warning');
         }
         // TR-22 · Alta extemporánea (solo alerta).
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
         $late = CarbonImmutable::parse($hire)->lt($today) && ! $this->registered($employmentId) ? (int) CarbonImmutable::parse($hire)->diffInDays($today) : 0;
         if ($late > 0) {
             $add('TR-22', 'hire_date', $person.'?tab=laboral', 'alert');

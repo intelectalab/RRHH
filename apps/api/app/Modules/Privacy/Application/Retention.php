@@ -13,6 +13,7 @@ use App\Shared\Privacy\RetentionRegistry;
 use App\Shared\Privacy\RetentionTarget;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -167,7 +168,7 @@ final class Retention
         if (! (bool) $sim->dry_run || DB::table('retention_runs')->where('simulation_run_id', $runId)->exists()) {
             throw new InvalidTransitionException('executed', [], (string) trans('privacy.errors.run_already_executed'));
         }
-        if (substr((string) $sim->executed_at, 0, 10) !== now()->toDateString()) {
+        if (substr((string) $sim->executed_at, 0, 10) !== LocalDate::string()) {
             throw new InvalidTransitionException('stale', [], (string) trans('privacy.errors.simulation_stale'));
         }
         $p = $this->findPolicy((string) $sim->retention_policy_id);
@@ -270,7 +271,7 @@ final class Retention
             throw Access::invalid('person_id', (string) trans('privacy.errors.person'));
         }
         $values = ['name' => (string) S::text($input, 'name', true, 200), 'reason' => (string) S::text($input, 'reason', true, 2000), 'person_id' => $person,
-            'entity_type' => $entityType, 'entity_id' => $entityId, 'starts_on' => S::dateInput($input, 'starts_on') ?? now()->toDateString(),
+            'entity_type' => $entityType, 'entity_id' => $entityId, 'starts_on' => S::dateInput($input, 'starts_on') ?? LocalDate::string(),
             'created_by_user_id' => $userId];
         $id = DB::transaction(function () use ($values): string {
             $id = (string) DB::table('legal_holds')->insertGetId(['tenant_id' => TenancyScope::requireTenant()] + $values);
@@ -290,8 +291,8 @@ final class Retention
             throw new InvalidTransitionException('released', [], (string) trans('privacy.errors.hold_released'));
         }
         DB::transaction(function () use ($id, $reason): void {
-            DB::table('legal_holds')->where('id', $id)->update(['released_on' => now()->toDateString()]);
-            $this->audit->record('privacy.legal_hold_released', 'LegalHold', $id, null, ['released_on' => now()->toDateString()], $reason);
+            DB::table('legal_holds')->where('id', $id)->update(['released_on' => LocalDate::string()]);
+            $this->audit->record('privacy.legal_hold_released', 'LegalHold', $id, null, ['released_on' => LocalDate::string()], $reason);
         });
 
         return $this->presentHold($this->findHold($id));
@@ -451,7 +452,7 @@ final class Retention
             'approved_by_user_id' => $r->approved_by_user_id === null ? null : (string) $r->approved_by_user_id,
             'simulation_run_id' => $r->simulation_run_id === null ? null : (string) $r->simulation_run_id,
             'execution_run_id' => $executed === null ? null : (string) $executed,
-            'allowed_actions' => (bool) $r->dry_run && $executed === null && substr((string) $r->executed_at, 0, 10) === now()->toDateString() ? ['approve'] : []];
+            'allowed_actions' => (bool) $r->dry_run && $executed === null && substr((string) $r->executed_at, 0, 10) === LocalDate::string() ? ['approve'] : []];
         if ($full) {
             $out['summary'] = $summary;
         } else {
@@ -464,7 +465,7 @@ final class Retention
     /** @return array<string, mixed> */
     private function presentHold(\stdClass $h): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return ['id' => (string) $h->id, 'name' => $h->name, 'reason' => $h->reason, 'person_id' => $h->person_id === null ? null : (string) $h->person_id,
             'entity_type' => $h->entity_type, 'entity_id' => $h->entity_id === null ? null : (string) $h->entity_id, 'starts_on' => S::date($h->starts_on),

@@ -9,6 +9,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Talent\CompetencyLevels;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -147,7 +148,7 @@ final class TrainingPlans
         $plan = $this->row($planId);
         $population = DB::table('employments')->whereIn('status', ['active', 'suspended'])->whereNull('deleted_at')
             ->when($plan->legal_entity_id !== null, fn ($q) => $q->where('legal_entity_id', $plan->legal_entity_id))->pluck('id')->map(fn ($v): string => (string) $v)->all();
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $mandatory = [];
         foreach (DB::table('courses')->where('status', 'published')->whereNull('deleted_at')->where(fn ($q) => $q->where('is_mandatory', true)->orWhere('compliance_tag', '!=', 'none'))->orderBy('title')->get() as $c) {
             $done = DB::table('enrollments')->where('course_id', $c->id)->where('status', 'completed')->where(fn ($q) => $q->whereNull('expires_on')->orWhere('expires_on', '>=', $today))

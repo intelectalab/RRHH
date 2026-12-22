@@ -10,6 +10,7 @@ use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\ProcessedEventTracker;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -528,7 +529,7 @@ final class AutomationRunner
                     'description' => $fill(isset($action['description']) ? (string) $action['description'] : null),
                     'assignee_user_id' => $assignee,
                     'assignee_role_id' => $assignee === null ? ($action['assignee_role_id'] ?? null) : null,
-                    'due_on' => isset($action['due_in_days']) ? now()->addDays((int) $action['due_in_days'])->toDateString() : null,
+                    'due_on' => isset($action['due_in_days']) ? LocalDate::today()->addDays((int) $action['due_in_days'])->toDateString() : null,
                     'priority' => $action['priority'] ?? 'normal',
                 ], fn ($v) => $v !== null);
             case 'notify':

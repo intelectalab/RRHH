@@ -7,6 +7,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -157,7 +158,7 @@ final class Celebrations
      */
     public function publishToday(): int
     {
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
         $created = 0;
         $this->templates();
         $tpl = DB::table('celebration_templates')->whereNull('deleted_at')->where('is_active', true)->get()->keyBy('kind');

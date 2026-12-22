@@ -5,6 +5,7 @@ namespace App\Modules\Documents\Application;
 use App\Modules\Documents\Domain\DocumentStateMachine;
 use App\Modules\Documents\Infrastructure\Models\Document;
 use App\Modules\Documents\Infrastructure\Models\DocumentCategory;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +51,7 @@ final class DocumentPresenter
             ->get(['v.id', 'v.version', 'v.uploaded_by_user_id', 'f.original_name', 'f.mime_type', 'f.size_bytes'])->keyBy('id');
         $permissions = $this->access->permissions($request);
         $userId = $this->access->userId($request);
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
 
         return array_map(function (Document $d) use ($categories, $people, $users, $versions, $permissions, $userId, $request, $today): array {
             /** @var DocumentCategory|null $category */

@@ -8,6 +8,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -121,7 +122,7 @@ final class SmallBusinessRegime
     public function status(string $legalEntityId, ?string $asOf = null): array
     {
         $entity = $this->entity($legalEntityId);
-        $asOf ??= CarbonImmutable::today()->toDateString();
+        $asOf ??= LocalDate::string();
         $row = $this->regimeRow($legalEntityId, $asOf);
         $pack = new DataPayrollCountryPack((string) $entity->country_code);
         $regime = $row === null ? null : (string) $row->labor_regime_code;
@@ -173,7 +174,7 @@ final class SmallBusinessRegime
      */
     public function evaluate(string $legalEntityId): bool
     {
-        $today = CarbonImmutable::today()->toDateString();
+        $today = LocalDate::string();
         $status = $this->status($legalEntityId, $today);
         if ($status['alert'] !== 'permanence_due' || $status['accreditation_status'] !== 'accredited') {
             return false;

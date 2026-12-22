@@ -14,6 +14,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -101,7 +102,7 @@ final class ExpenseReports
         if ($title === '') {
             throw ExpensesAccess::invalid('title', (string) trans('expenses.validation.required', ['field' => 'title']));
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $pos = $this->policies->positionOf($employment, $today);
         $policy = $this->policies->applicable($pos['legal_entity_id'], $today);
         $currency = $in['currency'] ?? ($policy->currency ?? $this->entityCurrency($pos['legal_entity_id']));
@@ -277,7 +278,7 @@ final class ExpenseReports
             throw new AyniException('validation_failed', 422, (string) trans('expenses.reports.cannot_submit'), $errors);
         }
         $r = $this->find($id);
-        $manager = $this->master->managerAt((string) $r->employment_id, now()->toDateString());
+        $manager = $this->master->managerAt((string) $r->employment_id, LocalDate::string());
 
         return DB::transaction(function () use ($r, $next, $manager, $userId): array {
             DB::table('expense_reports')->where('id', $r->id)->update(['status' => $next, 'submitted_at' => now(), 'observation' => null, 'updated_at' => now()]);
@@ -525,7 +526,7 @@ final class ExpenseReports
         $late = false;
         if ($policy?->submission_deadline_days !== null) {
             $limit = CarbonImmutable::parse(substr((string) $i->expense_date, 0, 10))->addDays((int) $policy->submission_deadline_days)->toDateString();
-            $late = now()->toDateString() > $limit;
+            $late = LocalDate::string() > $limit;
         }
 
         return ['receipt_required' => $required, 'late' => $late];
@@ -685,7 +686,7 @@ final class ExpenseReports
         }
         if ($isNew || array_key_exists('expense_date', $in)) {
             $d = $in['expense_date'] ?? null;
-            if (! is_string($d) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) !== 1 || $d > now()->toDateString()) {
+            if (! is_string($d) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) !== 1 || $d > LocalDate::string()) {
                 throw ExpensesAccess::invalid('expense_date', (string) trans('expenses.reports.date_invalid'));
             }
             $row['expense_date'] = $d;

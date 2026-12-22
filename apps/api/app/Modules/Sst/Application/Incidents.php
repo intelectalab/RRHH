@@ -7,6 +7,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -247,7 +248,7 @@ final class Incidents
         DB::transaction(function () use ($id, $i, $to, $lead, $in): void {
             DB::table('sst_incidents')->where('id', $id)->update(['status' => $to, 'investigation_lead_user_id' => $lead]);
             DB::table('sst_investigations')->insert(['tenant_id' => TenancyScope::requireTenant(), 'sst_incident_id' => $id, 'lead_user_id' => $lead,
-                'method' => SstSupport::text($in, 'method', false, 200), 'started_on' => now()->toDateString()]);
+                'method' => SstSupport::text($in, 'method', false, 200), 'started_on' => LocalDate::string()]);
             $this->audit->record('sst_incident.investigation_started', 'sst_incident', $id, ['status' => $i->status], ['status' => $to, 'lead_user_id' => $lead]);
             $this->outbox->record(DomainEventTypes::SST_INVESTIGATION_STARTED, 'sst_incident', $id, ['incident_id' => $id, 'lead_user_id' => $lead]);
         });
@@ -343,7 +344,7 @@ final class Incidents
         }
         DB::transaction(function () use ($id, $i, $to, $inv, $notes): void {
             DB::table('sst_incidents')->where('id', $id)->update(['status' => $to, 'closing_notes' => $notes]);
-            DB::table('sst_investigations')->where('id', $inv->id)->update(['closed_on' => now()->toDateString()]);
+            DB::table('sst_investigations')->where('id', $inv->id)->update(['closed_on' => LocalDate::string()]);
             $this->audit->record('sst_incident.closed', 'sst_incident', $id, ['status' => $i->status], ['status' => $to], $notes);
             $this->outbox->record(DomainEventTypes::SST_INCIDENT_CLOSED, 'sst_incident', $id, ['incident_id' => $id, 'kind' => (string) $i->kind]);
         });
@@ -406,7 +407,7 @@ final class Incidents
     public function delete(string $id, ?string $reason): void
     {
         $i = $this->find($id);
-        if ($i->retention_until !== null && substr((string) $i->retention_until, 0, 10) >= now()->toDateString()) {
+        if ($i->retention_until !== null && substr((string) $i->retention_until, 0, 10) >= LocalDate::string()) {
             throw SstSupport::conflict('retention_active', (string) trans('sst.records.retention_active', ['until' => substr((string) $i->retention_until, 0, 10)]));
         }
         DB::transaction(function () use ($id, $reason): void {

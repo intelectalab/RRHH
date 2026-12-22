@@ -9,6 +9,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -194,7 +195,7 @@ final class InternalMobility
         if ($policy === 'never' || ! isset(Pipelines::KIND_ORDER[$policy]) || (Pipelines::KIND_ORDER[$stageKind] ?? -1) < Pipelines::KIND_ORDER[$policy]) {
             return [];
         }
-        $managerEmployment = app(MasterData::class)->managerAt((string) $c->employment_id, CarbonImmutable::now()->toDateString());
+        $managerEmployment = app(MasterData::class)->managerAt((string) $c->employment_id, LocalDate::string());
         $userIds = $managerEmployment === null ? [] : DB::table('users')->join('employments AS e', 'e.person_id', '=', 'users.person_id')
             ->where('e.id', $managerEmployment)->whereNull('users.deleted_at')->pluck('users.id')->map(fn ($v) => (string) $v)->all();
         DB::table('applications')->where('id', $applicationId)->update(['manager_notified_at' => now()]);

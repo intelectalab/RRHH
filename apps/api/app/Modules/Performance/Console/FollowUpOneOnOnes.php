@@ -6,6 +6,7 @@ use App\Modules\Performance\Application\OneOnOnes;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -22,7 +23,7 @@ final class FollowUpOneOnOnes extends Command
     public function handle(TenantDirectory $tenants, OneOnOnes $oneOnOnes, ModuleGate $modules): int
     {
         $option = $this->option('date');
-        $date = is_string($option) && $option !== '' ? $option : now()->toDateString();
+        $date = is_string($option) && $option !== '' ? $option : LocalDate::string();
         $totals = ['closed' => 0, 'reminded' => 0, 'overdue' => 0];
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $counts = TenancyScope::runAs($tenantId, function () use ($oneOnOnes, $modules, $date): array {

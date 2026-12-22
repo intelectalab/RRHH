@@ -13,6 +13,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Talent\CompetencyLevels;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -66,7 +67,7 @@ final class Enrollments
             }
             throw new AyniException('validation_failed', 422, (string) trans('learning.enrollments.empty_population'));
         }
-        $due = $input['due_on'] ?? (isset($input['due_days']) ? now()->addDays((int) $input['due_days'])->toDateString() : null);
+        $due = $input['due_on'] ?? (isset($input['due_days']) ? LocalDate::today()->addDays((int) $input['due_days'])->toDateString() : null);
         $mandatory = (bool) ($input['is_mandatory'] ?? $course->is_mandatory);
         $created = [];
         DB::transaction(function () use ($population, $courseId, $due, $mandatory, $userId, $ruleId, $input, &$created): void {
@@ -87,7 +88,7 @@ final class Enrollments
      */
     public function enroll(string $courseId, string $employmentId, ?string $due, bool $mandatory, string $source, ?string $userId, ?string $ruleId = null, ?string $sessionId = null): ?string
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $exists = DB::table('enrollments')->where('course_id', $courseId)->where('employment_id', $employmentId)
             ->where(fn ($q) => $q->whereIn('status', EnrollmentStateMachine::OPEN)
                 ->orWhere(fn ($w) => $w->where('status', 'completed')->where(fn ($x) => $x->whereNull('expires_on')->orWhere('expires_on', '>', $due ?? $today))))
@@ -140,7 +141,7 @@ final class Enrollments
             if (! $match) {
                 continue;
             }
-            $due = $r->due_days === null ? null : now()->addDays((int) $r->due_days)->toDateString();
+            $due = $r->due_days === null ? null : LocalDate::today()->addDays((int) $r->due_days)->toDateString();
             $id = DB::transaction(fn (): ?string => $this->enroll((string) $r->course_id, $employmentId, $due, (bool) $r->is_mandatory, $isNewHire ? 'onboarding' : 'assigned', null, (string) $r->id));
             if ($id !== null) {
                 $created[] = $id;
@@ -158,7 +159,7 @@ final class Enrollments
      */
     public function population(array $input): array
     {
-        $date = now()->toDateString();
+        $date = LocalDate::string();
         $q = DB::table('employments as e')
             ->leftJoin('employment_assignments as a', function ($j) use ($date): void {
                 $j->on('a.employment_id', '=', 'e.id')->where('a.valid_from', '<=', $date)
@@ -409,7 +410,7 @@ final class Enrollments
     public function complete(string $id, ?string $userId, ?string $hours = null): void
     {
         $e = $this->row($id);
-        $late = $e->status === 'overdue' || ($e->due_on !== null && (string) $e->due_on < now()->toDateString());
+        $late = $e->status === 'overdue' || ($e->due_on !== null && (string) $e->due_on < LocalDate::string());
         if ($e->status === 'not_started') {
             $this->start($id);
             $e = $this->row($id);
@@ -425,7 +426,7 @@ final class Enrollments
             $this->certificates->issueFor((string) $e->id, $userId);
             if ($course->competency_id !== null && $course->competency_level !== null) {
                 $this->competencies->record((string) $e->employment_id, (string) $course->competency_id, (string) $course->competency_level, 'course',
-                    now()->toDateString(), $userId, null, (string) trans('learning.enrollments.competency_comment', ['course' => $course->title]));
+                    LocalDate::string(), $userId, null, (string) trans('learning.enrollments.competency_comment', ['course' => $course->title]));
             }
         });
         $this->audit->record('learning.enrollment.completed', 'enrollment', (string) $e->id, ['status' => $e->status], ['status' => $to, 'completed_late' => $late, 'hours' => $hours]);
@@ -470,7 +471,7 @@ final class Enrollments
      */
     public function sweepDueDates(): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $overdue = 0;
         foreach (DB::table('enrollments')->whereIn('status', ['not_started', 'in_progress'])->whereNotNull('due_on')->where('due_on', '<', $today)->get() as $e) {
             $to = $this->machine->getNextState((string) $e->status, EnrollmentStateMachine::EXPIRE);
@@ -488,7 +489,7 @@ final class Enrollments
             $overdue++;
         }
         $days = (int) ($this->parameters->value('aprendizaje.aviso_vencimiento_dias') ?? 7);
-        $reminded = $this->remind(DB::table('enrollments')->whereIn('status', ['not_started', 'in_progress'])->where('due_on', now()->addDays($days)->toDateString())->pluck('id')->map(fn ($v): string => (string) $v)->all());
+        $reminded = $this->remind(DB::table('enrollments')->whereIn('status', ['not_started', 'in_progress'])->where('due_on', LocalDate::today()->addDays($days)->toDateString())->pluck('id')->map(fn ($v): string => (string) $v)->all());
 
         return ['overdue' => $overdue, 'reminded' => $reminded];
     }

@@ -10,6 +10,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -175,7 +176,7 @@ final class PayrollConceptController extends Controller
         if (! DB::table('legal_entities')->where('id', $entity)->exists()) {
             throw new AyniException('not_found', 404);
         }
-        $asOf = $this->date($request->query('as_of'), 'as_of') ?? CarbonImmutable::today()->toDateString();
+        $asOf = $this->date($request->query('as_of'), 'as_of') ?? LocalDate::string();
         $missing = $this->accounting->missing($entity, $asOf);
 
         return response()->json(['data' => ['legal_entity_id' => $entity, 'as_of' => $asOf, 'complete' => $missing === [], 'missing' => $missing]]);

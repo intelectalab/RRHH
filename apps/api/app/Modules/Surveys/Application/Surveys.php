@@ -11,6 +11,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -973,7 +974,7 @@ final class Surveys
      */
     private function population(\stdClass $s): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $ids = [];
         foreach (DB::table('survey_audiences')->where('survey_id', $s->id)->get() as $a) {
             $q = DB::table('employments as e')
@@ -1013,7 +1014,7 @@ final class Surveys
      */
     private function segmentOf(string $employmentId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $r = DB::table('employments as e')
             ->leftJoin('employment_assignments as a', fn ($j) => $j->on('a.employment_id', '=', 'e.id')->where('a.valid_from', '<=', $today)
                 ->where(fn ($w) => $w->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $today))->whereNull('a.deleted_at'))

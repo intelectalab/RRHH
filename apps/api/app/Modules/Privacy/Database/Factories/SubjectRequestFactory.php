@@ -3,6 +3,7 @@
 namespace App\Modules\Privacy\Database\Factories;
 
 use App\Modules\Privacy\Infrastructure\Models\SubjectRequest;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,6 +17,6 @@ class SubjectRequestFactory extends Factory
 
     public function definition(): array
     {
-        return ['kind' => 'access', 'channel' => 'paper', 'received_on' => now()->toDateString(), 'due_on' => now()->addDays(15)->toDateString(), 'due_basis' => 'internal', 'status' => 'received'];
+        return ['kind' => 'access', 'channel' => 'paper', 'received_on' => LocalDate::string(), 'due_on' => LocalDate::today()->addDays(15)->toDateString(), 'due_basis' => 'internal', 'status' => 'received'];
     }
 }

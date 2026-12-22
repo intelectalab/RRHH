@@ -8,6 +8,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -168,7 +169,7 @@ final class TaskService
      */
     public function roleIdsOf(string $userId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return DB::table('user_roles')->where('user_id', $userId)
             ->where(fn ($v) => $v->whereNull('valid_from')->orWhere('valid_from', '<=', $today))

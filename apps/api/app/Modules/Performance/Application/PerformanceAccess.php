@@ -5,6 +5,7 @@ namespace App\Modules\Performance\Application;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\PermissionResolver;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -90,7 +91,7 @@ final class PerformanceAccess
     /** Unidad organizativa vigente de una relación laboral. */
     public function currentUnit(string $employmentId, ?string $asOf = null): ?string
     {
-        $date = $asOf ?? now()->toDateString();
+        $date = $asOf ?? LocalDate::string();
         $unit = DB::table('employment_assignments')->where('employment_id', $employmentId)
             ->where('valid_from', '<=', $date)->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', $date))
             ->orderByDesc('valid_from')->value('org_unit_id');
@@ -101,7 +102,7 @@ final class PerformanceAccess
     /** Puesto de catálogo vigente de una relación laboral. */
     public function currentJobProfile(string $employmentId, ?string $asOf = null): ?string
     {
-        $date = $asOf ?? now()->toDateString();
+        $date = $asOf ?? LocalDate::string();
         $row = DB::table('employment_assignments as a')->leftJoin('positions as p', 'p.id', '=', 'a.position_id')
             ->where('a.employment_id', $employmentId)->where('a.valid_from', '<=', $date)
             ->where(fn ($q) => $q->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $date))
@@ -121,7 +122,7 @@ final class PerformanceAccess
      */
     public function managerUsers(string $employmentId): array
     {
-        $date = now()->toDateString();
+        $date = LocalDate::string();
         $a = DB::table('employment_assignments as a')->leftJoin('positions as p', 'p.id', '=', 'a.position_id')
             ->where('a.employment_id', $employmentId)->where('a.valid_from', '<=', $date)
             ->where(fn ($q) => $q->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $date))

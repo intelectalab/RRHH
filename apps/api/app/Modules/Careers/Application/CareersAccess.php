@@ -6,6 +6,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -107,7 +108,7 @@ final class CareersAccess
      */
     public function incumbentOf(string $positionId): ?string
     {
-        $date = now()->toDateString();
+        $date = LocalDate::string();
         $id = DB::table('employment_assignments as a')->join('employments as e', 'e.id', '=', 'a.employment_id')
             ->where('a.position_id', $positionId)->where('a.valid_from', '<=', $date)
             ->where(fn ($q) => $q->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $date))
@@ -184,7 +185,7 @@ final class CareersAccess
      */
     private function assignment(string $employmentId, ?string $asOf, array $columns): ?\stdClass
     {
-        $date = $asOf ?? now()->toDateString();
+        $date = $asOf ?? LocalDate::string();
 
         return DB::table('employment_assignments as a')->leftJoin('positions as p', 'p.id', '=', 'a.position_id')
             ->where('a.employment_id', $employmentId)->where('a.valid_from', '<=', $date)

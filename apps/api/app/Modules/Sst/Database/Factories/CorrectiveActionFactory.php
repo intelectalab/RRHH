@@ -3,6 +3,7 @@
 namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\CorrectiveAction;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -17,6 +18,6 @@ class CorrectiveActionFactory extends Factory
 
     public function definition(): array
     {
-        return ['source_type' => 'other', 'source_id' => (string) Str::uuid(), 'description' => 'Medida '.Str::random(6), 'due_on' => now()->addWeek()->toDateString(), 'status' => 'open'];
+        return ['source_type' => 'other', 'source_id' => (string) Str::uuid(), 'description' => 'Medida '.Str::random(6), 'due_on' => LocalDate::today()->addWeek()->toDateString(), 'status' => 'open'];
     }
 }

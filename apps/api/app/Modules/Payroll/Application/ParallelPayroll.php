@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Documents\DocumentArchive;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
@@ -202,7 +203,7 @@ final class ParallelPayroll
         $documentId = $this->archive->create([
             'category_id' => $category, 'title' => $title, 'legal_entity_id' => $p === null ? null : (string) $p->legal_entity_id,
             'subject_type' => 'payroll_parallel_comparison', 'subject_id' => $c->id, 'source' => 'generated', 'status' => 'active',
-            'issued_on' => now()->toDateString(),
+            'issued_on' => LocalDate::string(),
         ], $this->csv($c), 'paralelo-'.substr($c->id, 0, 8).'.csv', 'text/csv', $userId);
         $c->forceFill(['status' => $next, 'ready_by_user_id' => $userId, 'ready_at' => now(), 'ready_note' => $note, 'report_document_id' => $documentId])->save();
         $this->audit->record('payroll_parallel.ready', 'payroll_parallel_comparison', $c->id, ['status' => 'open'], ['status' => $next, 'report_document_id' => $documentId, 'note' => $note]);

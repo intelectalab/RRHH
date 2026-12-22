@@ -7,6 +7,7 @@ use App\Shared\Outbox\Contracts\DomainEventSubscriber;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 
 /**
  * VAC-2 · M-VAC §11. Con el ingreso o reingreso se abre el primer periodo vacacional; con el cese, los
@@ -36,7 +37,7 @@ final class SyncVacationsOnEmploymentEvents implements DomainEventSubscriber
         }
         TenancyScope::runAs($event->tenant_id, function () use ($event, $payload, $employmentId): void {
             if ($event->event_type === DomainEventTypes::EMPLOYEE_TERMINATED) {
-                $this->accrual->settle($employmentId, (string) ($payload['termination_date'] ?? now()->toDateString()), null);
+                $this->accrual->settle($employmentId, (string) ($payload['termination_date'] ?? LocalDate::string()), null);
 
                 return;
             }

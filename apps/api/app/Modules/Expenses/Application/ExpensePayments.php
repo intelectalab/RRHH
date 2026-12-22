@@ -10,6 +10,7 @@ use App\Shared\Payroll\JournalEntryViews;
 use App\Shared\Payroll\PaymentBatches;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -47,7 +48,7 @@ final class ExpensePayments
         if ($entity === '' || ! DB::table('legal_entities')->where('id', $entity)->exists()) {
             throw ExpensesAccess::invalid('legal_entity_id', (string) trans('expenses.validation.reference', ['field' => 'legal_entity_id']));
         }
-        $date = $in['payment_date'] ?? now()->toDateString();
+        $date = $in['payment_date'] ?? LocalDate::string();
         if (! is_string($date) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
             throw ExpensesAccess::invalid('payment_date', (string) trans('expenses.validation.date'));
         }
@@ -155,7 +156,7 @@ final class ExpensePayments
         $out = $this->payments->confirm($id, $userId, $reference, $paymentDate, $rejected);
         // El suscriptor de payment_batch.confirmed hace lo mismo; aquí se aplica de inmediato (idempotente).
         $paid = DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $id)->where('status', 'paid')->pluck('id')->map(fn ($v): string => (string) $v)->all();
-        $date = (string) ($out['payment_date'] ?? now()->toDateString());
+        $date = (string) ($out['payment_date'] ?? LocalDate::string());
         DB::transaction(fn (): int => $this->onBatchConfirmed($id, array_values($paid), $date));
 
         return $out + ['reports' => $this->batchReports($id)];

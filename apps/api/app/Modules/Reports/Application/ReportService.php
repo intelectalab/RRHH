@@ -13,6 +13,7 @@ use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Reports\SavedReportWidgets;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Auth\GenericUser;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
@@ -571,7 +572,7 @@ final class ReportService implements SavedReportWidgets
      */
     private function roleIds(string $userId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return DB::table('user_roles')->where('user_id', $userId)
             ->where(fn ($q) => $q->whereNull('valid_from')->orWhere('valid_from', '<=', $today))

@@ -9,8 +9,8 @@ use App\Shared\Documents\SimplePdf;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Files\FileService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -85,11 +85,11 @@ final class WithholdingCertificates
                 'category_id' => $category, 'title' => (string) trans('payroll.declarations.certificate.title', ['year' => $year]),
                 'employment_id' => $employmentId, 'person_id' => (string) $emp->person_id, 'legal_entity_id' => (string) $emp->legal_entity_id,
                 'subject_type' => 'withholding_certificate', 'subject_id' => null, 'source' => 'generated', 'status' => 'active',
-                'issued_on' => CarbonImmutable::today()->toDateString(), 'visible_to_employee' => true,
+                'issued_on' => LocalDate::string(), 'visible_to_employee' => true,
             ], $pdf, sprintf('certificado-quinta-%d.pdf', $year), 'application/pdf', $userId);
             $id = (string) DB::table('withholding_certificates')->insertGetId([
                 'tenant_id' => TenancyScope::requireTenant(), 'employment_id' => $employmentId, 'fiscal_year' => $year, 'currency' => $currency,
-                'document_id' => $documentId, 'issued_on' => CarbonImmutable::today()->toDateString(), 'reason' => $reason, 'period_from' => $from, 'period_to' => $to,
+                'document_id' => $documentId, 'issued_on' => LocalDate::string(), 'reason' => $reason, 'period_from' => $from, 'period_to' => $to,
                 'content_hash' => $hash,
             ] + $values);
             DB::table('documents')->where('id', $documentId)->update(['subject_id' => $id]);

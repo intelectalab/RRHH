@@ -11,6 +11,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Illuminate\Support\Facades\DB;
 
@@ -248,7 +249,7 @@ final class ShiftSwaps
             $mine->employment_id === $theirs->employment_id => 'swap_same_person',
             $mine->work_date !== $theirs->work_date => 'swap_same_day',
             ! ShiftAssignmentStateMachine::inForce($mine->status) || ! ShiftAssignmentStateMachine::inForce($theirs->status) => 'swap_not_published',
-            $mine->work_date < now()->toDateString() => 'swap_past',
+            $mine->work_date < LocalDate::string() => 'swap_past',
             $mine->shift_id === $theirs->shift_id => 'swap_same_shift',
             default => null,
         };

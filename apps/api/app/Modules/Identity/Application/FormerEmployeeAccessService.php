@@ -7,7 +7,7 @@ use App\Modules\Identity\Infrastructure\Models\User;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Identity\FormerEmployeeAccess;
 use App\Shared\Permissions\PermissionResolver;
-use Carbon\CarbonImmutable;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -46,7 +46,7 @@ final class FormerEmployeeAccessService implements FormerEmployeeAccess
             $action = $user->status === 'invited' ? UserAccountStateMachine::DEACTIVATE : UserAccountStateMachine::TO_ALUMNI;
             $next = $this->machine->getNextState((string) $user->status, $action);
             $user->forceFill(['status' => $next, 'alumni_access_until' => $next === User::STATUS_ALUMNI ? $accessUntil : null])->save();
-            $yesterday = CarbonImmutable::now()->subDay()->toDateString();
+            $yesterday = LocalDate::today()->subDay()->toDateString();
             $open = DB::table('user_roles')->where('user_id', $user->id)->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>', $yesterday));
             (clone $open)->where(fn ($q) => $q->whereNull('valid_from')->orWhere('valid_from', '<=', $yesterday))->update(['valid_to' => $yesterday]);
             // Una asignación que aún no había empezado nunca rigió: se quita.
@@ -78,7 +78,7 @@ final class FormerEmployeeAccessService implements FormerEmployeeAccess
     private function roleCodes(string $userId): array
     {
         return array_values(DB::table('user_roles as ur')->join('roles as r', 'r.id', '=', 'ur.role_id')->where('ur.user_id', $userId)
-            ->where(fn ($q) => $q->whereNull('ur.valid_to')->orWhere('ur.valid_to', '>=', now()->toDateString()))
+            ->where(fn ($q) => $q->whereNull('ur.valid_to')->orWhere('ur.valid_to', '>=', LocalDate::string()))
             ->orderBy('r.code')->pluck('r.code')->map(fn ($c): string => (string) $c)->all());
     }
 }

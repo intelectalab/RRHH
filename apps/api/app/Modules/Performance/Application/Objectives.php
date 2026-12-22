@@ -13,6 +13,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -83,7 +84,7 @@ final class Objectives
             if ($units !== []) {
                 $w->orWhere(fn ($t) => $t->where('goals.visibility', 'team')->where(fn ($u) => $u->whereIn('goals.org_unit_id', $units)
                     ->orWhereIn('goals.owner_employment_id', DB::table('employment_assignments')->whereIn('org_unit_id', $units)
-                        ->where('valid_from', '<=', now()->toDateString())->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', now()->toDateString()))
+                        ->where('valid_from', '<=', LocalDate::string())->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string()))
                         ->select('employment_id'))));
             }
         });
@@ -385,7 +386,7 @@ final class Objectives
         if (isset($input['evidence_document_id']) && ! DB::table('documents')->where('id', $input['evidence_document_id'])->whereNull('deleted_at')->exists()) {
             throw new AyniException('validation_failed', 422, (string) trans('performance.objectives.evidence_unknown'));
         }
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
 
         return DB::transaction(function () use ($userId, $goal, $kr, $input, $next, $today): array {
             $before = ['progress_pct' => (string) $goal->progress_pct, 'status' => (string) $goal->status];
@@ -478,7 +479,7 @@ final class Objectives
         }
         $frequency = $this->frequency($cycle, $goal->owner_employment_id === null ? null : (string) $goal->owner_employment_id);
         $since = $goal->last_checkin_on ?? ($goal->approved_at === null ? $goal->created_at : CarbonImmutable::parse($goal->approved_at)->toDateString());
-        $days = (int) CarbonImmutable::parse((string) $since)->startOfDay()->diffInDays(CarbonImmutable::parse($today ?? now()->toDateString()));
+        $days = (int) CarbonImmutable::parse((string) $since)->startOfDay()->diffInDays(CarbonImmutable::parse($today ?? LocalDate::string()));
 
         return $days > $frequency ? $days : null;
     }

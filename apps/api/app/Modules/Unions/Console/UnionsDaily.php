@@ -7,6 +7,7 @@ use App\Modules\Unions\Application\UnionLeaves;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +23,7 @@ final class UnionsDaily extends Command
 
     public function handle(TenantDirectory $tenants, CollectiveAgreements $agreements, UnionLeaves $leaves, ModuleGate $modules): int
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $year = (int) now()->format('Y');
         foreach ($tenants->operableTenantIds() as $tenantId) {
             TenancyScope::runAs($tenantId, function () use ($agreements, $leaves, $modules, $today, $year): void {

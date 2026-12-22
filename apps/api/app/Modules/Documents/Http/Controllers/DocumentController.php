@@ -8,6 +8,7 @@ use App\Modules\Documents\Application\DocumentService;
 use App\Modules\Documents\Domain\DocumentStateMachine;
 use App\Modules\Documents\Infrastructure\Models\Document;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -183,7 +184,7 @@ final class DocumentController
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'sort' => ['sometimes', 'nullable', 'string', 'max:60'],
         ])->validate();
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
         $within = isset($input['within']) ? (int) $input['within'] : null;
         $withExpired = ! in_array($input['include_expired'] ?? 'true', ['false', '0'], true);
         $query = $this->access->scoped($request, 'documents.documents.view')->whereNotNull('documents.expires_on')

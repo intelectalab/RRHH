@@ -11,6 +11,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Security\BlindIndex;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -150,7 +151,7 @@ final class Contractors
         if ($reason === null || trim($reason) === '') {
             throw ValidationException::withMessages(['reason' => [(string) trans('contractors.reason_required')]]);
         }
-        $on = $endedOn ?? now()->toDateString();
+        $on = $endedOn ?? LocalDate::string();
 
         return DB::transaction(function () use ($id, $on, $reason): array {
             $c = $this->lock($id);
@@ -248,7 +249,7 @@ final class Contractors
      */
     public function present(\stdClass $c, bool $fees, bool $detail): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $taxId = FieldCipher::decrypt((string) $c->tax_id_enc);
         $account = $c->bank_account_number_enc === null ? null : FieldCipher::decrypt((string) $c->bank_account_number_enc);
         $engagements = DB::table('contractor_engagements AS e')->leftJoin('users AS u', 'u.id', '=', 'e.responsible_user_id')
@@ -365,7 +366,7 @@ final class Contractors
                 if ($reason === null || trim($reason) === '') {
                     throw ValidationException::withMessages(['reason' => [(string) trans('contractors.reason_required')]]);
                 }
-                $this->closeEngagement($e, $endedOn ?? now()->toDateString(), $reason, 'end');
+                $this->closeEngagement($e, $endedOn ?? LocalDate::string(), $reason, 'end');
             } else {
                 DB::table('contractor_engagements')->where('id', $id)->update(['status' => 'cancelled', 'end_reason' => $reason]);
                 $this->audit->record('contractor_engagement.cancel', 'contractor_engagement', $id, ['status' => $status], ['status' => 'cancelled'], $reason);
@@ -392,7 +393,7 @@ final class Contractors
                 throw new InvalidTransitionException($status, $this->machine->allowedActions($status));
             }
             $prevEnd = $e->ends_on === null ? null : CarbonImmutable::parse((string) $e->ends_on);
-            $starts = (string) ($data['starts_on'] ?? ($prevEnd?->addDay()->toDateString() ?? now()->toDateString()));
+            $starts = (string) ($data['starts_on'] ?? ($prevEnd?->addDay()->toDateString() ?? LocalDate::string()));
             if ($starts <= substr((string) $e->starts_on, 0, 10)) {
                 throw ValidationException::withMessages(['starts_on' => [(string) trans('contractors.renewal_starts_after')]]);
             }

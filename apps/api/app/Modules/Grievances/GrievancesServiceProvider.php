@@ -7,6 +7,7 @@ use App\Modules\Grievances\Infrastructure\Adapters\ManualLaborAuthorityGateway;
 use App\Modules\Grievances\Infrastructure\Console\SweepGrievances;
 use App\Modules\Grievances\Infrastructure\Subscribers\SubmitAuthorityCommunication;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Time\LocalDate;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
@@ -31,7 +32,7 @@ final class GrievancesServiceProvider extends ServiceProvider
         // RN-DEN-01 · Límite del canal público sin guardar la IP: la clave es una huella con secreto del día, que el
         // almacén de límites descarta al minuto.
         RateLimiter::for('grievances-public', function (Request $request): Limit {
-            $key = hash_hmac('sha256', (string) $request->ip(), now()->toDateString().'|'.config('app.key'));
+            $key = hash_hmac('sha256', (string) $request->ip(), LocalDate::string().'|'.config('app.key'));
 
             return Limit::perMinute((int) config('grievances.public_requests_per_minute', 10))->by('den:'.$key);
         });

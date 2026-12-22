@@ -10,6 +10,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\VersionConflictException;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +51,7 @@ final class DocumentRequestService
     {
         $category = $this->category((string) $data['category_id']);
         $due = isset($data['due_on']) ? (string) $data['due_on'] : null;
-        if ($due !== null && $due < now()->toDateString()) {
+        if ($due !== null && $due < LocalDate::string()) {
             throw ValidationException::withMessages(['due_on' => [(string) trans('documents.requests.due_in_past')]]);
         }
         $title = isset($data['title']) && trim((string) $data['title']) !== '' ? (string) $data['title'] : $category->name;

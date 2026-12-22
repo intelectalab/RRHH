@@ -5,6 +5,7 @@ namespace App\Modules\Scheduling\Application;
 use App\Modules\Scheduling\Infrastructure\Models\TimePolicy;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,7 +41,7 @@ final class TimePolicyCatalog
     public function create(array $data): TimePolicy
     {
         $scope = self::scopeOf($data);
-        $from = (string) ($data['effective_from'] ?? now()->toDateString());
+        $from = (string) ($data['effective_from'] ?? LocalDate::string());
 
         return DB::transaction(function () use ($data, $scope, $from): TimePolicy {
             $existing = $this->scoped($scope)->lockForUpdate()->get();
@@ -63,14 +64,14 @@ final class TimePolicyCatalog
     public function change(TimePolicy $policy, array $data): TimePolicy
     {
         $rules = array_diff(array_keys(self::values($data)), ['name']);
-        $from = (string) ($data['effective_from'] ?? now()->toDateString());
+        $from = (string) ($data['effective_from'] ?? LocalDate::string());
 
         return DB::transaction(function () use ($policy, $data, $rules, $from): TimePolicy {
             /** @var TimePolicy $locked */
             $locked = TimePolicy::query()->whereKey($policy->id)->lockForUpdate()->firstOrFail();
             $before = $this->auditable($locked);
             $start = substr((string) $locked->valid_from, 0, 10);
-            if ($rules === [] || ($start === $from && $start >= now()->toDateString())) {
+            if ($rules === [] || ($start === $from && $start >= LocalDate::string())) {
                 $locked->fill(self::values($data))->save();
                 $this->audit->record('time_policy.updated', 'time_policy', $locked->id, $before, $this->auditable($locked));
 
@@ -94,7 +95,7 @@ final class TimePolicyCatalog
     /** Archiva la política: deja de regir desde el día siguiente a la fecha indicada (por defecto, hoy). */
     public function archive(TimePolicy $policy, ?string $lastDay, ?string $reason): TimePolicy
     {
-        $day = $lastDay ?? now()->toDateString();
+        $day = $lastDay ?? LocalDate::string();
         if ($policy->valid_to !== null && substr((string) $policy->valid_to, 0, 10) <= $day) {
             throw new AyniException('invalid_transition', 409, (string) trans('scheduling.policy_closed'), [], ['current_status' => 'archived', 'allowed_actions' => []]);
         }
@@ -175,7 +176,7 @@ final class TimePolicyCatalog
             'org_unit_name' => $p->org_unit_id === null ? null : DB::table('org_units')->where('id', $p->org_unit_id)->value('name'),
             'work_schedule_name' => $p->work_schedule_id === null ? null : DB::table('work_schedules')->where('id', $p->work_schedule_id)->value('name'),
         ];
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $to = $p->valid_to === null ? null : substr((string) $p->valid_to, 0, 10);
 
         return [

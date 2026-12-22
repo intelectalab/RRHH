@@ -3,6 +3,7 @@
 namespace App\Modules\Ai\Application;
 
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,8 +22,8 @@ final class AiAccess
     {
         $s = $this->settings->get($useCase);
         $roles = DB::table('user_roles')->where('user_id', $userId)
-            ->where(fn ($w) => $w->whereNull('valid_from')->orWhere('valid_from', '<=', now()->toDateString()))
-            ->where(fn ($w) => $w->whereNull('valid_to')->orWhere('valid_to', '>=', now()->toDateString()))
+            ->where(fn ($w) => $w->whereNull('valid_from')->orWhere('valid_from', '<=', LocalDate::string()))
+            ->where(fn ($w) => $w->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string()))
             ->pluck('role_id')->map(fn (mixed $id): string => (string) $id)->all();
         if (! $s['enabled'] || array_intersect($roles, $s['role_ids']) === []) {
             return ['available' => false, 'notice' => null, 'question_limit' => null, 'limit_period' => null, 'remaining' => null];

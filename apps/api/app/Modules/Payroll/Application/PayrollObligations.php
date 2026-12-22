@@ -7,6 +7,7 @@ use App\Modules\Payroll\Infrastructure\Models\PayrollObligationAssignment;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -35,7 +36,7 @@ final class PayrollObligations
      */
     public function board(string $legalEntityId, ?string $asOf = null): array
     {
-        $today = CarbonImmutable::parse($asOf ?? now()->toDateString())->startOfDay();
+        $today = CarbonImmutable::parse($asOf ?? LocalDate::string())->startOfDay();
         $notice = max(0, (int) ($this->parameters->value('cumplimiento.aviso_dias', $legalEntityId, $today->toDateString()) ?? 0));
         $items = [
             $this->monthlyFiling($legalEntityId, $today, 'plame', 'plame_vencimiento_dia_habil'),

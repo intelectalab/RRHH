@@ -4,6 +4,7 @@ namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\SstCommittee;
 use App\Modules\Sst\Infrastructure\Models\SstCommitteeMeeting;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,6 +18,6 @@ class SstCommitteeMeetingFactory extends Factory
 
     public function definition(): array
     {
-        return ['sst_committee_id' => fn (): string => (string) SstCommittee::factory()->createOne()->getKey(), 'held_on' => now()->toDateString(), 'kind' => 'ordinary', 'status' => 'scheduled'];
+        return ['sst_committee_id' => fn (): string => (string) SstCommittee::factory()->createOne()->getKey(), 'held_on' => LocalDate::string(), 'kind' => 'ordinary', 'status' => 'scheduled'];
     }
 }

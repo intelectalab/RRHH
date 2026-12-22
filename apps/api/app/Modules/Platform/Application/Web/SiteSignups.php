@@ -10,6 +10,7 @@ use App\Modules\Platform\Domain\Web\Ruc;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Tenancy\CrossTenantMaintenance;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -213,7 +214,7 @@ final class SiteSignups
             }
             $tenant = $this->tenants->create([
                 'name' => (string) $signup->company_name, 'slug' => (string) $signup->subdomain, 'country' => 'PE',
-                'trial_ends_on' => now()->addDays($trialDays)->toDateString(),
+                'trial_ends_on' => LocalDate::today()->addDays($trialDays)->toDateString(),
                 'contact_name' => (string) $signup->full_name, 'contact_email' => (string) $signup->email,
                 'admin_name' => (string) $signup->full_name, 'admin_email' => (string) $signup->email,
                 'legal_name' => (string) $signup->company_name, 'tax_id' => (string) $signup->ruc, 'payroll_regime' => (string) $signup->labor_regime,

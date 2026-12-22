@@ -7,6 +7,7 @@ use App\Modules\Privacy\Infrastructure\Exports\PrivacyInventoryExportSource;
 use App\Modules\Privacy\Infrastructure\Retention\FormerEmployeeContactTarget;
 use App\Shared\Exports\ExportRegistry;
 use App\Shared\Privacy\RetentionRegistry;
+use App\Shared\Time\LocalDate;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ final class PrivacyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('privacy-public', function (Request $request): Limit {
-            $key = hash_hmac('sha256', (string) $request->ip(), now()->toDateString().'|'.config('app.key'));
+            $key = hash_hmac('sha256', (string) $request->ip(), LocalDate::string().'|'.config('app.key'));
 
             return Limit::perMinute((int) config('privacy.public_requests_per_minute', 10))->by('pri:'.$key);
         });

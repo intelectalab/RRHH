@@ -5,6 +5,7 @@ namespace App\Modules\CoreHR\Console;
 use App\Modules\CoreHR\Application\TeamKeyDates;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -20,7 +21,7 @@ final class SendTeamKeyDateReminders extends Command
     public function handle(TenantDirectory $tenants, TeamKeyDates $dates): int
     {
         $date = $this->option('date');
-        $day = is_string($date) && $date !== '' ? $date : now()->toDateString();
+        $day = is_string($date) && $date !== '' ? $date : LocalDate::string();
         $total = 0;
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $total += TenancyScope::runAs($tenantId, fn (): int => $dates->remind($day));

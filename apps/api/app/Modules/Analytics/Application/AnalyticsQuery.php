@@ -3,6 +3,7 @@
 namespace App\Modules\Analytics\Application;
 
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +39,7 @@ final class AnalyticsQuery
     public static function from(string $userId, array $input): self
     {
         $errors = [];
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
         $from = self::month($input['from'] ?? null, 'from', $errors) ?? $today->startOfMonth()->subMonthsNoOverflow(11);
         $to = self::month($input['to'] ?? null, 'to', $errors) ?? $today->startOfMonth();
         if ($to->greaterThan($today->startOfMonth())) {
@@ -87,7 +88,7 @@ final class AnalyticsQuery
     /** Un mes del periodo (para la tendencia). */
     public function forMonth(CarbonImmutable $month): self
     {
-        return new self($this->userId, $month->startOfMonth(), $month->endOfMonth()->min(CarbonImmutable::today()), $this->filters, $this->groupBy);
+        return new self($this->userId, $month->startOfMonth(), $month->endOfMonth()->min(LocalDate::today()), $this->filters, $this->groupBy);
     }
 
     public function withGroup(?string $group): self

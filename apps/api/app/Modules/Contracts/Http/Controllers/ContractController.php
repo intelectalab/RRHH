@@ -11,6 +11,7 @@ use App\Modules\Contracts\Infrastructure\Models\ContractAddendum;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -91,7 +92,7 @@ final class ContractController
         }
         $within = isset($data['within']) ? (int) $data['within'] : null;
         $includeExpired = ! in_array((string) ($data['include_expired'] ?? 'true'), ['false', '0'], true);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $rows = $this->alerts->expiring($query, $today, $within ?? 365, $includeExpired);
         if ($within === null) {
             // Sin ventana explícita, cada contrato entra según la mayor anticipación de aviso de su empresa.

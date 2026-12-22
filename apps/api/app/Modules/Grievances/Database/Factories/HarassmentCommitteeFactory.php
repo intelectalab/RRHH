@@ -3,6 +3,7 @@
 namespace App\Modules\Grievances\Database\Factories;
 
 use App\Modules\Grievances\Infrastructure\Models\HarassmentCommittee;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,7 +18,7 @@ class HarassmentCommitteeFactory extends Factory
         return [
             'legal_entity_id' => fn (): string => DisciplinaryCaseFactory::legalEntity(),
             'kind' => 'delegate',
-            'term_start' => now()->subMonth()->toDateString(),
+            'term_start' => LocalDate::today()->subMonth()->toDateString(),
             'status' => 'active',
         ];
     }

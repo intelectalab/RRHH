@@ -10,6 +10,7 @@ use App\Shared\Integrations\IntegrationManager;
 use App\Shared\Labor\MasterData;
 use App\Shared\Notifications\Notifier;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -179,7 +180,7 @@ final class AppPunchCapture
     {
         $file = $this->files->upload($bytes, 'selfie-'.now()->format('YmdHis').'.'.explode('/', $mime)[1], $mime, null, $userId, StoredFile::CLASSIFICATION_RESTRICTED);
         $days = (int) $this->parameters->value('asistencia.selfie_retencion_dias', $entity);
-        DB::table('stored_files')->where('id', $file->id)->update(['retention_until' => now()->addDays(max(1, $days))->toDateString()]);
+        DB::table('stored_files')->where('id', $file->id)->update(['retention_until' => LocalDate::today()->addDays(max(1, $days))->toDateString()]);
 
         return (string) $file->id;
     }

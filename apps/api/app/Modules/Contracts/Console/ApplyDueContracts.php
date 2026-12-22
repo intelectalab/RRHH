@@ -6,6 +6,7 @@ use App\Modules\Contracts\Application\ContractAlerts;
 use App\Modules\Contracts\Application\ContractService;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -23,7 +24,7 @@ final class ApplyDueContracts extends Command
     public function handle(TenantDirectory $tenants, ContractService $contracts, ContractAlerts $alerts): int
     {
         $option = $this->option('date');
-        $date = is_string($option) && $option !== '' ? $option : now()->toDateString();
+        $date = is_string($option) && $option !== '' ? $option : LocalDate::string();
         $totals = ['started' => 0, 'completed' => 0, 'expired' => 0, 'probation_alerts' => 0, 'expiry_alerts' => 0, 'cap_alerts' => 0];
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $counts = TenancyScope::runAs($tenantId, fn (): array => $contracts->applyDue($date) + $alerts->run($date));

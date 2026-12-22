@@ -15,6 +15,7 @@ use App\Shared\Tenancy\CrossTenantMaintenance;
 use App\Shared\Tenancy\Provisioning\ProvisioningRegistry;
 use App\Shared\Tenancy\Provisioning\TenantSeed;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -219,7 +220,7 @@ final class TenantAdministration
             throw ValidationException::withMessages(['reason' => [(string) trans('platform.tenants.reason_required')]]);
         }
 
-        $retentionUntil = now()->addDays($this->settings->retentionDays((string) $row->country_code))->toDateString();
+        $retentionUntil = LocalDate::today()->addDays($this->settings->retentionDays((string) $row->country_code))->toDateString();
         $changes = match ($to) {
             'suspended', 'blocked' => ['suspended_at' => now(), 'suspension_reason' => $reason],
             'cancelled' => ['cancelled_at' => now(), 'retention_until' => $retentionUntil],

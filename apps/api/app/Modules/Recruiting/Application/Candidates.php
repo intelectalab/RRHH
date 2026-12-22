@@ -12,6 +12,7 @@ use App\Shared\Privacy\LegalHolds;
 use App\Shared\Security\BlindIndex;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -335,7 +336,7 @@ final class Candidates
         if ($c === null) {
             return;
         }
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
         DB::table('candidates')->where('id', $id)->update(['talent_pool_opt_in' => false,
             'retention_until' => $c->retention_until !== null && (string) $c->retention_until < $today ? $c->retention_until : $today]);
         DB::table('talent_pool_members')->where('candidate_id', $id)->delete();
@@ -371,7 +372,7 @@ final class Candidates
     public function searchTalent(array $filters): array
     {
         $q = DB::table('candidates AS c')->whereNull('c.deleted_at')->whereNull('c.anonymized_at')->where('c.talent_pool_opt_in', true)
-            ->where(fn (Builder $w) => $w->whereNull('c.retention_until')->orWhere('c.retention_until', '>=', CarbonImmutable::now()->toDateString()));
+            ->where(fn (Builder $w) => $w->whereNull('c.retention_until')->orWhere('c.retention_until', '>=', LocalDate::string()));
         $text = is_string($filters['q'] ?? null) ? trim((string) $filters['q']) : '';
         if ($text !== '') {
             $q->whereRaw("to_tsvector('spanish', concat_ws(' ', c.first_names, c.surnames, c.summary, c.cv_text, array_to_string(c.skills, ' '), c.location_text)) @@ plainto_tsquery('spanish', ?)", [$text]);
@@ -404,7 +405,7 @@ final class Candidates
      */
     public function assertReusable(\stdClass $c): void
     {
-        if ($c->anonymized_at !== null || ($c->retention_until !== null && substr((string) $c->retention_until, 0, 10) < CarbonImmutable::now()->toDateString())) {
+        if ($c->anonymized_at !== null || ($c->retention_until !== null && substr((string) $c->retention_until, 0, 10) < LocalDate::string())) {
             throw new AyniException('retention_expired', 422, (string) trans('recruiting.candidates.retention_expired'));
         }
     }
@@ -424,7 +425,7 @@ final class Candidates
         $months = $this->parameters->value('reclutamiento.retencion_candidatos_meses');
         $months = is_numeric($months) ? (int) $months : 0;
 
-        return CarbonImmutable::now()->addMonthsNoOverflow(max(1, $months))->toDateString();
+        return LocalDate::today()->addMonthsNoOverflow(max(1, $months))->toDateString();
     }
 
     /**

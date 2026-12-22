@@ -5,7 +5,7 @@ namespace App\Modules\Payroll\Http\Controllers;
 use App\Modules\Payroll\Application\Loans\SalaryAdvances;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\SelfService\OwnEmployments;
-use Carbon\CarbonImmutable;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +34,7 @@ final class MyAdvanceController
     {
         $data = $request->validate(['employment_id' => ['sometimes', 'nullable', 'uuid'], 'period_code' => ['sometimes', 'nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']]);
         $emp = $this->employment($request, $data['employment_id'] ?? null);
-        $period = (string) ($data['period_code'] ?? CarbonImmutable::now()->format('Y-m'));
+        $period = (string) ($data['period_code'] ?? LocalDate::today()->format('Y-m'));
 
         return response()->json(['data' => ['employment_id' => $emp['id']] + $this->advances->available($emp['id'], $emp['legal_entity_id'], $period)]);
     }

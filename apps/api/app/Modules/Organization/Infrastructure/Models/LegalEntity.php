@@ -4,6 +4,7 @@ namespace App\Modules\Organization\Infrastructure\Models;
 
 use App\Modules\Organization\Database\Factories\LegalEntityFactory;
 use App\Shared\Tenancy\BelongsToTenant;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -60,7 +61,7 @@ class LegalEntity extends Model
 
     public function currentRegime(?string $asOf = null): ?LegalEntityRegime
     {
-        $date = $asOf ?? now()->toDateString();
+        $date = $asOf ?? LocalDate::string();
 
         /** @var LegalEntityRegime|null */
         return $this->regimes()

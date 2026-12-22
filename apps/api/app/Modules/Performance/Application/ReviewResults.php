@@ -12,6 +12,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -275,7 +276,7 @@ final class ReviewResults
             'category_id' => $this->archive->category('performance_reviews', (string) trans('performance.report.category'), 'performance.reviews.results.view'),
             'title' => $title, 'employment_id' => (string) $p->employment_id, 'person_id' => $employment?->person_id, 'legal_entity_id' => $employment?->legal_entity_id,
             'subject_type' => 'performance_cycle_participant', 'subject_id' => (string) $p->id, 'source' => 'generated', 'status' => 'active',
-            'issued_on' => now()->toDateString(), 'classification' => 'confidential', 'visible_to_employee' => true,
+            'issued_on' => LocalDate::string(), 'classification' => 'confidential', 'visible_to_employee' => true,
         ], SimplePdf::render($title, implode("\n", $lines)), 'evaluacion-desempeno.pdf', 'application/pdf', $userId);
     }
 

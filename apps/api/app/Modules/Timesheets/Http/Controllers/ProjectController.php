@@ -10,6 +10,7 @@ use App\Modules\Timesheets\Infrastructure\Models\ProjectTask;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -200,7 +201,7 @@ final class ProjectController
     public function mine(Request $request): JsonResponse
     {
         $input = $request->validate(['date' => ['sometimes', 'date_format:Y-m-d']]);
-        $date = (string) ($input['date'] ?? CarbonImmutable::now()->toDateString());
+        $date = (string) ($input['date'] ?? LocalDate::string());
 
         return response()->json(['data' => $this->chargeability->chargeable($this->viewerEmployments($request), $date), 'meta' => ['date' => $date]]);
     }

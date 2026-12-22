@@ -11,6 +11,7 @@ use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Permissions\TeamLine;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -95,7 +96,7 @@ final class HomeController
 
     private function today(): CarbonImmutable
     {
-        return CarbonImmutable::now()->startOfDay();
+        return LocalDate::today();
     }
 
     private function userId(Request $request): string

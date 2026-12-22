@@ -5,6 +5,7 @@ namespace App\Modules\Performance\Console;
 use App\Modules\Performance\Application\Skills;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -20,7 +21,7 @@ final class SweepSkillValidity extends Command
     public function handle(TenantDirectory $tenants, Skills $skills): int
     {
         $option = $this->option('date');
-        $date = is_string($option) && $option !== '' ? $option : now()->toDateString();
+        $date = is_string($option) && $option !== '' ? $option : LocalDate::string();
         $count = 0;
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $count += TenancyScope::runAs($tenantId, fn (): int => $skills->sweep($date));

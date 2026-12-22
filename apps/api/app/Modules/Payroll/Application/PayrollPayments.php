@@ -19,6 +19,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Payroll\BankFileFormat;
 use App\Shared\Payroll\PaymentBatches;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -250,7 +251,7 @@ final class PayrollPayments implements PaymentBatches
                     ->update(['status' => 'rejected', 'rejection_reason' => $reason, 'updated_at' => now()]);
             }
             if ($b->kind === 'contractor') {
-                $this->contractors->settleBatch($batchId, substr((string) ($paymentDate ?? $b->payment_date ?? now()->toDateString()), 0, 10), $reference);
+                $this->contractors->settleBatch($batchId, substr((string) ($paymentDate ?? $b->payment_date ?? LocalDate::string()), 0, 10), $reference);
             }
             DB::table('payroll_payment_batches')->where('id', $batchId)->update([
                 'status' => $next, 'external_reference' => $reference, 'payment_date' => $paymentDate ?? $b->payment_date,
@@ -261,7 +262,7 @@ final class PayrollPayments implements PaymentBatches
             // GAS-6 · Los módulos que originan pagos propios (gastos) marcan pagado lo abonado.
             $paid = DB::table('payroll_payment_items')->where('payroll_payment_batch_id', $batchId)->where('status', 'paid')->pluck('id')->map(fn ($v): string => (string) $v)->all();
             $this->outbox->record(DomainEventTypes::PAYMENT_BATCH_CONFIRMED, 'payroll_payment_batch', $batchId, ['batch_id' => $batchId, 'kind' => (string) $b->kind,
-                'paid_item_ids' => array_values($paid), 'payment_date' => substr((string) ($paymentDate ?? $b->payment_date ?? now()->toDateString()), 0, 10)]);
+                'paid_item_ids' => array_values($paid), 'payment_date' => substr((string) ($paymentDate ?? $b->payment_date ?? LocalDate::string()), 0, 10)]);
 
             return $this->show($batchId, true);
         });

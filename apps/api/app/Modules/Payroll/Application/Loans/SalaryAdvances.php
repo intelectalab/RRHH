@@ -12,6 +12,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Time\AttendanceRecords;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -71,7 +72,7 @@ final class SalaryAdvances
         if (! in_array($channel, ['bank', 'wallet'], true)) {
             $errors['channel'] = [(string) trans('validation.in', ['attribute' => 'channel'])];
         }
-        $period = $input['period_code'] ?? CarbonImmutable::now()->format('Y-m');
+        $period = $input['period_code'] ?? LocalDate::today()->format('Y-m');
         if (! is_string($period) || preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $period) !== 1) {
             $errors['period_code'] = [(string) trans('payroll.provisions.invalid_period')];
         }
@@ -134,7 +135,7 @@ final class SalaryAdvances
     {
         $q = DB::table('advance_policies')->whereNull('deleted_at')
             ->where(fn ($w) => $w->whereNull('legal_entity_id')->orWhere('legal_entity_id', $legalEntityId));
-        EffectiveDated::applyAsOf($q, CarbonImmutable::now()->toDateString(), 'valid_from', 'valid_to');
+        EffectiveDated::applyAsOf($q, LocalDate::string(), 'valid_from', 'valid_to');
         $p = $q->orderByRaw('legal_entity_id IS NULL')->first();
         $pct = $p->max_percentage_of_earned ?? $this->parameters->value('prestamos.adelanto_tope_pct_devengado', $legalEntityId);
         $limit = $p->max_requests_per_period ?? $this->parameters->value('prestamos.adelantos_por_periodo', $legalEntityId);

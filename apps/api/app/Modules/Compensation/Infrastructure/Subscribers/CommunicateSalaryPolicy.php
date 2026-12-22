@@ -6,6 +6,7 @@ use App\Modules\Compensation\Application\PayEquity;
 use App\Shared\Outbox\Contracts\DomainEventSubscriber;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -42,7 +43,7 @@ final class CommunicateSalaryPolicy implements DomainEventSubscriber
         if ($employment === null) {
             return;
         }
-        $policy = $this->equity->currentPolicy((string) $employment->legal_entity_id, now()->toDateString());
+        $policy = $this->equity->currentPolicy((string) $employment->legal_entity_id, LocalDate::string());
         if ($policy === null) {
             return;
         }

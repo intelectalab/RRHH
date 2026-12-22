@@ -4,6 +4,7 @@ namespace App\Modules\Payroll\Http\Controllers;
 
 use App\Modules\Payroll\Application\LegalParameterCatalog;
 use App\Modules\Payroll\Application\PayrollLegalTables;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -79,7 +80,7 @@ final class LegalParametersController extends Controller
 
     public function verifyWageTable(Request $request, string $id): JsonResponse
     {
-        $this->tables->wageTableById($id, now()->toDateString());
+        $this->tables->wageTableById($id, LocalDate::string());
         $data = $request->validate(['acta_reference' => ['required', 'string', 'max:300'], 'note' => ['nullable', 'string', 'max:500']]);
 
         return response()->json(['data' => $this->tables->verifyWageTable($id, $data['acta_reference'], $data['note'] ?? null, (string) $request->user()?->getAuthIdentifier())]);
@@ -107,7 +108,7 @@ final class LegalParametersController extends Controller
     {
         $v = $request->query('as_of');
         if ($v === null) {
-            return now()->toDateString();
+            return LocalDate::string();
         }
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v) !== 1) {
             throw ValidationException::withMessages(['as_of' => trans('payroll.parameters.invalid_date')]);

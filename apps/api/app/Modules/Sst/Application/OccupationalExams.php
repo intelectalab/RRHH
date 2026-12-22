@@ -6,6 +6,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Crypt;
@@ -75,7 +76,7 @@ final class OccupationalExams
     public function expiring(array $filters, string $userId, string $permission): array
     {
         $days = SstSupport::int($filters, 'days', 0, 3650) ?? (int) ($this->support->param('sst.aviso_examen_dias') ?? 30);
-        $limit = now()->addDays($days)->toDateString();
+        $limit = LocalDate::today()->addDays($days)->toDateString();
         $q = DB::table('occupational_exams as x')->whereNull('x.deleted_at')->where('x.status', 'done')->whereNotNull('x.next_exam_on')
             ->where('x.next_exam_on', '<=', $limit)
             // Solo el último examen de cada relación cuenta para el vencimiento.
@@ -93,7 +94,7 @@ final class OccupationalExams
             $groups[$key] ??= ['site_id' => $site, 'site_name' => $site === null ? null : DB::table('sites')->where('id', $site)->value('name'), 'exams' => []];
             $groups[$key]['exams'][] = ['id' => (string) $e->id, 'employment_id' => (string) $e->employment_id, 'person_name' => SstSupport::personName((string) $e->employment_id),
                 'kind' => (string) $e->kind, 'exam_on' => substr((string) $e->exam_on, 0, 10), 'next_exam_on' => substr((string) $e->next_exam_on, 0, 10),
-                'overdue' => substr((string) $e->next_exam_on, 0, 10) < now()->toDateString()];
+                'overdue' => substr((string) $e->next_exam_on, 0, 10) < LocalDate::string()];
         }
 
         return array_values(array_map(fn (array $g): array => $g + ['count' => count($g['exams'])], $groups));
@@ -237,7 +238,7 @@ final class OccupationalExams
         $days = (int) ($this->support->param('sst.aviso_examen_dias') ?? 30);
         $n = 0;
         $rows = DB::table('occupational_exams')->whereNull('deleted_at')->where('status', 'done')->whereNull('reminded_at')
-            ->whereNotNull('next_exam_on')->where('next_exam_on', '<=', now()->addDays($days)->toDateString())->get();
+            ->whereNotNull('next_exam_on')->where('next_exam_on', '<=', LocalDate::today()->addDays($days)->toDateString())->get();
         foreach ($rows as $e) {
             DB::transaction(function () use ($e): void {
                 DB::table('occupational_exams')->where('id', $e->id)->update(['reminded_at' => now()]);
@@ -328,7 +329,7 @@ final class OccupationalExams
 
     private function siteOf(string $employmentId): ?string
     {
-        $day = now()->toDateString();
+        $day = LocalDate::string();
         $site = DB::table('employment_assignments')->where('employment_id', $employmentId)->whereNull('deleted_at')->where('valid_from', '<=', $day)
             ->where(fn ($w) => $w->whereNull('valid_to')->orWhere('valid_to', '>=', $day))->orderByDesc('valid_from')->value('site_id');
 
@@ -337,7 +338,7 @@ final class OccupationalExams
 
     private function whereSite(Builder $q, string $siteId): void
     {
-        $day = now()->toDateString();
+        $day = LocalDate::string();
         $q->whereExists(fn ($s) => $s->from('employment_assignments as a')->whereColumn('a.employment_id', 'x.employment_id')->where('a.site_id', $siteId)
             ->whereNull('a.deleted_at')->where('a.valid_from', '<=', $day)->where(fn ($w) => $w->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $day)));
     }

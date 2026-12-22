@@ -12,7 +12,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Tenancy\TenancyScope;
-use Carbon\CarbonImmutable;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -55,7 +55,7 @@ final class SubjectRequests
             }
         }
         if (($filters['overdue'] ?? '') === 'true') {
-            $q->whereIn('r.status', ['received', 'verifying_identity', 'in_progress'])->where('r.due_on', '<', now()->toDateString());
+            $q->whereIn('r.status', ['received', 'verifying_identity', 'in_progress'])->where('r.due_on', '<', LocalDate::string());
         }
 
         return array_values($q->orderBy('r.due_on')->limit(500)->get()->map(fn (\stdClass $r): array => $this->present($r))->all());
@@ -90,7 +90,7 @@ final class SubjectRequests
         $id = $this->insert([
             'person_id' => $person, 'candidate_id' => $candidate, 'kind' => (string) S::choice($input, 'kind', self::KINDS, true),
             'description' => S::text($input, 'description', false, 5000), 'channel' => S::choice($input, 'channel', ['email', 'paper', 'portal']) ?? 'paper',
-            'received_on' => S::dateInput($input, 'received_on') ?? now()->toDateString(), 'legal_entity_id' => $this->entity($input, $person),
+            'received_on' => S::dateInput($input, 'received_on') ?? LocalDate::string(), 'legal_entity_id' => $this->entity($input, $person),
             'requester_name' => $name, 'requester_contact' => S::text($input, 'requester_contact', false, 200),
             'requester_document' => S::text($input, 'requester_document', false, 40), 'assignee_user_id' => S::uuid($input, 'assignee_user_id'),
         ], 'received');
@@ -154,7 +154,7 @@ final class SubjectRequests
             case Machine::RESOLVE:
                 $values['resolution'] = S::text($input, 'resolution', true, 5000);
                 $values['retained_parts'] = S::text($input, 'retained_parts', false, 2000);
-                $values['answered_on'] = now()->toDateString();
+                $values['answered_on'] = LocalDate::string();
                 if (in_array($r->kind, ['access', 'portability'], true) && $r->export_file_id === null && $r->person_id !== null) {
                     throw Access::invalid('export_file_id', (string) trans('privacy.errors.export_first'));
                 }
@@ -162,7 +162,7 @@ final class SubjectRequests
             case Machine::REJECT:
                 // RN-PRI · La denegación lleva su fundamento legal.
                 $values['rejection_reason'] = S::text($input, 'reason', true, 2000);
-                $values['answered_on'] = now()->toDateString();
+                $values['answered_on'] = LocalDate::string();
                 break;
             case Machine::CLOSE:
                 $values['closed_at'] = now();
@@ -221,7 +221,7 @@ final class SubjectRequests
     {
         $person = $this->personOf($userId);
         $id = $this->insert(['person_id' => $person, 'candidate_id' => null, 'kind' => (string) S::choice($input, 'kind', self::KINDS, true),
-            'description' => S::text($input, 'description', false, 5000), 'channel' => 'portal', 'received_on' => now()->toDateString(),
+            'description' => S::text($input, 'description', false, 5000), 'channel' => 'portal', 'received_on' => LocalDate::string(),
             'legal_entity_id' => $this->entity([], $person), 'requester_name' => null, 'requester_contact' => null, 'requester_document' => null,
             'assignee_user_id' => null], 'received');
 
@@ -240,7 +240,7 @@ final class SubjectRequests
     {
         $code = strtoupper(Str::random(10));
         $id = $this->insert(['person_id' => null, 'candidate_id' => null, 'kind' => (string) S::choice($input, 'kind', self::KINDS, true),
-            'description' => S::text($input, 'description', false, 5000), 'channel' => 'public_form', 'received_on' => now()->toDateString(),
+            'description' => S::text($input, 'description', false, 5000), 'channel' => 'public_form', 'received_on' => LocalDate::string(),
             'legal_entity_id' => null, 'requester_name' => S::text($input, 'requester_name', true, 200),
             'requester_contact' => S::text($input, 'requester_contact', true, 200), 'requester_document' => S::text($input, 'requester_document', true, 40),
             'assignee_user_id' => null, 'tracking_code_hash' => hash('sha256', $code)], 'verifying_identity');
@@ -347,7 +347,7 @@ final class SubjectRequests
     private function present(\stdClass $r): array
     {
         $open = in_array($r->status, ['received', 'verifying_identity', 'in_progress'], true);
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
         $due = (string) S::date($r->due_on);
         $daysLeft = $open ? $this->deadlines->businessDaysLeft($r->legal_entity_id, $today, $due) : null;
         $name = $r->requester_name_enc !== null ? self::decrypt((string) $r->requester_name_enc) : S::personName($r->person_id === null ? null : $r);

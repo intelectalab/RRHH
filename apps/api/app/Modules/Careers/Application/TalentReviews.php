@@ -11,6 +11,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -293,7 +294,7 @@ final class TalentReviews
             $before = $this->latestPlacement((string) $r->id, $employment);
             $id = (string) DB::table('talent_assessments')->insertGetId([
                 'tenant_id' => TenancyScope::requireTenant(), 'employment_id' => $employment, 'performance_cycle_id' => $proposed['cycle_id'],
-                'assessed_on' => now()->toDateString(), 'performance_score' => $performance, 'potential_score' => $potential,
+                'assessed_on' => LocalDate::string(), 'performance_score' => $performance, 'potential_score' => $potential,
                 'assessed_by_user_id' => $userId, 'notes' => $notes, 'talent_review_id' => $r->id,
                 'potential_questionnaire_id' => $questionnaire?->id, 'potential_answers' => $answers === null ? null : json_encode($answers, JSON_THROW_ON_ERROR),
                 'performance_explanation' => json_encode($performanceExplanation, JSON_THROW_ON_ERROR),
@@ -419,7 +420,7 @@ final class TalentReviews
         $pending = [];
         if ($r->org_unit_id !== null) {
             $placed = array_map(fn ($t): string => (string) $t->employment_id, $rows);
-            $date = now()->toDateString();
+            $date = LocalDate::string();
             $people = DB::table('employment_assignments as a')->join('employments as e', 'e.id', '=', 'a.employment_id')
                 ->whereIn('a.org_unit_id', $this->access->unitTree((string) $r->org_unit_id))->where('a.valid_from', '<=', $date)
                 ->where(fn ($q) => $q->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $date))->whereIn('e.status', ['active', 'suspended'])
@@ -525,7 +526,7 @@ final class TalentReviews
     {
         $q = DB::table('development_plans as d')->whereNull('d.deleted_at')->whereIn('d.status', ['draft', 'active']);
         if ($r->org_unit_id !== null) {
-            $date = now()->toDateString();
+            $date = LocalDate::string();
             $q->whereExists(fn ($s) => $s->select(DB::raw(1))->from('employment_assignments as a')->whereColumn('a.employment_id', 'd.employment_id')
                 ->whereIn('a.org_unit_id', $this->access->unitTree((string) $r->org_unit_id))->where('a.valid_from', '<=', $date)
                 ->where(fn ($w) => $w->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', $date)));

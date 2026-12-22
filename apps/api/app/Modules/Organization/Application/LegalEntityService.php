@@ -11,9 +11,9 @@ use App\Shared\Files\FileService;
 use App\Shared\Files\Models\StoredFile;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
+use App\Shared\Time\LocalDate;
 use App\Shared\Usage\UsageLimits;
 use App\Shared\Usage\UsageMetrics;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -137,7 +137,7 @@ final class LegalEntityService
                 'timezone' => $input['timezone'],
                 'status' => 'active',
             ] + array_intersect_key($input, array_flip(self::PROFILE_FIELDS)));
-            $entity->regimes()->create(['labor_regime_code' => $input['payroll_regime'], 'valid_from' => now()->toDateString()]);
+            $entity->regimes()->create(['labor_regime_code' => $input['payroll_regime'], 'valid_from' => LocalDate::string()]);
 
             $this->outbox->record(DomainEventTypes::COMPANY_CREATED, 'legal_entity', $entity->id, [
                 'legal_entity_id' => $entity->id, 'country_code' => $entity->country_code,
@@ -218,7 +218,7 @@ final class LegalEntityService
     private function changeRegime(LegalEntity $entity, string $code): void
     {
         $current = $entity->currentRegime();
-        $from = Carbon::today();
+        $from = LocalDate::today();
         if ($current !== null && ! $current->valid_from->lt($from)) {
             $from = $current->valid_from->copy()->addDay();
         }

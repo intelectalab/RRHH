@@ -5,6 +5,7 @@ namespace App\Modules\Sst\Application;
 use App\Modules\Sst\Domain\RiskMatrixStateMachine as M;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -152,7 +153,7 @@ final class RiskMatrices
                     $this->audit->record('risk_matrix.superseded', 'risk_matrix', (string) $prev->id, ['status' => 'approved'], ['status' => 'superseded', 'by' => $id]);
                 }
             }
-            DB::table('risk_matrices')->where('id', $id)->update(['status' => $to, 'approved_on' => now()->toDateString(), 'approved_by_user_id' => $userId,
+            DB::table('risk_matrices')->where('id', $id)->update(['status' => $to, 'approved_on' => LocalDate::string(), 'approved_by_user_id' => $userId,
                 'methodology_snapshot' => json_encode($this->methodology((string) $m->legal_entity_id))]);
             $this->audit->record('risk_matrix.approved', 'risk_matrix', $id, ['status' => $m->status], ['status' => $to, 'version' => (int) $m->version]);
 

@@ -6,6 +6,7 @@ use App\Modules\Grievances\Application\TrackingCodes;
 use App\Modules\Grievances\Infrastructure\Models\ComplaintChannel;
 use App\Modules\Grievances\Infrastructure\Models\Grievance;
 use App\Shared\Security\FieldCipher;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -25,7 +26,7 @@ class GrievanceFactory extends Factory
             'category' => 'ethics',
             'description_enc' => FieldCipher::encrypt('Relato de prueba'),
             'status' => 'received',
-            'received_on' => now()->toDateString(),
+            'received_on' => LocalDate::string(),
         ];
     }
 }

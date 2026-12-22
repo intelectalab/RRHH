@@ -13,6 +13,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -233,11 +234,11 @@ final class ReviewCycles
             $guidelines = json_decode((string) ($cycle->guidelines ?? '[]'), true) ?: [];
             $count = 0;
             foreach ($population as $e) {
-                $comp = $this->bands->compensationAt((string) $e->id, now()->toDateString()) ?? $this->bands->compensationAt((string) $e->id, $date);
+                $comp = $this->bands->compensationAt((string) $e->id, LocalDate::string()) ?? $this->bands->compensationAt((string) $e->id, $date);
                 if ($comp === null) {
                     continue;
                 }
-                $assignment = $this->bands->assignmentAt((string) $e->id, now()->toDateString());
+                $assignment = $this->bands->assignmentAt((string) $e->id, LocalDate::string());
                 $manager = $assignment?->manager_employment_id === null ? null
                     : DB::table('users as u')->join('employments as m', 'm.person_id', '=', 'u.person_id')->where('m.id', $assignment->manager_employment_id)->value('u.id');
                 $found = $this->bands->forEmployment((string) $e->id, $date);
@@ -282,7 +283,7 @@ final class ReviewCycles
             $cycle = $this->find((string) $cycle->id, true);
             $next = $this->cycles->getNextState((string) $cycle->status, ReviewCycleStateMachine::CLOSE_PROPOSALS);
             $pending = DB::table('compensation_review_proposals')->where('compensation_review_cycle_id', $cycle->id)->where('status', 'draft');
-            $due = $cycle->proposals_due_on !== null && substr((string) $cycle->proposals_due_on, 0, 10) < now()->toDateString();
+            $due = $cycle->proposals_due_on !== null && substr((string) $cycle->proposals_due_on, 0, 10) < LocalDate::string();
             if (! $due && (clone $pending)->whereColumn('proposed_salary', '<>', 'current_salary')->exists()) {
                 throw new AyniException('business_rule_violated', 422, (string) trans('compensation.cycles.proposals_pending'), [], ['rule' => 'proposals_pending', 'pending' => (clone $pending)->whereColumn('proposed_salary', '<>', 'current_salary')->count()]);
             }
@@ -658,7 +659,7 @@ final class ReviewCycles
     {
         $f = json_decode((string) ($cycle->population_filters ?? '{}'), true) ?: [];
         $date = substr((string) $cycle->effective_on, 0, 10);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $q = DB::table('employments as e')->join('employment_assignments as a', 'a.employment_id', '=', 'e.id')
             ->leftJoin('job_profiles as jp', 'jp.id', '=', 'a.job_profile_id')
             ->where('e.legal_entity_id', $cycle->legal_entity_id)->whereIn('e.status', ['active', 'suspended'])
@@ -694,7 +695,7 @@ final class ReviewCycles
 
     private function basisOf(string $employmentId): string
     {
-        return (string) ($this->bands->compensationAt($employmentId, now()->toDateString())->salary_basis ?? 'monthly');
+        return (string) ($this->bands->compensationAt($employmentId, LocalDate::string())->salary_basis ?? 'monthly');
     }
 
     /**
@@ -786,7 +787,7 @@ final class ReviewCycles
             throw new AyniException('business_rule_violated', 422, (string) trans('compensation.proposals.own_salary'), [], ['rule' => 'own_salary']);
         }
         foreach ($own as $e) {
-            $a = $this->bands->assignmentAt($e, now()->toDateString());
+            $a = $this->bands->assignmentAt($e, LocalDate::string());
             if ($a !== null && $a->manager_employment_id === $p->employment_id) {
                 throw new AyniException('business_rule_violated', 422, (string) trans('compensation.proposals.own_manager'), [], ['rule' => 'own_manager']);
             }

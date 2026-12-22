@@ -7,6 +7,7 @@ use App\Shared\Outbox\Contracts\DomainEventSubscriber;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -53,7 +54,7 @@ final class NotifyEmailBounce implements DomainEventSubscriber
      */
     private function hrUsers(): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         $ids = DB::table('user_roles as ur')
             ->join('roles as r', 'r.id', '=', 'ur.role_id')->whereNull('r.deleted_at')

@@ -178,7 +178,7 @@ final class ApprovalEngine
      */
     public function processOverdue(): int
     {
-        $count = 0;
+        $count = $this->reassignOrphans();
         $tasks = WorkflowTask::query()->where('status', 'pending')->whereNotNull('due_at')->where('due_at', '<', now())->get();
         foreach ($tasks as $task) {
             DB::transaction(function () use ($task, &$count): void {
@@ -214,6 +214,41 @@ final class ApprovalEngine
     }
 
     /**
+     * P-03 · Tareas pendientes de un rol que se quedó sin nadie que pueda decidir: pasan al rol de respaldo.
+     * También recupera las que ya estaban detenidas antes de esta corrección.
+     */
+    private function reassignOrphans(): int
+    {
+        $count = 0;
+        $tasks = WorkflowTask::query()->where('status', 'pending')->whereNull('assignee_user_id')->whereNotNull('assignee_role_id')->get();
+        foreach ($tasks as $task) {
+            /** @var ApprovalRequest|null $request */
+            $request = ApprovalRequest::query()->find($task->workflow_instance_id);
+            if ($request === null) {
+                continue;
+            }
+            $requester = (string) $request->started_by_user_id;
+            $from = (string) $task->assignee_role_id;
+            if ($this->resolver->roleHasApprover($from, $requester)) {
+                continue;
+            }
+            $to = $this->resolver->fallbackRoleId($requester);
+            if ($to === null || $to === $from) {
+                continue;
+            }
+            DB::transaction(function () use ($task, $request, $from, $to): void {
+                $task->forceFill(['assignee_role_id' => $to])->save();
+                $this->audit->record('approval_request.reassigned', 'approval_request', $request->id, ['assignee_role_id' => $from], ['assignee_role_id' => $to],
+                    (string) trans('workflow.reassigned_reason'));
+                $this->event(DomainEventTypes::APPROVAL_TASK_ASSIGNED, $request, ['task_id' => $task->id]);
+            });
+            $count++;
+        }
+
+        return $count;
+    }
+
+    /**
      * Crea las tareas de un nivel. Devuelve false si el nivel no existe (ya no hay más niveles).
      * En modo secuencial solo se crea la tarea del primer aprobador; las siguientes nacen al aprobarse la anterior.
      */
@@ -230,7 +265,7 @@ final class ApprovalEngine
             if ($this->stepAt($request, $level + 1) !== null) {
                 return $this->enterLevel($request, $level + 1);
             }
-            $resolved = [['user_id' => null, 'role_id' => $this->resolver->fallbackRoleId(), 'delegated_from' => null]];
+            $resolved = [['user_id' => null, 'role_id' => $this->resolver->fallbackRoleId((string) $request->started_by_user_id), 'delegated_from' => null]];
         }
 
         $request->forceFill(['current_step_id' => $step->id])->save();
@@ -271,6 +306,9 @@ final class ApprovalEngine
                     continue;
                 }
                 $r = ['user_id' => $user, 'role_id' => null];
+            } elseif ($r['role_id'] !== null && ! $this->resolver->roleHasApprover($r['role_id'], $requester)) {
+                // P-03 · Un rol sin nadie que pueda decidir dejaría la solicitud detenida.
+                $r = ['user_id' => null, 'role_id' => $this->resolver->fallbackRoleId($requester)];
             }
             $key = ($r['user_id'] ?? '').'|'.($r['role_id'] ?? '');
             $resolved[$key] = $r + ['delegated_from' => $from];
@@ -392,14 +430,15 @@ final class ApprovalEngine
         if (($config['kind'] ?? null) === 'user' && isset($config['user_id'])) {
             return ['user_id' => (string) $config['user_id'], 'role_id' => null];
         }
-        if (($config['kind'] ?? null) === 'role' && isset($config['role_id'])) {
+        $requester = (string) ApprovalRequest::query()->whereKey($task->workflow_instance_id)->value('started_by_user_id');
+        if (($config['kind'] ?? null) === 'role' && isset($config['role_id']) && $this->resolver->roleHasApprover((string) $config['role_id'], $requester)) {
             return ['user_id' => null, 'role_id' => (string) $config['role_id']];
         }
         if ($task->assignee_user_id !== null && ($manager = $this->resolver->managerOf((string) $task->assignee_user_id)) !== null) {
             return ['user_id' => $manager, 'role_id' => null];
         }
 
-        return ['user_id' => null, 'role_id' => $this->resolver->fallbackRoleId()];
+        return ['user_id' => null, 'role_id' => $this->resolver->fallbackRoleId($requester)];
     }
 
     /**

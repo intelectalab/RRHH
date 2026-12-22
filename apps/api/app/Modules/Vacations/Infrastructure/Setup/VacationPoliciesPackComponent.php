@@ -5,6 +5,7 @@ namespace App\Modules\Vacations\Infrastructure\Setup;
 use App\Modules\Vacations\Application\VacationPolicyCatalog;
 use App\Modules\Vacations\Infrastructure\Models\VacationPolicy;
 use App\Shared\Setup\CountryPackComponent;
+use App\Shared\Time\LocalDate;
 
 /**
  * IMP-4 · Políticas de vacaciones por régimen del paquete de país (VAC-1). Nacen sin días propios: rige la
@@ -42,7 +43,7 @@ final class VacationPoliciesPackComponent implements CountryPackComponent
             if (in_array($p['code'], $existing, true)) {
                 continue;
             }
-            $this->catalog->create(['code' => $p['code'], 'name' => $p['name'], 'labor_regime_code' => $p['regimen']], [], now()->toDateString());
+            $this->catalog->create(['code' => $p['code'], 'name' => $p['name'], 'labor_regime_code' => $p['regimen']], [], LocalDate::string());
         }
     }
 

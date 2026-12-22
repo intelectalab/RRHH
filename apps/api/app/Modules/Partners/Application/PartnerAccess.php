@@ -8,6 +8,7 @@ use App\Shared\Identity\DelegatedAccounts;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -62,7 +63,7 @@ final class PartnerAccess
 
         return DB::transaction(function () use ($input, $entity, $userId): array {
             try {
-                $row = DB::selectOne('SELECT partner_link_firm(?, ?) AS firm', [$input['firm_tax_id'], now()->toDateString()]);
+                $row = DB::selectOne('SELECT partner_link_firm(?, ?) AS firm', [$input['firm_tax_id'], LocalDate::string()]);
             } catch (QueryException $e) {
                 if (str_contains($e->getMessage(), 'partner_client_limit')) {
                     throw new AyniException('partner_client_limit', 409, (string) trans('partners.client_limit'));
@@ -112,7 +113,7 @@ final class PartnerAccess
             DB::table('partner_sessions')->where('partner_access_grant_id', $grant->id)->whereIn('status', ['pending', 'active'])
                 ->update(['status' => 'ended', 'entry_token_hash' => null, 'updated_at' => now()]);
             if (! DB::table('partner_access_grants')->where('partner_firm_id', $grant->partner_firm_id)->whereNull('revoked_at')->exists()) {
-                DB::select('SELECT partner_unlink_firm(?, ?)', [$grant->partner_firm_id, now()->toDateString()]);
+                DB::select('SELECT partner_unlink_firm(?, ?)', [$grant->partner_firm_id, LocalDate::string()]);
             }
             $this->audit->record('partner.access_revoked', 'partner_access_grant', (string) $grant->id, ['revoked_at' => null], ['revoked_at' => now()->toIso8601String(), 'firm_name' => $grant->firm_name]);
             $this->outbox->record(DomainEventTypes::PARTNER_DELEGATION_REVOKED, 'partner_access_grant', (string) $grant->id, ['partner_firm_id' => (string) $grant->partner_firm_id, 'grant_id' => (string) $grant->id]);

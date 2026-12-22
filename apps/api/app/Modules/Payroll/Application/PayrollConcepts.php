@@ -13,6 +13,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -48,7 +49,7 @@ final class PayrollConcepts
      */
     public function list(array $filters): array
     {
-        $asOf = $filters['as_of'] ?? CarbonImmutable::today()->toDateString();
+        $asOf = $filters['as_of'] ?? LocalDate::string();
         $q = DB::table('payroll_concepts')->whereNull('deleted_at');
         foreach (['status', 'kind'] as $f) {
             if (($filters[$f] ?? null) !== null && $filters[$f] !== '') {
@@ -75,7 +76,7 @@ final class PayrollConcepts
     public function show(string $id, ?string $asOf = null): array
     {
         $c = $this->find($id);
-        $asOf ??= CarbonImmutable::today()->toDateString();
+        $asOf ??= LocalDate::string();
         $version = $this->currentVersions([$id], $asOf)[$id] ?? null;
         $affects = $version === null ? [] : ($this->affectations([(string) $version->id])[(string) $version->id] ?? []);
         $draft = DB::table('payroll_concept_drafts')->where('payroll_concept_id', $id)->first();
@@ -108,7 +109,7 @@ final class PayrollConcepts
             throw self::invalid('code', 'unique', (string) trans('payroll.concepts.code_taken', ['code' => $code]));
         }
         $this->assertRegimes($input['applies_to_regimes'] ?? null);
-        $this->assertStatutoryCode($input['statutory_code'] ?? null, (string) ($input['valid_from'] ?? CarbonImmutable::today()->toDateString()));
+        $this->assertStatutoryCode($input['statutory_code'] ?? null, (string) ($input['valid_from'] ?? LocalDate::string()));
         $affects = $this->normalizeAffectations((array) ($input['affectations'] ?? []));
 
         return DB::transaction(function () use ($input, $code, $userId, $affects): array {
@@ -124,10 +125,10 @@ final class PayrollConcepts
                 'tenant_id' => $tenant, 'payroll_concept_id' => $id, 'formula' => self::text($input['formula'] ?? null),
                 'condition' => self::text($input['condition'] ?? null), 'rounding' => $input['rounding'] ?? 'half_up',
                 'applies_to_regimes' => self::pg($input['applies_to_regimes'] ?? null), 'applies_to_period_kinds' => self::pg($input['applies_to_period_kinds'] ?? null),
-                'affectations' => json_encode($affects), 'valid_from' => $input['valid_from'] ?? CarbonImmutable::today()->startOfMonth()->toDateString(),
+                'affectations' => json_encode($affects), 'valid_from' => $input['valid_from'] ?? LocalDate::today()->startOfMonth()->toDateString(),
                 'notes' => $input['notes'] ?? null, 'edited_by_user_id' => $userId,
             ]);
-            $this->syncStatutory($id, $input['statutory_code'] ?? null, $input['valid_from'] ?? CarbonImmutable::today()->toDateString(), false);
+            $this->syncStatutory($id, $input['statutory_code'] ?? null, $input['valid_from'] ?? LocalDate::string(), false);
             $this->audit->record('payroll_concept.created', 'payroll_concept', $id, null, ['code' => $code, 'name' => $input['name'], 'kind' => $input['kind']]);
             $this->outbox->record(DomainEventTypes::PAYROLL_CONCEPT_CREATED, 'payroll_concept', $id, ['payroll_concept_id' => $id, 'code' => $code]);
 
@@ -161,8 +162,8 @@ final class PayrollConcepts
                 DB::table('payroll_concepts')->where('id', $id)->update($data);
             }
             if (array_key_exists('statutory_code', $data)) {
-                $this->assertStatutoryCode($data['statutory_code'], CarbonImmutable::today()->toDateString());
-                $this->syncStatutory($id, $data['statutory_code'], CarbonImmutable::today()->toDateString(), false);
+                $this->assertStatutoryCode($data['statutory_code'], LocalDate::string());
+                $this->syncStatutory($id, $data['statutory_code'], LocalDate::string(), false);
             }
             $draftKeys = ['formula', 'condition', 'rounding', 'applies_to_regimes', 'applies_to_period_kinds', 'affectations', 'valid_from', 'notes'];
             if (array_intersect_key($input, array_flip($draftKeys)) !== []) {
@@ -308,7 +309,7 @@ final class PayrollConcepts
     {
         $c = $this->find($id);
         $draft = DB::table('payroll_concept_drafts')->where('payroll_concept_id', $id)->first();
-        $version = $this->currentVersions([$id], CarbonImmutable::today()->toDateString())[$id] ?? null;
+        $version = $this->currentVersions([$id], LocalDate::string())[$id] ?? null;
         $affects = $draft !== null ? self::draftAffectations($draft) : ($version === null ? [] : ($this->affectations([(string) $version->id])[(string) $version->id] ?? []));
         $source = $draft ?? $version;
 
@@ -329,7 +330,7 @@ final class PayrollConcepts
     {
         $c = $this->find($id);
         $draft = DB::table('payroll_concept_drafts')->where('payroll_concept_id', $id)->first();
-        $src = $draft ?? ($this->currentVersions([$id], CarbonImmutable::today()->toDateString())[$id] ?? null);
+        $src = $draft ?? ($this->currentVersions([$id], LocalDate::string())[$id] ?? null);
         if ($src === null) {
             throw new InvalidTransitionException((string) $c->status, $this->machine->allowedActions((string) $c->status), (string) trans('payroll.concepts.no_draft'));
         }
@@ -435,7 +436,7 @@ final class PayrollConcepts
         if ($draft !== null) {
             return $draft;
         }
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
         $version = $this->currentVersions([$id], $today->toDateString())[$id] ?? null;
         $affects = $version === null ? [] : ($this->affectations([(string) $version->id])[(string) $version->id] ?? []);
         // La versión nueva empieza por defecto el primer día del mes siguiente (después de la vigente).

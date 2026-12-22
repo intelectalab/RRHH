@@ -7,6 +7,7 @@ use App\Shared\Files\FileService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
@@ -64,7 +65,7 @@ final class Obligations
             ->get(['v.id', 'v.description', 'v.document_id', 'v.stored_file_id', 'v.period_code', 'v.valid_from', 'v.valid_until', 'v.created_at', 'u.display_name'])
             ->map(fn (\stdClass $v): array => ['id' => (string) $v->id, 'description' => (string) $v->description, 'document_id' => $v->document_id, 'file_id' => $v->stored_file_id,
                 'period_code' => $v->period_code, 'valid_from' => $v->valid_from, 'valid_until' => $v->valid_until,
-                'expired' => $v->valid_until !== null && (string) $v->valid_until < now()->toDateString(), 'uploaded_by' => $v->display_name, 'created_at' => (string) $v->created_at])->all();
+                'expired' => $v->valid_until !== null && (string) $v->valid_until < LocalDate::string(), 'uploaded_by' => $v->display_name, 'created_at' => (string) $v->created_at])->all();
         // Historial de estado: la cadena del libro de la obligación (inalterable).
         $out['history'] = DB::table('compliance_ledger_entries')->where('chain_key', 'obligation:'.$id)->orderBy('seq')->get(['seq', 'payload', 'occurred_at', 'entry_hash'])
             ->map(function (\stdClass $e): array {
@@ -272,7 +273,7 @@ final class Obligations
         if (! $this->access->reachesEntity($userId, 'compliance.obligations.view', $entityId)) {
             throw ComplianceAccess::notFound();
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $notice = (int) (app(ParameterResolver::class)->value('cumplimiento.aviso_vencimiento_dias', $entityId) ?? 15);
 
         return [

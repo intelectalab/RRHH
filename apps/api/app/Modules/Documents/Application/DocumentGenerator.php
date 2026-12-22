@@ -15,6 +15,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\EffectivePermissions;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -159,13 +160,13 @@ final class DocumentGenerator
                 ->whereNull('d.deleted_at')->whereNotIn('d.status', ['archived'])->orderByDesc('d.created_at')->value('d.id');
             if (is_string($existing)) {
                 $number = $this->archive->addVersion($existing, $pdf, $fileName, 'application/pdf', $userId, (string) trans('documents.templates.regenerated', ['version' => $version->version]), 'active', 'generated');
-                DB::table('documents')->where('id', $existing)->update(['document_template_version_id' => $version->id, 'issued_on' => now()->toDateString()]);
+                DB::table('documents')->where('id', $existing)->update(['document_template_version_id' => $version->id, 'issued_on' => LocalDate::string()]);
                 $documentId = $existing;
             } else {
                 $documentId = $this->archive->create([
                     'category_id' => (string) $category->id, 'title' => $template->name, 'employment_id' => (string) $employment->id,
                     'person_id' => (string) $employment->person_id, 'legal_entity_id' => (string) $employment->legal_entity_id,
-                    'subject_type' => null, 'subject_id' => null, 'source' => 'generated', 'status' => 'active', 'issued_on' => now()->toDateString(),
+                    'subject_type' => null, 'subject_id' => null, 'source' => 'generated', 'status' => 'active', 'issued_on' => LocalDate::string(),
                     'classification' => (string) $category->default_classification, 'visible_to_employee' => (bool) $category->visible_to_employee,
                     'document_template_version_id' => $version->id,
                 ], $pdf, $fileName, 'application/pdf', $userId);

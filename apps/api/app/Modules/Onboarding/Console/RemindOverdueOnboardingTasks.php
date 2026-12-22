@@ -6,6 +6,7 @@ use App\Modules\Onboarding\Application\FollowUpService;
 use App\Modules\Onboarding\Infrastructure\Models\OnboardingProcess;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 
 /**
@@ -22,7 +23,7 @@ final class RemindOverdueOnboardingTasks extends Command
     public function handle(TenantDirectory $tenants, FollowUpService $followUp): int
     {
         $option = $this->option('date');
-        $date = is_string($option) && $option !== '' ? $option : now()->toDateString();
+        $date = is_string($option) && $option !== '' ? $option : LocalDate::string();
         $totals = ['reminded' => 0, 'escalated' => 0];
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $counts = TenancyScope::runAs($tenantId, function () use ($followUp, $date): array {

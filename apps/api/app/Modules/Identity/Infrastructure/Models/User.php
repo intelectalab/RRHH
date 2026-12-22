@@ -4,6 +4,7 @@ namespace App\Modules\Identity\Infrastructure\Models;
 
 use App\Modules\Identity\Database\Factories\UserFactory;
 use App\Shared\Tenancy\BelongsToTenant;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
@@ -99,7 +100,7 @@ class User extends Model implements AuthenticatableContract
     {
         // OFF-4 · El ex colaborador entra solo a su portal de ex colaborador mientras dure su plazo (RestrictFormerEmployees).
         if ($this->status === self::STATUS_ALUMNI) {
-            return $this->alumni_access_until !== null && $this->alumni_access_until->toDateString() >= now()->toDateString();
+            return $this->alumni_access_until !== null && $this->alumni_access_until->toDateString() >= LocalDate::string();
         }
         if ($this->status !== self::STATUS_ACTIVE) {
             return false;

@@ -3,6 +3,7 @@
 namespace App\Modules\Performance\Infrastructure\Inbox;
 
 use App\Shared\Inbox\InboxSource;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ final class PendingReviewsInboxSource implements InboxSource
 
     public function items(string $userId, int $limit): array
     {
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
         $reviews = $this->reviews($userId)->orderBy('c.evaluation_due_on')->limit($limit)
             ->get(['r.id', 'r.relationship', 'r.created_at', 'c.name as cycle_name', 'c.evaluation_due_on', 'pe.first_names', 'pe.paternal_surname'])
             ->map(fn (\stdClass $r): array => [

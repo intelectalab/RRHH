@@ -3,6 +3,7 @@
 namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\SstInspection;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,6 +17,6 @@ class SstInspectionFactory extends Factory
 
     public function definition(): array
     {
-        return ['legal_entity_id' => fn (): string => SstFactories::legalEntity(), 'kind' => 'planned', 'inspected_on' => now()->toDateString(), 'status' => 'scheduled'];
+        return ['legal_entity_id' => fn (): string => SstFactories::legalEntity(), 'kind' => 'planned', 'inspected_on' => LocalDate::string(), 'status' => 'scheduled'];
     }
 }

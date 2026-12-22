@@ -12,6 +12,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\WorkingDays;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -379,7 +380,7 @@ final class StatutoryFilings
     {
         $f = $this->filing($id);
         $report = $f->validation_report === null ? null : json_decode((string) $f->validation_report, true);
-        $today = CarbonImmutable::today()->toDateString();
+        $today = LocalDate::string();
 
         return [
             'id' => (string) $f->id, 'legal_entity_id' => (string) $f->legal_entity_id, 'kind' => (string) $f->kind, 'period_code' => (string) $f->period_code,

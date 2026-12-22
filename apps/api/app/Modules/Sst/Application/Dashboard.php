@@ -3,6 +3,7 @@
 namespace App\Modules\Sst\Application;
 
 use App\Shared\Time\AttendanceRecords;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -26,7 +27,7 @@ final class Dashboard
     {
         $entity = SstSupport::ref('legal_entities', $filters['legal_entity_id'] ?? null, 'legal_entity_id');
         $site = SstSupport::ref('sites', $filters['site_id'] ?? null, 'site_id');
-        $to = SstSupport::date($filters['to'] ?? null, 'to') ?? now()->toDateString();
+        $to = SstSupport::date($filters['to'] ?? null, 'to') ?? LocalDate::string();
         $from = SstSupport::date($filters['from'] ?? null, 'from') ?? CarbonImmutable::parse($to)->startOfYear()->toDateString();
         if ($to < $from) {
             throw SstSupport::invalid('to', (string) trans('sst.records.range'));
@@ -117,7 +118,7 @@ final class Dashboard
     {
         $days = (int) ($this->support->param('sst.aviso_examen_dias', $entity) ?? 30);
         $limit = now()->addDays(max($days, (int) ($this->support->param('sst.aviso_epp_dias', $entity) ?? 15)))->toDateString();
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $out = [];
         $exams = DB::table('occupational_exams as x')->join('employments as e', 'e.id', '=', 'x.employment_id')->whereNull('x.deleted_at')->where('x.status', 'done')
             ->whereIn('e.status', ['active', 'suspended', 'terminating'])->whereNotNull('x.next_exam_on')->where('x.next_exam_on', '<=', $limit)
@@ -136,7 +137,7 @@ final class Dashboard
             $out[] = ['type' => 'safety_equipment', 'id' => (string) $s->id, 'label' => $s->code.' · '.trans('sst.equipment.kinds.'.$s->kind), 'due_on' => $due];
         }
         $committees = DB::table('sst_committees')->whereNull('deleted_at')->where('status', 'active')->whereNotNull('term_end')
-            ->where('term_end', '<=', now()->addMonths(3)->toDateString())->when($entity !== null, fn ($q) => $q->where('legal_entity_id', $entity))->get(['id', 'kind', 'term_end']);
+            ->where('term_end', '<=', LocalDate::today()->addMonths(3)->toDateString())->when($entity !== null, fn ($q) => $q->where('legal_entity_id', $entity))->get(['id', 'kind', 'term_end']);
         foreach ($committees as $c) {
             $out[] = ['type' => 'committee_term', 'id' => (string) $c->id, 'label' => (string) trans('sst.committees.kinds.'.$c->kind), 'due_on' => substr((string) $c->term_end, 0, 10)];
         }

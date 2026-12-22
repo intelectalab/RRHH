@@ -14,6 +14,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -71,7 +72,7 @@ final class DependentService
             $dependent = Dependent::create($values + [
                 'person_id' => $employment->person_id,
                 'relationship' => $relationship,
-                'registered_on' => $values['registered_on'] ?? now()->toDateString(),
+                'registered_on' => $values['registered_on'] ?? LocalDate::string(),
                 'registry_status' => 'pending',
             ]);
             $this->audit->record('dependent.created', 'dependent', $dependent->id, null, $this->auditable($dependent));
@@ -187,7 +188,7 @@ final class DependentService
      */
     public function reviewMajority(?string $today = null): int
     {
-        $day = CarbonImmutable::parse($today ?? now()->toDateString());
+        $day = CarbonImmutable::parse($today ?? LocalDate::string());
         $param = $this->legal->at(CountryPackData::tenantCountry(), 'mayoria_edad_anios', $day);
         $years = is_numeric($param['value'] ?? null) ? (int) $param['value'] : null;
         if ($years === null || $years <= 0) {

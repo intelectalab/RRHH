@@ -3,6 +3,7 @@
 namespace App\Modules\Absences\Infrastructure\SelfService;
 
 use App\Shared\SelfService\HomeCard;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,7 +32,7 @@ final class AbsencesHomeCard implements HomeCard
 
     public function card(string $userId, string $employmentId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $base = DB::table('absence_requests as r')->where('r.employment_id', $employmentId)->whereNull('r.deleted_at');
 
         $pending = (clone $base)->whereIn('r.status', ['pending', 'pending_document'])->count();

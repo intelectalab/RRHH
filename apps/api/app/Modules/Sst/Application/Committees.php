@@ -4,6 +4,7 @@ namespace App\Modules\Sst\Application;
 
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +34,7 @@ final class Committees
     public function requirement(array $filters): array
     {
         $entity = (string) SstSupport::ref('legal_entities', $filters['legal_entity_id'] ?? null, 'legal_entity_id', true);
-        $asOf = SstSupport::date($filters['as_of'] ?? null, 'as_of') ?? now()->toDateString();
+        $asOf = SstSupport::date($filters['as_of'] ?? null, 'as_of') ?? LocalDate::string();
         $headcount = SstSupport::headcount($entity, null, $asOf);
         $param = $this->support->legal('sst_comite_minimo_trabajadores', $asOf);
         $threshold = $param === null || ! is_numeric($param['value']) ? null : (int) $param['value'];
@@ -140,9 +141,9 @@ final class Committees
         if ((string) $c->status !== 'active') {
             throw SstSupport::conflict('invalid_transition', (string) trans('sst.committees.expired'));
         }
-        $m = $this->members([$in], (string) $c->kind, now()->toDateString(), false)[0];
+        $m = $this->members([$in], (string) $c->kind, LocalDate::string(), false)[0];
         if (DB::table('sst_committee_members')->where('sst_committee_id', $id)->where('employment_id', $m['employment_id'])
-            ->where(fn ($w) => $w->whereNull('ends_on')->orWhere('ends_on', '>=', now()->toDateString()))->exists()) {
+            ->where(fn ($w) => $w->whereNull('ends_on')->orWhere('ends_on', '>=', LocalDate::string()))->exists()) {
             throw SstSupport::conflict('already_exists', (string) trans('sst.committees.member_exists'));
         }
         DB::transaction(function () use ($id, $m): void {
@@ -165,11 +166,11 @@ final class Committees
         if ($m === null) {
             throw SstSupport::notFound();
         }
-        if ($m->ends_on !== null && substr((string) $m->ends_on, 0, 10) < now()->toDateString()) {
+        if ($m->ends_on !== null && substr((string) $m->ends_on, 0, 10) < LocalDate::string()) {
             throw SstSupport::conflict('invalid_transition', (string) trans('sst.committees.member_ended'));
         }
         $reason = (string) SstSupport::text($in, 'reason', true, 1000);
-        $on = SstSupport::date($in['ends_on'] ?? null, 'ends_on') ?? now()->toDateString();
+        $on = SstSupport::date($in['ends_on'] ?? null, 'ends_on') ?? LocalDate::string();
         DB::transaction(function () use ($m, $reason, $on): void {
             DB::table('sst_committee_members')->where('id', $m->id)->update(['ends_on' => $on, 'vacancy_reason' => $reason]);
             $this->audit->record('sst_committee.vacancy_declared', 'sst_committee', (string) $m->sst_committee_id, ['member_id' => (string) $m->id], ['ends_on' => $on], $reason);
@@ -185,7 +186,7 @@ final class Committees
      */
     public static function activeMembers(string $committeeId, ?string $on = null): array
     {
-        $day = $on ?? now()->toDateString();
+        $day = $on ?? LocalDate::string();
 
         return array_values(DB::table('sst_committee_members')->where('sst_committee_id', $committeeId)
             ->where(fn ($w) => $w->whereNull('starts_on')->orWhere('starts_on', '<=', $day))
@@ -224,7 +225,7 @@ final class Committees
         $out = [
             'id' => (string) $c->id, 'legal_entity_id' => (string) $c->legal_entity_id, 'site_id' => $c->site_id === null ? null : (string) $c->site_id,
             'kind' => (string) $c->kind, 'term_start' => substr((string) $c->term_start, 0, 10), 'term_end' => $termEnd,
-            'term_expired' => $termEnd !== null && $termEnd < now()->toDateString(), 'status' => (string) $c->status,
+            'term_expired' => $termEnd !== null && $termEnd < LocalDate::string(), 'status' => (string) $c->status,
             'members_count' => $employer + $workers, 'employer_members' => $employer, 'worker_members' => $workers,
             'parity_ok' => (string) $c->kind === 'supervisor' ? $workers === 1 : $employer === $workers && $employer > 0,
             'vacancies_proposed' => count(array_filter($members, fn ($m) => $m->vacancy_proposed_at !== null)),

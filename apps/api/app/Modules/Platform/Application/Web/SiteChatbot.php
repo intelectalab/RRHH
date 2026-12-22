@@ -5,6 +5,7 @@ namespace App\Modules\Platform\Application\Web;
 use App\Modules\Platform\Domain\Web\SiteKnowledge;
 use App\Shared\Ai\PublicContentAnswerer;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -116,7 +117,7 @@ final class SiteChatbot
      */
     public function purge(): int
     {
-        return DB::table('web_chat_sessions')->whereNotNull('delete_after_on')->where('delete_after_on', '<', now()->toDateString())->delete();
+        return DB::table('web_chat_sessions')->whereNotNull('delete_after_on')->where('delete_after_on', '<', LocalDate::string())->delete();
     }
 
     /**

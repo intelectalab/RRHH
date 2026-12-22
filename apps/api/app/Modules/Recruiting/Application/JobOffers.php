@@ -15,6 +15,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -366,7 +367,7 @@ final class JobOffers
         if (! is_string($candidate->email) || filter_var($candidate->email, FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = [(string) trans('interviews.candidate_email_required')];
         }
-        if ($o->proposed_start_date === null || CarbonImmutable::parse((string) $o->proposed_start_date)->isBefore(CarbonImmutable::today())) {
+        if ($o->proposed_start_date === null || CarbonImmutable::parse((string) $o->proposed_start_date)->isBefore(LocalDate::today())) {
             $errors['proposed_start_date'] = [(string) trans('interviews.start_date_past')];
         }
         if ($errors !== [] || $docType === null || $docNumber === null || ! is_string($contractType)) {
@@ -574,7 +575,7 @@ final class JobOffers
         }
         $out['currency'] = $currency;
         $start = $input['start_date'] ?? ($input['proposed_start_date'] ?? null);
-        if (! is_string($start) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) !== 1 || CarbonImmutable::parse($start)->isBefore(CarbonImmutable::today())) {
+        if (! is_string($start) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) !== 1 || CarbonImmutable::parse($start)->isBefore(LocalDate::today())) {
             $errors['start_date'] = [(string) trans('interviews.start_date_past')];
         }
         $out['proposed_start_date'] = $start;

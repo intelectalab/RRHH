@@ -20,6 +20,7 @@ use App\Shared\Security\BlindIndex;
 use App\Shared\Security\StepUpCodes;
 use App\Shared\SelfService\OwnEmployments;
 use App\Shared\Time\ChannelPunches;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\ScheduledWork;
 use App\Shared\Time\VacationBalances;
 use App\Shared\Time\VacationRequestChannel;
@@ -314,7 +315,7 @@ final class ConversationEngine
                 $this->say($conversation, 'balance', ['available' => self::number((string) $balance['totals']['available']), 'date' => $this->date($balance['as_of'])]);
                 break;
             case MenuOption::SCHEDULE:
-                $this->say($conversation, 'schedule.text', ['today' => $this->day($employment['id'], CarbonImmutable::today()), 'tomorrow' => $this->day($employment['id'], CarbonImmutable::tomorrow())]);
+                $this->say($conversation, 'schedule.text', ['today' => $this->day($employment['id'], LocalDate::today()), 'tomorrow' => $this->day($employment['id'], LocalDate::today()->addDay())]);
                 break;
             case MenuOption::REQUESTS:
                 $this->requests($conversation, $userId);
@@ -568,7 +569,7 @@ final class ConversationEngine
      */
     private function vacationDates(WhatsAppConversation $conversation, string $text, array $employment): void
     {
-        $range = DateRangeParser::parse($text, CarbonImmutable::today());
+        $range = DateRangeParser::parse($text, LocalDate::today());
         if ($range === null) {
             $this->say($conversation, 'vacation.invalid_dates');
 

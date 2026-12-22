@@ -15,6 +15,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // P-20 · Las horas se guardan y leen en UTC, sin depender de la zona del servidor.
+            'timezone' => 'UTC',
             'sslmode' => 'prefer',
         ],
         'testing' => [
@@ -28,6 +30,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // P-20 · Las horas se guardan y leen en UTC, sin depender de la zona del servidor.
+            'timezone' => 'UTC',
             'sslmode' => 'prefer',
         ],
     ],

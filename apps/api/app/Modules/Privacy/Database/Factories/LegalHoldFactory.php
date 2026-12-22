@@ -4,6 +4,7 @@ namespace App\Modules\Privacy\Database\Factories;
 
 use App\Modules\Privacy\Infrastructure\Models\LegalHold;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ class LegalHoldFactory extends Factory
 
     public function definition(): array
     {
-        return ['name' => 'Retención '.Str::random(5), 'reason' => 'Litigio de prueba', 'person_id' => fn (): string => self::person(), 'starts_on' => now()->toDateString()];
+        return ['name' => 'Retención '.Str::random(5), 'reason' => 'Litigio de prueba', 'person_id' => fn (): string => self::person(), 'starts_on' => LocalDate::string()];
     }
 
     /** Persona mínima de la organización activa (sin depender de modelos de otros módulos). */

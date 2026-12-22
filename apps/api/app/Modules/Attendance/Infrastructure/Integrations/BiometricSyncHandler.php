@@ -7,6 +7,7 @@ use App\Modules\Attendance\Infrastructure\Models\AttendanceDevice;
 use App\Modules\Attendance\Infrastructure\Models\AttendanceDeviceUserMap;
 use App\Shared\Integrations\Sync\SyncContext;
 use App\Shared\Integrations\Sync\SyncHandler;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -90,7 +91,7 @@ final class BiometricSyncHandler implements SyncHandler
     {
         return array_values(DB::table('employments AS e')->join('people AS p', 'p.id', '=', 'e.person_id')->whereNull('e.deleted_at')->where('e.status', 'active')->whereNotNull('e.employee_code')
             ->when($device->site_id !== null, fn ($q) => $q->whereExists(fn ($w) => $w->selectRaw('1')->from('employment_assignments AS a')->whereColumn('a.employment_id', 'e.id')
-                ->where('a.site_id', $device->site_id)->whereNull('a.deleted_at')->where('a.valid_from', '<=', now()->toDateString())->where(fn ($v) => $v->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', now()->toDateString()))))
+                ->where('a.site_id', $device->site_id)->whereNull('a.deleted_at')->where('a.valid_from', '<=', LocalDate::string())->where(fn ($v) => $v->whereNull('a.valid_to')->orWhere('a.valid_to', '>=', LocalDate::string()))))
             ->orderBy('e.employee_code')->get(['e.id', 'e.employee_code', 'p.first_names', 'p.paternal_surname'])
             ->map(fn (\stdClass $r): array => ['key' => (string) $r->id, 'device_user_id' => (string) $r->employee_code, 'name' => trim($r->first_names.' '.$r->paternal_surname)])
             ->all());

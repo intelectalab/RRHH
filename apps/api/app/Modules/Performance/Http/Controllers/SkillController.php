@@ -9,6 +9,7 @@ use App\Modules\Performance\Infrastructure\Models\Skill;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -216,14 +217,14 @@ final class SkillController
             $query->whereRaw('coalesce(es.level, es.declared_level) >= ?', [(int) $input['min_level']]);
         }
         if (isset($input['org_unit_id'])) {
-            $today = now()->toDateString();
+            $today = LocalDate::string();
             $query->whereIn('es.employment_id', DB::table('employment_assignments')->where('org_unit_id', $input['org_unit_id'])->where('valid_from', '<=', $today)
                 ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', $today))->select('employment_id'));
         }
         $rows = $query->orderBy('s.name')->limit(2000)->get(['es.id', 'es.employment_id', 'es.skill_id', 'es.level', 'es.declared_level', 'es.status', 'es.expires_on', 'es.revalidate_on', 's.name as skill_name', 's.kind']);
         $people = [];
         $skills = [];
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         foreach ($rows as $r) {
             $emp = (string) $r->employment_id;
             $people[$emp] ??= ['employment_id' => $emp, 'person_name' => $this->access->personName($emp), 'org_unit_name' => null, 'skills' => []];

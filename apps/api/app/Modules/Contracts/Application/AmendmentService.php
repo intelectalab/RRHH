@@ -14,6 +14,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -102,7 +103,7 @@ final class AmendmentService
         if (! in_array($mime, ['application/pdf', 'image/jpeg', 'image/png'], true)) {
             throw ValidationException::withMessages(['file' => [(string) trans('contracts.contracts.file_type')]]);
         }
-        if ($signedOn > now()->toDateString()) {
+        if ($signedOn > LocalDate::string()) {
             throw ValidationException::withMessages(['signed_on' => [(string) trans('contracts.contracts.signed_future')]]);
         }
         if ($a->status === 'draft' && $origin !== 'physical_scan') {

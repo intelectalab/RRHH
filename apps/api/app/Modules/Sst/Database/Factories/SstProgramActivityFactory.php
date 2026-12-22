@@ -4,6 +4,7 @@ namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\SstProgram;
 use App\Modules\Sst\Infrastructure\Models\SstProgramActivity;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -18,6 +19,6 @@ class SstProgramActivityFactory extends Factory
 
     public function definition(): array
     {
-        return ['sst_program_id' => fn (): string => (string) SstProgram::factory()->createOne()->getKey(), 'title' => 'Actividad '.Str::random(6), 'planned_on' => now()->toDateString(), 'status' => 'planned'];
+        return ['sst_program_id' => fn (): string => (string) SstProgram::factory()->createOne()->getKey(), 'title' => 'Actividad '.Str::random(6), 'planned_on' => LocalDate::string(), 'status' => 'planned'];
     }
 }

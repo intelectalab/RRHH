@@ -9,6 +9,7 @@ use App\Modules\Vacations\Infrastructure\Models\VacationLedgerEntry;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 
@@ -37,7 +38,7 @@ final class VacationAccrual
      */
     public function sync(string $employmentId, ?string $today = null): void
     {
-        $today ??= now()->toDateString();
+        $today ??= LocalDate::string();
         DB::transaction(function () use ($employmentId, $today): void {
             DB::table('employments')->where('id', $employmentId)->lockForUpdate()->first(['id']);
             $employment = $this->facts->get($employmentId);
@@ -64,7 +65,7 @@ final class VacationAccrual
     public function settle(string $employmentId, string $terminationDate, ?string $userId): void
     {
         DB::transaction(function () use ($employmentId, $terminationDate, $userId): void {
-            $this->sync($employmentId, max($terminationDate, now()->toDateString()));
+            $this->sync($employmentId, max($terminationDate, LocalDate::string()));
             foreach (VacationAccrualPeriod::query()->where('employment_id', $employmentId)->orderBy('period_start')->get() as $period) {
                 $available = $this->availableInPeriod($period->id);
                 if (! $available->isZero()) {

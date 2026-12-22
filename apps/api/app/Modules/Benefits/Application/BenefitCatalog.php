@@ -5,6 +5,7 @@ namespace App\Modules\Benefits\Application;
 use App\Modules\Benefits\Domain\BenefitStateMachine as M;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
@@ -261,7 +262,7 @@ final class BenefitCatalog
             'benefit_name' => $w->benefit_id === null ? null : DB::table('benefits')->where('id', $w->benefit_id)->value('name'),
             'legal_entity_id' => $w->legal_entity_id === null ? null : (string) $w->legal_entity_id,
             'opens_on' => substr((string) $w->opens_on, 0, 10), 'closes_on' => substr((string) $w->closes_on, 0, 10),
-            'is_open' => substr((string) $w->opens_on, 0, 10) <= now()->toDateString() && substr((string) $w->closes_on, 0, 10) >= now()->toDateString(),
+            'is_open' => substr((string) $w->opens_on, 0, 10) <= LocalDate::string() && substr((string) $w->closes_on, 0, 10) >= LocalDate::string(),
             'status' => (string) $w->status, 'allowed_actions' => array_values(array_diff($this->machine->allowedActions((string) $w->status), [M::RESTORE])),
             'created_at' => $w->created_at, 'updated_at' => $w->updated_at,
         ];

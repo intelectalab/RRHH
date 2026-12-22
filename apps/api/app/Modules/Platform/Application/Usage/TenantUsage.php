@@ -4,6 +4,7 @@ namespace App\Modules\Platform\Application\Usage;
 
 use App\Shared\Exceptions\InvalidFilterException;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Usage\UsageAmount;
 use App\Shared\Usage\UsageLimits;
 use App\Shared\Usage\UsageMetrics;
@@ -71,7 +72,7 @@ final class TenantUsage
             $unlimited = (bool) $l->is_unlimited || $l->limit_value === null;
             $limits[(string) $l->limit_code] = $unlimited ? null : UsageAmount::toCents((string) $l->limit_value);
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $addons = DB::table('subscription_addons as sa')->join('addons as a', 'a.id', '=', 'sa.addon_id')
             ->where('sa.subscription_id', $subscriptionId)->where('sa.starts_on', '<=', $today)
             ->where(fn ($q) => $q->whereNull('sa.ends_on')->orWhere('sa.ends_on', '>', $today))

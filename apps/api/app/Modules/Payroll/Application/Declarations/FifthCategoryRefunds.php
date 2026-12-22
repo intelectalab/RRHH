@@ -9,6 +9,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -122,7 +123,7 @@ final class FifthCategoryRefunds
         if ($userId === null || ($r->calculated_by_user_id !== null && (string) $r->calculated_by_user_id === $userId)) {
             throw new AyniException('segregation_of_duties', 409, (string) trans('payroll.fifth_refunds.segregation'));
         }
-        $on = $refundedOn ?? CarbonImmutable::today()->toDateString();
+        $on = $refundedOn ?? LocalDate::string();
         $year = (int) $r->fiscal_year;
         $month = CarbonImmutable::parse($on)->year === $year ? CarbonImmutable::parse($on)->month : 12;
         $source = DB::table('fifth_category_ledger')->where('employment_id', $r->employment_id)->where('fiscal_year', $year)

@@ -6,6 +6,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -156,7 +157,7 @@ final class LoanDeductions
                 $balance = BigDecimal::max(BigDecimal::of((string) $l->balance)->minus($paid), BigDecimal::zero());
                 $pending = DB::table('loan_installments')->where('loan_id', $loanId)->whereIn('status', ['pending', 'scheduled'])->exists();
                 $status = ! $pending && $balance->isZero() ? 'paid' : 'active';
-                DB::table('loans')->where('id', $loanId)->update(['balance' => (string) $balance, 'status' => $status] + ($status === 'paid' ? ['closed_on' => now()->toDateString()] : []));
+                DB::table('loans')->where('id', $loanId)->update(['balance' => (string) $balance, 'status' => $status] + ($status === 'paid' ? ['closed_on' => LocalDate::string()] : []));
                 $this->audit->record('loan.installments_deducted', 'loan', $loanId, ['status' => (string) $l->status, 'balance' => (string) $l->balance], ['status' => $status, 'balance' => (string) $balance]);
                 if ($status === 'paid') {
                     $this->outbox->record(DomainEventTypes::LOAN_PAID_OFF, 'loan', $loanId, ['loan_id' => $loanId, 'employment_id' => (string) $l->employment_id]);

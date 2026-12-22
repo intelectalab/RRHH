@@ -9,6 +9,7 @@ use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -197,7 +198,7 @@ final class Settlements
                 $changes = ['return_reason' => $reason, 'submitted_at' => null, 'submitted_by_user_id' => null];
                 break;
             case 'mark-paid':
-                $paidOn = (string) ($input['paid_on'] ?? now()->toDateString());
+                $paidOn = (string) ($input['paid_on'] ?? LocalDate::string());
                 if ($paidOn < substr((string) $s->termination_date, 0, 10)) {
                     throw new BusinessRuleViolatedException('paid_before_termination', (string) trans('payroll.settlements.paid_before_termination'));
                 }

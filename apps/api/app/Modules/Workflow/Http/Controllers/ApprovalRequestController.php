@@ -10,6 +10,7 @@ use App\Shared\Pagination\CursorPaginator;
 use App\Shared\Pagination\PaginationParams;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\TeamLine;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -43,7 +44,7 @@ final class ApprovalRequestController
         if (in_array((string) $request->input('filter.team', ''), ['1', 'true'], true)) {
             $effective = $request->attributes->get('effective_permissions');
             $indirect = $effective instanceof EffectivePermissions && $effective->has('people.team.view_indirect');
-            $members = array_keys($this->team->members($userId, now()->toDateString(), $indirect));
+            $members = array_keys($this->team->members($userId, LocalDate::string(), $indirect));
             $query->where(function ($w) use ($members, $userId): void {
                 $w->whereRaw("context->>'employment_id' = ANY (?::text[])", ['{'.implode(',', $members).'}'])
                     ->orWhere(fn ($own) => $own->where('started_by_user_id', $userId)->whereRaw("context->>'employment_id' IS NULL"));

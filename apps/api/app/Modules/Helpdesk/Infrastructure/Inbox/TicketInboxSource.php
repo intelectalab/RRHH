@@ -3,6 +3,7 @@
 namespace App\Modules\Helpdesk\Infrastructure\Inbox;
 
 use App\Shared\Inbox\InboxSource;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -45,7 +46,7 @@ final class TicketInboxSource implements InboxSource
 
     private function query(string $userId): Builder
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $roles = DB::table('user_roles')->where('user_id', $userId)
             ->where(fn ($q) => $q->whereNull('valid_from')->orWhere('valid_from', '<=', $today))
             ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', $today))->pluck('role_id')->all();

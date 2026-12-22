@@ -5,6 +5,7 @@ namespace App\Modules\Offboarding\Application;
 use App\Modules\Offboarding\Domain\OffboardingStateMachine;
 use App\Modules\Offboarding\Infrastructure\Models\OffboardingProcess;
 use App\Modules\Offboarding\Infrastructure\Models\OffboardingTask;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -102,7 +103,7 @@ final class OffboardingPresenter
             'assignee_role_id' => $task->assignee_role_id,
             'assignee_name' => $assignee === null ? null : (string) $assignee,
             'due_on' => $task->due_on === null ? null : substr((string) $task->due_on, 0, 10),
-            'overdue' => $open && $task->due_on !== null && substr((string) $task->due_on, 0, 10) < CarbonImmutable::now()->toDateString(),
+            'overdue' => $open && $task->due_on !== null && substr((string) $task->due_on, 0, 10) < LocalDate::string(),
             'is_required' => (bool) $task->is_required,
             'automatic' => in_array($task->task_kind, OffboardingTemplates::AUTOMATIC, true),
             'status' => (string) $task->status,

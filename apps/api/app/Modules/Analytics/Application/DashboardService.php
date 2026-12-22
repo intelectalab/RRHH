@@ -7,6 +7,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Reports\SavedReportWidgets;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -420,7 +421,7 @@ final class DashboardService
      */
     private function roles(string $userId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         /** @var array<string, string> */
         return DB::table('user_roles as ur')->join('roles as r', 'r.id', '=', 'ur.role_id')->where('ur.user_id', $userId)->whereNull('r.deleted_at')

@@ -12,6 +12,7 @@ use App\Shared\Imports\ImportContext;
 use App\Shared\Imports\Importer;
 use App\Shared\Imports\ImportValues;
 use App\Shared\Imports\RowCheck;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 
 /**
@@ -64,7 +65,7 @@ final class VacationBalancesImporter implements Importer
         $effective = trim($data['effective_on'] ?? '');
         $check = new RowCheck([
             'employment_id' => $employmentId, 'period_start' => ImportValues::date($data['period_start'] ?? ''), 'days' => $days,
-            'effective_on' => $effective === '' ? now()->toDateString() : ImportValues::date($effective),
+            'effective_on' => $effective === '' ? LocalDate::string() : ImportValues::date($effective),
         ]);
         if ($entity === null) {
             $check->error('legal_entity', 'not_found', (string) trans('imports.catalog_missing', ['value' => $data['legal_entity'] ?? ''], $context->locale));
@@ -145,7 +146,7 @@ final class VacationBalancesImporter implements Importer
         VacationLedgerEntry::query()->create([
             'employment_id' => $entry->employment_id, 'vacation_accrual_period_id' => $entry->vacation_accrual_period_id,
             'entry_type' => LedgerEntryType::REVERSAL, 'days' => (string) BigDecimal::of((string) $entry->days)->negated()->toScale(2),
-            'effective_on' => now()->toDateString(), 'reverses_entry_id' => $entry->id, 'reason' => (string) trans('vacations.import.reverted'),
+            'effective_on' => LocalDate::string(), 'reverses_entry_id' => $entry->id, 'reason' => (string) trans('vacations.import.reverted'),
             'created_by_user_id' => $context->userId,
         ]);
         $this->audit->record('vacation_balance.import_reverted', 'employment', (string) $entry->employment_id, ['entry_id' => $entry->id], null, 'import:'.$context->jobId);

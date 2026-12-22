@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -175,7 +176,7 @@ final class CompetencyController
             $version = (int) DB::table('job_profile_competency_versions')->where('job_profile_id', $profile->id)->max('version') + 1;
             DB::table('job_profile_competency_versions')->insert([
                 'tenant_id' => $profile->tenant_id, 'job_profile_id' => $profile->id, 'version' => $version,
-                'effective_on' => $input['effective_on'] ?? CarbonImmutable::now()->toDateString(),
+                'effective_on' => $input['effective_on'] ?? LocalDate::string(),
                 'requirements' => json_encode($this->gaps->requirements((string) $profile->id)),
                 'change_reason' => $input['change_reason'] ?? null, 'changed_by_user_id' => $userId,
             ]);
@@ -221,8 +222,8 @@ final class CompetencyController
             }
             $data[] = ['job_profile_id' => (string) $r->id, 'code' => (string) $r->code, 'name' => (string) $r->name, 'requirements' => (int) $r->requirements, 'has_profile' => $has,
                 'version' => DB::table('job_profile_competency_versions')->where('job_profile_id', $r->id)->max('version'),
-                'occupants' => DB::table('employment_assignments')->where('job_profile_id', $r->id)->where('valid_from', '<=', now()->toDateString())
-                    ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', now()->toDateString()))->count()];
+                'occupants' => DB::table('employment_assignments')->where('job_profile_id', $r->id)->where('valid_from', '<=', LocalDate::string())
+                    ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string()))->count()];
         }
 
         return response()->json(['data' => $data, 'meta' => ['total' => count($data), 'missing' => count(array_filter($data, fn (array $d): bool => ! $d['has_profile']))]]);

@@ -7,6 +7,7 @@ return [
     'not_assignee' => 'This request has no pending task assigned to you.',
     'invalid_delegate' => 'Choose another active person who is not the requester.',
     'escalated_reason' => 'The approval deadline expired.',
+    'reassigned_reason' => 'No one in the assigned role can decide.',
     'nothing_to_publish' => 'There are no changes to publish.',
     'levels_required' => 'The flow needs at least one level.',
     'invalid_mode' => 'Invalid approval mode.',

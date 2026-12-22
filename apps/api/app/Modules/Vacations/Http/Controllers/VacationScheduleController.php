@@ -7,6 +7,7 @@ use App\Modules\Vacations\Infrastructure\Models\VacationSchedule;
 use App\Modules\Vacations\Infrastructure\Models\VacationScheduleLine;
 use App\Shared\Exceptions\InvalidFilterException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -149,7 +150,7 @@ final class VacationScheduleController
             $query->where('employments.legal_entity_id', $entity);
         }
         $ids = $query->pluck('employments.id')->map(fn ($v): string => (string) $v)->all();
-        $alerts = $this->service->alerts($ids, now()->toDateString());
+        $alerts = $this->service->alerts($ids, LocalDate::string());
         $names = $this->names(array_column($alerts, 'employment_id'));
         $data = array_map(fn (array $a): array => ['id' => $a['employment_id'], 'person_name' => $names[$a['employment_id']] ?? null] + $a, $alerts);
 

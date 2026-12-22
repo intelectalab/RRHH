@@ -8,6 +8,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 
 /**
@@ -58,7 +59,7 @@ final class RecalculateAttendanceDays implements DomainEventSubscriber
             if ($employment === '' || $from === '') {
                 return;
             }
-            $today = CarbonImmutable::now()->toDateString();
+            $today = LocalDate::string();
             $to = $to === '' ? $today : min($to, $today);
             if ($from > $to) {
                 return;

@@ -18,6 +18,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -644,7 +645,7 @@ final class TicketService
     /** @return list<string> */
     private function roleIds(string $userId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return array_values(DB::table('user_roles')->where('user_id', $userId)
             ->where(fn ($q) => $q->whereNull('valid_from')->orWhere('valid_from', '<=', $today))

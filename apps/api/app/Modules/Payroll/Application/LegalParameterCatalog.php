@@ -6,6 +6,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -75,7 +76,7 @@ final class LegalParameterCatalog
     public function show(string $id): array
     {
         $row = $this->find($id);
-        $item = $this->present($row, now()->toDateString());
+        $item = $this->present($row, LocalDate::string());
         $item['history'] = $this->legal->history((string) $row->country_code, (string) $row->code, $row->labor_regime_code === null ? null : (string) $row->labor_regime_code);
         $item['own_values'] = DB::table('legal_parameter_overrides')->where('parameter_code', $row->code)->orderByDesc('valid_from')->get()
             ->map(fn ($o): array => [

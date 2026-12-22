@@ -2,6 +2,7 @@
 
 namespace App\Modules\Recruiting\Application;
 
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +23,7 @@ final class InterviewScope
         if (array_key_exists($key, $this->memo)) {
             return $this->memo[$key];
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $scopes = DB::table('user_roles as ur')
             ->join('role_permissions as rp', fn ($j) => $j->on('rp.role_id', '=', 'ur.role_id')->on('rp.tenant_id', '=', 'ur.tenant_id'))
             ->join('roles as r', fn ($j) => $j->on('r.id', '=', 'ur.role_id')->on('r.tenant_id', '=', 'ur.tenant_id'))

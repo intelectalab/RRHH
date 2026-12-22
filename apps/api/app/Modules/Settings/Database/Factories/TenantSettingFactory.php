@@ -3,6 +3,7 @@
 namespace App\Modules\Settings\Database\Factories;
 
 use App\Modules\Settings\Infrastructure\Models\TenantSetting;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +19,7 @@ class TenantSettingFactory extends Factory
             'parameter_code' => 'org.zona_horaria',
             'scope_kind' => 'organization',
             'value' => 'America/Bogota',
-            'valid_from' => now()->subDays($this->faker->unique()->numberBetween(1, 3000))->toDateString(),
+            'valid_from' => LocalDate::today()->subDays($this->faker->unique()->numberBetween(1, 3000))->toDateString(),
         ];
     }
 }

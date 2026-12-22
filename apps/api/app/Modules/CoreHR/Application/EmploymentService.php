@@ -13,6 +13,7 @@ use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Usage\UsageLimits;
 use App\Shared\Usage\UsageMetrics;
 use App\Shared\Vigencia\EffectiveDated;
@@ -61,7 +62,7 @@ final class EmploymentService
         }
         $hireDate = EffectiveDated::day((string) $input['hire_date']);
         $legalEntityId = (string) $input['legal_entity_id'];
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return DB::transaction(function () use ($input, $userId, $hireDate, $legalEntityId, $today): Employment {
             $person = $this->resolvePerson($input);
@@ -156,7 +157,7 @@ final class EmploymentService
     public function activate(Employment $employment, ?string $userId, string $source = 'manual'): Employment
     {
         $this->machine->getNextState($employment->status, 'activate');
-        if ($employment->hire_date->toDateString() > now()->toDateString()) {
+        if ($employment->hire_date->toDateString() > LocalDate::string()) {
             throw ValidationException::withMessages(['hire_date' => [(string) trans('people.hire_date_not_reached', ['date' => $employment->hire_date->toDateString()])]]);
         }
         $this->limits->assertCanAdd(UsageMetrics::EMPLOYEES);
@@ -200,7 +201,7 @@ final class EmploymentService
     {
         $activated = 0;
         $blocked = [];
-        $due = Employment::query()->where('status', 'pending')->whereDate('hire_date', '<=', now()->toDateString())->orderBy('hire_date')->get();
+        $due = Employment::query()->where('status', 'pending')->whereDate('hire_date', '<=', LocalDate::string())->orderBy('hire_date')->get();
         foreach ($due as $employment) {
             try {
                 $this->activate($employment, null, 'system');
@@ -444,7 +445,7 @@ final class EmploymentService
             $locked->save();
             DB::table('employment_status_events')->insert([
                 'tenant_id' => $locked->tenant_id, 'employment_id' => $locked->id, 'from_status' => $from, 'to_status' => $to,
-                'reason_code' => $reasonCode, 'effective_on' => now()->toDateString(), 'changed_by_user_id' => $userId, 'notes' => $notes,
+                'reason_code' => $reasonCode, 'effective_on' => LocalDate::string(), 'changed_by_user_id' => $userId, 'notes' => $notes,
             ]);
             $this->outbox->record($event, 'employment', $locked->id, [
                 'employment_id' => $locked->id, 'person_id' => $locked->person_id, 'legal_entity_id' => $locked->legal_entity_id,

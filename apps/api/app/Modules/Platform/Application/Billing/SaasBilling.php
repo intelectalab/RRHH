@@ -15,6 +15,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -187,7 +188,7 @@ final class SaasBilling
         $result = $this->integrations->einvoicing()->issue([
             'key' => (string) $invoice->id,
             'series' => (string) $this->settings->value('billing.einvoice_series'),
-            'issue_date' => now()->toDateString(),
+            'issue_date' => LocalDate::string(),
             'currency' => (string) $invoice->currency,
             'buyer_tax_id' => $invoice->buyer_tax_id === null ? null : (string) $invoice->buyer_tax_id,
             'buyer_name' => (string) $invoice->buyer_name,
@@ -203,7 +204,7 @@ final class SaasBilling
             $before = $this->snapshot((string) $invoice->id);
             if ($result['accepted']) {
                 $to = $this->machine->getNextState((string) $invoice->status, SaasInvoiceStateMachine::ACCEPT);
-                $dueOn = now()->addDays(max(0, (int) $this->settings->value('billing.due_days')))->toDateString();
+                $dueOn = LocalDate::today()->addDays(max(0, (int) $this->settings->value('billing.due_days')))->toDateString();
                 DB::table('saas_invoices')->where('id', $invoice->id)->update([
                     'status' => $to, 'issued_at' => now(), 'due_on' => $dueOn, 'einvoice_status' => 'accepted',
                     'einvoice_series' => $result['series'], 'einvoice_number' => $result['number'], 'einvoice_ticket' => $result['ticket'],
@@ -363,7 +364,7 @@ final class SaasBilling
      */
     public function runDunning(): array
     {
-        $today = now()->startOfDay();
+        $today = LocalDate::today();
         $reminderDays = max(0, (int) $this->settings->value('billing.reminder_days_before_due'));
         $reminded = 0;
         foreach (DB::table('saas_invoices')->where('status', 'issued')->whereNull('reminded_at')->whereNotNull('due_on')

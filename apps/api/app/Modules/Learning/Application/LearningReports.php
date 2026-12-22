@@ -3,6 +3,7 @@
 namespace App\Modules\Learning\Application;
 
 use App\Modules\Learning\Domain\EnrollmentStateMachine;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -24,7 +25,7 @@ final class LearningReports
     public function dashboard(string $userId, array $filters): array
     {
         $groupBy = $filters['group_by'] ?? 'org_unit';
-        $date = now()->toDateString();
+        $date = LocalDate::string();
         $q = DB::table('enrollments as e')->join('courses as c', 'c.id', '=', 'e.course_id')
             ->join('employments as em', 'em.id', '=', 'e.employment_id')->join('people as p', 'p.id', '=', 'em.person_id')
             ->leftJoin('employment_assignments as a', function ($j) use ($date): void {

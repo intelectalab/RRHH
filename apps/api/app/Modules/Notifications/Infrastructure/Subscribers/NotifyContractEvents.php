@@ -7,6 +7,7 @@ use App\Shared\Outbox\Contracts\DomainEventSubscriber;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -71,7 +72,7 @@ final class NotifyContractEvents implements DomainEventSubscriber
      */
     private function manager(string $employmentId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $a = DB::table('employment_assignments')->where('employment_id', $employmentId)->where('valid_from', '<=', $today)
             ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', $today))->first(['manager_employment_id', 'position_id']);
         $managerEmployment = $a?->manager_employment_id;
@@ -94,7 +95,7 @@ final class NotifyContractEvents implements DomainEventSubscriber
      */
     private function usersWith(string $permission): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return array_values(DB::table('user_roles as ur')
             ->join('roles as r', 'r.id', '=', 'ur.role_id')->whereNull('r.deleted_at')

@@ -12,6 +12,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -69,7 +70,7 @@ final class JobRequisitions
                 throw ValidationException::withMessages(['position_id' => [(string) trans('recruiting.requisitions.position_not_found')]]);
             }
             // RN-POS-02 / RN-POS-03: aprobada o vacante y con un cupo libre.
-            $this->occupancy->assertAssignable($positionId, CarbonImmutable::now()->toDateString());
+            $this->occupancy->assertAssignable($positionId, LocalDate::string());
             if (DB::table('job_requisitions')->where('position_id', $positionId)->whereNull('deleted_at')->whereIn('status', self::OPEN_STATUSES)->exists()) {
                 throw new AyniException('position_has_requisition', 409, (string) trans('recruiting.requisitions.position_has_requisition'));
             }

@@ -8,6 +8,7 @@ use App\Modules\Privacy\Domain\DataBankStateMachine as Banks;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -76,7 +77,7 @@ final class ProcessingRegister
         $b = $this->findBank($id);
         $next = $this->banks->getNextState((string) $b->status, Banks::REGISTER);
         $code = S::text($input, 'registry_code', $b->registry_code === null, 60) ?? $b->registry_code;
-        $on = S::dateInput($input, 'registered_on') ?? now()->toDateString();
+        $on = S::dateInput($input, 'registered_on') ?? LocalDate::string();
         DB::transaction(function () use ($id, $b, $next, $code, $on): void {
             DB::table('data_banks')->where('id', $id)->update(['status' => $next, 'registry_code' => $code, 'registered_on' => $on]);
             $this->audit->record('privacy.data_bank_registered', 'DataBank', $id, ['status' => $b->status], ['status' => $next, 'registry_code' => $code, 'registered_on' => $on]);
@@ -186,7 +187,7 @@ final class ProcessingRegister
             throw Access::invalid('email', (string) trans('privacy.errors.invalid', ['field' => 'email']));
         }
         $values = ['legal_entity_id' => $entity, 'user_id' => $user, 'full_name' => (string) S::text($input, 'full_name', true, 200), 'email' => $email,
-            'appointed_on' => S::dateInput($input, 'appointed_on') ?? now()->toDateString()];
+            'appointed_on' => S::dateInput($input, 'appointed_on') ?? LocalDate::string()];
         $id = DB::transaction(function () use ($values, $entity): string {
             // Una sola designación vigente por ámbito: la anterior termina el día de la nueva.
             $q = DB::table('privacy_officers')->whereNull('deleted_at')->whereNull('ended_on');
@@ -208,7 +209,7 @@ final class ProcessingRegister
         if ($o->ended_on !== null) {
             throw new InvalidTransitionException('ended', [], (string) trans('privacy.errors.officer_ended'));
         }
-        $date = $on ?? now()->toDateString();
+        $date = $on ?? LocalDate::string();
         DB::transaction(function () use ($id, $date): void {
             DB::table('privacy_officers')->where('id', $id)->update(['ended_on' => $date]);
             $this->audit->record('privacy.officer_ended', 'PrivacyOfficer', $id, null, ['ended_on' => $date]);

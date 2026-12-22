@@ -9,6 +9,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Exceptions\InvalidFilterException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -92,7 +93,7 @@ final class VacationPolicyController
             throw new AyniException('duplicate', 409, (string) trans('vacations.code_exists'));
         }
         $this->assertEntityInScope($request, $data['legal_entity_id'] ?? null);
-        $from = $data['effective_from'] ?? now()->toDateString();
+        $from = $data['effective_from'] ?? LocalDate::string();
         $result = $this->catalog->create($data, (array) ($data['rules'] ?? []), $from);
 
         return response()->json(['data' => $this->catalog->present($result['policy'], $from), 'meta' => ['warnings' => $result['warnings']]], 201);
@@ -108,7 +109,7 @@ final class VacationPolicyController
         if (array_key_exists('legal_entity_id', $data)) {
             $this->assertEntityInScope($request, $data['legal_entity_id']);
         }
-        $from = $data['effective_from'] ?? now()->toDateString();
+        $from = $data['effective_from'] ?? LocalDate::string();
         $result = $this->catalog->update($policy, $data, (array) ($data['rules'] ?? []), $from);
 
         return response()->json(['data' => $this->catalog->present($result['policy'], $from), 'meta' => ['warnings' => $result['warnings']]]);
@@ -129,7 +130,7 @@ final class VacationPolicyController
         $policy = $this->find($request, $id, 'time.vacation_policies.update');
         $data = $request->validate(['reason' => ['sometimes', 'nullable', 'string', 'max:500']]);
 
-        return response()->json(['data' => $this->catalog->present($this->catalog->transition($policy, $action, $data['reason'] ?? null), now()->toDateString())]);
+        return response()->json(['data' => $this->catalog->present($this->catalog->transition($policy, $action, $data['reason'] ?? null), LocalDate::string())]);
     }
 
     /**
@@ -193,7 +194,7 @@ final class VacationPolicyController
     {
         $asOf = $request->query('as_of');
         if ($asOf === null) {
-            return now()->toDateString();
+            return LocalDate::string();
         }
         if (! is_string($asOf) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $asOf) !== 1 || strtotime($asOf) === false) {
             throw new InvalidFilterException((string) trans('errors.invalid_filter'), ['as_of']);

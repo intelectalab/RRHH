@@ -19,6 +19,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Setup\CountryPackData;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -367,7 +368,7 @@ final class SocialSecurityService
             'id' => $c->id, 'employment_id' => $c->employment_id, 'insurance_policy_id' => $c->insurance_policy_id,
             'kind' => $policy?->kind, 'insurer' => $policy?->insurer, 'policy_number' => $policy?->policy_number,
             'covered_from' => $c->covered_from->toDateString(), 'covered_to' => $c->covered_to?->toDateString(),
-            'plan_code' => $c->plan_code, 'is_current' => $c->covered_to === null || $c->covered_to->toDateString() >= now()->toDateString(),
+            'plan_code' => $c->plan_code, 'is_current' => $c->covered_to === null || $c->covered_to->toDateString() >= LocalDate::string(),
         ];
     }
 
@@ -440,7 +441,7 @@ final class SocialSecurityService
                     'full_name_enc' => FieldCipher::encrypt(trim((string) $b['full_name'])),
                     'document_number_enc' => $doc === null ? null : FieldCipher::encrypt($doc),
                     'relationship' => (string) $b['relationship'], 'percentage' => number_format((float) $b['percentage'], 2, '.', ''),
-                    'declared_on' => now()->toDateString(), 'signed_on' => $signedOn, 'declaration_id' => $declarationId,
+                    'declared_on' => LocalDate::string(), 'signed_on' => $signedOn, 'declaration_id' => $declarationId,
                     'declaration_file_id' => $file->id, 'status' => 'current',
                 ]);
             }

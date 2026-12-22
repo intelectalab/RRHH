@@ -11,6 +11,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ final class PayrollEngineController extends Controller
     public function employmentRegime(Request $request, string $employmentId): JsonResponse
     {
         $this->assertInScope($request, $employmentId, 'payroll.regimes.view');
-        $asOf = $this->date($request->query('as_of'), 'as_of') ?? CarbonImmutable::today()->toDateString();
+        $asOf = $this->date($request->query('as_of'), 'as_of') ?? LocalDate::string();
 
         return response()->json(['data' => $this->regimes->forEmployment($employmentId, $asOf)]);
     }
@@ -76,7 +77,7 @@ final class PayrollEngineController extends Controller
             'concept_code' => ['sometimes', 'nullable', 'string', 'max:60'],
             'as_of' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
         ]);
-        $result = $this->validator->validate($input['formula'], $input['concept_code'] ?? null, $input['as_of'] ?? CarbonImmutable::today()->toDateString());
+        $result = $this->validator->validate($input['formula'], $input['concept_code'] ?? null, $input['as_of'] ?? LocalDate::string());
 
         return response()->json(['data' => $result + [
             'functions' => array_keys(Parser::FUNCTIONS), 'prefixes' => array_keys(Parser::PREFIXES), 'variables' => ContextVariables::ALL,
@@ -85,7 +86,7 @@ final class PayrollEngineController extends Controller
 
     public function order(Request $request): JsonResponse
     {
-        $asOf = $this->date($request->query('as_of'), 'as_of') ?? CarbonImmutable::today()->toDateString();
+        $asOf = $this->date($request->query('as_of'), 'as_of') ?? LocalDate::string();
         $regime = is_string($request->query('regime')) && $request->query('regime') !== '' ? (string) $request->query('regime') : null;
         $kind = is_string($request->query('period_kind')) && $request->query('period_kind') !== '' ? (string) $request->query('period_kind') : null;
         $rows = $this->engine->order($asOf, $regime, $kind);

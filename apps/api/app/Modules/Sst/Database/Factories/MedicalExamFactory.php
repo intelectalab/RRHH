@@ -3,6 +3,7 @@
 namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\MedicalExam;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,6 +17,6 @@ class MedicalExamFactory extends Factory
 
     public function definition(): array
     {
-        return ['employment_id' => fn (): string => SstFactories::employment(), 'kind' => 'periodic', 'exam_on' => now()->toDateString(), 'status' => 'scheduled'];
+        return ['employment_id' => fn (): string => SstFactories::employment(), 'kind' => 'periodic', 'exam_on' => LocalDate::string(), 'status' => 'scheduled'];
     }
 }

@@ -9,6 +9,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -195,7 +196,7 @@ final class OrgUnitService
     public function restore(OrgUnit $unit, ?string $reason, ?string $userId): OrgUnit
     {
         $next = $this->machine->getNextState($unit->status, OrgUnitStateMachine::RESTORE);
-        $day = now()->toDateString();
+        $day = LocalDate::string();
         $last = $this->lastVersion($unit);
         if ($last['parent_id'] !== null) {
             $this->assertParentUsable((string) $last['parent_id'], $day);
@@ -227,7 +228,7 @@ final class OrgUnitService
      */
     public function impact(OrgUnit $unit): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $branch = $this->descendantIds($unit->id, $today);
         $all = array_merge([$unit->id], $branch);
 
@@ -260,7 +261,7 @@ final class OrgUnitService
             ->get(['v.id', 'v.valid_from', 'v.valid_to', 'v.name', 'v.parent_id', 'p.name as parent_name', 'v.org_unit_type_id as type_id',
                 't.name as type_name', 'v.head_position_id', 'hp.title as head_position_title', 'v.cost_center_id', 'cc.name as cost_center_name',
                 'v.reason', 'u.display_name as changed_by', 'v.created_at']);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return array_values($rows->map(fn ($r) => [
             'id' => (string) $r->id,
@@ -326,7 +327,7 @@ final class OrgUnitService
             if ($unit === null) {
                 continue;
             }
-            if (! $includeArchived && $unit->status !== 'active' && $asOf >= now()->toDateString()) {
+            if (! $includeArchived && $unit->status !== 'active' && $asOf >= LocalDate::string()) {
                 continue;
             }
             if ($legalEntities !== null && $unit->legal_entity_id !== null && ! in_array($unit->legal_entity_id, $legalEntities, true)) {
@@ -356,7 +357,7 @@ final class OrgUnitService
      */
     public function present(OrgUnit $unit, ?string $asOf = null, ?array $version = null, ?array $names = null, array|false|null $scheduled = null, ?int $children = null): array
     {
-        $asOf ??= now()->toDateString();
+        $asOf ??= LocalDate::string();
         $version ??= $this->versionsAt([$unit->id], $asOf)[$unit->id] ?? null;
         $s = $version ?? [
             'parent_id' => $unit->parent_id, 'name' => $unit->name, 'org_unit_type_id' => $unit->org_unit_type_id,
@@ -403,7 +404,7 @@ final class OrgUnitService
      */
     public function applyDueChanges(): int
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $changed = 0;
         $versions = $this->versionsAt(OrgUnit::query()->pluck('id')->all(), $today);
         foreach (OrgUnit::query()->get() as $unit) {
@@ -462,7 +463,7 @@ final class OrgUnitService
 
     private function day(mixed $value): string
     {
-        return is_string($value) && $value !== '' ? EffectiveDated::day($value) : now()->toDateString();
+        return is_string($value) && $value !== '' ? EffectiveDated::day($value) : LocalDate::string();
     }
 
     /** Un cambio no puede regir antes de que la unidad exista. */
@@ -492,7 +493,7 @@ final class OrgUnitService
             return;
         }
         $this->assertParentUsable($parentId, $day);
-        $blocked = array_merge([$unit->id], $this->descendantIds($unit->id, $day), $this->descendantIds($unit->id, now()->toDateString()));
+        $blocked = array_merge([$unit->id], $this->descendantIds($unit->id, $day), $this->descendantIds($unit->id, LocalDate::string()));
         if (in_array($parentId, $blocked, true)) {
             throw new BusinessRuleViolatedException('org_unit_cycle', (string) trans('organization.units.cycle'));
         }
@@ -590,7 +591,7 @@ final class OrgUnitService
             return [];
         }
         $out = [];
-        $rows = DB::table('org_unit_versions')->whereIn('org_unit_id', $ids)->where('valid_from', '>', now()->toDateString())
+        $rows = DB::table('org_unit_versions')->whereIn('org_unit_id', $ids)->where('valid_from', '>', LocalDate::string())
             ->orderBy('valid_from')->get(['org_unit_id', 'valid_from', 'parent_id', 'name']);
         foreach ($rows as $r) {
             $out[(string) $r->org_unit_id] ??= ['valid_from' => (string) $r->valid_from, 'parent_id' => $r->parent_id === null ? null : (string) $r->parent_id, 'name' => (string) $r->name];
@@ -682,7 +683,7 @@ final class OrgUnitService
     /** Copia a org_units la versión vigente hoy de la unidad y recalcula rutas. */
     private function syncSnapshot(OrgUnit $unit): void
     {
-        $v = $this->versionsAt([$unit->id], now()->toDateString())[$unit->id] ?? null;
+        $v = $this->versionsAt([$unit->id], LocalDate::string())[$unit->id] ?? null;
         if ($v !== null) {
             $unit->forceFill(array_intersect_key($v, array_flip(self::STRUCTURE)))->save();
         }

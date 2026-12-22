@@ -8,6 +8,7 @@ use App\Shared\Compliance\ComplianceLedger;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -125,7 +126,7 @@ final class Meetings
         $m = $this->find($id);
         $to = $this->machine->getNextState((string) $m->status, M::CALL);
         DB::transaction(function () use ($id, $m, $to): void {
-            DB::table('sst_committee_meetings')->where('id', $id)->update(['status' => $to, 'called_on' => now()->toDateString()]);
+            DB::table('sst_committee_meetings')->where('id', $id)->update(['status' => $to, 'called_on' => LocalDate::string()]);
             $this->audit->record('sst_meeting.called', 'sst_committee_meeting', $id, ['status' => $m->status], ['status' => $to]);
         });
         $users = [];
@@ -461,7 +462,7 @@ final class Meetings
         $hash = hash('sha256', ComplianceLedger::canonical($payload));
         $retain = $this->support->legalInt('sst_conservacion_otros_anios');
         $entry = $this->ledger->append('sst_committee:'.$m->sst_committee_id, 'sst.minutes_signed', 'sst_committee_meeting', $id, $payload, $userId,
-            $retain === null ? null : now()->addYears($retain)->toDateString(), 'committee');
+            $retain === null ? null : LocalDate::today()->addYears($retain)->toDateString(), 'committee');
         DB::table('sst_committee_meetings')->where('id', $id)->update(['status' => $to, 'minutes_hash' => $hash, 'minutes_ledger_entry_id' => $entry['id'],
             'agreements' => json_encode($agreements)]);
         $this->audit->record('sst_meeting.minutes_signed', 'sst_committee_meeting', $id, ['status' => 'minutes_drafted'], ['status' => $to, 'minutes_hash' => $hash]);

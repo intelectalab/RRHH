@@ -6,6 +6,7 @@ use App\Modules\Benefits\Application\BenefitCatalog;
 use App\Modules\Benefits\Application\BenefitCharges;
 use App\Modules\Benefits\Domain\BenefitStateMachine as M;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +79,7 @@ final class BenefitController extends BenefitsController
     {
         $asOf = $request->query('as_of');
         $entity = $request->query('legal_entity_id');
-        $date = is_string($asOf) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $asOf) === 1 ? $asOf : now()->toDateString();
+        $date = is_string($asOf) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $asOf) === 1 ? $asOf : LocalDate::string();
         $report = $this->charges->costByUnit($date, is_string($entity) && $entity !== '' ? $entity : null);
         // Regla 7 · La lectura del costo de beneficios queda en el registro de accesos.
         DB::table('data_access_logs')->insert(['tenant_id' => TenancyScope::requireTenant(), 'user_id' => $this->userId($request), 'access_kind' => 'api',

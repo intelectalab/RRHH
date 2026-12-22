@@ -8,6 +8,7 @@ use App\Modules\Documents\Domain\DocumentRequestStateMachine;
 use App\Modules\Documents\Infrastructure\Models\DocumentRequest;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ final class DocumentRequestController
             ->when(isset($filter['category_id']), fn ($q) => $q->where('document_requests.document_category_id', $filter['category_id']))
             ->when(isset($filter['request_group_id']), fn ($q) => $q->where('document_requests.request_group_id', $filter['request_group_id']))
             ->when(in_array($filter['overdue'] ?? null, ['true', '1'], true), fn ($q) => $q->whereIn('document_requests.status', ['requested', 'rejected'])
-                ->where('document_requests.due_on', '<', now()->toDateString()));
+                ->where('document_requests.due_on', '<', LocalDate::string()));
         $q = isset($input['q']) ? trim((string) $input['q']) : '';
         if ($q !== '') {
             $like = '%'.str_replace(['%', '_'], ['\%', '\_'], mb_strtolower($q)).'%';
@@ -100,7 +101,7 @@ final class DocumentRequestController
             $employments->whereIn('employments.id', array_values(array_unique((array) $data['employment_ids'])));
         } else {
             $f = $data['filter'] ?? [];
-            $today = now()->toDateString();
+            $today = LocalDate::string();
             $employments->when(isset($f['legal_entity_id']), fn ($q) => $q->where('employments.legal_entity_id', $f['legal_entity_id']))
                 ->when(isset($f['org_unit_id']) || isset($f['site_id']), fn ($q) => $q->whereExists(fn ($a) => $a->from('employment_assignments as a')
                     ->whereColumn('a.employment_id', 'employments.id')->where('a.valid_from', '<=', $today)
@@ -182,7 +183,7 @@ final class DocumentRequestController
         $users = DB::table('users')->whereIn('id', array_values(array_filter(array_unique(array_map(fn (DocumentRequest $r) => $r->requested_by_user_id, $rows)))))->pluck('display_name', 'id');
         $permissions = $this->access->permissions($request);
         $person = $this->access->viewerPerson($request);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return array_map(function (DocumentRequest $r) use ($employments, $categories, $users, $permissions, $person, $today, $withApproval): array {
             $e = $employments->get((string) $r->employment_id);

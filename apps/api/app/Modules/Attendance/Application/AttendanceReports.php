@@ -7,6 +7,7 @@ use App\Modules\Attendance\Infrastructure\Models\AttendancePunch;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Crypt;
@@ -115,10 +116,10 @@ final class AttendanceReports
         $country = (string) (DB::table('legal_entities')->orderBy('created_at')->value('country_code') ?? CountryPackData::tenantCountry());
         $retention = $this->legal->at($country, 'asistencia_conservacion_anios', CarbonImmutable::now());
         $years = $retention === null || ! is_numeric($retention['value']) ? null : (int) $retention['value'];
-        if ($years !== null && $from < CarbonImmutable::now()->subYears($years)->toDateString()) {
+        if ($years !== null && $from < LocalDate::today()->subYears($years)->toDateString()) {
             throw new AyniException('validation_failed', 422, (string) trans('attendance.reports.outside_retention', ['years' => $years]));
         }
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
         $to = min($to, $today);
         $list = $employments->join('people as p', 'p.id', '=', 'employments.person_id')
             ->join('legal_entities as le', 'le.id', '=', 'employments.legal_entity_id')

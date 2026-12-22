@@ -3,6 +3,7 @@
 namespace App\Modules\Settings\Http\Controllers;
 
 use App\Modules\Settings\Application\CatalogService;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -28,7 +29,7 @@ final class CatalogController
             'include_archived' => ['nullable', 'in:0,1,true,false'],
             'parent' => ['nullable', 'string', 'max:20'],
         ]);
-        $asOf = $data['as_of'] ?? now()->toDateString();
+        $asOf = $data['as_of'] ?? LocalDate::string();
         $r = $this->catalogs->items($code, $asOf, in_array($data['include_archived'] ?? '0', ['1', 'true'], true), $data['parent'] ?? null);
 
         return response()->json(['data' => $r['items'], 'meta' => ['catalog' => $r['catalog'], 'as_of' => $asOf, 'locale' => app()->getLocale()]]);

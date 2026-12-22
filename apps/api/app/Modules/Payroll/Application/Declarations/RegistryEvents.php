@@ -6,6 +6,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -108,7 +109,7 @@ final class RegistryEvents
         if ($legalEntityId !== null) {
             $q->where('r.legal_entity_id', $legalEntityId);
         }
-        $today = CarbonImmutable::today()->toDateString();
+        $today = LocalDate::string();
         $rows = $q->get(['r.id', 'r.legal_entity_id', 'r.employment_id', 'r.kind', 'r.event_date', 'r.due_on', 'r.status', 'r.statutory_filing_id',
             'e.employee_code', 'p.first_names', 'p.paternal_surname', 'p.maternal_surname']);
         $out = [];

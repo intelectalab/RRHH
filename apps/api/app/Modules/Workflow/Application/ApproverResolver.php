@@ -2,6 +2,7 @@
 
 namespace App\Modules\Workflow\Application;
 
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -33,7 +34,7 @@ final class ApproverResolver
      */
     public function applyDelegation(string $userId, string $subjectType): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $to = DB::table('approval_delegations')
             ->where('from_user_id', $userId)
             ->whereNull('revoked_at')
@@ -56,7 +57,7 @@ final class ApproverResolver
      */
     public function managerOf(string $userId): ?string
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $row = DB::table('users as u')
             ->join('employments as e', 'e.person_id', '=', 'u.person_id')
             ->join('employment_assignments as a', function ($j) use ($today): void {
@@ -102,16 +103,43 @@ final class ApproverResolver
         return $userId === null ? null : ['user_id' => $userId, 'role_id' => null];
     }
 
-    public function fallbackRoleId(): ?string
+    /**
+     * P-03 · Rol de respaldo cuando nadie puede decidir: RRHH y, si nadie activo lo tiene, el administrador de la
+     * organización. Quien pidió no cuenta (RN-WFL-05).
+     */
+    public function fallbackRoleId(?string $exceptUserId = null): ?string
     {
-        $id = DB::table('roles')->where('system_role_code', 'rrhh')->whereNull('deleted_at')->value('id');
+        $first = null;
+        foreach (['rrhh', 'admin_empresa'] as $code) {
+            $id = DB::table('roles')->where('system_role_code', $code)->whereNull('deleted_at')->value('id');
+            if ($id === null) {
+                continue;
+            }
+            $first ??= (string) $id;
+            if ($this->roleHasApprover((string) $id, $exceptUserId)) {
+                return (string) $id;
+            }
+        }
 
-        return $id === null ? null : (string) $id;
+        return $first;
+    }
+
+    /** ¿Hay alguien activo con el rol, distinto de quien pidió? */
+    public function roleHasApprover(string $roleId, ?string $exceptUserId = null): bool
+    {
+        $today = LocalDate::string();
+
+        return DB::table('user_roles as r')->join('users as u', 'u.id', '=', 'r.user_id')
+            ->where('r.role_id', $roleId)->where('u.status', 'active')->whereNull('u.deleted_at')
+            ->when($exceptUserId !== null, fn ($q) => $q->where('u.id', '<>', $exceptUserId))
+            ->where(fn ($q) => $q->whereNull('r.valid_from')->orWhere('r.valid_from', '<=', $today))
+            ->where(fn ($q) => $q->whereNull('r.valid_to')->orWhere('r.valid_to', '>=', $today))
+            ->exists();
     }
 
     public function userHasRole(string $userId, string $roleId): bool
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return DB::table('user_roles')->where('user_id', $userId)->where('role_id', $roleId)
             ->where(fn ($q) => $q->whereNull('valid_from')->orWhere('valid_from', '<=', $today))

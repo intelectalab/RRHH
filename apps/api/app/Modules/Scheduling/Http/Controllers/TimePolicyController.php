@@ -7,6 +7,7 @@ use App\Modules\Scheduling\Infrastructure\Models\TimePolicy;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\InvalidFilterException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -51,7 +52,7 @@ final class TimePolicyController
             EffectiveDated::applyAsOf($query->getQuery(), $this->asOf($request));
         } else {
             // Sin fecha: las vigentes y las programadas.
-            $query->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', now()->toDateString()));
+            $query->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string()));
         }
         foreach (TimePolicyCatalog::SCOPE as $f) {
             if (is_string($value = $request->input('filter.'.$f))) {

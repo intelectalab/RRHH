@@ -4,6 +4,7 @@ namespace App\Modules\CoreHR\Database\Factories;
 
 use App\Modules\CoreHR\Infrastructure\Models\Employment;
 use App\Modules\CoreHR\Infrastructure\Models\PersonnelAction;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,7 +21,7 @@ class PersonnelActionFactory extends Factory
         return [
             'employment_id' => fn (): string => Employment::factory()->create()->id,
             'kind' => 'transfer',
-            'effective_on' => now()->addMonth()->toDateString(),
+            'effective_on' => LocalDate::today()->addMonth()->toDateString(),
             'reason' => 'Traslado programado',
             'status' => 'scheduled',
             'changes' => ['work_modality' => 'remote'],

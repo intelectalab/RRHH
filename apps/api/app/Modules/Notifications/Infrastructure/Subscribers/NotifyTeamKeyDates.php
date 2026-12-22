@@ -8,6 +8,7 @@ use App\Shared\Outbox\Contracts\DomainEventSubscriber;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -38,7 +39,7 @@ final class NotifyTeamKeyDates implements DomainEventSubscriber
         TenancyScope::runAs($event->tenant_id, function () use ($event): void {
             $p = $event->payload;
             $employmentId = (string) ($p['employment_id'] ?? '');
-            $manager = $this->masterData->managerAt($employmentId, now()->toDateString());
+            $manager = $this->masterData->managerAt($employmentId, LocalDate::string());
             if ($manager === null) {
                 return;
             }

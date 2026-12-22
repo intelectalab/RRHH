@@ -2,6 +2,7 @@
 
 namespace App\Modules\Partners\Infrastructure;
 
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -15,7 +16,7 @@ final class ClientSnapshot
      */
     public function summary(): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $period = DB::table('payroll_periods')->where('kind', 'regular')->orderByDesc('period_year')->orderByDesc('period_number')
             ->first(['period_year', 'period_number', 'status']);
         $deadlines = array_filter([

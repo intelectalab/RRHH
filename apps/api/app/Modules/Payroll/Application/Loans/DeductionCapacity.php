@@ -6,6 +6,7 @@ use App\Modules\Payroll\Application\PayrollEngine;
 use App\Modules\Payroll\Infrastructure\PayrollParameters;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\LegalParameters\LegalParameters;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -32,7 +33,7 @@ final class DeductionCapacity
     /** RN-PRE-06 · Periodo de prueba y antigüedad mínima de la política de adelantos vigente. */
     public function assertEligible(\stdClass $employment): void
     {
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
         if ($employment->probation_ends_on !== null && substr((string) $employment->probation_ends_on, 0, 10) >= $today) {
             throw new AyniException('not_eligible', 422, (string) trans('payroll.loans.in_probation'));
         }
@@ -70,7 +71,7 @@ final class DeductionCapacity
     /** RN-PRE-03 · La cuota nueva más las vigentes no pueden superar el tope sobre el neto estimado del mes. */
     public function assertCapacity(string $employmentId, BigDecimal $newInstallment, ?string $excludeLoanId): void
     {
-        $month = CarbonImmutable::now()->startOfMonth();
+        $month = LocalDate::today()->startOfMonth();
         $c = $this->capacity($employmentId, $month->toDateString(), $month->endOfMonth()->toDateString(), null);
         $current = BigDecimal::zero();
         $loans = DB::table('loans')->where('employment_id', $employmentId)->whereNull('deleted_at')->whereIn('status', ['disbursed', 'active'])

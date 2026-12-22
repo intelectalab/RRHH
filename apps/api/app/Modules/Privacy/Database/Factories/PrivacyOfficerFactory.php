@@ -3,6 +3,7 @@
 namespace App\Modules\Privacy\Database\Factories;
 
 use App\Modules\Privacy\Infrastructure\Models\PrivacyOfficer;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -17,6 +18,6 @@ class PrivacyOfficerFactory extends Factory
 
     public function definition(): array
     {
-        return ['full_name' => 'Oficial '.Str::random(5), 'email' => strtolower(Str::random(8)).'@example.com', 'appointed_on' => now()->toDateString()];
+        return ['full_name' => 'Oficial '.Str::random(5), 'email' => strtolower(Str::random(8)).'@example.com', 'appointed_on' => LocalDate::string()];
     }
 }

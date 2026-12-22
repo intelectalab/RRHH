@@ -11,6 +11,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Notifications\Notifier;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\WorkingDays;
 use App\Shared\Vigencia\EffectiveDated;
 use Brick\Math\BigDecimal;
@@ -106,7 +107,7 @@ final class RemoteWorkService
         }
 
         return $this->move($agreement, $action, [
-            'responded_on' => now()->toDateString(), 'decided_by_user_id' => $userId, 'decision_reason' => $reason,
+            'responded_on' => LocalDate::string(), 'decided_by_user_id' => $userId, 'decision_reason' => $reason,
         ], $reason);
     }
 
@@ -335,7 +336,7 @@ final class RemoteWorkService
 
     private function site(string $employmentId): ?string
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $v = DB::table('employment_assignments')->where('employment_id', $employmentId)->where('valid_from', '<=', $today)
             ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', $today))->value('site_id');
 

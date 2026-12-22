@@ -8,6 +8,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Documents\DocumentArchive;
 use App\Shared\Documents\SimplePdf;
 use App\Shared\Exceptions\AyniException;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\VacationPayrollIncidents;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -94,7 +95,7 @@ final class VacationAgreements implements VacationPayrollIncidents
                 $documentId = $this->archive->create([
                     'category_id' => $this->archive->category(self::CATEGORY, (string) trans('vacations.agreements.category_name'), 'time.vacation_balances.view'),
                     'title' => $title, 'employment_id' => $a->employment_id, 'person_id' => $e?->person_id, 'legal_entity_id' => $e?->legal_entity_id,
-                    'subject_type' => 'vacation_agreement', 'subject_id' => $a->id, 'source' => 'generated', 'status' => 'draft', 'issued_on' => now()->toDateString(),
+                    'subject_type' => 'vacation_agreement', 'subject_id' => $a->id, 'source' => 'generated', 'status' => 'draft', 'issued_on' => LocalDate::string(),
                 ], $pdf, $name, 'application/pdf', $userId);
             }
 

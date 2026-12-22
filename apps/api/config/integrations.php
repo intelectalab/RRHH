@@ -15,6 +15,25 @@ return [
     'email_provider' => env('EMAIL_PROVIDER'),
 
     /*
+     * NOT-3 · Proveedores de correo por API. EMAIL_PROVIDER acepta uno o varios en orden de uso:
+     * «elasticemail», «postmark», «smtp» o, por ejemplo, «elasticemail,smtp». Amazon SES, SendGrid, Brevo, Mailgun y
+     * otros se usan por su SMTP (MAIL_*).
+     */
+    'email' => [
+        'elasticemail' => [
+            'key' => env('ELASTICEMAIL_API_KEY', ''),
+            'webhook_secret' => env('ELASTICEMAIL_WEBHOOK_SECRET', ''),
+            'url' => env('ELASTICEMAIL_URL', 'https://api.elasticemail.com/v4'),
+        ],
+        'postmark' => [
+            'key' => env('POSTMARK_TOKEN', ''),
+            'webhook_user' => env('POSTMARK_WEBHOOK_USER', 'gestiahr'),
+            'webhook_password' => env('POSTMARK_WEBHOOK_PASSWORD', ''),
+            'url' => env('POSTMARK_URL', 'https://api.postmarkapp.com'),
+        ],
+    ],
+
+    /*
      * NOT-5 · Proveedores de SMS/WhatsApp disponibles: nombre (message_channels.provider) → clase que
      * implementa App\Shared\Integrations\Ports\MessagingPort. Agregar un proveedor es registrar aquí su
      * adaptador; los módulos que envían mensajes no cambian.

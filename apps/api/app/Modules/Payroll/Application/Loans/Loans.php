@@ -9,6 +9,7 @@ use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -128,7 +129,7 @@ final class Loans
         if (array_key_exists('first_due_on', $input) || $creating) {
             $d = $input['first_due_on'] ?? null;
             if ($d === null) {
-                $out['first_due_on'] = CarbonImmutable::now()->addMonthNoOverflow()->endOfMonth()->toDateString();
+                $out['first_due_on'] = LocalDate::today()->addMonthNoOverflow()->endOfMonth()->toDateString();
             } elseif (! is_string($d) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) !== 1) {
                 $errors['first_due_on'] = [(string) trans('validation.date', ['attribute' => 'first_due_on'])];
             } else {
@@ -164,7 +165,7 @@ final class Loans
             $next = $this->machine->getNextState((string) $l->status, $action);
             $extra = match ($action) {
                 'approve' => ['approved_by_user_id' => $userId],
-                'reject', 'cancel' => ['closed_on' => now()->toDateString(), 'closed_reason' => $reason],
+                'reject', 'cancel' => ['closed_on' => LocalDate::string(), 'closed_reason' => $reason],
                 default => [],
             };
             DB::table('loans')->where('id', $id)->update(['status' => $next] + $extra);
@@ -186,9 +187,9 @@ final class Loans
             if (! $this->machine->can((string) $l->status, 'disburse')) {
                 throw new InvalidTransitionException((string) $l->status, $this->machine->allowedActions((string) $l->status));
             }
-            $this->schedule($id, BigDecimal::of((string) $l->principal), (int) $l->installments_count, (string) ($l->first_due_on ?? now()->endOfMonth()->toDateString()),
+            $this->schedule($id, BigDecimal::of((string) $l->principal), (int) $l->installments_count, (string) ($l->first_due_on ?? LocalDate::today()->endOfMonth()->toDateString()),
                 BigDecimal::of((string) $l->interest_rate), (string) $l->currency);
-            DB::table('loans')->where('id', $id)->update(['status' => 'disbursed', 'disbursed_on' => $disbursedOn ?? now()->toDateString(), 'balance' => (string) $l->principal]);
+            DB::table('loans')->where('id', $id)->update(['status' => 'disbursed', 'disbursed_on' => $disbursedOn ?? LocalDate::string(), 'balance' => (string) $l->principal]);
             $this->audit->record('loan.disburse', 'loan', $id, ['status' => (string) $l->status], ['status' => 'disbursed']);
             $this->outbox->record(DomainEventTypes::LOAN_DISBURSED, 'loan', $id, ['loan_id' => $id, 'employment_id' => (string) $l->employment_id]);
 
@@ -231,15 +232,15 @@ final class Loans
             $this->assertNoScheduled($id);
             $balance = BigDecimal::of((string) $l->balance);
             DB::table('loan_installments')->where('loan_id', $id)->where('status', 'pending')->update(['status' => 'cancelled', 'notes' => (string) trans('payroll.loans.refinanced_note')]);
-            DB::table('loans')->where('id', $id)->update(['status' => 'refinanced', 'closed_on' => now()->toDateString(), 'closed_reason' => $reason]);
+            DB::table('loans')->where('id', $id)->update(['status' => 'refinanced', 'closed_on' => LocalDate::string(), 'closed_reason' => $reason]);
             $tenant = TenancyScope::requireTenant();
             $year = now()->format('Y');
             $seq = DB::table('loans')->where('number', 'like', "PR-{$year}-%")->count() + 1;
-            $first = $firstDueOn ?? CarbonImmutable::now()->addMonthNoOverflow()->endOfMonth()->toDateString();
+            $first = $firstDueOn ?? LocalDate::today()->addMonthNoOverflow()->endOfMonth()->toDateString();
             $newId = (string) DB::table('loans')->insertGetId(['tenant_id' => $tenant, 'employment_id' => $l->employment_id,
                 'number' => sprintf('PR-%s-%05d', $year, $seq), 'principal' => (string) $balance, 'interest_rate' => $l->interest_rate, 'currency' => $l->currency,
                 'installments_count' => $installments, 'first_due_on' => $first, 'status' => 'disbursed', 'balance' => (string) $balance,
-                'purpose' => $l->purpose, 'requested_by_user_id' => $userId, 'approved_by_user_id' => $userId, 'disbursed_on' => now()->toDateString(),
+                'purpose' => $l->purpose, 'requested_by_user_id' => $userId, 'approved_by_user_id' => $userId, 'disbursed_on' => LocalDate::string(),
                 'refinanced_from_loan_id' => $id, 'payroll_concept_id' => $l->payroll_concept_id]);
             $this->schedule($newId, $balance, $installments, $first, BigDecimal::of((string) $l->interest_rate), (string) $l->currency);
             $this->audit->record('loan.refinance', 'loan', $id, ['status' => (string) $l->status, 'balance' => (string) $balance], ['status' => 'refinanced', 'new_loan_id' => $newId], $reason);
@@ -264,7 +265,7 @@ final class Loans
             $this->assertNoScheduled($id);
             $note = trim((string) trans('payroll.loans.prepaid_note').' '.($reference ?? ''));
             DB::table('loan_installments')->where('loan_id', $id)->where('status', 'pending')->update(['status' => 'paid_direct', 'deducted_amount' => DB::raw('principal_part'), 'notes' => $note]);
-            DB::table('loans')->where('id', $id)->update(['status' => 'paid', 'balance' => '0', 'closed_on' => now()->toDateString(), 'closed_reason' => $reason ?? $reference]);
+            DB::table('loans')->where('id', $id)->update(['status' => 'paid', 'balance' => '0', 'closed_on' => LocalDate::string(), 'closed_reason' => $reason ?? $reference]);
             $this->audit->record('loan.prepay', 'loan', $id, ['status' => (string) $l->status, 'balance' => (string) $l->balance], ['status' => 'paid', 'balance' => '0', 'reference' => $reference], $reason);
             $this->outbox->record(DomainEventTypes::LOAN_PAID_OFF, 'loan', $id, ['loan_id' => $id, 'employment_id' => (string) $l->employment_id]);
 

@@ -5,6 +5,7 @@ namespace App\Modules\Settings\Http\Controllers;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -98,7 +99,7 @@ final class SettingsController
             ];
         }
 
-        return ['group' => $group, 'legal_entity_id' => $legalEntityId, 'as_of' => $date ?? now()->toDateString(), 'parameters' => $items];
+        return ['group' => $group, 'legal_entity_id' => $legalEntityId, 'as_of' => $date ?? LocalDate::string(), 'parameters' => $items];
     }
 
     /**

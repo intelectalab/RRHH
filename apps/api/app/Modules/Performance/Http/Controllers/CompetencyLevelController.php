@@ -5,7 +5,7 @@ namespace App\Modules\Performance\Http\Controllers;
 use App\Modules\Performance\Application\CompetencyGaps;
 use App\Modules\Performance\Application\PerformanceAccess;
 use App\Shared\Exceptions\AyniException;
-use Carbon\CarbonImmutable;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,8 +36,8 @@ final class CompetencyLevelController
             'source' => ['sometimes', 'in:manager,assessment'],
             'comment' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
-        $assessedOn = (string) ($input['assessed_on'] ?? CarbonImmutable::now()->toDateString());
-        if ($assessedOn > CarbonImmutable::now()->toDateString()) {
+        $assessedOn = (string) ($input['assessed_on'] ?? LocalDate::string());
+        if ($assessedOn > LocalDate::string()) {
             throw new AyniException('validation_failed', 422, (string) trans('performance.competencies.future_date'));
         }
         $id = $this->gaps->record($employmentId, (string) $input['competency_id'], (string) $input['level'], (string) ($input['source'] ?? 'manager'), $assessedOn, $userId, null, $input['comment'] ?? null);
@@ -61,7 +61,7 @@ final class CompetencyLevelController
     {
         $input = $request->validate(['org_unit_id' => ['sometimes', 'nullable', 'uuid']]);
         $userId = $this->access->userId($request);
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $query = DB::table('employments as e')->whereNull('e.deleted_at')->whereIn('e.status', ['active', 'suspended']);
         $scope = $this->access->scope($userId, 'performance.competencies.view_levels');
         if ($scope !== null) {

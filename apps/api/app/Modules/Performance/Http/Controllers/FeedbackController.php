@@ -5,7 +5,7 @@ namespace App\Modules\Performance\Http\Controllers;
 use App\Modules\Performance\Application\ContinuousFeedback;
 use App\Modules\Performance\Application\PerformanceAccess;
 use App\Shared\Exceptions\AyniException;
-use Carbon\CarbonImmutable;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -99,7 +99,7 @@ final class FeedbackController
     public function usage(Request $request): JsonResponse
     {
         $input = $request->validate(['since' => ['sometimes', 'date_format:Y-m-d']]);
-        $since = (string) ($input['since'] ?? CarbonImmutable::today()->subDays(90)->toDateString());
+        $since = (string) ($input['since'] ?? LocalDate::today()->subDays(90)->toDateString());
 
         return response()->json(['data' => $this->feedback->usage($this->access->userId($request), $since)]);
     }

@@ -12,6 +12,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +57,7 @@ final class AbsenceSubsidyController
         $query->when($statuses !== [], fn ($q) => $q->whereIn('status', $statuses))
             ->when(isset($filter['employment_id']), fn ($q) => $q->where('employment_id', $filter['employment_id']))
             ->when(isset($filter['year']), fn ($q) => $q->where('year', (int) $filter['year']))
-            ->when(in_array($filter['overdue'] ?? null, ['true', '1'], true), fn ($q) => $q->where('status', 'pending_filing')->where('filing_due_on', '<', now()->toDateString()));
+            ->when(in_array($filter['overdue'] ?? null, ['true', '1'], true), fn ($q) => $q->where('status', 'pending_filing')->where('filing_due_on', '<', LocalDate::string()));
         $total = (clone $query)->count();
         $perPage = (int) ($input['per_page'] ?? 25);
         $page = (int) ($input['page'] ?? 1);

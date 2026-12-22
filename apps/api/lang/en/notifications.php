@@ -5,6 +5,10 @@
  * Configuración → Mensajes. Las variables van entre llaves: {name}.
  */
 return [
+    'email' => [
+        'open' => 'Open',
+        'footer' => 'This is an automated message from your HR platform. We will never ask for your password by email.',
+    ],
     'templates' => [
         'compliance.notice_assigned' => [
             'in_app' => ['subject' => 'Authority request assigned', 'body' => 'You were assigned notice {reference} for {company}; due {due_on}.'],

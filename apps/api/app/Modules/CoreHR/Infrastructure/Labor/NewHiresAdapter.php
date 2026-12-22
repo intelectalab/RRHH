@@ -10,6 +10,7 @@ use App\Modules\CoreHR\Infrastructure\Models\Person;
 use App\Shared\Labor\ContractTypeSource;
 use App\Shared\Labor\NewHires;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -50,7 +51,7 @@ final class NewHiresAdapter implements NewHires
             $applied[] = 'emergency_contact';
         }
         if (! empty($data['bank_account']) && is_string($data['bank_account']['account_number'] ?? null)) {
-            $from = max($employment->hire_date->toDateString(), now()->toDateString());
+            $from = max($employment->hire_date->toDateString(), LocalDate::string());
             $this->accounts->request($employment, $data['bank_account'] + ['purpose' => 'salary', 'valid_from' => $from], $userId);
             $applied[] = 'bank_account';
         }

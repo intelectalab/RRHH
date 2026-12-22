@@ -8,6 +8,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -165,7 +166,7 @@ final class InspectionFiles
         }
         $name = trim(((string) $e->first_names).' '.((string) $e->paternal_surname));
         $start = max($from, (string) $e->hire_date);
-        $end = min($to, (string) ($e->termination_date ?? $to), now()->toDateString());
+        $end = min($to, (string) ($e->termination_date ?? $to), LocalDate::string());
         $months = [];
         for ($m = CarbonImmutable::parse($start)->startOfMonth(); $start <= $end && $m->toDateString() <= $end; $m = $m->addMonth()) {
             $months[] = $m->format('Y-m');

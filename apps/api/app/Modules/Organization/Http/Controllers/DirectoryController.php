@@ -5,6 +5,7 @@ namespace App\Modules\Organization\Http\Controllers;
 use App\Modules\Organization\Application\OrgChart;
 use App\Modules\Organization\Application\PeopleDirectory;
 use App\Shared\Exceptions\InvalidFilterException;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -70,7 +71,7 @@ final class DirectoryController
         if ($v->fails()) {
             throw new InvalidFilterException((string) trans('errors.invalid_filter'), ['as_of', 'view']);
         }
-        $day = is_string($request->query('as_of')) ? (string) $request->query('as_of') : now()->toDateString();
+        $day = is_string($request->query('as_of')) ? (string) $request->query('as_of') : LocalDate::string();
         $view = $request->query('view') === 'people' ? 'people' : 'units';
         $nodes = $view === 'people' ? $this->chart->people($request, $day) : $this->chart->units($request, $day);
 

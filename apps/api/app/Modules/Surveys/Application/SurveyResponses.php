@@ -6,6 +6,7 @@ use App\Shared\Exceptions\AyniException;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -151,7 +152,7 @@ final class SurveyResponses
             $responseId = (string) Str::uuid();
             DB::table('survey_responses')->insert(['id' => $responseId, 'tenant_id' => $tenant, 'survey_id' => $s->id,
                 'segment_legal_entity_id' => $p->segment_legal_entity_id, 'segment_site_id' => $p->segment_site_id, 'segment_org_unit_id' => $p->segment_org_unit_id,
-                'segment_job_level_id' => $p->segment_job_level_id, 'tenure_band' => $p->tenure_band, 'submitted_on' => now()->toDateString()]);
+                'segment_job_level_id' => $p->segment_job_level_id, 'tenure_band' => $p->tenure_band, 'submitted_on' => LocalDate::string()]);
             foreach ($answers as $a) {
                 DB::table('survey_answers')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $tenant, 'survey_response_id' => $responseId] + $a);
             }

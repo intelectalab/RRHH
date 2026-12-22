@@ -3,6 +3,7 @@
 namespace App\Modules\Reports\Application;
 
 use App\Shared\Permissions\EffectivePermissions;
+use App\Shared\Time\LocalDate;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -92,7 +93,7 @@ final class PredefinedReports
      */
     public function definition(array $report, array $params): array
     {
-        $values = ['$from' => now()->startOfMonth()->toDateString(), '$to' => now()->toDateString()];
+        $values = ['$from' => LocalDate::today()->startOfMonth()->toDateString(), '$to' => LocalDate::string()];
         $errors = [];
         foreach (['from', 'to'] as $p) {
             $v = $params[$p] ?? null;

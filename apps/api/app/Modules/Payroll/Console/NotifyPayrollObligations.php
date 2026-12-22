@@ -6,6 +6,7 @@ use App\Modules\Payroll\Application\PayrollObligations;
 use App\Shared\Notifications\Notifier;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -23,7 +24,7 @@ final class NotifyPayrollObligations extends Command
     public function handle(TenantDirectory $tenants, PayrollObligations $obligations, Notifier $notifier): int
     {
         $option = $this->option('date');
-        $date = is_string($option) && $option !== '' ? $option : now()->toDateString();
+        $date = is_string($option) && $option !== '' ? $option : LocalDate::string();
         $sent = 0;
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $sent += TenancyScope::runAs($tenantId, fn (): int => $this->sendAlerts($obligations, $notifier, $date));

@@ -13,6 +13,7 @@ use App\Shared\Security\FieldCipher;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Time\DisconnectionWindow;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -141,7 +142,7 @@ final class NotificationDispatcher implements Notifier
 
     public function usersWithRole(string $roleId): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
 
         return DB::table('user_roles as ur')->join('users as u', 'u.id', '=', 'ur.user_id')
             ->where('ur.role_id', $roleId)->where('u.status', 'active')->whereNull('u.deleted_at')

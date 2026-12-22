@@ -4,6 +4,7 @@ namespace App\Modules\Workflow\Application;
 
 use App\Modules\Workflow\Infrastructure\Models\ApprovalRequest;
 use App\Modules\Workflow\Infrastructure\Models\WorkflowTask;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -110,7 +111,7 @@ final class ApprovalRequestPresenter
         if ($wide && ! $onlyAssigned) {
             return;
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $assigned = fn ($q) => $q->select('workflow_instance_id')->from('workflow_tasks')
             ->where(fn ($w) => $w->where('assignee_user_id', $userId)->orWhere(fn ($r) => $r->whereNull('assignee_user_id')->whereIn('assignee_role_id', fn ($ur) => $ur->select('role_id')->from('user_roles')->where('user_id', $userId)
                 ->where(fn ($v) => $v->whereNull('valid_from')->orWhere('valid_from', '<=', $today))

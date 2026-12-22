@@ -5,6 +5,7 @@ namespace App\Modules\Attendance\Console;
 use App\Shared\Files\FileService;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +23,7 @@ final class PurgeExpiredSelfies extends Command
     public function handle(TenantDirectory $tenants, FileService $files): int
     {
         $option = $this->option('date');
-        $date = is_string($option) && $option !== '' ? $option : now()->toDateString();
+        $date = is_string($option) && $option !== '' ? $option : LocalDate::string();
         $count = 0;
         foreach ($tenants->operableTenantIds() as $tenantId) {
             $count += TenancyScope::runAs($tenantId, function () use ($files, $date): int {

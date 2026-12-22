@@ -12,6 +12,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackData;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -70,7 +71,7 @@ final class BankAccountService
             $interbank = $checked['value'];
             $warnings = $checked['warnings'];
         }
-        $from = isset($input['valid_from']) && is_string($input['valid_from']) ? $input['valid_from'] : now()->toDateString();
+        $from = isset($input['valid_from']) && is_string($input['valid_from']) ? $input['valid_from'] : LocalDate::string();
         if ($from < $employment->hire_date->toDateString()) {
             throw ValidationException::withMessages(['valid_from' => [(string) trans('people.before_hire')]]);
         }
@@ -150,8 +151,8 @@ final class BankAccountService
             'status' => $a->status,
             'valid_from' => $a->valid_from->toDateString(),
             'valid_to' => $a->valid_to?->toDateString(),
-            'is_current' => $a->status === 'active' && $a->valid_from->toDateString() <= now()->toDateString()
-                && ($a->valid_to === null || $a->valid_to->toDateString() >= now()->toDateString()),
+            'is_current' => $a->status === 'active' && $a->valid_from->toDateString() <= LocalDate::string()
+                && ($a->valid_to === null || $a->valid_to->toDateString() >= LocalDate::string()),
             'requested_by_user_id' => $a->requested_by_user_id,
             'requested_by_name' => $a->requested_by_user_id === null ? null : DB::table('users')->where('id', $a->requested_by_user_id)->value('display_name'),
             'decided_by_name' => $a->decided_by_user_id === null ? null : DB::table('users')->where('id', $a->decided_by_user_id)->value('display_name'),
@@ -170,7 +171,7 @@ final class BankAccountService
     private function activate(BankAccount $account, string $userId, ?string $notes): BankAccount
     {
         $from = $account->valid_from->toDateString();
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         if ($from < $today) {
             // Aprobada después de la fecha pedida: rige desde hoy (los pagos ya hechos no cambian de cuenta).
             $from = $today;

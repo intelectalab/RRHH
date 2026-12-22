@@ -4,6 +4,7 @@ namespace App\Modules\Absences\Database\Factories;
 
 use App\Modules\Absences\Infrastructure\Models\AbsenceType;
 use App\Modules\Absences\Infrastructure\Models\AbsenceTypeRule;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -30,7 +31,7 @@ class AbsenceTypeFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(function (AbsenceType $type): void {
-            AbsenceTypeRule::query()->create(['absence_type_id' => $type->id, 'valid_from' => now()->toDateString()]);
+            AbsenceTypeRule::query()->create(['absence_type_id' => $type->id, 'valid_from' => LocalDate::string()]);
         });
     }
 }

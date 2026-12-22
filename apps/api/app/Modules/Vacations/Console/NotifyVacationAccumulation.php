@@ -5,6 +5,7 @@ namespace App\Modules\Vacations\Console;
 use App\Modules\Vacations\Application\VacationScheduling;
 use App\Shared\Tenancy\Resolution\TenantDirectory;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -27,7 +28,7 @@ final class NotifyVacationAccumulation extends Command
                     return 0;
                 }
 
-                return $scheduling->notifyAlerts(now()->toDateString());
+                return $scheduling->notifyAlerts(LocalDate::string());
             });
         }
         $this->info((string) trans('vacations.alerts.sent', ['count' => $total]));

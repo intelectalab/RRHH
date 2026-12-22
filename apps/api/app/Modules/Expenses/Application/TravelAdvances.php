@@ -11,6 +11,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -122,7 +123,7 @@ final class TravelAdvances
             throw ExpensesAccess::invalid('amount', (string) trans('expenses.advances.amount_required'));
         }
         $assignment = $this->master->at($employment, $from);
-        $manager = $this->master->managerAt($employment, now()->toDateString());
+        $manager = $this->master->managerAt($employment, LocalDate::string());
 
         return DB::transaction(function () use ($in, $employment, $from, $to, $zone, $s, $currency, $amount, $assignment, $manager, $userId): array {
             $tenant = TenancyScope::requireTenant();
@@ -189,7 +190,7 @@ final class TravelAdvances
     {
         $a = $this->decidable($userId, $id, 'expenses.advances.mark_paid');
         $next = $this->machine->getNextState((string) $a->status, M::DELIVER);
-        $date = $paidOn ?? now()->toDateString();
+        $date = $paidOn ?? LocalDate::string();
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
             throw ExpensesAccess::invalid('paid_on', (string) trans('expenses.validation.date'));
         }
@@ -293,7 +294,7 @@ final class TravelAdvances
      */
     public function sweep(): int
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $count = 0;
         $rows = DB::table('expense_advances as a')->join('travel_requests as t', 't.id', '=', 'a.travel_request_id')
             ->whereIn('a.status', ['paid', 'pending_settlement'])->get(['a.*', 't.ends_on as trip_ends_on']);

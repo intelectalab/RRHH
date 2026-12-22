@@ -7,6 +7,7 @@ use App\Modules\Privacy\Application\Support as S;
 use App\Modules\Privacy\Domain\ImpactAssessmentStateMachine as Machine;
 use App\Shared\Audit\AuditLogger;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -99,7 +100,7 @@ final class ImpactAssessments
             }
             $values['submitted_at'] = now();
         } elseif ($action === Machine::APPROVE) {
-            $values += ['approved_by_user_id' => $userId, 'approved_on' => now()->toDateString(), 'rejection_reason' => null];
+            $values += ['approved_by_user_id' => $userId, 'approved_on' => LocalDate::string(), 'rejection_reason' => null];
         } elseif ($action === Machine::REJECT) {
             $values['rejection_reason'] = S::text($input, 'reason', true, 2000);
         }

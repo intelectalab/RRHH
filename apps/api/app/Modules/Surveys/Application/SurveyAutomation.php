@@ -4,6 +4,7 @@ namespace App\Modules\Surveys\Application;
 
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -60,7 +61,7 @@ final class SurveyAutomation
     public function hireMilestones(): int
     {
         $invited = 0;
-        $today = CarbonImmutable::parse(now()->toDateString());
+        $today = CarbonImmutable::parse(LocalDate::string());
         foreach (DB::table('surveys')->whereNull('deleted_at')->where('status', 'open')->where('delivery', 'automatic')->where('trigger', 'hire_milestone')->get() as $s) {
             $offset = (int) $s->trigger_day_offset;
             $launched = CarbonImmutable::parse((string) ($s->launched_at ?? $s->opens_at ?? now()))->startOfDay();

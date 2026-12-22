@@ -12,6 +12,7 @@ use App\Shared\Identity\FormerEmployeeAccess;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -353,7 +354,7 @@ final class OffboardingProcesses
     public function sendDueSurveys(bool $surveysEnabled): int
     {
         $count = 0;
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
         $due = OffboardingTask::query()->join('onboarding_processes as p', 'p.id', '=', 'onboarding_tasks.onboarding_process_id')
             ->where('p.kind', 'offboarding')->whereIn('p.status', ['in_progress', 'pending_settlement'])->whereNull('p.exit_survey_sent_at')
             ->where('onboarding_tasks.task_kind', 'survey')->whereIn('onboarding_tasks.status', ['pending', 'in_progress'])
@@ -388,7 +389,7 @@ final class OffboardingProcesses
         }
 
         return $task->assignee_role_id !== null && DB::table('user_roles')->where('user_id', $userId)->where('role_id', $task->assignee_role_id)
-            ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', now()->toDateString()))->exists();
+            ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string()))->exists();
     }
 
     public function category(OffboardingProcess $process): string
@@ -434,7 +435,7 @@ final class OffboardingProcesses
 
     public function directReports(OffboardingProcess $process): int
     {
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
 
         return DB::table('employment_assignments as a')->join('employments as e', 'e.id', '=', 'a.employment_id')
             ->where('a.manager_employment_id', $process->employment_id)->whereIn('e.status', ['active', 'suspended', 'pending', 'terminating'])

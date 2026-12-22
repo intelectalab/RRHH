@@ -9,6 +9,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -263,9 +264,9 @@ final class MailboxNotices
         }
         $found = (int) ($input['notices_found'] ?? 0);
         $entry = DB::transaction(fn (): array => $this->ledger->append('mailbox:'.$entity, 'mailbox.checked', 'legal_entity', $entity,
-            ['checked_on' => now()->toDateString(), 'notices_found' => max(0, $found)], 'user', $userId));
+            ['checked_on' => LocalDate::string(), 'notices_found' => max(0, $found)], 'user', $userId));
 
-        return ['legal_entity_id' => $entity, 'checked_on' => now()->toDateString(), 'checked_at' => now()->toIso8601String(), 'notices_found' => max(0, $found), 'ledger_seq' => $entry['seq']];
+        return ['legal_entity_id' => $entity, 'checked_on' => LocalDate::string(), 'checked_at' => now()->toIso8601String(), 'notices_found' => max(0, $found), 'ledger_seq' => $entry['seq']];
     }
 
     /**
@@ -283,7 +284,7 @@ final class MailboxNotices
             $last = DB::table('compliance_ledger_entries as e')->leftJoin('users as u', 'u.id', '=', 'e.actor_user_id')->where('e.chain_key', 'mailbox:'.$entity)
                 ->where('e.entry_type', 'mailbox.checked')->orderByDesc('e.seq')->first(['e.occurred_at', 'u.display_name']);
             $out[] = ['legal_entity_id' => $entity, 'last_checked_at' => $last === null ? null : (string) $last->occurred_at, 'checked_by' => $last?->display_name,
-                'checked_today' => $last !== null && substr((string) $last->occurred_at, 0, 10) === now()->toDateString()];
+                'checked_today' => $last !== null && substr((string) $last->occurred_at, 0, 10) === LocalDate::string()];
         }
 
         return $out;
@@ -392,7 +393,7 @@ final class MailboxNotices
     /** @return array<string, mixed> */
     private function present(\stdClass $n): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $left = $n->due_on === null || in_array((string) $n->status, ['answered', 'archived'], true) ? null
             : $this->calendar->businessDaysUntil((string) $n->legal_entity_id, $today, (string) $n->due_on);
 

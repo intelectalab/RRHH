@@ -3,6 +3,7 @@
 namespace App\Modules\Compliance\Database\Factories;
 
 use App\Modules\Compliance\Infrastructure\Models\SunafilNotice;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -21,10 +22,10 @@ class SunafilNoticeFactory extends Factory
             'legal_entity_id' => fn (): string => ComplianceObligationFactory::entity(),
             'authority' => 'sunafil',
             'notice_reference' => 'N-'.Str::random(8),
-            'received_on' => now()->toDateString(),
+            'received_on' => LocalDate::string(),
             'deposited_at' => now(),
-            'effective_on' => now()->toDateString(),
-            'due_on' => now()->addDays(7)->toDateString(),
+            'effective_on' => LocalDate::string(),
+            'due_on' => LocalDate::today()->addDays(7)->toDateString(),
             'status' => 'new',
         ];
     }

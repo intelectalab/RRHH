@@ -8,6 +8,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,7 @@ final class UnionMemberships
             }
         }
         if (($filters['current'] ?? null) === 'true' || ($filters['current'] ?? null) === true) {
-            $today = now()->toDateString();
+            $today = LocalDate::string();
             $q->where('m.valid_from', '<=', $today)->where(fn ($w) => $w->whereNull('m.valid_to')->orWhere('m.valid_to', '>=', $today));
         }
 
@@ -95,7 +96,7 @@ final class UnionMemberships
 
             return $id;
         });
-        $this->leaves->ensure($employmentId, (int) substr(max($from, now()->toDateString()), 0, 4));
+        $this->leaves->ensure($employmentId, (int) substr(max($from, LocalDate::string()), 0, 4));
 
         return $this->show($userId, $id);
     }
@@ -117,7 +118,7 @@ final class UnionMemberships
         }
         $values = $this->attributes(array_merge(['is_representative' => $m->is_representative, 'representative_role' => $m->representative_role,
             'dues_authorized' => $m->dues_authorized, 'authorization_document_id' => $m->authorization_document_id], $input));
-        $effective = $this->date($input['effective_on'] ?? now()->toDateString(), 'effective_on');
+        $effective = $this->date($input['effective_on'] ?? LocalDate::string(), 'effective_on');
         if ($effective < (string) $m->valid_from) {
             throw Access::invalid('effective_on', (string) trans('unions.errors.effective_before'));
         }
@@ -136,7 +137,7 @@ final class UnionMemberships
 
             return $newId;
         });
-        $this->leaves->ensure((string) $m->employment_id, (int) substr(max($effective, now()->toDateString()), 0, 4));
+        $this->leaves->ensure((string) $m->employment_id, (int) substr(max($effective, LocalDate::string()), 0, 4));
 
         return $this->show($userId, $newId);
     }
@@ -264,7 +265,7 @@ final class UnionMemberships
     /** @return array<string, mixed> */
     public function present(\stdClass $m): array
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $state = (string) $m->valid_from > $today ? 'future' : ($m->valid_to !== null && (string) $m->valid_to < $today ? 'ended' : 'current');
 
         return ['id' => (string) $m->id, 'union_id' => (string) $m->union_id, 'union_name' => (string) $m->union_name, 'employment_id' => (string) $m->employment_id,

@@ -2,7 +2,7 @@
 
 namespace App\Modules\Recognitions\Application;
 
-use Carbon\CarbonImmutable;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -20,8 +20,8 @@ final class RecognitionReport
      */
     public function build(array $filters): array
     {
-        $from = $this->date($filters['from'] ?? null, 'from') ?? CarbonImmutable::now()->startOfMonth()->toDateString();
-        $to = $this->date($filters['to'] ?? null, 'to') ?? CarbonImmutable::now()->toDateString();
+        $from = $this->date($filters['from'] ?? null, 'from') ?? LocalDate::today()->startOfMonth()->toDateString();
+        $to = $this->date($filters['to'] ?? null, 'to') ?? LocalDate::string();
         if ($to < $from) {
             throw RecognitionsAccess::invalid('to', (string) trans('recognitions.report.range_invalid'));
         }

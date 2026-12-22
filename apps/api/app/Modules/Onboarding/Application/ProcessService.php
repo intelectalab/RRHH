@@ -14,6 +14,7 @@ use App\Shared\Exceptions\InvalidTransitionException;
 use App\Shared\Labor\MasterData;
 use App\Shared\Outbox\Contracts\OutboxWriter;
 use App\Shared\Outbox\DomainEventTypes;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -58,7 +59,7 @@ final class ProcessService
             if ($process instanceof OnboardingProcess && $process->status !== 'preboarding') {
                 return $process;
             }
-            $hireDate = (string) ($payload['hire_date'] ?? now()->toDateString());
+            $hireDate = (string) ($payload['hire_date'] ?? LocalDate::string());
             if (! $process instanceof OnboardingProcess) {
                 $process = new OnboardingProcess;
                 $process->fill(['kind' => 'onboarding', 'employment_id' => $employmentId, 'person_id' => $payload['person_id'] ?? null,

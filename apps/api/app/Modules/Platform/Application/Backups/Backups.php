@@ -10,6 +10,7 @@ use App\Shared\Audit\AuditLogger;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Integrations\IntegrationManager;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -88,7 +89,7 @@ final class Backups
             DB::table('backup_runs')->where('id', $id)->update([
                 'status' => 'completed', 'storage_key' => $result['storage_key'], 'size_bytes' => $result['size_bytes'],
                 'checksum' => $result['checksum'], 'finished_at' => now(),
-                'retention_until' => now()->addDays($this->retentionDays())->toDateString(),
+                'retention_until' => LocalDate::today()->addDays($this->retentionDays())->toDateString(),
             ]);
         } catch (Throwable $e) {
             DB::table('backup_runs')->where('id', $id)->update(['status' => 'failed', 'finished_at' => now(), 'error' => mb_substr($e->getMessage(), 0, 500)]);
@@ -184,7 +185,7 @@ final class Backups
         $run = $this->run('automatic', 'platform', null, null);
         $expired = 0;
         $old = DB::table('backup_runs')->where('status', 'completed')->whereNotNull('retention_until')
-            ->where('retention_until', '<', now()->toDateString())->get(['id', 'storage_key', 'tenant_id']);
+            ->where('retention_until', '<', LocalDate::string())->get(['id', 'storage_key', 'tenant_id']);
         foreach ($old as $row) {
             if ($row->storage_key !== null) {
                 $this->integrations->backups()->purge((string) $row->storage_key);

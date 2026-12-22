@@ -3,6 +3,7 @@
 namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\SstCommittee;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,6 +17,6 @@ class SstCommitteeFactory extends Factory
 
     public function definition(): array
     {
-        return ['legal_entity_id' => fn (): string => SstFactories::legalEntity(), 'kind' => 'committee', 'term_start' => now()->toDateString(), 'status' => 'active'];
+        return ['legal_entity_id' => fn (): string => SstFactories::legalEntity(), 'kind' => 'committee', 'term_start' => LocalDate::string(), 'status' => 'active'];
     }
 }

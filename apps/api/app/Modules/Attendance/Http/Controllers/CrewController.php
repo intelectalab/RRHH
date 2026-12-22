@@ -19,6 +19,7 @@ use App\Shared\Files\FileService;
 use App\Shared\Files\Models\StoredFile;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Settings\ParameterResolver;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -108,7 +109,7 @@ final class CrewController
             'employment_id' => ['required', 'uuid'],
             'valid_from' => ['sometimes', 'date_format:Y-m-d'],
         ]);
-        $member = $this->roster->assign($crew, (string) $input['employment_id'], (string) ($input['valid_from'] ?? CarbonImmutable::now()->toDateString()));
+        $member = $this->roster->assign($crew, (string) $input['employment_id'], (string) ($input['valid_from'] ?? LocalDate::string()));
 
         return response()->json(['data' => $this->memberView($crew, (string) $member->id)], 201);
     }
@@ -120,7 +121,7 @@ final class CrewController
         $member = AttendanceCrewMember::query()->whereKey($memberId)->where('attendance_crew_id', $crew->id)->first();
         abort_unless($member instanceof AttendanceCrewMember, 404);
         $input = $request->validate(['valid_to' => ['sometimes', 'date_format:Y-m-d']]);
-        $this->roster->end($member, (string) ($input['valid_to'] ?? CarbonImmutable::now()->toDateString()));
+        $this->roster->end($member, (string) ($input['valid_to'] ?? LocalDate::string()));
 
         return response()->json(['data' => $this->memberView($crew, (string) $member->id)]);
     }
@@ -314,7 +315,7 @@ final class CrewController
      */
     private function view(AttendanceCrew $c, bool $detail = false): array
     {
-        $today = CarbonImmutable::now()->toDateString();
+        $today = LocalDate::string();
         $supervisor = DB::table('employments as e')->join('people as p', 'p.id', '=', 'e.person_id')->where('e.id', $c->supervisor_employment_id)
             ->first(['p.first_names', 'p.paternal_surname']);
         $row = [
@@ -344,7 +345,7 @@ final class CrewController
      */
     private function memberView(AttendanceCrew $crew, string $memberId): array
     {
-        foreach ($this->roster->rows($crew, CarbonImmutable::now()->toDateString()) as $row) {
+        foreach ($this->roster->rows($crew, LocalDate::string()) as $row) {
             if ($row['id'] === $memberId) {
                 return $row;
             }

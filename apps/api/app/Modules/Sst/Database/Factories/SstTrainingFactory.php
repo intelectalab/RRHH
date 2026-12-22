@@ -3,6 +3,7 @@
 namespace App\Modules\Sst\Database\Factories;
 
 use App\Modules\Sst\Infrastructure\Models\SstTraining;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -17,6 +18,6 @@ class SstTrainingFactory extends Factory
 
     public function definition(): array
     {
-        return ['legal_entity_id' => fn (): string => SstFactories::legalEntity(), 'topic' => 'Capacitación '.Str::random(6), 'kind' => 'general', 'planned_on' => now()->toDateString(), 'status' => 'planned'];
+        return ['legal_entity_id' => fn (): string => SstFactories::legalEntity(), 'topic' => 'Capacitación '.Str::random(6), 'kind' => 'general', 'planned_on' => LocalDate::string(), 'status' => 'planned'];
     }
 }

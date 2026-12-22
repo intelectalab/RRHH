@@ -3,6 +3,7 @@
 namespace App\Modules\Recruiting\Database\Factories;
 
 use App\Modules\Recruiting\Infrastructure\Models\Offer;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
@@ -23,7 +24,7 @@ class OfferFactory extends Factory
             'version' => 1,
             'base_salary' => '3500.00',
             'currency' => 'PEN',
-            'proposed_start_date' => now()->addMonth()->toDateString(),
+            'proposed_start_date' => LocalDate::today()->addMonth()->toDateString(),
             'status' => 'draft',
         ];
     }

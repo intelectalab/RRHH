@@ -12,6 +12,7 @@ use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\EffectivePermissions;
 use App\Shared\Permissions\SensitiveFields;
 use App\Shared\SelfService\OwnEmployments;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ final class DeclarationComplianceController extends Controller
         if ($entity !== null) {
             $this->entity($request, (string) $entity, 'payroll.declaration_files.view');
         }
-        $last = CarbonImmutable::today()->subMonthNoOverflow();
+        $last = LocalDate::today()->subMonthNoOverflow();
         $to = (string) ($data['to'] ?? $last->format('Ym'));
         $from = (string) ($data['from'] ?? CarbonImmutable::createFromFormat('!Ym', $to)?->subMonthsNoOverflow(5)->format('Ym'));
         if ($from > $to) {
@@ -161,7 +162,7 @@ final class DeclarationComplianceController extends Controller
         $rows = $this->sensitive->presentMany('ExternalIncomeDeclaration', $rows, $this->permissions($request));
         $meta = ['total' => count($rows), 'page' => 1, 'per_page' => max(1, count($rows)), 'next_cursor' => null];
         if ($employment !== null) {
-            $meta['warning'] = $this->income->warning($employment, $year ?? CarbonImmutable::today()->year);
+            $meta['warning'] = $this->income->warning($employment, $year ?? LocalDate::today()->year);
         }
 
         return response()->json(['data' => $rows, 'meta' => $meta]);
@@ -209,7 +210,7 @@ final class DeclarationComplianceController extends Controller
     public function myIncome(Request $request): JsonResponse
     {
         $ids = array_column($this->own->list((string) $this->userId($request)), 'id');
-        $year = (int) $request->query('fiscal_year', (string) CarbonImmutable::today()->year);
+        $year = (int) $request->query('fiscal_year', (string) LocalDate::today()->year);
         $rows = $this->income->list($ids, ['fiscal_year' => $year]);
         $warning = null;
         foreach ($ids as $e) {

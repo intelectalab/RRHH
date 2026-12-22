@@ -13,6 +13,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -179,9 +180,9 @@ final class Certificates
     public function sweepExpiring(callable $recertify): int
     {
         $days = (int) ($this->parameters->value('aprendizaje.recertificacion_anticipacion_dias') ?? 30);
-        $limit = now()->addDays($days)->toDateString();
+        $limit = LocalDate::today()->addDays($days)->toDateString();
         $rows = DB::table('certificates as c')->leftJoin('courses as co', 'co.id', '=', 'c.course_id')->whereNull('c.revoked_at')->whereNull('c.expiry_notified_at')
-            ->whereNotNull('c.expires_on')->where('c.expires_on', '<=', $limit)->where('c.expires_on', '>=', now()->toDateString())
+            ->whereNotNull('c.expires_on')->where('c.expires_on', '<=', $limit)->where('c.expires_on', '>=', LocalDate::string())
             ->get(['c.id', 'c.employment_id', 'c.course_id', 'c.title', 'c.expires_on', 'co.status as course_status', 'co.is_mandatory']);
         $count = 0;
         foreach ($rows as $c) {
@@ -229,13 +230,13 @@ final class Certificates
         if ($c->expires_on === null) {
             return 'valid';
         }
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         if ((string) $c->expires_on < $today) {
             return 'expired';
         }
         $days = (int) ($this->parameters->value('aprendizaje.recertificacion_anticipacion_dias') ?? 30);
 
-        return (string) $c->expires_on <= now()->addDays($days)->toDateString() ? 'expiring' : 'valid';
+        return (string) $c->expires_on <= LocalDate::today()->addDays($days)->toDateString() ? 'expiring' : 'valid';
     }
 
     public function row(string $id): \stdClass

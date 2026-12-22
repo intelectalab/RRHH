@@ -6,6 +6,7 @@ use App\Modules\Organization\Application\OrgUnitService;
 use App\Modules\Organization\Application\OrgUnitTypeCatalog;
 use App\Modules\Organization\Infrastructure\Models\OrgUnit;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -201,7 +202,7 @@ final class OrgUnitController
     {
         $asOf = $request->query('as_of');
         if ($asOf === null) {
-            return now()->toDateString();
+            return LocalDate::string();
         }
         $request->validate(['as_of' => ['date_format:Y-m-d']]);
 

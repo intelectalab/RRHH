@@ -10,6 +10,7 @@ use App\Modules\Scheduling\Infrastructure\Models\ShiftSwapRequest;
 use App\Shared\Exceptions\AyniException;
 use App\Shared\Exceptions\InvalidFilterException;
 use App\Shared\Permissions\DataScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Time\ScheduledWork;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Http\JsonResponse;
@@ -43,8 +44,8 @@ final class ShiftSwapController
 
     public function mySchedule(Request $request): JsonResponse
     {
-        $request->query->set('from', $request->query('from', now()->startOfWeek()->toDateString()));
-        $request->query->set('to', $request->query('to', now()->startOfWeek()->addDays(13)->toDateString()));
+        $request->query->set('from', $request->query('from', LocalDate::today()->startOfWeek()->toDateString()));
+        $request->query->set('to', $request->query('to', LocalDate::today()->startOfWeek()->addDays(13)->toDateString()));
         [$from, $to] = $this->range($request);
         $employments = $this->ownEmployments($request);
         $days = [];

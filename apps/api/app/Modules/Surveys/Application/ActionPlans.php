@@ -9,6 +9,7 @@ use App\Shared\Notifications\Notifier;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -272,7 +273,7 @@ final class ActionPlans
      */
     public function alertOverdue(): int
     {
-        $today = now()->toDateString();
+        $today = LocalDate::string();
         $sent = 0;
         foreach (DB::table('survey_action_plans')->whereNull('deleted_at')->where('status', 'active')->whereNotNull('due_on')->where('due_on', '<', $today)->whereNull('overdue_alerted_on')->get() as $p) {
             if ($this->progress((string) $p->id) > 0) {
@@ -406,7 +407,7 @@ final class ActionPlans
             'due_on' => $p->due_on,
             'progress' => $progress,
             'status' => (string) $p->status,
-            'overdue' => $p->status === 'active' && $p->due_on !== null && CarbonImmutable::parse((string) $p->due_on)->lt(now()->startOfDay()),
+            'overdue' => $p->status === 'active' && $p->due_on !== null && CarbonImmutable::parse((string) $p->due_on)->lt(LocalDate::today()),
             'activated_at' => $p->activated_at === null ? null : CarbonImmutable::parse((string) $p->activated_at)->toIso8601String(),
             'completed_at' => $p->completed_at === null ? null : CarbonImmutable::parse((string) $p->completed_at)->toIso8601String(),
             'cancelled_reason' => $p->cancelled_reason,

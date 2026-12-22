@@ -9,6 +9,7 @@ use App\Shared\Documents\DocumentArchive;
 use App\Shared\Documents\SimplePdf;
 use App\Shared\Documents\TemplateRenderer;
 use App\Shared\Security\FieldCipher;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -103,7 +104,7 @@ final class ContractDocuments
             'category_id' => $this->archive->category(self::CATEGORY, (string) trans('contracts.contracts.category_name'), 'contracts.contracts.view'),
             'title' => $title, 'employment_id' => $employmentId, 'person_id' => $employment?->person_id,
             'legal_entity_id' => $employment?->legal_entity_id, 'subject_type' => $subjectType, 'subject_id' => $subjectId,
-            'source' => $source, 'status' => $status, 'issued_on' => now()->toDateString(),
+            'source' => $source, 'status' => $status, 'issued_on' => LocalDate::string(),
         ], $contents, $name, $mime, $userId);
     }
 

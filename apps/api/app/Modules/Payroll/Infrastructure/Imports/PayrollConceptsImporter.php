@@ -9,6 +9,7 @@ use App\Shared\Imports\ImportContext;
 use App\Shared\Imports\Importer;
 use App\Shared\Imports\ImportValues;
 use App\Shared\Imports\RowCheck;
+use App\Shared\Time\LocalDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -87,11 +88,11 @@ final class PayrollConceptsImporter implements Importer
                 $check->error($flag, 'invalid', (string) trans('imports.invalid_bool', [], $context->locale));
             }
         }
-        if ($statutory !== '' && ! $this->concepts->statutoryCodeExists($statutory, now()->toDateString())) {
+        if ($statutory !== '' && ! $this->concepts->statutoryCodeExists($statutory, LocalDate::string())) {
             $check->error('statutory_code', 'not_found', (string) trans('payroll.concepts.statutory_unknown', ['code' => $statutory], $context->locale));
         }
         if ($check->ok() && ($formula !== '' || $condition !== '')) {
-            $r = $this->validator->validate($formula === '' ? '0' : $formula, $code, now()->toDateString(), $condition === '' ? null : $condition, []);
+            $r = $this->validator->validate($formula === '' ? '0' : $formula, $code, LocalDate::string(), $condition === '' ? null : $condition, []);
             foreach ($r['errors'] as $e) {
                 $check->error(($e['part'] ?? 'formula') === 'condition' ? 'condition' : 'formula', (string) ($e['code'] ?? 'invalid'), (string) ($e['message'] ?? ''));
             }

@@ -12,6 +12,7 @@ use App\Shared\Files\Models\StoredFile;
 use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Workflow\ApprovalRequests;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -312,7 +313,7 @@ final class ContractorInvoices
                 $out[$field] = $d;
             }
         }
-        if (isset($out['issued_on']) && $out['issued_on'] > now()->toDateString()) {
+        if (isset($out['issued_on']) && $out['issued_on'] > LocalDate::string()) {
             $errors['issued_on'] = [(string) trans('contractors.issued_in_future')];
         }
         if (isset($out['service_from'], $out['service_to']) && $out['service_to'] < $out['service_from']) {
