@@ -130,7 +130,9 @@ test('nómina de punta a punta: periodo, boletas, pago, declaración, provisione
     const ok = await call(page, 'POST', `/employments/${employmentId}/bank-accounts/${(account.body.data as Row).id}/approve`, { notes: 'Verificado (QA4)' })
     expect(ok.status, ok.text).toBe(200)
   }
-  const prepared = await call(operator.page, 'POST', `/payroll-periods/${periodId}/payment-batches`, { payment_date: String(period.payment_date ?? isoDay(5)) })
+  // Las cuentas rigen desde hoy: si el día de pago del periodo ya pasó (la demo paga el 28), se paga hoy.
+  const payOn = [String(period.payment_date ?? isoDay(5)).slice(0, 10), isoDay(0)].sort()[1]
+  const prepared = await call(operator.page, 'POST', `/payroll-periods/${periodId}/payment-batches`, { payment_date: payOn })
   expect(prepared.status, prepared.text).toBe(201)
   const batches = ((prepared.body.data as Row).batches ?? []) as Row[]
   const payTotals = (prepared.body.data as Row).totals as { period_net: string; batched: string; unassigned: string; balanced: boolean }
