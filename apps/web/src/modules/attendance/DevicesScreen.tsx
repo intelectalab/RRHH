@@ -357,9 +357,6 @@ function ResolveModal({ item, onClose, onDone, toast }: { item: UnmatchedPunch; 
   const [employment, setEmployment] = useState('')
   const [remember, setRemember] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  useEffect(() => {
-  }, [])
-
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     try {

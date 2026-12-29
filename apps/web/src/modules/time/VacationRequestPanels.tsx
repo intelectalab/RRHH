@@ -37,9 +37,6 @@ export function VacationRequestFormPanel({ employmentId, onClose, onSaved }: { e
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const hr = can('time.vacation_requests.validate')
 
-  useEffect(() => {
-  }, [])
-
   const body = () => ({
     employment_id: form.employment_id, starts_on: form.starts_on, ends_on: form.ends_on || form.starts_on,
     notes: form.notes.trim() || null, exception_reason: form.exception_reason.trim() || null,

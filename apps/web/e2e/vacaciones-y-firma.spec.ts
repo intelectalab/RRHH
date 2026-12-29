@@ -118,7 +118,7 @@ test('vacaciones de punta a punta y firma electrónica por la bandeja', async ({
   await skipTour(emp)
   await emp.getByRole('button', { name: 'Solicitar vacaciones' }).click()
   // Con una sola relación laboral propia, el formulario la preselecciona al cargar.
-  await expect(emp.locator('#vr-employment_id')).toHaveValue(employmentId)
+  await expect(emp.locator('#vacaciones .combo-elegido')).toContainText((employee as Emp).person_name)
   await emp.locator('#vr-starts_on').fill(iso(start))
   await emp.locator('#vr-ends_on').fill(iso(end))
   await emp.locator('#vr-notes').fill(`QA2 ${stamp}`)
