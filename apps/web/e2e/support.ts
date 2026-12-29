@@ -280,9 +280,9 @@ export async function visit(page: Page, path: string): Promise<void> {
   await expect(page.getByText('Application error', { exact: false })).toHaveCount(0)
 }
 
-/** Fecha ISO (AAAA-MM-DD) desplazada en días desde hoy (UTC). */
+/** Fecha ISO (AAAA-MM-DD) desplazada en días desde hoy en Lima, la zona de la organización demo (P-01). */
 export function isoDay(offsetDays = 0): string {
-  const d = new Date()
+  const d = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date())}T00:00:00Z`)
   d.setUTCDate(d.getUTCDate() + offsetDays)
   return d.toISOString().slice(0, 10)
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'playwright/test'
-import { call, EMAIL, PASSWORD, signInWithEmail } from './support'
+import { call, EMAIL, PASSWORD, signInWithEmail, isoDay } from './support'
 
 /**
  * QA-2 · Recorrido de extremo a extremo de cimientos y Core HR sobre la organización demo (DemoOrganizationSeeder):
@@ -22,7 +22,7 @@ test('cimientos y Core HR: ingreso, alta con contrato firmado y portal', async (
   const type = options.contract_types.find((c) => c.code === 'indeterminado') ?? options.contract_types[0]
   const surname = `Prueba${Date.now().toString().slice(-6)}`
   const dni = String(70000000 + Math.floor(Math.random() * 9999999))
-  const today = new Date().toISOString().slice(0, 10)
+  const today = isoDay(0)
   const hire = await call(page, 'POST', '/employments', {
     person: { first_names: 'Lucía', paternal_surname: surname, document_type: 'dni', document_number: dni },
     legal_entity_id: entity.id, hire_date: today, job_profile_id: pick('job_profiles'), org_unit_id: pick('org_units'), site_id: pick('sites'),

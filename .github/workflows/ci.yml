@@ -200,7 +200,12 @@ jobs:
           DB_USERNAME: ayni
           DB_PASSWORD: secret
           REDIS_HOST: 127.0.0.1
-        run: ./vendor/bin/pest
+        run: ./vendor/bin/pest --log-junit=storage/logs/junit.xml
+
+      # Resumen de lo que falló, visible en la página de la corrida sin abrir los registros.
+      - name: Report failed backend tests
+        if: failure()
+        run: python3 scripts/ci_fallos_pest.py apps/api/storage/logs/junit.xml
 
       - name: Run Frontend Tests
         working-directory: apps/web

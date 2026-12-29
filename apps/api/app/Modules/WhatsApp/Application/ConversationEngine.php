@@ -309,7 +309,7 @@ final class ConversationEngine
      * Texto libre con el ayudante de IA, si la organización lo activó para la persona: abre una opción del menú, con las
      * mismas verificaciones de siempre, o responde con la ayuda. Nunca envía una solicitud, marca ni aprueba.
      *
-     * @param  array{id: string}  $employment
+     * @param  array{id: string, legal_entity_id: string}  $employment
      */
     private function assist(WhatsAppContact $contact, WhatsAppConversation $conversation, string $text, string $userId, array $employment, EffectivePermissions $perms): void
     {
