@@ -170,9 +170,10 @@ test('EST-1 · EST-2 · el estudio ve solo a quien lo autorizó, entra con la cu
     $this->assertMatchesOpenApi(estCall($this->firmAdmin, 'get', '/partner/clients/'.EST_CLI_B), 'get', '/partner/clients/{id}', 404);
 
     // Cambio rápido de cliente: enlace de un solo uso hacia el host del cliente.
+    config(['tenancy.app_url' => 'https://{slug}gestiahr.test']);
     $enter = estCall($this->firmPayroll, 'post', '/partner/clients/'.EST_CLI_A.'/enter');
     $this->assertMatchesOpenApi($enter, 'post', '/partner/clients/{id}/enter', 200);
-    expect($enter->json('data.entry_url'))->toContain('est-cliente-a.')->toContain('/estudio/entrar#t=');
+    expect($enter->json('data.entry_url'))->toStartWith('https://est-cliente-agestiahr.test/estudio/entrar#t=');
     $this->assertMatchesOpenApi(estCall($this->firmPayroll, 'post', '/partner/clients/'.EST_CLI_B.'/enter'), 'post', '/partner/clients/{id}/enter', 404);
 
     $session = estEnterWith(EST_CLI_A, (string) $enter->json('data.entry_url'));

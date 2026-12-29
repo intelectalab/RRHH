@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { ACTIVATION_CODE_LENGTH, cleanActivationCode } from './activationCode'
 import { DocumentFields, type DocumentType } from './DocumentFields'
 import { authErrorKey } from './errors'
 
@@ -51,14 +52,14 @@ export function ActivateWithCodeForm() {
       <form onSubmit={onSubmit} noValidate>
         <DocumentFields idPrefix="a" type={docType} number={docNumber} onType={setDocType} onNumber={setDocNumber} />
         <label className="form-label" htmlFor="a-code">{t('auth.activation_code')}</label>
-        <input id="a-code" className="form-control mb-3 codigo-input" inputMode="numeric" autoComplete="one-time-code" maxLength={8} required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+        <input id="a-code" className="form-control mb-3 codigo-input" inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(cleanActivationCode(e.target.value))} />
         <label className="form-label" htmlFor="a-password">{t('auth.new_password')}</label>
         <input id="a-password" className="form-control mb-1" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-describedby="a-pw-help" />
         <p id="a-pw-help" className="small text-secondary mb-3">{t('auth.reset_intro')}</p>
         <label className="form-label" htmlFor="a-confirm">{t('auth.confirm_password')}</label>
         <input id="a-confirm" className={`form-control mb-3${error ? ' is-invalid' : ''}`} type="password" autoComplete="new-password" required value={confirmation} onChange={(e) => setConfirmation(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? 'a-error' : undefined} />
         {error && <div id="a-error" className="invalid-feedback mb-2" role="alert">{error}</div>}
-        <button type="submit" className="btn btn-primary btn-bloque btn-grande" disabled={busy || code.length !== 8 || docNumber.length < 4 || password === ''}>
+        <button type="submit" className="btn btn-primary btn-bloque btn-grande" disabled={busy || code.length !== ACTIVATION_CODE_LENGTH || docNumber.length < 4 || password === ''}>
           {busy && <span className="spin" aria-hidden="true" />}{t('auth.activate_submit')}
         </button>
       </form>

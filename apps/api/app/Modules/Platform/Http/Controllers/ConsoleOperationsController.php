@@ -59,7 +59,7 @@ final class ConsoleOperationsController
             'tenant_id' => (string) $data['tenant_id'], 'target_user_id' => (string) $data['target_user_id'],
             'reason' => (string) $data['reason'], 'ticket_reference' => isset($data['ticket_reference']) ? (string) $data['ticket_reference'] : null,
             'duration_minutes' => isset($data['duration_minutes']) ? (int) $data['duration_minutes'] : null,
-        ], $this->actor($request), $request)], 201);
+        ], $this->actor($request))], 201);
     }
 
     public function endSupportSession(Request $request, string $id): JsonResponse

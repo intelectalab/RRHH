@@ -53,7 +53,7 @@ final class PartnerConsoleController extends Controller
     {
         abort_unless(preg_match('/^[0-9a-f-]{36}$/i', $id) === 1, 404);
 
-        return response()->json(['data' => $this->console->enter($id, $this->firmUser($request), $request)]);
+        return response()->json(['data' => $this->console->enter($id, $this->firmUser($request))]);
     }
 
     public function payrollOverview(): JsonResponse

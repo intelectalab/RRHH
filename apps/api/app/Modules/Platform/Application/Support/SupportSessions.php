@@ -13,7 +13,6 @@ use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\CrossTenantMaintenance;
 use App\Shared\Tenancy\TenancyScope;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -98,7 +97,7 @@ final class SupportSessions
      * @param  array{tenant_id: string, target_user_id: string, reason: string, ticket_reference?: string|null, duration_minutes?: int|null}  $input
      * @return array<string, mixed>
      */
-    public function create(array $input, PlatformUser $actor, Request $request): array
+    public function create(array $input, PlatformUser $actor): array
     {
         $tenant = $this->tenant($input['tenant_id']);
         if (! in_array((string) $tenant->status, ['trial', 'active', 'grace_period', 'suspended', 'blocked'], true)) {
@@ -153,7 +152,7 @@ final class SupportSessions
             'allow_sensitive' => $grant !== null && $grant->access_level === 'full',
         ], $tenantId);
 
-        return $this->show($id) + ['entry_url' => $this->entryUrl((string) $tenant->slug, $token, $request)];
+        return $this->show($id) + ['entry_url' => $this->entryUrl((string) $tenant->slug, $token)];
     }
 
     /**
@@ -188,14 +187,12 @@ final class SupportSessions
     /**
      * Enlace al host de la organización con el token en el fragmento (no viaja a los registros del servidor).
      */
-    private function entryUrl(string $slug, string $token, Request $request): string
+    private function entryUrl(string $slug, string $token): string
     {
-        $origin = (string) ($request->headers->get('Origin') ?: $request->getSchemeAndHttpHost());
-        $parts = parse_url($origin) ?: [];
-        $scheme = (string) ($parts['scheme'] ?? 'https');
-        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
+        // P-28 · Misma dirección que los correos y avisos: respeta el formato publicado en el servidor.
+        $base = rtrim(str_replace('{slug}', $slug, (string) config('tenancy.app_url', 'http://{slug}.localhost:3000')), '/');
 
-        return $scheme.'://'.$slug.'.'.config('tenancy.base_domain').$port.'/soporte/entrar#t='.$token;
+        return $base.'/soporte/entrar#t='.$token;
     }
 
     /**

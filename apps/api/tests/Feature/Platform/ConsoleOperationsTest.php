@@ -145,13 +145,15 @@ test('SAS-8 · soporte entra con motivo y enlace de un solo uso; sin autorizaci�
     $bad = sxConsole($this->support, 'POST', '/support-sessions', ['tenant_id' => SX_TENANT, 'target_user_id' => $this->hr->id, 'reason' => 'corto']);
     $this->assertMatchesOpenApi($bad, 'post', '/platform/support-sessions', 422);
 
+    // P-28 · El enlace usa la dirección publicada de la organización, también cuando no lleva punto.
+    config(['tenancy.app_url' => 'https://{slug}gestiahr.test']);
     $created = sxConsole($this->support, 'POST', '/support-sessions', [
         'tenant_id' => SX_TENANT, 'target_user_id' => $this->hr->id, 'reason' => 'Ticket 4512: no carga el legajo', 'ticket_reference' => 'T-4512', 'duration_minutes' => 30,
     ]);
     $this->assertMatchesOpenApi($created, 'post', '/platform/support-sessions', 201);
     expect($created->json('data.status'))->toBe('pending')
         ->and($created->json('data.allow_sensitive'))->toBeFalse()
-        ->and($created->json('data.entry_url'))->toStartWith('http://sx-org.')
+        ->and($created->json('data.entry_url'))->toStartWith('https://sx-orggestiahr.test/soporte/entrar#t=')
         ->and(DB::table('support_sessions')->where('id', $created->json('data.id'))->value('entry_token_hash'))->not->toContain(Str::after((string) $created->json('data.entry_url'), '#t='));
     $id = (string) $created->json('data.id');
 

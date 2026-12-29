@@ -11,7 +11,6 @@ use App\Shared\Settings\ParameterResolver;
 use App\Shared\Setup\CountryPackInstaller;
 use App\Shared\Tenancy\Provisioning\TenantCreator;
 use App\Shared\Tenancy\TenancyScope;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -66,7 +65,7 @@ final class PartnerConsole
      * @param  array{id: string, name: string, email: string|null}  $firmUser
      * @return array{tenant_id: string, entry_url: string, expires_at: string}
      */
-    public function enter(string $tenantId, array $firmUser, Request $request): array
+    public function enter(string $tenantId, array $firmUser): array
     {
         $firm = $this->firms->ensureFirm();
         $link = $this->firms->activeLink($tenantId);
@@ -84,7 +83,7 @@ final class PartnerConsole
         });
         $this->audit->record('partner.client_entered', 'partner_client', $tenantId, null, ['tenant' => $link['name']]);
 
-        return ['tenant_id' => $tenantId, 'entry_url' => $this->entryUrl($link['slug'], $token, $request), 'expires_at' => $expires->toIso8601String()];
+        return ['tenant_id' => $tenantId, 'entry_url' => $this->entryUrl($link['slug'], $token), 'expires_at' => $expires->toIso8601String()];
     }
 
     /**
@@ -144,13 +143,11 @@ final class PartnerConsole
     }
 
     /** Host de la organización cliente con el token en el fragmento (no viaja a los registros del servidor). */
-    private function entryUrl(string $slug, string $token, Request $request): string
+    private function entryUrl(string $slug, string $token): string
     {
-        $origin = (string) ($request->headers->get('Origin') ?: $request->getSchemeAndHttpHost());
-        $parts = parse_url($origin) ?: [];
-        $scheme = (string) ($parts['scheme'] ?? 'https');
-        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
+        // P-28 · Misma dirección que los correos y avisos: respeta el formato publicado en el servidor.
+        $base = rtrim(str_replace('{slug}', $slug, (string) config('tenancy.app_url', 'http://{slug}.localhost:3000')), '/');
 
-        return $scheme.'://'.$slug.'.'.config('tenancy.base_domain').$port.'/estudio/entrar#t='.$token;
+        return $base.'/estudio/entrar#t='.$token;
     }
 }
