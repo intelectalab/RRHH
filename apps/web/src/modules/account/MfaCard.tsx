@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { notifyLoadError } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -22,7 +23,7 @@ export function MfaCard({ onToast }: { onToast: (text: string) => void }) {
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
-    try { setData((await api.get<{ data: Summary }>('/me/mfa')).data) } catch { setData(null) }
+    try { setData((await api.get<{ data: Summary }>('/me/mfa')).data) } catch (e) { setData(null); notifyLoadError(e) }
   }, [])
   useEffect(() => { void load() }, [load])
 

@@ -21,10 +21,12 @@ function lookup(messages: unknown, key: string): string | undefined {
 
 /**
  * Traduce una clave «seccion.clave». Si falta en el idioma pedido, cae al español;
- * si tampoco existe, devuelve la clave (y la prueba de catálogos falla).
+ * si tampoco existe, devuelve la clave (y la prueba de catálogos falla). Con «seccion.clave__one» definida, se usa
+ * cuando la primera cantidad del texto es 1 («1 cese», «2 ceses»).
  */
 export function translate(locale: Locale, key: string, vars: Record<string, string | number> = {}): string {
-  const text = lookup(catalogs[locale], key) ?? lookup(catalogs[defaultLocale], key) ?? key
+  const single = Number(Object.values(vars)[0]) === 1 ? `${key}__one` : null
+  const text = (single && lookup(catalogs[locale], single)) || (lookup(catalogs[locale], key) ?? lookup(catalogs[defaultLocale], key) ?? key)
   return text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`))
 }
 

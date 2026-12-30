@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -37,7 +38,7 @@ export function ShiftPlannerScreen() {
   const [reloadShifts, setReloadShifts] = useState(0)
 
   useEffect(() => {
-    void api.get<{ data: Shift[] }>('/shifts').then((r) => setShifts(r.data)).catch(() => setShifts([]))
+    void api.get<{ data: Shift[] }>('/shifts').then((r) => setShifts(r.data)).catch(loadFailed(() => setShifts([])))
   }, [reloadShifts])
 
   return (
@@ -73,7 +74,7 @@ function Planner({ shifts, toast }: { shifts: Shift[]; toast: Toast }) {
   const canPlan = can('time.shift_assignments.create')
 
   useEffect(() => {
-    void api.get<{ data: Unit[] }>('/org-units').then((r) => setUnits(r.data)).catch(() => setUnits([]))
+    void api.get<{ data: Unit[] }>('/org-units').then((r) => setUnits(r.data)).catch(loadFailed(() => setUnits([])))
   }, [])
   useEffect(() => {
     const q = new URLSearchParams({ from, to })
@@ -345,7 +346,7 @@ function ShiftForm({ shift, onClose, onSaved, toast }: { shift: Shift | null; on
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
-  useEffect(() => { void api.get<{ data: Unit[] }>('/sites').then((r) => setSites(r.data)).catch(() => setSites([])) }, [])
+  useEffect(() => { void api.get<{ data: Unit[] }>('/sites').then((r) => setSites(r.data)).catch(loadFailed(() => setSites([]))) }, [])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -426,7 +427,7 @@ function Patterns({ shifts, toast }: { shifts: Shift[]; toast: Toast }) {
   const [reload, setReload] = useState(0)
   const [creating, setCreating] = useState(false)
   const [applying, setApplying] = useState<ShiftPattern | null>(null)
-  useEffect(() => { void api.get<{ data: ShiftPattern[] }>('/shift-patterns').then((r) => setItems(r.data)).catch(() => setItems([])) }, [reload])
+  useEffect(() => { void api.get<{ data: ShiftPattern[] }>('/shift-patterns').then((r) => setItems(r.data)).catch(loadFailed(() => setItems([]))) }, [reload])
   return (
     <section aria-label={t('tur.tab_patterns')}>
       {can('time.shifts.create') && <div className="mb-2"><button type="button" className="btn btn-primary btn-sm" onClick={() => setCreating(true)}>{t('tur.new_pattern')}</button></div>}
@@ -499,7 +500,7 @@ function ApplyPattern({ pattern, onClose, toast }: { pattern: ShiftPattern; onCl
   const [range, setRange] = useState({ from: mondayOf(localToday()), to: addDays(mondayOf(localToday()), 27) })
   const [startDay, setStartDay] = useState('1')
   const [preview, setPreview] = useState<PlanResult | null>(null)
-  useEffect(() => { void api.get<{ data: Unit[] }>('/org-units').then((r) => setUnits(r.data)).catch(() => setUnits([])) }, [])
+  useEffect(() => { void api.get<{ data: Unit[] }>('/org-units').then((r) => setUnits(r.data)).catch(loadFailed(() => setUnits([]))) }, [])
   async function run(confirm: boolean) {
     try {
       const r = await api.post<{ data: PlanResult }>(`/shift-patterns/${pattern.id}/apply`, { ...range, org_unit_id: unit || null, start_day: Number(startDay), confirm })
@@ -532,7 +533,7 @@ function ApplyPattern({ pattern, onClose, toast }: { pattern: ShiftPattern; onCl
 function Swaps() {
   const { t, locale } = useT()
   const [items, setItems] = useState<SwapRequest[] | null>(null)
-  useEffect(() => { void api.get<{ data: SwapRequest[] }>('/shift-swap-requests').then((r) => setItems(r.data)).catch(() => setItems([])) }, [])
+  useEffect(() => { void api.get<{ data: SwapRequest[] }>('/shift-swap-requests').then((r) => setItems(r.data)).catch(loadFailed(() => setItems([]))) }, [])
   if (items === null) return <span className="esq" style={{ width: 240 }} />
   if (items.length === 0) return <EmptyState title={t('tur.swaps_empty_title')} text={t('tur.swaps_empty_text')} />
   return (

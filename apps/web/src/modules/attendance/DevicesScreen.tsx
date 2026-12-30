@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -50,7 +51,7 @@ export function DevicesScreen() {
 function useSites(): Option[] {
   const [sites, setSites] = useState<Option[]>([])
   useEffect(() => {
-    void api.get<{ data: Option[] }>('/sites?per_page=100').then((r) => setSites(r.data)).catch(() => setSites([]))
+    void api.get<{ data: Option[] }>('/sites?per_page=100').then((r) => setSites(r.data)).catch(loadFailed(() => setSites([])))
   }, [])
   return sites
 }

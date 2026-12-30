@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
@@ -155,11 +156,12 @@ function AgreementPanel({ agreement, onChange, onClose }: { agreement: RemoteWor
   const [reason, setReason] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [signedOn, setSignedOn] = useState(localToday())
+  const currency = useCurrency()
   const [content, setContent] = useState({
     work_place: agreement.work_place ?? '', schedule_description: agreement.schedule_description ?? '',
     disconnection_hours: agreement.disconnection_hours?.toString() ?? '', supervision_mechanism: agreement.supervision_mechanism ?? '',
     equipment_provided_by: agreement.equipment_provided_by ?? '', compensation: agreement.expense_compensation?.amount ?? '',
-    currency: agreement.expense_compensation?.currency ?? 'PEN',
+    currency: agreement.expense_compensation?.currency ?? currency,
   })
   const editable = ['requested', 'approved', 'pending_signature'].includes(agreement.status) && can('contracts.remote_work.update')
   const allowed = agreement.allowed_actions ?? []

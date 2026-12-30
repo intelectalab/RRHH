@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -41,8 +42,8 @@ export function SitesScreen() {
 
   useEffect(() => {
     void load()
-    void api.get<{ data: Company[] }>('/legal-entities?per_page=100').then((r) => setCompanies(r.data)).catch(() => setCompanies([]))
-    if (can('time.holiday_calendars.view')) void api.get<{ data: Calendar[] }>('/holiday-calendars').then((r) => setCalendars(r.data)).catch(() => setCalendars([]))
+    void api.get<{ data: Company[] }>('/legal-entities?per_page=100').then((r) => setCompanies(r.data)).catch(loadFailed(() => setCompanies([])))
+    if (can('time.holiday_calendars.view')) void api.get<{ data: Calendar[] }>('/holiday-calendars').then((r) => setCalendars(r.data)).catch(loadFailed(() => setCalendars([])))
   }, [load, can])
 
   const companyName = (id?: string | null) => (id ? companies.find((c) => c.id === id)?.name ?? '—' : t('sites.shared'))

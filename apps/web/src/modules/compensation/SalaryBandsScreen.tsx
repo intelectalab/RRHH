@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { notifyLoadError } from '@/lib/loadErrors'
 import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
@@ -17,7 +19,7 @@ type Option = { id: string; name: string; code?: string }
 
 const CATALOGS = { job_profile_id: '/job-profiles', job_level_id: '/job-levels', job_category_id: '/job-categories' } as const
 
-const EMPTY = { name: '', job_profile_id: '', job_level_id: '', job_category_id: '', min: '', mid: '', max: '', currency: 'PEN', valid_from: '' }
+const EMPTY = { name: '', job_profile_id: '', job_level_id: '', job_category_id: '', min: '', mid: '', max: '', currency: '', valid_from: '' }
 
 export function money(m: Money | null | undefined, locale: string): string {
   return m ? formatMoney(locale, m) : '—'
@@ -35,7 +37,8 @@ export function SalaryBandsScreen() {
   const [error, setError] = useState<string | null>(null)
   const [asOf, setAsOf] = useState(localToday())
   const [bands, setBands] = useState<SalaryBand[]>([])
-  const [form, setForm] = useState(EMPTY)
+  const currency = useCurrency()
+  const [form, setForm] = useState({ ...EMPTY, currency })
   const [history, setHistory] = useState<{ band: SalaryBand; versions: SalaryBand[] } | null>(null)
   const [outliers, setOutliers] = useState<BandOutlier[]>([])
   const [catalogs, setCatalogs] = useState<Record<'job_profile_id' | 'job_level_id' | 'job_category_id', Option[]>>({ job_profile_id: [], job_level_id: [], job_category_id: [] })
@@ -59,7 +62,7 @@ export function SalaryBandsScreen() {
         const out = { job_profile_id: [] as Option[], job_level_id: [] as Option[], job_category_id: [] as Option[] }
         for (const [k, path] of Object.entries(CATALOGS) as Array<[keyof typeof CATALOGS, string]>) out[k] = (await api.get<{ data: Option[] }>(`${path}?per_page=100`)).data
         setCatalogs(out)
-      } catch { /* sin catálogos: la banda se crea con los criterios disponibles */ }
+      } catch (e) { notifyLoadError(e) }
     })()
   }, [can])
 
@@ -71,7 +74,7 @@ export function SalaryBandsScreen() {
         name: form.name, job_profile_id: form.job_profile_id || undefined, job_level_id: form.job_level_id || undefined, job_category_id: form.job_category_id || undefined,
         min: amount(form.min), mid: amount(form.mid), max: amount(form.max), valid_from: form.valid_from,
       })
-      setForm(EMPTY); toast(t('com.band_created')); await load()
+      setForm({ ...EMPTY, currency }); toast(t('com.band_created')); await load()
     } catch (e) { fail(e) }
   }
 
@@ -83,7 +86,7 @@ export function SalaryBandsScreen() {
     const reason = window.prompt(t('com.prompt_reason')) ?? ''
     if (!min || !max || !reason) return
     try {
-      await api.request(`/salary-bands/${b.id}`, 'PATCH', { effective_on: effective, min: { amount: min, currency: b.min?.currency ?? 'PEN' }, max: { amount: max, currency: b.max?.currency ?? 'PEN' }, change_reason: reason })
+      await api.request(`/salary-bands/${b.id}`, 'PATCH', { effective_on: effective, min: { amount: min, currency: b.min?.currency ?? currency }, max: { amount: max, currency: b.max?.currency ?? currency }, change_reason: reason })
       toast(t('com.band_versioned')); await load()
     } catch (e) { fail(e) }
   }

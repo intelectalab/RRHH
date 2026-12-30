@@ -25,6 +25,19 @@ final class IdentityDocuments
     }
 
     /**
+     * Tipos que se ofrecen al registrar a alguien: los del país; los genéricos (documento nacional o de extranjero)
+     * solo donde el país no define los suyos, para no duplicar DNI y carné de extranjería.
+     *
+     * @return list<string>
+     */
+    public function offered(string $country): array
+    {
+        $formats = $this->formats($country);
+
+        return $formats === [] ? self::TYPES : array_values(array_filter(self::TYPES, fn (string $t): bool => isset($formats[$t])));
+    }
+
+    /**
      * Devuelve el número normalizado o responde 422 en `$field` si no tiene el formato de su tipo.
      */
     public function assertValid(string $type, string $number, ?string $country = null, string $field = 'document_number'): string

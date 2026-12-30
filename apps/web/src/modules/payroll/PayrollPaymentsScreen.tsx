@@ -117,7 +117,7 @@ export function PayrollPaymentsScreen() {
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => void prepare()}>{t('npay.prepare')}</button>
               )}
               {canPay && period?.allowed_actions.includes('mark-paid') && allConfirmed(batches) && (
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => void run(() => api.post(`/payroll-periods/${selected}/mark-paid`, { payment_method: 'bank_file' }), 'npay.paid')}>{t('npay.mark_paid')}</button>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => void run(() => api.post(`/payroll-periods/${selected}/mark-paid`, {}), 'npay.paid')}>{t('npay.mark_paid')}</button>
               )}
             </div>
             {period?.paid_at && <Notice tone="ok">{t('npay.paid_on', { date: formatDate(locale, period.paid_at.slice(0, 10)) })}</Notice>}

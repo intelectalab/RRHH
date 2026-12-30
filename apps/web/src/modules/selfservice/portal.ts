@@ -130,7 +130,8 @@ export function missingAttachment(category: { requires_attachment: boolean } | u
 
 /** Un usuario cuyo alcance sobre relaciones laborales es solo la propia entra directo a su portal. */
 export function prefersPortal(scopes: Record<string, string>): boolean {
-  return scopes['people.employments.view'] === 'own'
+  // La API llama «self» al alcance propio.
+  return ['self', 'own'].includes(scopes['people.employments.view'] ?? '')
 }
 
 export function isActive(pathname: string, href: string, exact: boolean): boolean {

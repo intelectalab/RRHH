@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { currencyLabel, currencyOptions, useCurrency } from '@/modules/session/useCurrency'
 import { Card } from '@/ui/components/Card'
 import { Modal } from '@/ui/components/Modal'
 import { Notice } from '@/ui/components/Notice'
@@ -55,6 +56,7 @@ const TONE: Record<Change['status'], StatusTone> = { pending_approval: 'wa', app
 export function CompensationTab({ header, toast }: ProfileTabContext) {
   const { t, locale } = useT()
   const { can } = useSession()
+  const currency = useCurrency()
   const base = `/employments/${header.id}`
   const editable = can('people.compensations.create') && can('people.employments.salary.edit')
   const [history, setHistory] = useState<Compensation[] | null>(null)
@@ -96,7 +98,7 @@ export function CompensationTab({ header, toast }: ProfileTabContext) {
       try { setConcepts((await api.get<{ data: Concept[] }>('/compensation-concepts')).data) } catch { /* el servidor valida el concepto */ }
     }
     setForm({
-      amount: '', currency: current?.base_salary?.currency ?? 'PEN', pay_frequency: current?.pay_frequency ?? 'monthly',
+      amount: '', currency: current?.base_salary?.currency ?? currency, pay_frequency: current?.pay_frequency ?? 'monthly',
       salary_basis: current?.salary_basis ?? 'monthly', effective_on: localToday(), reason: 'merit', notes: '',
       components: (current?.components ?? []).map((c) => ({ concept_code: c.concept_code, amount: c.amount.amount })),
     })
@@ -235,8 +237,7 @@ export function CompensationTab({ header, toast }: ProfileTabContext) {
             <div>
               <label className="form-label" htmlFor="comp-currency">{t('comp.f_currency')}</label>
               <select id="comp-currency" className="form-select" value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
-                <option value="PEN">{t('bank.cur_PEN')}</option>
-                <option value="USD">{t('bank.cur_USD')}</option>
+                {currencyOptions(form.currency || currency, ['PEN', 'USD']).map((c) => <option key={c} value={c}>{currencyLabel(t, c)}</option>)}
               </select>
               {err('base_salary.currency')}
             </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -26,7 +27,7 @@ export function SurveyResultsPanel({ id, onError }: { id: string; onError: (e: u
   const [comments, setComments] = useState<Comments | null>(null)
 
   useEffect(() => {
-    api.get<{ data: Array<{ id: string; name: string }> }>('/org-units?per_page=100').then((r) => setUnits(r.data.map((u) => ({ id: u.id, name: u.name })))).catch(() => setUnits([]))
+    api.get<{ data: Array<{ id: string; name: string }> }>('/org-units?per_page=100').then((r) => setUnits(r.data.map((u) => ({ id: u.id, name: u.name })))).catch(loadFailed(() => setUnits([])))
   }, [])
 
   const load = useCallback(async () => {

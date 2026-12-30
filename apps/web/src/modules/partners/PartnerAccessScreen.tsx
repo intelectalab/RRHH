@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
@@ -38,7 +39,7 @@ export function PartnerAccessScreen() {
   }, [])
   useEffect(load, [load])
   useEffect(() => {
-    api.get<{ data: Option[] }>('/roles').then((r) => setRoles(r.data)).catch(() => setRoles([]))
+    api.get<{ data: Option[] }>('/roles').then((r) => setRoles(r.data)).catch(loadFailed(() => setRoles([])))
   }, [])
 
   async function run(fn: () => Promise<unknown>) {

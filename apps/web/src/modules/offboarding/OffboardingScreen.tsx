@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -72,7 +73,7 @@ function OffboardingPanel({ id, onClose, onChanged, toast }: { id: string; onClo
     setProcess(res.data)
     setForm({ letter_document_id: res.data.letter_document_id ?? '', charge_letter_document_id: res.data.charge_letter_document_id ?? '',
       successor_employment_id: res.data.successor_employment_id ?? '', dismissal_justification: res.data.dismissal_justification ?? '' })
-    void api.get<{ data: DocOption[] }>(`/employments/${res.data.employment_id}/documents`).then((r) => setDocs(r.data)).catch(() => setDocs([]))
+    void api.get<{ data: DocOption[] }>(`/employments/${res.data.employment_id}/documents`).then((r) => setDocs(r.data)).catch(loadFailed(() => setDocs([])))
   }, [id])
 
   useEffect(() => {
@@ -89,7 +90,7 @@ function OffboardingPanel({ id, onClose, onChanged, toast }: { id: string; onClo
     } catch (err) {
       const { general, fields } = formErrors(err, t)
       toast(general ?? Object.values(fields)[0] ?? t('off.error'), 'error')
-      await load().catch(() => undefined)
+      await load().catch(loadFailed())
       return false
     }
   }
@@ -218,7 +219,7 @@ function ExitInterview({ processId, editable, toast }: { processId: string; edit
       setReason(r.data.main_reason_code ?? '')
       setConducted(r.data.conducted_at ? r.data.conducted_at.slice(0, 10) : '')
       setAnswers(Object.fromEntries(r.data.answers.map((a) => [a.question, a.answer])))
-    }).catch(() => setData(null))
+    }).catch(loadFailed(() => setData(null)))
   }, [processId])
 
   if (!data) return null

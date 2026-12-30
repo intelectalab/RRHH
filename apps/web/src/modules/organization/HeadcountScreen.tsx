@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { BarChart, DonutChart } from '@/ui/components/Charts'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { currencyOptions, useCurrency } from '@/modules/session/useCurrency'
 import { Icon } from '@/ui/components/Icon'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { SidePanel } from '@/ui/components/SidePanel'
@@ -32,7 +34,6 @@ type Rate = { from: string; to: string; rate: string; rate_date: string; referen
 type Consolidated = { currency: string; projected_cost: Money; budgeted_cost: Money; as_of: string; rates: Rate[]; referential: boolean }
 type Board = { units: UnitRow[]; totals: Counts & { budgeted_positions: number; deviation_positions: number; projected_cost?: Money[]; budgeted_cost?: Money[]; consolidated?: Consolidated }; load_factor_pct?: string }
 /** Monedas ofrecidas para el consolidado (CFG-7); la conversión la hace la API. */
-const REPORT_CURRENCIES = ['PEN', 'USD', 'EUR']
 type Explained = {
   position_id: string
   code: string
@@ -64,6 +65,7 @@ export function HeadcountScreen() {
   const [units, setUnits] = useState<Option[]>([])
   const [explain, setExplain] = useState<UnitRow | null>(null)
   const [budgetFor, setBudgetFor] = useState<{ unitId: string | null; budget: Budget | null } | null>(null)
+  const ownCurrency = useCurrency()
   const [reportCurrency, setReportCurrency] = useState('')
   const [consolidateError, setConsolidateError] = useState<string | null>(null)
   const canCost = can('org.positions.budget.view')
@@ -86,7 +88,7 @@ export function HeadcountScreen() {
   }, [asOf, reportCurrency, t])
   useEffect(load, [load])
   useEffect(() => {
-    void api.get<{ data: { org_units: Option[] } }>('/position-options').then((r) => setUnits(r.data.org_units)).catch(() => setUnits([]))
+    void api.get<{ data: { org_units: Option[] } }>('/position-options').then((r) => setUnits(r.data.org_units)).catch(loadFailed(() => setUnits([])))
   }, [])
 
   async function editBudget(row: UnitRow) {
@@ -116,7 +118,7 @@ export function HeadcountScreen() {
               <label className="form-label" htmlFor="hc-currency">{t('hc.report_currency')}</label>
               <select id="hc-currency" className="form-select" value={reportCurrency} onChange={(e) => setReportCurrency(e.target.value)}>
                 <option value="">{t('hc.report_currency_none')}</option>
-                {REPORT_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                {currencyOptions(ownCurrency).map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
           )}
@@ -259,6 +261,7 @@ function ExplainPanel({ unit, asOf, onClose }: { unit: UnitRow; asOf: string; on
 function BudgetPanel({ unitId, budget, units, asOf, onClose, onSaved }: { unitId: string | null; budget: Budget | null; units: Option[]; asOf: string; onClose: () => void; onSaved: () => void }) {
   const { t } = useT()
   const { can } = useSession()
+  const currency = useCurrency()
   const canCost = can('org.positions.budget.view')
   const [form, setForm] = useState({
     org_unit_id: budget?.org_unit_id ?? unitId ?? '',
@@ -267,7 +270,7 @@ function BudgetPanel({ unitId, budget, units, asOf, onClose, onSaved }: { unitId
     valid_to: budget?.valid_to ?? '',
     notes: budget?.notes ?? '',
     cost_amount: budget?.monthly_cost?.amount ?? '',
-    cost_currency: budget?.monthly_cost?.currency ?? 'PEN',
+    cost_currency: budget?.monthly_cost?.currency ?? currency,
   })
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})

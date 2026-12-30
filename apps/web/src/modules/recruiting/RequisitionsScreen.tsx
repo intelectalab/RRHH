@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { loadOptions, type Option } from '@/modules/careers/careers'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -64,7 +65,7 @@ export function RequisitionsScreen() {
 
   useEffect(() => { void load() }, [load])
   useEffect(() => {
-    if (can('recruiting.requisitions.create')) loadOptions('/positions', 'title').then(setPositions).catch(() => setPositions([]))
+    if (can('recruiting.requisitions.create')) loadOptions('/positions', 'title').then(setPositions).catch(loadFailed(() => setPositions([])))
   }, [can])
 
   // Al elegir la posición se propone su nombre como puesto (se puede editar).

@@ -37,6 +37,11 @@ final class RoleService
             ->get(['role_permissions.permission_code', 'role_permissions.scope', 'p.kind']);
 
         $scopes = $grants->pluck('scope')->countBy()->sortDesc();
+        // P-04 · Cuántos permisos hay por alcance: con más de uno, la pantalla avisa antes de unificarlos.
+        $breakdown = [];
+        foreach ($scopes as $scope => $count) {
+            $breakdown[RoleScopes::toApi((string) $scope)] = $count;
+        }
 
         return [
             'id' => $role->id,
@@ -48,6 +53,7 @@ final class RoleService
             'permissions' => $grants->where('kind', 'action')->pluck('permission_code')->values()->all(),
             'field_permissions' => $grants->where('kind', 'field')->pluck('permission_code')->values()->all(),
             'scope' => RoleScopes::toApi((string) ($scopes->keys()->first() ?? 'organization')),
+            'scope_breakdown' => (object) $breakdown,
             'version' => $role->lock_version,
             'created_at' => $role->created_at->toIso8601String(),
             'updated_at' => $role->updated_at->toIso8601String(),

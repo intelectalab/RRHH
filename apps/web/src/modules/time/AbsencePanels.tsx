@@ -3,6 +3,7 @@
 import { FieldHelp } from '@/modules/help/HelpCenter'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -52,7 +53,7 @@ export function AbsenceFormPanel({ employmentId, onClose, onSaved }: { employmen
   const hr = can('time.absences.create_for_others')
 
   useEffect(() => {
-    void api.get<{ data: TypeOption[] }>('/absence-types?per_page=100').then((r) => setTypes(r.data.filter((x) => x.status === 'active'))).catch(() => setTypes([]))
+    void api.get<{ data: TypeOption[] }>('/absence-types?per_page=100').then((r) => setTypes(r.data.filter((x) => x.status === 'active'))).catch(loadFailed(() => setTypes([])))
   }, [])
 
   const body = () => ({
@@ -330,7 +331,7 @@ function MedicalCertificateSection({ absenceId, editable, toast }: { absenceId: 
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    void api.get<{ data: MedicalCertificate }>(`/absences/${absenceId}/medical-certificate`).then((r) => setCert(r.data)).catch(() => setCert(null))
+    void api.get<{ data: MedicalCertificate }>(`/absences/${absenceId}/medical-certificate`).then((r) => setCert(r.data)).catch(loadFailed(() => setCert(null)))
   }, [absenceId])
 
   function edit() {

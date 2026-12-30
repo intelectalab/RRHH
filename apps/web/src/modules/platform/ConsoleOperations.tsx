@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { formErrors } from '@/lib/errors'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDateTime, numberLocale } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Icon } from '@/ui/components/Icon'
@@ -53,7 +54,7 @@ function useLoad<T>(path: string) {
 function useTenants(): ConsoleTenant[] {
   const [tenants, setTenants] = useState<ConsoleTenant[]>([])
   useEffect(() => {
-    consoleApi.get<{ data: ConsoleTenant[] }>('/tenants?per_page=100').then((r) => setTenants(r.data)).catch(() => setTenants([]))
+    consoleApi.get<{ data: ConsoleTenant[] }>('/tenants?per_page=100').then((r) => setTenants(r.data)).catch(loadFailed(() => setTenants([])))
   }, [])
   return tenants
 }
@@ -75,7 +76,7 @@ export function ConsoleSupport() {
 
   useEffect(() => {
     if (!form.tenant_id) { setUsers([]); return }
-    consoleApi.get<{ data: Array<{ id: string; display_name: string; roles: string[] }> }>(`/tenants/${form.tenant_id}/users`).then((r) => setUsers(r.data)).catch(() => setUsers([]))
+    consoleApi.get<{ data: Array<{ id: string; display_name: string; roles: string[] }> }>(`/tenants/${form.tenant_id}/users`).then((r) => setUsers(r.data)).catch(loadFailed(() => setUsers([])))
   }, [form.tenant_id])
 
   async function submit(e: FormEvent) {
@@ -203,8 +204,8 @@ export function ConsoleHealth() {
   const canRetry = me.permissions.includes('platform.health.manage')
 
   const loadLists = useCallback(() => {
-    consoleApi.get<{ data: typeof jobs }>('/health/failed-jobs').then((r) => setJobs(r.data)).catch(() => setJobs([]))
-    consoleApi.get<{ data: typeof events }>('/health/outbox-events').then((r) => setEvents(r.data)).catch(() => setEvents([]))
+    consoleApi.get<{ data: typeof jobs }>('/health/failed-jobs').then((r) => setJobs(r.data)).catch(loadFailed(() => setJobs([])))
+    consoleApi.get<{ data: typeof events }>('/health/outbox-events').then((r) => setEvents(r.data)).catch(loadFailed(() => setEvents([])))
   }, [])
   useEffect(loadLists, [loadLists])
 
@@ -290,7 +291,7 @@ export function ConsoleBackups() {
   const can = (p: string) => me.permissions.includes(p)
 
   const loadRestores = useCallback(() => {
-    consoleApi.get<{ data: ConsoleBackupRestore[] }>('/backup-restores?per_page=50').then((r) => setRestores(r.data)).catch(() => setRestores([]))
+    consoleApi.get<{ data: ConsoleBackupRestore[] }>('/backup-restores?per_page=50').then((r) => setRestores(r.data)).catch(loadFailed(() => setRestores([])))
   }, [])
   useEffect(loadRestores, [loadRestores])
 
@@ -502,7 +503,7 @@ export function ConsoleRecords() {
     if (kind === 'activity' && !filters.tenant_id) { setRows(null); return }
     consoleApi.get<{ data: LogRow[]; meta: { available?: boolean } }>(`/${kind === 'activity' ? 'activity-events' : 'technical-logs'}?${q.toString()}`)
       .then((r) => { setRows(r.data); setUnavailable(r.meta.available === false) })
-      .catch(() => setRows([]))
+      .catch(loadFailed(() => setRows([])))
   }, [filters, kind])
   useEffect(load, [load])
 

@@ -16,7 +16,7 @@ describe('ESS-1 · portal del colaborador', () => {
   })
 
   it('lleva al portal a quien solo ve su propia relación laboral', () => {
-    expect(prefersPortal({ 'people.employments.view': 'own' })).toBe(true)
+    expect(prefersPortal({ 'people.employments.view': 'self' })).toBe(true)
     expect(prefersPortal({ 'people.employments.view': 'organization' })).toBe(false)
     expect(prefersPortal({})).toBe(false)
   })

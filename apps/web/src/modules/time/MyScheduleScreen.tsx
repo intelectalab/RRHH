@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -33,8 +34,8 @@ export function MyScheduleScreen() {
   const canSwap = can('time.shift_assignments.swap')
 
   useEffect(() => {
-    void api.get<{ data: MyDay[] }>(`/me/schedule?from=${from}&to=${to}`).then((r) => setDays(r.data)).catch(() => setDays([]))
-    void api.get<{ data: SwapRequest[] }>('/shift-swap-requests').then((r) => setSwaps(r.data)).catch(() => setSwaps([]))
+    void api.get<{ data: MyDay[] }>(`/me/schedule?from=${from}&to=${to}`).then((r) => setDays(r.data)).catch(loadFailed(() => setDays([])))
+    void api.get<{ data: SwapRequest[] }>('/shift-swap-requests').then((r) => setSwaps(r.data)).catch(loadFailed(() => setSwaps([])))
   }, [from, to, reload])
 
   async function act(id: string, action: 'accept' | 'decline' | 'cancel') {
@@ -99,7 +100,7 @@ function ProposeSwap({ day, onClose, onDone, toast }: { day: MyDay; onClose: () 
   const [choice, setChoice] = useState('')
   const [reason, setReason] = useState('')
   const load = useCallback(() => {
-    void api.get<{ data: Candidate[] }>(`/me/schedule/swap-candidates?shift_assignment_id=${day.shift_assignment_id ?? ''}`).then((r) => setItems(r.data)).catch(() => setItems([]))
+    void api.get<{ data: Candidate[] }>(`/me/schedule/swap-candidates?shift_assignment_id=${day.shift_assignment_id ?? ''}`).then((r) => setItems(r.data)).catch(loadFailed(() => setItems([])))
   }, [day.shift_assignment_id])
   useEffect(load, [load])
 

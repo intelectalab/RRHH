@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
@@ -33,7 +34,8 @@ export function TrainingPlanScreen() {
   const [plans, setPlans] = useState<TrainingPlan[]>([])
   const [plan, setPlan] = useState<TrainingPlan | null>(null)
   const [courses, setCourses] = useState<Course[]>([])
-  const [newPlan, setNewPlan] = useState({ name: '', fiscal_year: String(new Date().getFullYear() + 1), legal_entity_id: '', budget: '', currency: 'PEN' })
+  const ownCurrency = useCurrency()
+  const [newPlan, setNewPlan] = useState({ name: '', fiscal_year: String(new Date().getFullYear() + 1), legal_entity_id: '', budget: '', currency: ownCurrency })
   const [item, setItem] = useState({ title: '', course_id: '', org_unit_id: '', planned_participants: '', planned_hours: '', planned_cost: '', planned_month: '' })
   const [suggest, setSuggest] = useState<Suggestions | null>(null)
   const [cmp, setCmp] = useState<Comparison | null>(null)
@@ -84,7 +86,7 @@ export function TrainingPlanScreen() {
 
   const refreshPlan = async () => { if (plan) await openPlan(plan.id); await loadPlans() }
   const fmtMoney = (m: Money | null | undefined) => (m ? formatMoney(locale, m) : '—')
-  const currency = plan?.budget_amount?.currency ?? plan?.totals.planned_cost.currency ?? 'PEN'
+  const currency = plan?.budget_amount?.currency ?? plan?.totals.planned_cost.currency ?? ownCurrency
   const draft = plan?.status === 'draft' && can('learning.training_plans.update')
 
   const planTab = (

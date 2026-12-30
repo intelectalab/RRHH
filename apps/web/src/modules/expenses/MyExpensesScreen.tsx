@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { Card } from '@/ui/components/Card'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -11,7 +12,7 @@ import { EmptyState } from '@/ui/components/States'
 import { StatusBadge } from '@/ui/components/Status'
 import { ADVANCE_TONE, REPORT_TONE, money, type ExpenseCategory, type ExpenseReport, type Suggestion, type TravelAdvance } from './types'
 
-const NEW_ITEM = { expense_category_id: '', expense_date: '', amount: '', currency: 'PEN', merchant: '', merchant_tax_id: '', receipt_series: '', receipt_number: '', justification: '', late_exception: '' }
+const NEW_ITEM = { expense_category_id: '', expense_date: '', amount: '', currency: '', merchant: '', merchant_tax_id: '', receipt_series: '', receipt_number: '', justification: '', late_exception: '' }
 const NEW_TRIP = { purpose: '', destination: '', destination_zone: '', starts_on: '', ends_on: '' }
 
 /**
@@ -25,7 +26,8 @@ export function MyExpensesScreen() {
   const [cats, setCats] = useState<ExpenseCategory[]>([])
   const [open, setOpen] = useState<ExpenseReport | null>(null)
   const [title, setTitle] = useState('')
-  const [item, setItem] = useState({ ...NEW_ITEM, expense_date: localToday() })
+  const currency = useCurrency()
+  const [item, setItem] = useState({ ...NEW_ITEM, currency, expense_date: localToday() })
   const [trip, setTrip] = useState(NEW_TRIP)
   const [sim, setSim] = useState<Suggestion | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -56,7 +58,7 @@ export function MyExpensesScreen() {
       const body: Record<string, unknown> = { expense_category_id: item.expense_category_id, expense_date: item.expense_date, amount: { amount: item.amount, currency: item.currency } }
       for (const k of ['merchant', 'merchant_tax_id', 'receipt_series', 'receipt_number', 'justification', 'late_exception'] as const) if (item[k]) body[k] = item[k]
       const r = await api.post<{ data: ExpenseReport }>(`/expense-reports/${open.id}/items`, body)
-      setOpen(r.data); setItem({ ...NEW_ITEM, expense_date: localToday() })
+      setOpen(r.data); setItem({ ...NEW_ITEM, currency, expense_date: localToday() })
     } catch (e) { fail(e) }
   }
   const upload = async (itemId: string, file: File | undefined) => {

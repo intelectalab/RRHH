@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -15,7 +16,7 @@ import type { MyOnboarding } from './onboarding'
 export function MyOnboardingScreen() {
   const { t, locale } = useT()
   const [data, setData] = useState<MyOnboarding | null | undefined>(undefined)
-  useEffect(() => { void api.get<{ data: MyOnboarding | null }>('/me/onboarding').then((r) => setData(r.data)).catch(() => setData(null)) }, [])
+  useEffect(() => { void api.get<{ data: MyOnboarding | null }>('/me/onboarding').then((r) => setData(r.data)).catch(loadFailed(() => setData(null))) }, [])
 
   return (
     <>

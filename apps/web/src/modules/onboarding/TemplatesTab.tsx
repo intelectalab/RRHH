@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -89,10 +90,10 @@ function TemplateEditor({ template, onClose, onSaved, toast }: { template: Onboa
   const [needsReason, setNeedsReason] = useState(false)
 
   useEffect(() => {
-    void api.get<{ data: { legal_entities: Option[] } }>('/employment-options').then((r) => setEntities(r.data.legal_entities)).catch(() => setEntities([]))
-    void api.get<{ data: Option[] }>('/roles?per_page=100').then((r) => setRoles(r.data)).catch(() => setRoles([]))
+    void api.get<{ data: { legal_entities: Option[] } }>('/employment-options').then((r) => setEntities(r.data.legal_entities)).catch(loadFailed(() => setEntities([])))
+    void api.get<{ data: Option[] }>('/roles?per_page=100').then((r) => setRoles(r.data)).catch(loadFailed(() => setRoles([])))
     // ONB-6 · Formularios de evaluación publicados (DES-2) para la evaluación del periodo de prueba.
-    void api.get<{ data: Array<Option & { status: string }> }>('/review-templates').then((r) => setForms(r.data.filter((x) => x.status === 'published'))).catch(() => setForms([]))
+    void api.get<{ data: Array<Option & { status: string }> }>('/review-templates').then((r) => setForms(r.data.filter((x) => x.status === 'published'))).catch(loadFailed(() => setForms([])))
   }, [])
 
   async function save(reason?: string) {

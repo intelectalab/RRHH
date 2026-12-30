@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
 import { useCompany } from '@/modules/session/CompanyProvider'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -48,7 +49,7 @@ export function CompaniesScreen() {
     void Promise.all([
       api.get<{ meta?: { total?: number | null } }>('/legal-entities?per_page=1'),
       api.get<{ meta?: { total?: number | null } }>('/legal-entities?per_page=1&filter[status]=active'),
-    ]).then(([all, act]) => setCounts({ total: all.meta?.total ?? 0, active: act.meta?.total ?? 0 })).catch(() => setCounts(null))
+    ]).then(([all, act]) => setCounts({ total: all.meta?.total ?? 0, active: act.meta?.total ?? 0 })).catch(loadFailed(() => setCounts(null)))
   }, [reloadKey])
 
   useEffect(() => {
@@ -164,7 +165,7 @@ function RegimeHistory({ companyId }: { companyId: string }) {
   const [rows, setRows] = useState<RegimeRow[] | null>(null)
 
   useEffect(() => {
-    void api.get<{ data: RegimeRow[] }>(`/legal-entities/${companyId}/regimes`).then((r) => setRows(r.data)).catch(() => setRows([]))
+    void api.get<{ data: RegimeRow[] }>(`/legal-entities/${companyId}/regimes`).then((r) => setRows(r.data)).catch(loadFailed(() => setRows([])))
   }, [companyId])
 
   if (rows === null || rows.length < 2) return null

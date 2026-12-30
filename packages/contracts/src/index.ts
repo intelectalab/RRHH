@@ -37110,6 +37110,12 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             employment_id: string;
+            employee_code?: string | null;
+            person_name?: string | null;
+            legal_entity_name?: string | null;
+            /** @description Identificador opaco */
+            payroll_run_id?: string | null;
+            run_status?: string | null;
             fiscal_year: number;
             period_month: number;
             sequence: number;
@@ -39213,6 +39219,8 @@ export interface components {
             code: string;
             country: string;
             name: string;
+            kind?: string | null;
+            supported?: boolean | null;
             rules: {
                 [key: string]: unknown;
             };
@@ -40474,7 +40482,10 @@ export interface components {
             permissions: string[];
             field_permissions: string[];
             /** @enum {string} */
-            scope: "organization" | "legal_entity" | "site" | "unit" | "team" | "self";
+            scope: "organization" | "legal_entity" | "site" | "unit" | "team" | "assigned" | "self";
+            scope_breakdown?: {
+                [key: string]: unknown;
+            } | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -40486,7 +40497,7 @@ export interface components {
             permissions?: string[];
             field_permissions?: string[];
             /** @enum {string} */
-            scope?: "organization" | "legal_entity" | "site" | "unit" | "team" | "self";
+            scope?: "organization" | "legal_entity" | "site" | "unit" | "team" | "assigned" | "self";
         };
         /** @description Campos sensibles (requieren permiso por campo; se omiten si no se tiene): amount, accrued_basis */
         SalaryAdvance: {
@@ -40703,9 +40714,12 @@ export interface components {
             id: string;
             /** @description Identificador opaco */
             actor_id: string;
+            actor_name?: string | null;
             entity: string;
             entity_id: string;
             fields: string[];
+            category?: string | null;
+            channel?: string | null;
             purpose?: string | null;
             /** Format: date-time */
             occurred_at: string;
@@ -48316,7 +48330,12 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": {
+                    /** @description Etapa del proceso a la que pasa */
+                    stage_id: string;
+                    comment?: string;
+                    reason?: string;
+                };
             };
         };
         responses: {
@@ -48820,7 +48839,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": {
+                    /** @description Persona que decidirá en su lugar */
+                    to_user_id: string;
+                    comment?: string | null;
+                };
             };
         };
         responses: {
@@ -50104,7 +50127,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ActionRequest"];
+                "application/json": {
+                    justification: string;
+                    /** @description Incidencias que cubre; sin este dato, todas las abiertas del día */
+                    kinds?: string[];
+                };
             };
         };
         responses: {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 
@@ -20,7 +21,7 @@ export function BankTransmissionActions({ batch, run }: { batch: Batch; run: (fn
   const canRequest = can('integrations.bank.request_transmission')
   useEffect(() => {
     if (!canRequest || !can('integrations.connections.view') || batch.status !== 'generated' || batch.transmission_status) return
-    void api.get<{ data: Integration[] }>('/integrations?filter[category]=bank').then((r) => setBanks(r.data.filter((i) => i.status === 'active'))).catch(() => undefined)
+    void api.get<{ data: Integration[] }>('/integrations?filter[category]=bank').then((r) => setBanks(r.data.filter((i) => i.status === 'active'))).catch(loadFailed())
   }, [batch.status, batch.transmission_status, canRequest, can])
 
   return (

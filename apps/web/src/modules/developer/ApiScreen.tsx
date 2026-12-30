@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, type Schema } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -129,7 +130,7 @@ function TokenForm({ onClose, onSaved, toast }: { onClose: () => void; onSaved: 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   useEffect(() => {
-    void api.get<{ data: Scope[] }>('/api-scopes').then((r) => setScopes(r.data)).catch(() => setScopes([]))
+    void api.get<{ data: Scope[] }>('/api-scopes').then((r) => setScopes(r.data)).catch(loadFailed(() => setScopes([])))
   }, [])
   const toggle = (code: string) => setChosen((s) => { const n = new Set(s); if (n.has(code)) n.delete(code); else n.add(code); return n })
 
@@ -283,7 +284,7 @@ function WebhookForm({ endpoint, onClose, onSaved, toast }: { endpoint: WebhookE
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   useEffect(() => {
-    void api.get<{ data: PublicEvent[] }>('/events').then((r) => setEvents(r.data)).catch(() => setEvents([]))
+    void api.get<{ data: PublicEvent[] }>('/events').then((r) => setEvents(r.data)).catch(loadFailed(() => setEvents([])))
   }, [])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -377,7 +378,7 @@ function CallsTab() {
   const { t, locale } = useT()
   const [summary, setSummary] = useState<CallSummary | null>(null)
   useEffect(() => {
-    void api.get<{ meta: { summary: CallSummary } }>('/api-request-logs?per_page=1').then((r) => setSummary(r.meta.summary)).catch(() => setSummary(null))
+    void api.get<{ meta: { summary: CallSummary } }>('/api-request-logs?per_page=1').then((r) => setSummary(r.meta.summary)).catch(loadFailed(() => setSummary(null)))
   }, [])
   const columns: Array<TableColumn<CallRow>> = [
     { key: 'date', label: t('dev.date'), hideable: false, render: (r) => formatDateTime(locale, r.occurred_at) },

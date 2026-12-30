@@ -14,6 +14,7 @@ final class RoleScopes
         'site' => 'site',
         'unit' => 'org_unit',
         'team' => 'team',
+        'assigned' => 'assigned',
         'self' => 'own',
     ];
 

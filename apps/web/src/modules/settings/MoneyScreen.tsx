@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
-import { formatDate, localToday, numberLocale } from '@/lib/format'
+import { formatDate, localToday, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { currencyOptions, useCurrency } from '@/modules/session/useCurrency'
 import { Icon } from '@/ui/components/Icon'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState, ErrorState } from '@/ui/components/States'
@@ -15,7 +16,6 @@ import { useToast } from '@/ui/components/Toast'
 type Rate = { id: string; from_currency: string; to_currency: string; rate: string; valid_on: string; source: string }
 type Conversion = { converted: { amount: string; currency: string }; rate: string; rate_date: string; inverse: boolean; referential: boolean }
 type ImportResult = { imported: Rate[]; skipped: Array<{ from_currency: string; to_currency: string; reason: string }>; is_fake: boolean }
-const CURRENCIES = ['PEN', 'USD', 'EUR']
 
 /** Configuración → Monedas y tipos de cambio (CFG-7). */
 export function MoneyScreen() {
@@ -96,7 +96,9 @@ export function MoneyScreen() {
 
 function NewRate({ onCancel, onDone }: { onCancel: () => void; onDone: () => Promise<void> }) {
   const { t } = useT()
-  const [form, setForm] = useState({ from_currency: 'USD', to_currency: 'PEN', rate: '', valid_on: localToday(), source: '' })
+  const currency = useCurrency()
+  const currencies = currencyOptions(currency)
+  const [form, setForm] = useState({ from_currency: currency === 'USD' ? 'EUR' : 'USD', to_currency: currency, rate: '', valid_on: localToday(), source: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }))
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -113,8 +115,8 @@ function NewRate({ onCancel, onDone }: { onCancel: () => void; onDone: () => Pro
   return (
     <form className="param-form" style={{ margin: 16 }} onSubmit={submit} noValidate>
       <div className="grid-param" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
-        {field('from_currency', t('fx.from'), <select id="fx-from_currency" className="form-select" value={form.from_currency} onChange={set('from_currency')}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>)}
-        {field('to_currency', t('fx.to'), <select id="fx-to_currency" className="form-select" value={form.to_currency} onChange={set('to_currency')}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>)}
+        {field('from_currency', t('fx.from'), <select id="fx-from_currency" className="form-select" value={form.from_currency} onChange={set('from_currency')}>{currencies.map((c) => <option key={c}>{c}</option>)}</select>)}
+        {field('to_currency', t('fx.to'), <select id="fx-to_currency" className="form-select" value={form.to_currency} onChange={set('to_currency')}>{currencies.map((c) => <option key={c}>{c}</option>)}</select>)}
         {field('rate', t('fx.rate'), <input id="fx-rate" inputMode="decimal" className={`form-control${errors.rate ? ' is-invalid' : ''}`} value={form.rate} onChange={set('rate')} />)}
         {field('valid_on', t('fx.valid_on'), <input id="fx-valid_on" type="date" className="form-control" value={form.valid_on} onChange={set('valid_on')} />)}
         <div style={{ gridColumn: 'span 2' }}>{field('source', t('fx.source'), <input id="fx-source" className={`form-control${errors.source ? ' is-invalid' : ''}`} placeholder={t('fx.source_placeholder')} value={form.source} onChange={set('source')} />)}</div>
@@ -129,7 +131,9 @@ function NewRate({ onCancel, onDone }: { onCancel: () => void; onDone: () => Pro
 
 function Converter() {
   const { t, locale } = useT()
-  const [form, setForm] = useState({ amount: '1000.00', from: 'USD', to: 'PEN', date: localToday() })
+  const currency = useCurrency()
+  const currencies = currencyOptions(currency)
+  const [form, setForm] = useState({ amount: '1000.00', from: currency === 'USD' ? 'EUR' : 'USD', to: currency, date: localToday() })
   const [result, setResult] = useState<Conversion | null>(null)
   const [error, setError] = useState<string | null>(null)
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -142,15 +146,15 @@ function Converter() {
       setError(formErrors(err, t).general ?? Object.values(formErrors(err, t).fields)[0] ?? null)
     }
   }
-  const money = (m: { amount: string; currency: string }) => new Intl.NumberFormat(numberLocale(locale), { style: 'currency', currency: m.currency }).format(Number(m.amount))
+  const money = (m: { amount: string; currency: string }) => formatMoney(locale, m)
   return (
     <section className="bloque-plano">
       <div className="cab"><h2>{t('fx.convert_title')}</h2></div>
       <form onSubmit={submit}>
         <div className="mb-2"><label className="form-label" htmlFor="cv-amount">{t('fx.amount')}</label><input id="cv-amount" inputMode="decimal" className="form-control" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
         <div className="grid-param" style={{ gridTemplateColumns: '1fr 1fr' }}>
-          <div><label className="form-label" htmlFor="cv-from">{t('fx.from')}</label><select id="cv-from" className="form-select" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></div>
-          <div><label className="form-label" htmlFor="cv-to">{t('fx.to')}</label><select id="cv-to" className="form-select" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></div>
+          <div><label className="form-label" htmlFor="cv-from">{t('fx.from')}</label><select id="cv-from" className="form-select" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })}>{currencies.map((c) => <option key={c}>{c}</option>)}</select></div>
+          <div><label className="form-label" htmlFor="cv-to">{t('fx.to')}</label><select id="cv-to" className="form-select" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })}>{currencies.map((c) => <option key={c}>{c}</option>)}</select></div>
         </div>
         <div className="mb-2"><label className="form-label" htmlFor="cv-date">{t('fx.date')}</label><input id="cv-date" type="date" className="form-control" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
         <button type="submit" className="btn btn-sec btn-sm">{t('fx.convert')}</button>

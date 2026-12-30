@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -41,7 +42,7 @@ export function TimeBankTab({ toast }: { toast: Toast }) {
   useEffect(() => {
     if (!selected) return
     setMoves(null)
-    api.get<{ data: TimeBankMovement[] }>(`/time-bank-movements?filter[employment_id]=${selected.employment_id}`).then((r) => setMoves(r.data)).catch(() => setMoves([]))
+    api.get<{ data: TimeBankMovement[] }>(`/time-bank-movements?filter[employment_id]=${selected.employment_id}`).then((r) => setMoves(r.data)).catch(loadFailed(() => setMoves([])))
   }, [selected])
 
   return (

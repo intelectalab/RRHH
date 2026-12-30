@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -25,7 +26,7 @@ export function ProbationTab({ toast }: { toast: Toast }) {
 
   const load = useCallback(() => {
     const q = status ? `?filter[status]=${status}` : ''
-    void api.get<{ data: ProbationReview[] }>(`/probation-reviews${q}`).then((r) => setRows(r.data)).catch(() => setRows([]))
+    void api.get<{ data: ProbationReview[] }>(`/probation-reviews${q}`).then((r) => setRows(r.data)).catch(loadFailed(() => setRows([])))
   }, [status])
   useEffect(load, [load])
 

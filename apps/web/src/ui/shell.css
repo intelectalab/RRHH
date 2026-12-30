@@ -161,10 +161,11 @@
 /* Matriz de permisos */
 .modulo-permisos { border-top: 1px solid var(--bd2); padding: 12px 16px; }
 .modulo-permisos h3 { font-size: var(--fs-s); font-weight: 700; color: var(--tx2); text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 8px; }
-.permisos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 16px; }
+.permisos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 6px 16px; }
 .check { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-s); cursor: pointer; }
 .check input { margin-top: 3px; }
-.check code { display: block; font-size: 11.5px; color: var(--tx3); }
+.check > span { min-width: 0; }
+.check code { display: block; overflow-wrap: anywhere; font-size: 11.5px; color: var(--tx3); }
 .form-select { display: block; width: 100%; font: inherit; font-size: var(--fs-m); padding: 8px 12px; border: 1px solid var(--control-bd); border-radius: var(--r); background: var(--sup); color: var(--tx); }
 
 /* Panel lateral */
@@ -458,7 +459,8 @@
 
 /* CFG-8 · Calendario central de RRHH. */
 .cal-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--bd); }
-.cal-barra h2 { font-size: var(--fs-h2); font-weight: 700; margin: 0; text-transform: capitalize; }
+.cal-barra h2 { font-size: var(--fs-h2); font-weight: 700; margin: 0; }
+.cal-barra h2::first-letter { text-transform: uppercase; }
 .cal-nav { display: flex; gap: 4px; align-items: center; }
 .cal-fuentes { display: flex; flex-wrap: wrap; gap: 6px; }
 .cal-fuentes button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--bd); background: var(--sup); color: var(--tx); border-radius: 999px; padding: 4px 10px; font-size: var(--fs-s); cursor: pointer; }
@@ -496,7 +498,7 @@
   .cal-grid, .cal-dow-row { display: none; }
   .cal-lista { display: block; list-style: none; margin: 0; padding: 0; }
   .cal-lista > li { padding: 12px 16px; border-bottom: 1px solid var(--bd); }
-  .cal-lista h3 { font-size: var(--fs-s); font-weight: 700; color: var(--tx2); margin: 0 0 6px; text-transform: capitalize; }
+  .cal-lista h3 { font-size: var(--fs-s); font-weight: 700; color: var(--tx2); margin: 0 0 6px; }
 }
 /* IMP-1 · Importar datos: pasos, mapeo de columnas, cifras de la vista previa y acciones. */
 .link-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--pe-700); cursor: pointer; text-align: left; }
@@ -935,7 +937,7 @@ button.portal-nav-i { background: none; border: 0; font: inherit; cursor: pointe
 .cal-dia[data-drop] { outline: 1px dashed var(--pe-500); outline-offset: -3px; }
 .cal-lista.cal-agenda { display: block; list-style: none; margin: 0; padding: 0; }
 .cal-lista.cal-agenda > li { padding: 12px 16px; border-bottom: 1px solid var(--bd); }
-.cal-lista.cal-agenda h3 { font-size: var(--fs-s); font-weight: 700; color: var(--tx2); margin: 0 0 6px; text-transform: capitalize; }
+.cal-lista.cal-agenda h3 { font-size: var(--fs-s); font-weight: 700; color: var(--tx2); margin: 0 0 6px; }
 
 /* UI-12 · Árbol jerárquico. */
 .arbol, .arbol-grupo { list-style: none; margin: 0; padding: 0; }
@@ -1005,3 +1007,7 @@ button.portal-nav-i { background: none; border: 0; font: inherit; cursor: pointe
 
 /* QA-10 · WCAG 1.4.1: un enlace dentro de un párrafo se distingue por algo más que el color. */
 p a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
+
+/* P-11 · Aviso de carga incompleta sobre el contenido */
+.carga-aviso { padding: 16px 24px 0; }
+.cal-lista h3::first-letter { text-transform: uppercase; }

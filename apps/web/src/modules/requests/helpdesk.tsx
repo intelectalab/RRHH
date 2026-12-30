@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { loadFailed, notifyLoadError } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import type { KnowledgeHit, TicketCategory, TicketFormField, TicketPriority } from '@/modules/selfservice/types'
@@ -44,7 +45,7 @@ function usePeople(): Person[] {
   useEffect(() => {
     if (!can('identity.users.view')) return
     api.get<{ data: Array<{ id: string; display_name: string }> }>('/users?per_page=100&status=active')
-      .then((r) => setPeople(r.data.map((u) => ({ id: u.id, name: u.display_name })))).catch(() => undefined)
+      .then((r) => setPeople(r.data.map((u) => ({ id: u.id, name: u.display_name })))).catch(loadFailed())
   }, [can])
   return people
 }
@@ -101,7 +102,7 @@ export function ArticleSuggestions({ subject, onFound }: { subject: string; onFo
     if (text.length < 4) { setHits([]); onFound([]); return }
     const timer = setTimeout(() => {
       api.get<{ data: KnowledgeHit[] }>(`/helpdesk/suggestions?subject=${encodeURIComponent(text)}`)
-        .then((r) => { setHits(r.data); onFound(r.data.map((h) => h.id)) }).catch(() => setHits([]))
+        .then((r) => { setHits(r.data); onFound(r.data.map((h) => h.id)) }).catch(loadFailed(() => setHits([])))
     }, 400)
     return () => clearTimeout(timer)
   }, [subject, onFound])
@@ -111,7 +112,7 @@ export function ArticleSuggestions({ subject, onFound }: { subject: string; onFo
     try {
       const r = await api.get<{ data: { body: string } }>(`/help/articles/${id}`)
       setReading({ id, body: r.data.body })
-    } catch { setReading(null) }
+    } catch (e) { setReading(null); notifyLoadError(e) }
   }
 
   if (hits.length === 0) return null
@@ -168,9 +169,9 @@ export function AgentTools({ ticketId, onTemplate, onArticle }: { ticketId: stri
   const [templates, setTemplates] = useState<ResponseTemplate[]>([])
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<KnowledgeHit[] | null>(null)
-  useEffect(() => { api.get<{ data: ResponseTemplate[] }>('/ticket-response-templates').then((r) => setTemplates(r.data)).catch(() => undefined) }, [])
+  useEffect(() => { api.get<{ data: ResponseTemplate[] }>('/ticket-response-templates').then((r) => setTemplates(r.data)).catch(loadFailed()) }, [])
   async function search() {
-    try { setHits((await api.get<{ data: KnowledgeHit[] }>(`/helpdesk/knowledge?for_ticket_id=${ticketId}&q=${encodeURIComponent(q)}`)).data) } catch { setHits([]) }
+    try { setHits((await api.get<{ data: KnowledgeHit[] }>(`/helpdesk/knowledge?for_ticket_id=${ticketId}&q=${encodeURIComponent(q)}`)).data) } catch (e) { setHits([]); notifyLoadError(e) }
   }
   return (
     <div className="mt-2">
@@ -208,7 +209,7 @@ export function MoveQueue({ ticketId, current, onMoved, toast }: { ticketId: str
   const [queues, setQueues] = useState<Queue[]>([])
   const [target, setTarget] = useState('')
   const [reason, setReason] = useState('')
-  useEffect(() => { api.get<{ data: Queue[] }>('/ticket-queues').then((r) => setQueues(r.data.filter((x) => x.id !== current))).catch(() => undefined) }, [current])
+  useEffect(() => { api.get<{ data: Queue[] }>('/ticket-queues').then((r) => setQueues(r.data.filter((x) => x.id !== current))).catch(loadFailed()) }, [current])
   async function move() {
     try {
       onMoved((await api.post<{ data: unknown }>(`/tickets/${ticketId}/move`, { ticket_queue_id: target, reason: reason || null })).data)
@@ -243,8 +244,8 @@ export function CategoryHelpdeskFields({ value, onChange }: { value: Partial<Tic
   const [queues, setQueues] = useState<Queue[]>([])
   const [policies, setPolicies] = useState<SlaPolicy[]>([])
   useEffect(() => {
-    api.get<{ data: Queue[] }>('/ticket-queues').then((r) => setQueues(r.data)).catch(() => undefined)
-    api.get<{ data: SlaPolicy[] }>('/sla-policies').then((r) => setPolicies(r.data)).catch(() => undefined)
+    api.get<{ data: Queue[] }>('/ticket-queues').then((r) => setQueues(r.data)).catch(loadFailed())
+    api.get<{ data: SlaPolicy[] }>('/sla-policies').then((r) => setPolicies(r.data)).catch(loadFailed())
   }, [])
   const form = value.form ?? []
   const setField = (i: number, patch: Partial<TicketFormField>) => onChange({ ...value, form: form.map((f, j) => (j === i ? { ...f, ...patch } : f)) })

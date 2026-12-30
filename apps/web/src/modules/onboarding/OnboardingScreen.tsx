@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -90,7 +91,7 @@ export function OnboardingScreen() {
 function DashboardTab({ onOpen, reloadKey }: { onOpen: (id: string) => void; reloadKey: number }) {
   const { t } = useT()
   const [data, setData] = useState<OnboardingDashboard | null>(null)
-  useEffect(() => { void api.get<{ data: OnboardingDashboard }>('/onboarding-dashboard').then((r) => setData(r.data)).catch(() => setData(null)) }, [reloadKey])
+  useEffect(() => { void api.get<{ data: OnboardingDashboard }>('/onboarding-dashboard').then((r) => setData(r.data)).catch(loadFailed(() => setData(null))) }, [reloadKey])
   if (!data) return <span className="esq" style={{ width: 240 }} />
   return (
     <div style={{ display: 'grid', gap: 16 }}>
@@ -138,7 +139,7 @@ function InviteModal({ onClose, onSaved, toast }: { onClose: () => void; onSaved
     void api.get<{ data: Options }>('/employment-options').then((r) => {
       setOptions(r.data)
       setForm((f) => ({ ...f, legal_entity_id: r.data.legal_entities[0]?.id ?? '', contract_type_id: r.data.contract_types[0]?.id ?? '' }))
-    }).catch(() => setOptions(null))
+    }).catch(loadFailed(() => setOptions(null)))
   }, [])
 
   async function submit(e: FormEvent<HTMLFormElement>) {

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { notifyLoadError } from '@/lib/loadErrors'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
@@ -59,7 +60,7 @@ export function ReviewCyclesScreen() {
     void (async () => {
       try {
         setUnits((await api.get<{ data: Option[] }>('/org-units?per_page=200')).data)
-      } catch { /* sin catálogos */ }
+      } catch (e) { notifyLoadError(e) }
     })()
   }, [can])
 

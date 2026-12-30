@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -61,14 +62,14 @@ export function DocumentTemplateEditor({ id }: { id: string }) {
   }, [id, apply])
   useEffect(() => { void load() }, [load])
   useEffect(() => {
-    void api.get<{ data: TemplateVariable[] }>('/document-templates/variables').then((r) => setVars(r.data)).catch(() => setVars([]))
+    void api.get<{ data: TemplateVariable[] }>('/document-templates/variables').then((r) => setVars(r.data)).catch(loadFailed(() => setVars([])))
   }, [])
 
   // DOC-5 · Avance del lote en segundo plano: se consulta hasta que termina.
   useEffect(() => {
     if (!batch || batchFinished(batch)) return
     const timer = window.setTimeout(() => {
-      void api.get<{ data: GenerationBatch }>(`/document-generation-batches/${batch.id}`).then((r) => setBatch(r.data)).catch(() => undefined)
+      void api.get<{ data: GenerationBatch }>(`/document-generation-batches/${batch.id}`).then((r) => setBatch(r.data)).catch(loadFailed())
     }, 1500)
     return () => window.clearTimeout(timer)
   }, [batch])

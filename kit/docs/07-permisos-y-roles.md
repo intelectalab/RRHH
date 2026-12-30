@@ -144,7 +144,7 @@ Leyenda de columnas: **SA** Superadmin SaaS · **AD** Administrador empresa · *
 
 `✓` concedido con el alcance por defecto del rol (sección 3). `○` concedido solo sobre lo propio o lo asignado a la persona (sus solicitudes, sus casos, sus tareas, lo que debe firmar o evaluar). Vacío = no concedido. **(S)** = permiso de campo o recurso sensible: su uso queda en el registro de accesos. **(+)** = no figura aún en `api/openapi.yaml`; debe añadirse al contrato (permisos de campo y acciones funcionales).
 
-Totales: 912 permisos · 772 tomados de `api/openapi.yaml` · 28 de campo · 112 acciones funcionales por añadir al contrato · 108 sensibles.
+Totales: 961 permisos · 898 usados en `api/openapi.yaml` · 28 de campo · 35 acciones funcionales por añadir al contrato · 109 sensibles.
 
 ### Fase 0 · Cimientos
 

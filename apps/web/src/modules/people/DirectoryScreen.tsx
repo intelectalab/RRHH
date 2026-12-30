@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { initials } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -62,8 +63,8 @@ export function DirectoryScreen() {
 
   useEffect(() => {
     // Las unidades salen del organigrama (mismo permiso que el directorio).
-    void api.get<{ data: Option[] }>('/org-chart?view=units').then((r) => setUnits(r.data.map((u) => ({ id: u.id, name: u.name })))).catch(() => setUnits([]))
-    if (can('org.sites.view')) void api.get<{ data: Option[] }>('/sites?per_page=100').then((r) => setSites(r.data)).catch(() => setSites([]))
+    void api.get<{ data: Option[] }>('/org-chart?view=units').then((r) => setUnits(r.data.map((u) => ({ id: u.id, name: u.name })))).catch(loadFailed(() => setUnits([])))
+    if (can('org.sites.view')) void api.get<{ data: Option[] }>('/sites?per_page=100').then((r) => setSites(r.data)).catch(loadFailed(() => setSites([])))
   }, [can])
 
   const total = result?.meta.total ?? 0

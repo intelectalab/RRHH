@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
@@ -48,7 +49,7 @@ export function UsersScreen() {
     void Promise.all([
       api.get<{ meta?: { total?: number | null } }>('/users?per_page=1'),
       api.get<{ meta?: { total?: number | null } }>('/users?per_page=1&filter[status]=active'),
-    ]).then(([all, act]) => setCounts({ total: all.meta?.total ?? 0, active: act.meta?.total ?? 0 })).catch(() => setCounts(null))
+    ]).then(([all, act]) => setCounts({ total: all.meta?.total ?? 0, active: act.meta?.total ?? 0 })).catch(loadFailed(() => setCounts(null)))
   }, [reloadKey])
 
   useEffect(() => {

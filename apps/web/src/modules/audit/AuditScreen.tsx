@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { actionLabel, entityLabel, fieldLabel } from './labels'
 import { settingsTabs } from '@/modules/identity/settingsTabs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -75,13 +76,12 @@ export function AuditScreen() {
   }
 
   const fmt = (iso: string) => fmtDT(iso, true)
-  const entityLabel = (e: string) => ((ENTITIES as readonly string[]).includes(e) ? t(`audit.entity_${e}`) : e)
 
   function exportCsv() {
     // Exporta lo ya recibido: los campos sensibles llegan enmascarados según permisos.
     const header = [t('audit.col_when'), t('audit.col_user'), t('audit.col_action'), t('audit.col_entity'), 'ID', t('audit.col_fields'), t('audit.before'), t('audit.after')]
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`
-    const lines = (rows ?? []).map((r) => [r.occurred_at, r.actor_name ?? t('audit.system'), r.action, entityLabel(r.entity), r.entity_id, r.changed_fields.join(' '), JSON.stringify(r.before ?? {}), JSON.stringify(r.after ?? {})].map(esc).join(','))
+    const lines = (rows ?? []).map((r) => [r.occurred_at, r.actor_name ?? t('audit.system'), r.action, entityLabel(t, r.entity), r.entity_id, r.changed_fields.join(' '), JSON.stringify(r.before ?? {}), JSON.stringify(r.after ?? {})].map(esc).join(','))
     const blob = new Blob(['﻿' + [header.map(esc).join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
@@ -127,9 +127,9 @@ export function AuditScreen() {
                   <tr key={r.id} onClick={() => setDetail(r)} style={{ cursor: 'pointer' }}>
                     <td className="nowrap">{fmt(r.occurred_at)}</td>
                     <td>{r.actor_name ?? <span className="sub2">{t('audit.system')}</span>}</td>
-                    <td><code>{r.action}</code> {r.sensitive && <span className="tag wa" title={t('audit.sensitive')}>{t('audit.sensitive_short')}</span>}</td>
-                    <td>{entityLabel(r.entity)}<span className="sub2">{r.entity_id.slice(0, 8)}</span></td>
-                    <td className="small" style={{ maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.changed_fields.join(', ')}>{r.changed_fields.join(', ') || '—'}</td>
+                    <td title={r.action}>{actionLabel(t, r.action, r.entity)} {r.sensitive && <span className="tag wa" title={t('audit.sensitive')}>{t('audit.sensitive_short')}</span>}</td>
+                    <td>{entityLabel(t, r.entity)}<span className="sub2">{r.entity_id.slice(0, 8)}</span></td>
+                    <td className="small" style={{ maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.changed_fields.join(', ')}>{r.changed_fields.map((f) => fieldLabel(t, f)).join(', ') || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -143,8 +143,8 @@ export function AuditScreen() {
           <dl className="resumen mb-3">
             <dt>{t('audit.col_when')}</dt><dd>{fmt(detail.occurred_at)}</dd>
             <dt>{t('audit.col_user')}</dt><dd>{detail.actor_name ?? t('audit.system')}</dd>
-            <dt>{t('audit.col_action')}</dt><dd><code>{detail.action}</code></dd>
-            <dt>{t('audit.col_entity')}</dt><dd>{entityLabel(detail.entity)}</dd>
+            <dt>{t('audit.col_action')}</dt><dd>{actionLabel(t, detail.action, detail.entity)}<span className="sub2"><code>{detail.action}</code></span></dd>
+            <dt>{t('audit.col_entity')}</dt><dd>{entityLabel(t, detail.entity)}</dd>
             {detail.reason && <><dt>{t('audit.reason')}</dt><dd>{detail.reason}</dd></>}
             {detail.ip && <><dt>{t('audit.ip')}</dt><dd>{detail.ip}</dd></>}
           </dl>
@@ -153,7 +153,7 @@ export function AuditScreen() {
             <tbody>
               {fields.map((f) => (
                 <tr key={f} style={detail.changed_fields.includes(f) ? { background: 'var(--oc-50)' } : undefined}>
-                  <td><b>{f}</b></td>
+                  <td title={f}><b>{fieldLabel(t, f)}</b></td>
                   <td className="small" style={{ wordBreak: 'break-word' }}>{show(detail.before?.[f])}</td>
                   <td className="small" style={{ wordBreak: 'break-word' }}>{show(detail.after?.[f])}</td>
                 </tr>

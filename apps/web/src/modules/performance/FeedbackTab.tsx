@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -29,9 +30,9 @@ export function FeedbackTab({ toast, openRequest }: { toast: Toast; openRequest?
   const [declining, setDeclining] = useState<FeedbackRequest | null>(null)
 
   const load = useCallback(() => {
-    void api.get<{ data: Feedback[] }>(`/feedback?filter[box]=${box}`).then((r) => setRows(r.data)).catch(() => setRows([]))
-    void api.get<{ data: FeedbackRequest[] }>('/feedback-requests?filter[box]=received').then((r) => setRequests(r.data)).catch(() => setRequests([]))
-    void api.get<{ data: FeedbackRequest[] }>('/feedback-requests?filter[box]=sent').then((r) => setSent(r.data)).catch(() => setSent([]))
+    void api.get<{ data: Feedback[] }>(`/feedback?filter[box]=${box}`).then((r) => setRows(r.data)).catch(loadFailed(() => setRows([])))
+    void api.get<{ data: FeedbackRequest[] }>('/feedback-requests?filter[box]=received').then((r) => setRequests(r.data)).catch(loadFailed(() => setRequests([])))
+    void api.get<{ data: FeedbackRequest[] }>('/feedback-requests?filter[box]=sent').then((r) => setSent(r.data)).catch(loadFailed(() => setSent([])))
   }, [box])
   useEffect(load, [load])
   useEffect(() => {
@@ -119,7 +120,7 @@ export function FeedbackTab({ toast, openRequest }: { toast: Toast; openRequest?
 
 function usePeople() {
   const [people, setPeople] = useState<Person[]>([])
-  useEffect(() => { void api.get<{ data: Person[] }>('/directory?per_page=100').then((r) => setPeople(r.data)).catch(() => setPeople([])) }, [])
+  useEffect(() => { void api.get<{ data: Person[] }>('/directory?per_page=100').then((r) => setPeople(r.data)).catch(loadFailed(() => setPeople([]))) }, [])
   return people
 }
 

@@ -74,7 +74,7 @@ export function SetupScreen() {
               <div className="barra-avance" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={data.progress} aria-label={t('setup.progress', { n: data.progress })}>
                 <span style={{ width: `${data.progress}%` }} />
               </div>
-              {data.completed && <p className="mb-0 mt-2">{t('setup.completed')}</p>}
+              {data.completed && <p className="mb-0 mt-2">{data.skipped > 0 ? t('setup.completed_skipped', { n: data.skipped }) : t('setup.completed')}</p>}
               {!data.completed && next && (
                 <p className="mb-0 mt-2">{t('setup.next')} <Link href={next.link}>{next.title}</Link></p>
               )}

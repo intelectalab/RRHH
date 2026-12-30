@@ -22,6 +22,7 @@ use App\Modules\Payroll\Infrastructure\Integrations\AccountingSyncHandler;
 use App\Modules\Payroll\Infrastructure\Integrations\BankSyncHandler;
 use App\Modules\Payroll\Infrastructure\Integrations\TransmitPaymentBatch;
 use App\Modules\Payroll\Infrastructure\Partners\PayrollPartnerOperations;
+use App\Modules\Payroll\Infrastructure\Setup\LegalValuesSetupStep;
 use App\Modules\Payroll\Infrastructure\Setup\PayrollConceptsPackComponent;
 use App\Modules\Payroll\Infrastructure\Subscribers\AccountForClosedPeriod;
 use App\Modules\Payroll\Infrastructure\Subscribers\GeneratePayslips;
@@ -46,6 +47,7 @@ use App\Shared\Payroll\PaymentBatches;
 use App\Shared\Payroll\PayslipDelivery;
 use App\Shared\Payroll\PeriodFindings;
 use App\Shared\Setup\CountryPackRegistry;
+use App\Shared\Setup\SetupStepRegistry;
 use App\Shared\Signatures\SignatureSubjectRegistry;
 use App\Shared\Workflow\ApprovalOutcomeRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -83,6 +85,8 @@ final class PayrollServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/Http/routes.php');
         // CPT-5 · Conceptos peruanos precargados como parte del paquete de país (IMP-4).
         $this->app->make(CountryPackRegistry::class)->register($this->app->make(PayrollConceptsPackComponent::class));
+        // IMP-3 · Valores legales que exige el régimen, como paso de la puesta en marcha.
+        $this->app->make(SetupStepRegistry::class)->register($this->app->make(LegalValuesSetupStep::class));
         // CPT-6 · Importación de conceptos propios y de incidencias del periodo (motor de IMP-1).
         $imports = $this->app->make(ImportRegistry::class);
         $imports->register($this->app->make(PayrollConceptsImporter::class));

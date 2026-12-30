@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { notifyLoadError } from '@/lib/loadErrors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Card } from '@/ui/components/Card'
@@ -28,7 +29,7 @@ export function MyCompensationScreen() {
   const load = useCallback(async () => {
     try {
       setComms((await api.get<{ data: PolicyCommunication[] }>('/me/salary-policy-communications')).data)
-      try { setTotals((await api.get<{ data: Total[] }>('/me/total-compensation')).data) } catch { setTotals(null) }
+      try { setTotals((await api.get<{ data: Total[] }>('/me/total-compensation')).data) } catch (e) { setTotals(null); notifyLoadError(e) }
       setError(null)
     } catch (e) { setError(e instanceof Error ? e.message : t('com.error')) }
   }, [t])

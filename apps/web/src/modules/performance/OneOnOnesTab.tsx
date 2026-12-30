@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -25,7 +26,7 @@ export function OneOnOnesTab({ toast }: { toast: Toast }) {
   const [creating, setCreating] = useState(false)
   const [meeting, setMeeting] = useState<string | null>(null)
   const [series, setSeries] = useState<string | null>(null)
-  const load = useCallback(() => { void api.get<{ data: OneOnOneSeries[] }>('/one-on-one-series').then((r) => setRows(r.data)).catch(() => setRows([])) }, [])
+  const load = useCallback(() => { void api.get<{ data: OneOnOneSeries[] }>('/one-on-one-series').then((r) => setRows(r.data)).catch(loadFailed(() => setRows([]))) }, [])
   useEffect(load, [load])
 
   return (
@@ -70,7 +71,7 @@ function NewSeriesModal({ onClose, onSaved, toast }: { onClose: () => void; onSa
   const [days, setDays] = useState('')
   const [first, setFirst] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
-  useEffect(() => { void api.get<{ data: Array<{ id: string; person_name: string | null }> }>('/my-team?per_page=200').then((r) => setTeam(r.data)).catch(() => setTeam([])) }, [])
+  useEffect(() => { void api.get<{ data: Array<{ id: string; person_name: string | null }> }>('/my-team?per_page=200').then((r) => setTeam(r.data)).catch(loadFailed(() => setTeam([]))) }, [])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -317,7 +318,7 @@ function ItemList({ items, onAction }: { items: OneOnOneItem[]; onAction: (item:
 export function MyCommitmentsTab({ toast }: { toast: Toast }) {
   const { t } = useT()
   const [rows, setRows] = useState<OneOnOneItem[] | null>(null)
-  const load = useCallback(() => { void api.get<{ data: OneOnOneItem[] }>('/me/one-on-one-commitments').then((r) => setRows(r.data)).catch(() => setRows([])) }, [])
+  const load = useCallback(() => { void api.get<{ data: OneOnOneItem[] }>('/me/one-on-one-commitments').then((r) => setRows(r.data)).catch(loadFailed(() => setRows([]))) }, [])
   useEffect(load, [load])
   async function act(i: OneOnOneItem, a: 'complete' | 'drop') {
     try {

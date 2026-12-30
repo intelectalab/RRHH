@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -68,7 +69,7 @@ export function CoursesScreen() {
       setError(null)
     } catch (e) { fail(e) }
     // Competencias: solo si el módulo de desempeño está contratado y hay permiso; si no, el curso no se vincula.
-    void api.get<{ data: Array<{ id: string; name: string }> }>('/competencies').then((r) => setCompetencies(r.data)).catch(() => setCompetencies([]))
+    void api.get<{ data: Array<{ id: string; name: string }> }>('/competencies').then((r) => setCompetencies(r.data)).catch(loadFailed(() => setCompetencies([])))
   }, [fail, filter])
 
   const loadTracking = useCallback(async () => {

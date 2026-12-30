@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -107,7 +108,7 @@ function CreatePanel({ onClose, onCreated }: { onClose: () => void; onCreated: (
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    void api.get<{ data: Expiring[] }>('/contracts/expiring?per_page=100').then((r) => setContracts(r.data)).catch(() => setContracts([]))
+    void api.get<{ data: Expiring[] }>('/contracts/expiring?per_page=100').then((r) => setContracts(r.data)).catch(loadFailed(() => setContracts([])))
   }, [])
 
   async function submit(e: FormEvent) {

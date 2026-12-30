@@ -112,6 +112,15 @@ test('el asistente muestra el avance, lleva a las pantallas reales y se puede sa
         ->and(setStep($data, 'policies')['status'])->toBe('done')
         ->and($data['progress'])->toBe(intdiv(300, $data['total']));
 
+    // P-22 · Faltan valores legales de planilla: el paso sigue pendiente y lleva a su pantalla.
+    expect(setStep($data, 'payroll_parameters')['status'])->toBe('pending')
+        ->and(setStep($data, 'payroll_parameters')['link'])->toBe('/nomina/parametros');
+    // Una versión nueva de las plantillas del país reabre el paso.
+    $version = TenancyScope::runAs(SET_TENANT, fn () => DB::table('tenant_country_packs')->value('installed_version'));
+    TenancyScope::runAs(SET_TENANT, fn () => DB::table('tenant_country_packs')->update(['installed_version' => '0.0.1']));
+    expect(setStep(setCall($this->admin, 'get', '/setup-checklist')->json('data'), 'country_pack')['status'])->toBe('pending');
+    TenancyScope::runAs(SET_TENANT, fn () => DB::table('tenant_country_packs')->update(['installed_version' => $version]));
+
     $skip = setCall($this->admin, 'post', '/setup-checklist/sites/skip')->assertOk();
     $this->assertMatchesOpenApi($skip, 'post', '/setup-checklist/{code}/skip', 200);
     expect(setStep($skip->json('data'), 'sites')['status'])->toBe('skipped')

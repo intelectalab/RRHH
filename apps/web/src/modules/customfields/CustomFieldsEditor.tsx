@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { currencyOptions, useCurrency } from '@/modules/session/useCurrency'
 
 export type FieldDef = { key: string; label: string; type: string; options: string[] | null; required: boolean; sensitive: boolean; section: string | null }
 export type CustomValues = Record<string, unknown>
@@ -24,6 +25,7 @@ export function useCustomFields(entity: string): { fields: FieldDef[]; canEdit: 
  */
 export function CustomFieldsEditor({ fields, values, onChange, errors, disabled }: { fields: FieldDef[]; values: CustomValues; onChange: (v: CustomValues) => void; errors: Record<string, string>; disabled?: boolean }) {
   const { t } = useT()
+  const currency = useCurrency()
   if (fields.length === 0) return null
   const set = (key: string, v: unknown) => onChange({ ...values, [key]: v })
 
@@ -62,8 +64,8 @@ export function CustomFieldsEditor({ fields, values, onChange, errors, disabled 
             const m = (v && typeof v === 'object' ? v : {}) as { amount?: string; currency?: string }
             input = (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px', gap: 8 }}>
-                <input id={id} inputMode="decimal" className={cls('form-control')} value={m.amount ?? ''} onChange={(e) => set(f.key, e.target.value ? { amount: e.target.value, currency: m.currency ?? 'PEN' } : null)} />
-                <select className="form-select" aria-label={f.label} value={m.currency ?? 'PEN'} onChange={(e) => set(f.key, { amount: m.amount ?? '0', currency: e.target.value })}>{['PEN', 'USD', 'EUR'].map((c) => <option key={c} value={c}>{c}</option>)}</select>
+                <input id={id} inputMode="decimal" className={cls('form-control')} value={m.amount ?? ''} onChange={(e) => set(f.key, e.target.value ? { amount: e.target.value, currency: m.currency ?? currency } : null)} />
+                <select className="form-select" aria-label={f.label} value={m.currency ?? currency} onChange={(e) => set(f.key, { amount: m.amount ?? '0', currency: e.target.value })}>{currencyOptions(currency).map((c) => <option key={c} value={c}>{c}</option>)}</select>
               </div>
             )
             break

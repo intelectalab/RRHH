@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { formErrors } from '@/lib/errors'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Modal } from '@/ui/components/Modal'
@@ -433,7 +434,7 @@ function TenantFlags({ id }: { id: string }) {
   const [flags, setFlags] = useState<ConsoleFlagEvaluation[] | null>(null)
 
   useEffect(() => {
-    consoleApi.get<{ data: ConsoleFlagEvaluation[] }>(`/tenants/${id}/feature-flags`).then((r) => setFlags(r.data)).catch(() => setFlags([]))
+    consoleApi.get<{ data: ConsoleFlagEvaluation[] }>(`/tenants/${id}/feature-flags`).then((r) => setFlags(r.data)).catch(loadFailed(() => setFlags([])))
   }, [id])
 
   return (

@@ -6,6 +6,7 @@ import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -34,6 +35,7 @@ export function ConstructionScreen() {
   const { toast, node: toastNode } = useToast()
   const company = useEntityChoice()
   const entity = company.value
+  const currency = useCurrency(entity)
   // Otra empresa (elegida aquí o en la barra superior): se cierra la obra abierta de la anterior.
   useEffect(() => setWork(null), [entity])
   const [works, setWorks] = useState<Work[]>([])
@@ -79,7 +81,7 @@ export function ConstructionScreen() {
     try {
       await api.post('/construction-works', {
         legal_entity_id: entity, code: form.code, name: form.name, starts_on: form.starts_on,
-        budget: form.amount === '' ? null : { amount: form.amount, currency: 'PEN' },
+        budget: form.amount === '' ? null : { amount: form.amount, currency },
       })
       toast(t('civil.created'))
       setForm({ code: '', name: '', amount: '', starts_on: '' })
@@ -169,7 +171,7 @@ export function ConstructionScreen() {
               <form onSubmit={(e) => void create(e)} style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <div><label className="form-label" htmlFor="cc-code">{t('civil.col_code')}</label><input id="cc-code" className="form-control" value={form.code} onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))} required /></div>
                 <div style={{ flex: 1, minWidth: 200 }}><label className="form-label" htmlFor="cc-name">{t('civil.col_name')}</label><input id="cc-name" className="form-control" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required /></div>
-                <div><label className="form-label" htmlFor="cc-budget">{t('civil.budget_pen')}</label><input id="cc-budget" className="form-control" inputMode="decimal" value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} /></div>
+                <div><label className="form-label" htmlFor="cc-budget">{t('civil.budget_pen', { currency })}</label><input id="cc-budget" className="form-control" inputMode="decimal" value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} /></div>
                 <div><label className="form-label" htmlFor="cc-start">{t('civil.starts_on')}</label><input id="cc-start" className="form-control" type="date" value={form.starts_on} onChange={(e) => setForm((f) => ({ ...f, starts_on: e.target.value }))} required /></div>
                 <button type="submit" className="btn btn-primary">{t('civil.create')}</button>
               </form>

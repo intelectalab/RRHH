@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -39,7 +40,7 @@ export function TasksScreen() {
   const { session, can } = useSession()
   const params = useSearchParams()
   const { toast, node: toastNode } = useToast()
-  const wide = (session.scopes['workflow.tasks.view'] ?? '') !== 'own' && (session.scopes['workflow.tasks.view'] ?? '') !== 'assigned'
+  const wide = !['self', 'own', 'assigned'].includes(session.scopes['workflow.tasks.view'] ?? '')
   const [mine, setMine] = useState(true)
   const [filter, setFilter] = useState<Filter>('open')
   const [rows, setRows] = useState<Task[] | null>(null)
@@ -68,7 +69,7 @@ export function TasksScreen() {
   useEffect(() => {
     const id = params.get('id')
     if (!id) return
-    void api.get<{ data: Task }>(`/tasks/${id}`).then((r) => setEditing(r.data)).catch(() => undefined)
+    void api.get<{ data: Task }>(`/tasks/${id}`).then((r) => setEditing(r.data)).catch(loadFailed())
   }, [params])
 
   async function transition(row: Task, action: 'complete' | 'cancel') {

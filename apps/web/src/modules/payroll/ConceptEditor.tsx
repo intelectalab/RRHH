@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -68,8 +69,8 @@ export function ConceptEditor({ id }: { id: string }) {
   }, [id])
   useEffect(load, [load])
   useEffect(() => {
-    void api.get<{ data: Base[] }>('/payroll-concept-bases').then((r) => setBases(r.data)).catch(() => setBases([]))
-    void api.get<{ data: PayrollConcept[] }>('/payroll-concepts').then((r) => setConcepts(r.data.map((c) => c.code))).catch(() => setConcepts([]))
+    void api.get<{ data: Base[] }>('/payroll-concept-bases').then((r) => setBases(r.data)).catch(loadFailed(() => setBases([])))
+    void api.get<{ data: PayrollConcept[] }>('/payroll-concepts').then((r) => setConcepts(r.data.map((c) => c.code))).catch(loadFailed(() => setConcepts([])))
   }, [])
 
   // Revisión en vivo de la fórmula (el servidor la analiza; aquí solo se muestra).
@@ -331,7 +332,7 @@ function AccountingRules({ id, rules, onSaved }: { id: string; rules: Accounting
   const [from, setFrom] = useState(localToday())
   const [general, setGeneral] = useState<string | null>(null)
   const [ok, setOk] = useState(false)
-  useEffect(() => { void api.get<{ data: Account[] }>('/accounting-accounts').then((r) => setAccounts(r.data)).catch(() => setAccounts([])) }, [])
+  useEffect(() => { void api.get<{ data: Account[] }>('/accounting-accounts').then((r) => setAccounts(r.data)).catch(loadFailed(() => setAccounts([]))) }, [])
   const blank: RuleRow = { legal_entity_id: '', cost_center_id: '', worker_category: '', debit_account_id: '', credit_account_id: '' }
   const patch = (i: number, p: Partial<RuleRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)))
   async function save() {

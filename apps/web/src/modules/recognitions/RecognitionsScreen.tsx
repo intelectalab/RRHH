@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { loadOptions, type Option } from '@/modules/careers/careers'
@@ -135,7 +136,7 @@ function ReportTab({ onError }: { onError: (e: unknown) => void }) {
   const [data, setData] = useState<RecognitionReport | null>(null)
 
   useEffect(() => {
-    loadOptions('/sites').then(setSites).catch(() => setSites([]))
+    loadOptions('/sites').then(setSites).catch(loadFailed(() => setSites([])))
   }, [])
   useEffect(() => {
     const p = new URLSearchParams({ from: range.from, to: range.to })

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { formErrors } from '@/lib/errors'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { HELP_SCREENS } from '@/modules/help/screens'
@@ -157,7 +158,7 @@ function HelpEditor({ article, onClose, onDone }: { article: ConsoleHelpArticle 
 
   useEffect(() => {
     if (!article) return
-    consoleApi.get<{ data: ConsoleHelpArticle }>(`/help-articles/${article.id}`).then((r) => setVersions(r.data.versions ?? [])).catch(() => setVersions([]))
+    consoleApi.get<{ data: ConsoleHelpArticle }>(`/help-articles/${article.id}`).then((r) => setVersions(r.data.versions ?? [])).catch(loadFailed(() => setVersions([])))
   }, [article])
 
   const toggle = (list: string[], set: (v: string[]) => void, value: string) => set(list.includes(value) ? list.filter((v) => v !== value) : [...list, value])

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -139,7 +140,7 @@ function ActionModal({ kind, alert, onClose, onSubmit }: { kind: 'snooze' | 'dis
   const [userId, setUserId] = useState('')
   const [users, setUsers] = useState<UserOption[]>([])
   useEffect(() => {
-    if (kind === 'assign') api.get<{ data: UserOption[] }>('/users?per_page=100').then((r) => setUsers(r.data)).catch(() => setUsers([]))
+    if (kind === 'assign') api.get<{ data: UserOption[] }>('/users?per_page=100').then((r) => setUsers(r.data)).catch(loadFailed(() => setUsers([])))
   }, [kind])
   const valid = kind === 'snooze' ? days !== '' : kind === 'dismiss' ? reason.trim().length >= 5 : userId !== ''
   const body = kind === 'snooze' ? { days: Number(days) } : kind === 'dismiss' ? { reason: reason.trim() } : { user_id: userId }

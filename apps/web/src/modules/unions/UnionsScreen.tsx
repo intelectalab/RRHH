@@ -1,6 +1,7 @@
 'use client'
 
 import { formatMoney } from '@/lib/format'
+import { loadFailed } from '@/lib/loadErrors'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
@@ -8,6 +9,7 @@ import { loadOptions, searchEmployments, type Option } from '@/modules/careers/c
 import { ExportButton } from '@/modules/exports/ExportButton'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
@@ -55,7 +57,8 @@ function UnionsTab({ onError, onDone }: Props) {
   const { t, locale } = useT()
   const { can } = useSession()
   const [rows, setRows] = useState<Union[]>([])
-  const [form, setForm] = useState({ legal_entity_id: '', name: '', registry_number: '', dues_calculation: 'fixed', dues_amount: '', dues_percentage: '', currency: 'PEN' })
+  const currency = useCurrency()
+  const [form, setForm] = useState({ legal_entity_id: '', name: '', registry_number: '', dues_calculation: 'fixed', dues_amount: '', dues_percentage: '', currency })
   const company = useEntityField(form.legal_entity_id, (id) => setForm((f) => ({ ...f, legal_entity_id: id })))
   const [selected, setSelected] = useState<string>('')
   const [period, setPeriod] = useState('')
@@ -251,6 +254,7 @@ function AgreementsTab({ onError, onDone }: Props) {
   const [unions, setUnions] = useState<Option[]>([])
   const [concepts, setConcepts] = useState<Option[]>([])
   const [form, setForm] = useState({ union_id: '', title: '', valid_from: '', valid_to: '', coverage: 'members_only' })
+  const currency = useCurrency()
   const [clause, setClause] = useState({ title: '', kind: 'economic', payroll_concept_id: '', amount: '', leave_days_per_year: '' })
 
   const load = useCallback(async () => {
@@ -259,12 +263,12 @@ function AgreementsTab({ onError, onDone }: Props) {
   useEffect(() => {
     void load()
     void loadOptions('/unions?status=active').then(setUnions).catch(onError)
-    void loadOptions('/payroll-concepts').then(setConcepts).catch(() => setConcepts([]))
+    void loadOptions('/payroll-concepts').then(setConcepts).catch(loadFailed(() => setConcepts([])))
   }, [load, onError])
 
   const create = async () => {
     const clauses = clause.title.trim() === '' ? [] : [{ title: clause.title, kind: clause.kind,
-      ...(clause.kind === 'economic' ? { payroll_concept_id: clause.payroll_concept_id, amount: { amount: clause.amount, currency: 'PEN' } } : {}),
+      ...(clause.kind === 'economic' ? { payroll_concept_id: clause.payroll_concept_id, amount: { amount: clause.amount, currency } } : {}),
       ...(clause.kind === 'leave' ? { leave_days_per_year: clause.leave_days_per_year } : {}) }]
     try {
       await api.post('/collective-agreements', { ...form, valid_to: form.valid_to || null, clauses })

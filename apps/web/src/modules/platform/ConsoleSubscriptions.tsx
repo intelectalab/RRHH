@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { formErrors } from '@/lib/errors'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Modal } from '@/ui/components/Modal'
@@ -156,7 +157,7 @@ export function SubscriptionPanel({ id, onClose, onChanged }: { id: string; onCl
   useEffect(() => {
     setFit(null)
     if (planId === '') return
-    consoleApi.get<{ data: ConsolePlanFit }>(`/subscriptions/${id}/plan-fit?plan_id=${planId}`).then((r) => setFit(r.data)).catch(() => setFit(null))
+    consoleApi.get<{ data: ConsolePlanFit }>(`/subscriptions/${id}/plan-fit?plan_id=${planId}`).then((r) => setFit(r.data)).catch(loadFailed(() => setFit(null)))
   }, [id, planId])
 
   async function post(path: string, body: Record<string, unknown> = {}) {

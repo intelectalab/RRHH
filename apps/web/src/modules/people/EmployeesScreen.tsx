@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useCustomFields } from '@/modules/customfields/CustomFieldsEditor'
@@ -34,7 +35,7 @@ export function EmployeesScreen() {
 
   useEffect(() => {
     if (!can('people.employments.create')) return
-    api.get<{ data: HireOptions }>('/employment-options').then((r) => setOptions(r.data)).catch(() => setOptions(null))
+    api.get<{ data: HireOptions }>('/employment-options').then((r) => setOptions(r.data)).catch(loadFailed(() => setOptions(null)))
   }, [can])
 
   const columns: Array<TableColumn<Employment>> = [

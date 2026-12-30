@@ -13,6 +13,7 @@ type Personal = { birth_date?: string; nationality_code?: string; marital_status
 type Dossier = Intro & {
   personal?: Personal | null
   emergency_contact?: { full_name?: string; relationship?: string; phone?: string } | null
+  currency?: string | null
   bank_account?: { bank_code?: string; account_type?: string; account_number?: string; interbank_code?: string; currency?: string } | null
   review?: Partial<Record<Section, { status: string | null; reason: string | null }>>
   documents?: ReviewDocument[]
@@ -124,7 +125,7 @@ function DossierForm({ base, dossier, headers, onSaved, onError }: { base: strin
     const body: Record<string, unknown> = {}
     if (!locked('personal')) body.personal = { ...personal, address: personal.address?.address ? personal.address : null }
     if (!locked('emergency_contact') && contact.full_name) body.emergency_contact = contact
-    if (!locked('bank_account') && bank.account_number) body.bank_account = { currency: 'PEN', account_type: 'savings', ...bank }
+    if (!locked('bank_account') && bank.account_number) body.bank_account = { currency: dossier.currency, account_type: 'savings', ...bank }
     try {
       await api.request(`${base}/form`, 'PUT', body, headers())
       await onSaved(t('pre.saved'))

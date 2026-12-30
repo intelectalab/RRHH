@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -182,8 +183,8 @@ function CrewForm({ crew, onClose, onSaved, toast }: { crew: AttendanceCrew | nu
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    void api.get<{ data: Option[] }>('/sites?per_page=100').then((r) => setSites(r.data)).catch(() => setSites([]))
-    void api.get<{ data: Geofence[] }>('/geofences?filter[status]=active').then((r) => setPoints(r.data)).catch(() => setPoints([]))
+    void api.get<{ data: Option[] }>('/sites?per_page=100').then((r) => setSites(r.data)).catch(loadFailed(() => setSites([])))
+    void api.get<{ data: Geofence[] }>('/geofences?filter[status]=active').then((r) => setPoints(r.data)).catch(loadFailed(() => setPoints([])))
   }, [])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -244,7 +245,7 @@ function CrewPanel({ id, onClose, onEdit, onChanged, toast }: { id: string; onCl
   const load = useCallback(async () => {
     setCrew((await api.get<{ data: AttendanceCrew }>(`/attendance-crews/${id}`)).data)
   }, [id])
-  useEffect(() => { void load().catch(() => setCrew(null)) }, [load])
+  useEffect(() => { void load().catch(loadFailed(() => setCrew(null))) }, [load])
 
   async function run(fn: () => Promise<unknown>, done: string) {
     try {

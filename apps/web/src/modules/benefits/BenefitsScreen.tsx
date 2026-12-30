@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { loadOptions, searchEmployments, type Option } from '@/modules/careers/careers'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
@@ -49,14 +51,15 @@ export function BenefitsScreen() {
   )
 }
 
-const EMPTY = { code: '', name: '', category: 'health_plan', provider_name: '', cost_employee: '', cost_employer: '', currency: 'PEN', payroll_concept_id: '', employer_payroll_concept_id: '', requires_approval: false, allows_dependents: false, max_dependents: '', usage_instructions: '', org_unit_id: '' }
+const EMPTY = { code: '', name: '', category: 'health_plan', provider_name: '', cost_employee: '', cost_employer: '', currency: '', payroll_concept_id: '', employer_payroll_concept_id: '', requires_approval: false, allows_dependents: false, max_dependents: '', usage_instructions: '', org_unit_id: '' }
 
 function CatalogTab({ onError, onDone }: Props) {
   const { t, locale } = useT()
   const { can } = useSession()
   const [rows, setRows] = useState<Benefit[]>([])
   const [showArchived, setShowArchived] = useState(false)
-  const [form, setForm] = useState(EMPTY)
+  const currency = useCurrency()
+  const [form, setForm] = useState({ ...EMPTY, currency })
   const [units, setUnits] = useState<Option[]>([])
   const [concepts, setConcepts] = useState<Array<Option & { kind: string }>>([])
 
@@ -68,7 +71,7 @@ function CatalogTab({ onError, onDone }: Props) {
     if (!can('benefits.benefits.create')) return
     loadOptions('/org-units').then(setUnits).catch(onError)
     api.get<{ data: Array<{ id: string; code: string; name: string; kind: string }> }>('/payroll-concepts?per_page=200')
-      .then((r) => setConcepts(r.data.map((c) => ({ id: c.id, name: `${c.code} · ${c.name}`, kind: c.kind })))).catch(() => setConcepts([]))
+      .then((r) => setConcepts(r.data.map((c) => ({ id: c.id, name: `${c.code} · ${c.name}`, kind: c.kind })))).catch(loadFailed(() => setConcepts([])))
   }, [can, onError])
 
   const create = async () => {
@@ -82,7 +85,7 @@ function CatalogTab({ onError, onDone }: Props) {
         max_dependents: form.max_dependents ? Number.parseInt(form.max_dependents, 10) : null, usage_instructions: form.usage_instructions || null,
         rules: form.org_unit_id ? [{ org_unit_id: form.org_unit_id, include_subunits: true }] : [],
       })
-      setForm(EMPTY); onDone(t('bnf.created')); await load()
+      setForm({ ...EMPTY, currency }); onDone(t('bnf.created')); await load()
     } catch (e) { onError(e) }
   }
 

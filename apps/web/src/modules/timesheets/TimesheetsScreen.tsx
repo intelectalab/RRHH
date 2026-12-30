@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -73,7 +74,7 @@ function MyWeek({ toast }: { toast: Toast }) {
   }, [week])
   useEffect(() => { void load() }, [load])
   useEffect(() => {
-    api.get<{ data: ChargeableProject[] }>(`/me/projects?date=${week}`).then((r) => setProjects(r.data)).catch(() => setProjects([]))
+    api.get<{ data: ChargeableProject[] }>(`/me/projects?date=${week}`).then((r) => setProjects(r.data)).catch(loadFailed(() => setProjects([])))
   }, [week])
 
   function fail(err: unknown) {

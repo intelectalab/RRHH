@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -40,7 +41,7 @@ export function ScenariosScreen() {
   }, [])
   useEffect(load, [load])
   useEffect(() => {
-    void api.get<{ data: typeof options }>('/position-options').then((r) => setOptions(r.data)).catch(() => undefined)
+    void api.get<{ data: typeof options }>('/position-options').then((r) => setOptions(r.data)).catch(loadFailed())
   }, [])
 
   async function openScenario(id: string) {

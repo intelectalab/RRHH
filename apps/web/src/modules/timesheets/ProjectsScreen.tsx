@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -77,7 +78,7 @@ function ProjectFormModal({ project, onClose, onSaved, toast }: { project: Proje
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    void api.get<{ data: Option[] }>('/cost-centers?per_page=100').then((r) => setCenters(r.data)).catch(() => setCenters([]))
+    void api.get<{ data: Option[] }>('/cost-centers?per_page=100').then((r) => setCenters(r.data)).catch(loadFailed(() => setCenters([])))
   }, [])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -155,7 +156,7 @@ function ProjectPanel({ id, onClose, onEdit, onChanged, toast }: { id: string; o
   const load = useCallback(async () => {
     setProject((await api.get<{ data: Project }>(`/projects/${id}`)).data)
   }, [id])
-  useEffect(() => { void load().catch(() => setProject(null)) }, [load])
+  useEffect(() => { void load().catch(loadFailed(() => setProject(null))) }, [load])
 
   async function run(fn: () => Promise<unknown>, done: string): Promise<boolean> {
     setErrors({})

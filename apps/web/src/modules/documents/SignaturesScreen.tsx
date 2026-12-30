@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -108,13 +109,13 @@ function CreatePanel({ onClose, onCreated }: { onClose: () => void; onCreated: (
   useEffect(() => {
     const id = setTimeout(() => {
       void api.get<{ data: Array<{ id: string; title: string; person_name?: string }> }>(`/documents?per_page=30${query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ''}`)
-        .then((r) => setDocs(r.data.map((d) => ({ id: d.id, label: `${d.title}${d.person_name ? ` · ${d.person_name}` : ''}` })))).catch(() => setDocs([]))
+        .then((r) => setDocs(r.data.map((d) => ({ id: d.id, label: `${d.title}${d.person_name ? ` · ${d.person_name}` : ''}` })))).catch(loadFailed(() => setDocs([])))
     }, 250)
     return () => clearTimeout(id)
   }, [query])
   useEffect(() => {
     void api.get<{ data: Array<{ id: string; display_name: string }> }>('/users?per_page=100&filter[status]=active')
-      .then((r) => setUsers(r.data.map((u) => ({ id: u.id, label: u.display_name })))).catch(() => setUsers([]))
+      .then((r) => setUsers(r.data.map((u) => ({ id: u.id, label: u.display_name })))).catch(loadFailed(() => setUsers([])))
   }, [])
 
   async function submit(e: FormEvent) {

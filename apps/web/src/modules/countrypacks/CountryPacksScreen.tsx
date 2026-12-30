@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -36,7 +37,7 @@ export function CountryPacksScreen() {
     api.get<{ data: Pack[] }>('/country-packs').then((r) => setPacks(r.data)).catch(() => setFailed(true))
   }, [])
   useEffect(load, [load])
-  useEffect(() => { api.get<{ data: Entity[] }>('/legal-entities').then((r) => setEntities(r.data)).catch(() => setEntities([])) }, [])
+  useEffect(() => { api.get<{ data: Entity[] }>('/legal-entities').then((r) => setEntities(r.data)).catch(loadFailed(() => setEntities([]))) }, [])
 
   async function activate(code: string) {
     setError(null)

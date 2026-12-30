@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
 import { analyticsTabs } from '@/modules/analytics/tabs'
@@ -66,15 +67,15 @@ export function ReportsScreen() {
     const p = new URLSearchParams()
     if (q) p.set('q', q)
     if (category) p.set('category', category)
-    void api.get<{ data: Catalog }>(`/report-catalog?${p.toString()}`).then((r) => setCatalog(r.data)).catch(() => setCatalog(null))
+    void api.get<{ data: Catalog }>(`/report-catalog?${p.toString()}`).then((r) => setCatalog(r.data)).catch(loadFailed(() => setCatalog(null)))
   }, [q, category])
-  const loadReports = useCallback(() => { void api.get<{ data: Report[] }>('/reports').then((r) => setReports(r.data)).catch(() => setReports([])) }, [])
-  const loadRuns = useCallback(() => { void api.get<{ data: Run[] }>('/report-runs').then((r) => setRuns(r.data)).catch(() => setRuns([])) }, [])
+  const loadReports = useCallback(() => { void api.get<{ data: Report[] }>('/reports').then((r) => setReports(r.data)).catch(loadFailed(() => setReports([]))) }, [])
+  const loadRuns = useCallback(() => { void api.get<{ data: Run[] }>('/report-runs').then((r) => setRuns(r.data)).catch(loadFailed(() => setRuns([]))) }, [])
 
   useEffect(() => { loadCatalog() }, [loadCatalog])
   useEffect(() => { loadReports(); loadRuns() }, [loadReports, loadRuns])
   useEffect(() => {
-    if (can('reports.reports.create')) void api.get<{ data: Source[] }>('/report-sources').then((r) => setSources(r.data)).catch(() => setSources([]))
+    if (can('reports.reports.create')) void api.get<{ data: Source[] }>('/report-sources').then((r) => setSources(r.data)).catch(loadFailed(() => setSources([])))
   }, [can])
 
   const fail = (e: unknown) => toast(e instanceof ApiRequestError ? e.message : t('common.load_error'), 'error')

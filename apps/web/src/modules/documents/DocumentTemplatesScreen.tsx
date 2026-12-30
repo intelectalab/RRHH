@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -36,7 +37,7 @@ export function DocumentTemplatesScreen() {
 
   useEffect(() => {
     if (!form || folders.length > 0) return
-    void api.get<{ data: DocumentFolder[] }>('/document-categories').then((r) => setFolders(r.data)).catch(() => setFolders([]))
+    void api.get<{ data: DocumentFolder[] }>('/document-categories').then((r) => setFolders(r.data)).catch(loadFailed(() => setFolders([])))
   }, [form, folders.length])
 
   const columns = useMemo<Array<TableColumn<DocumentTemplate>>>(() => [

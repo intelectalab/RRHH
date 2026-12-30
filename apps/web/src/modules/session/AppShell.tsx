@@ -15,6 +15,7 @@ import { CompanyProvider } from './CompanyProvider'
 import { CompanySelector } from './CompanySelector'
 import { EXTRA_MODULE_ROUTES, missingModule } from './moduleRoutes'
 import { ModuleNotEnabled } from './ModuleNotEnabled'
+import { LoadGuard } from './LoadGuard'
 import { InboxButton, useInboxCount } from './InboxButton'
 import { PlatformBanners } from './PlatformBanners'
 import { QuickCreate } from './QuickCreate'
@@ -370,7 +371,7 @@ function Shell({ children }: { children: ReactNode }) {
         </header>
         {!online && <div className="offline-aviso" role="status">{t('shell.offline')}</div>}
         <PlatformBanners />
-        <div className="app-content">{offModule ? <ModuleNotEnabled module={offModule} /> : children}</div>
+        <div className="app-content">{offModule ? <ModuleNotEnabled module={offModule} /> : <LoadGuard>{children}</LoadGuard>}</div>
       </div>
     </div>
     </HelpProvider>

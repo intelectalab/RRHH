@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { currencyLabel, currencyOptions, useCurrency } from '@/modules/session/useCurrency'
 import { Card } from '@/ui/components/Card'
 import { Modal } from '@/ui/components/Modal'
 import { Notice } from '@/ui/components/Notice'
@@ -93,7 +94,7 @@ type OverLimit = { explanation: string; confirmed: boolean; reason: string }
 type AddForm = { kind: string; effective_on: string; description: string; amount: string; currency: string; weekly_hours: string; work_modality: string; ends_on: string }
 type SignTarget = { kind: 'contract' | 'addendum'; id: string; fromDraft: boolean }
 
-const EMPTY_ADD: AddForm = { kind: 'other', effective_on: '', description: '', amount: '', currency: 'PEN', weekly_hours: '', work_modality: 'onsite', ends_on: '' }
+const EMPTY_ADD: AddForm = { kind: 'other', effective_on: '', description: '', amount: '', currency: '', weekly_hours: '', work_modality: 'onsite', ends_on: '' }
 
 function saveFile(blob: Blob, name: string) {
   const href = URL.createObjectURL(blob)
@@ -117,6 +118,7 @@ const clean = (o: Record<string, string>) => Object.fromEntries(Object.entries(o
 export function ContractsTab({ header, toast }: ProfileTabContext) {
   const { t, locale } = useT()
   const { can } = useSession()
+  const currency = useCurrency()
   const [rows, setRows] = useState<Contract[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [types, setTypes] = useState<ContractType[]>([])
@@ -329,7 +331,7 @@ export function ContractsTab({ header, toast }: ProfileTabContext) {
                     </button>
                   ))}
                   {canAddenda && c.status === 'active' && (
-                    <button type="button" className="btn btn-sec btn-sm" onClick={() => { reset(); setAddendum({ contract: c, form: { ...EMPTY_ADD, kind: canSalary ? 'salary' : 'other' } }) }}>{t('ctr.add_new')}</button>
+                    <button type="button" className="btn btn-sec btn-sm" onClick={() => { reset(); setAddendum({ contract: c, form: { ...EMPTY_ADD, currency, kind: canSalary ? 'salary' : 'other' } }) }}>{t('ctr.add_new')}</button>
                   )}
                 </div>
               </div>
@@ -460,8 +462,7 @@ export function ContractsTab({ header, toast }: ProfileTabContext) {
               <div>
                 <label className="form-label mt-3" htmlFor="ctr-a-cur">{t('ctr.f_currency')}</label>
                 <select id="ctr-a-cur" className="form-select" value={addendum.form.currency} onChange={(e) => setAddendum({ ...addendum, form: { ...addendum.form, currency: e.target.value } })}>
-                  <option value="PEN">{t('bank.cur_PEN')}</option>
-                  <option value="USD">{t('bank.cur_USD')}</option>
+                  {currencyOptions(addendum.form.currency || currency, ['PEN', 'USD']).map((c) => <option key={c} value={c}>{currencyLabel(t, c)}</option>)}
                 </select>
               </div>
             </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { numberLocale } from '@/lib/format'
+import { loadFailed } from '@/lib/loadErrors'
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useT } from '@/lib/useT'
@@ -23,11 +24,11 @@ export function FiltersBar({ value, onChange, withViews = true }: { value: Filte
   const [message, setMessage] = useState<string | null>(null)
 
   const loadViews = useCallback(() => {
-    if (withViews) void api.get<{ data: SavedView[] }>('/analytics/views').then((r) => setViews(r.data)).catch(() => setViews([]))
+    if (withViews) void api.get<{ data: SavedView[] }>('/analytics/views').then((r) => setViews(r.data)).catch(loadFailed(() => setViews([])))
   }, [withViews])
 
   useEffect(() => {
-    void api.get<{ data: FilterOptions }>('/analytics/filters').then((r) => setOptions(r.data)).catch(() => setOptions(null))
+    void api.get<{ data: FilterOptions }>('/analytics/filters').then((r) => setOptions(r.data)).catch(loadFailed(() => setOptions(null)))
     loadViews()
   }, [loadViews])
   useEffect(() => setDraft(value), [value])

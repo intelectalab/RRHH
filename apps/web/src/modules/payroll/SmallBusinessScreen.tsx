@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
@@ -25,6 +27,8 @@ export function SmallBusinessScreen() {
   const { toast, node: toastNode } = useToast()
   const company = useEntityChoice()
   const entity = company.value
+  const regimeName = (code: string | null) => regimes.find((r) => r.code === code)?.name ?? code ?? '—'
+  const ownCurrency = useCurrency(entity)
   const [status, setStatus] = useState<SmallBusinessStatus | null>(null)
   const [figures, setFigures] = useState<AnnualFigure[]>([])
   const [form, setForm] = useState({ fiscal_year: String(new Date().getFullYear() - 1), net_sales: '', uit_value: '', average_headcount: '' })
@@ -34,7 +38,7 @@ export function SmallBusinessScreen() {
   const [regimes, setRegimes] = useState<{ code: string; name: string; supported: boolean }[]>([])
 
   useEffect(() => {
-    void api.get<{ data: { code: string; name: string; supported: boolean }[] }>('/payroll-regimes').then((r) => setRegimes(r.data)).catch(() => setRegimes([]))
+    void api.get<{ data: { code: string; name: string; supported: boolean }[] }>('/payroll-regimes').then((r) => setRegimes(r.data)).catch(loadFailed(() => setRegimes([])))
   }, [])
 
   const load = useCallback(async () => {
@@ -57,7 +61,7 @@ export function SmallBusinessScreen() {
 
   const save = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const currency = figures[0]?.net_sales.currency ?? 'PEN'
+    const currency = figures[0]?.net_sales.currency ?? ownCurrency
     try {
       await api.post('/legal-entity-annual-figures', {
         legal_entity_id: entity, fiscal_year: Number(form.fiscal_year),
@@ -98,14 +102,14 @@ export function SmallBusinessScreen() {
           <section className="card">
             <div className="card-header"><h2>{t('myp.status')}</h2></div>
             <div style={{ padding: '0 16px 16px' }}>
-              <p>{t('myp.regime_line', { regime: status.labor_regime_code ?? '—', status: status.accreditation_status ? t(`myp.acc_${status.accreditation_status}`) : '—' })}</p>
+              <p>{t('myp.regime_line', { regime: regimeName(status.labor_regime_code), status: status.accreditation_status ? t(`myp.acc_${status.accreditation_status}`) : '—' })}</p>
               {status.accredited_on && <p className="sub2">{t('myp.accredited_on', { date: formatDate(locale, status.accredited_on), number: status.registry_number ?? '—' })}</p>}
               {status.requires_accreditation && (
                 <Notice tone={ALERT_TONE[status.alert]}>
                   {t(`myp.alert_${status.alert}`, { years: status.consecutive_years_exceeding, ends: status.grace_period_ends_on ? formatDate(locale, status.grace_period_ends_on) : '—' })}
                 </Notice>
               )}
-              <p className="sub2">{t('myp.proposed', { regime: status.proposed_regime_for_new_hires ?? '—' })}</p>
+              <p className="sub2">{t('myp.proposed', { regime: regimeName(status.proposed_regime_for_new_hires) })}</p>
             </div>
           </section>
         )}

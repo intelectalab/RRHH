@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
 import { settingsTabs } from '@/modules/identity/settingsTabs'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -33,16 +34,16 @@ export function AuditIntegrityScreen() {
   const [entries, setEntries] = useState<Entry[] | null>(null)
 
   useEffect(() => {
-    void api.get<{ data: Retention }>('/audit-retention').then((r) => setRetention(r.data)).catch(() => undefined)
-    void api.get<{ data: Check[] }>('/audit-integrity-checks?per_page=10').then((r) => setChecks(r.data)).catch(() => setChecks([]))
-    void api.get<{ data: Archive[] }>('/audit-archives').then((r) => setArchives(r.data)).catch(() => setArchives([]))
+    void api.get<{ data: Retention }>('/audit-retention').then((r) => setRetention(r.data)).catch(loadFailed())
+    void api.get<{ data: Check[] }>('/audit-integrity-checks?per_page=10').then((r) => setChecks(r.data)).catch(loadFailed(() => setChecks([])))
+    void api.get<{ data: Archive[] }>('/audit-archives').then((r) => setArchives(r.data)).catch(loadFailed(() => setArchives([])))
   }, [])
 
   function toggle(id: string) {
     if (open === id) { setOpen(null); return }
     setOpen(id)
     setEntries(null)
-    void api.get<{ data: Entry[] }>(`/audit-archives/${id}/entries?per_page=50`).then((r) => setEntries(r.data)).catch(() => setEntries([]))
+    void api.get<{ data: Entry[] }>(`/audit-archives/${id}/entries?per_page=50`).then((r) => setEntries(r.data)).catch(loadFailed(() => setEntries([])))
   }
 
   const fmt = (iso: string) => fmtDT(iso)

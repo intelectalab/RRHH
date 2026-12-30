@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { formErrors } from '@/lib/errors'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Icon } from '@/ui/components/Icon'
@@ -229,7 +230,7 @@ function FlagTenants({ flag, canEdit, onClose }: { flag: ConsoleFeatureFlag; can
   useEffect(() => {
     if (!canEdit || q.trim().length < 2) { setFound([]); return }
     const timer = setTimeout(() => {
-      consoleApi.get<{ data: ConsoleTenant[] }>(`/tenants?q=${encodeURIComponent(q.trim())}&per_page=10`).then((r) => setFound(r.data)).catch(() => setFound([]))
+      consoleApi.get<{ data: ConsoleTenant[] }>(`/tenants?q=${encodeURIComponent(q.trim())}&per_page=10`).then((r) => setFound(r.data)).catch(loadFailed(() => setFound([])))
     }, 250)
     return () => clearTimeout(timer)
   }, [q, canEdit])

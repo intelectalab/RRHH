@@ -3,6 +3,7 @@
 import { orgTabs } from './orgTabs'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -280,7 +281,7 @@ function UnitForm({ unit, parent, units, options, onClose, onDone }: { unit: Uni
 
 function useImpact(unitId: string): Impact | null {
   const [impact, setImpact] = useState<Impact | null>(null)
-  useEffect(() => { void api.get<{ data: Impact }>(`/org-units/${unitId}/impact`).then((r) => setImpact(r.data)).catch(() => setImpact(null)) }, [unitId])
+  useEffect(() => { void api.get<{ data: Impact }>(`/org-units/${unitId}/impact`).then((r) => setImpact(r.data)).catch(loadFailed(() => setImpact(null))) }, [unitId])
   return impact
 }
 

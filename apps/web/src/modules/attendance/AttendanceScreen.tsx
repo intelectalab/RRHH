@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -237,7 +238,7 @@ function IncidentsTab() {
   const [rows, setRows] = useState<AttendanceIncident[] | null>(null)
   useEffect(() => {
     setRows(null)
-    void api.get<{ data: AttendanceIncident[] }>(`/attendance-incidents?filter[date]=${date}`).then((r) => setRows(r.data)).catch(() => setRows([]))
+    void api.get<{ data: AttendanceIncident[] }>(`/attendance-incidents?filter[date]=${date}`).then((r) => setRows(r.data)).catch(loadFailed(() => setRows([])))
   }, [date])
   return (
     <>

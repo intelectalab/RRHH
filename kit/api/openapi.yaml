@@ -4777,7 +4777,17 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ActionRequest'
+              type: object
+              required:
+              - stage_id
+              properties:
+                stage_id:
+                  type: string
+                  description: Etapa del proceso a la que pasa
+                comment:
+                  type: string
+                reason:
+                  type: string
       responses:
         '200':
           description: Correcto
@@ -5284,7 +5294,17 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ActionRequest'
+              type: object
+              required:
+              - to_user_id
+              properties:
+                to_user_id:
+                  type: string
+                  description: Persona que decidirá en su lugar
+                comment:
+                  type: string
+                  maxLength: 2000
+                  nullable: true
       responses:
         '200':
           description: Correcto
@@ -6559,7 +6579,19 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ActionRequest'
+              type: object
+              required:
+              - justification
+              properties:
+                justification:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+                kinds:
+                  type: array
+                  items:
+                    type: string
+                  description: Incidencias que cubre; sin este dato, todas las abiertas del día
       responses:
         '200':
           description: Correcto
@@ -83787,6 +83819,22 @@ components:
         employment_id:
           type: string
           description: Identificador opaco
+        employee_code:
+          type: string
+          nullable: true
+        person_name:
+          type: string
+          nullable: true
+        legal_entity_name:
+          type: string
+          nullable: true
+        payroll_run_id:
+          type: string
+          description: Identificador opaco
+          nullable: true
+        run_status:
+          type: string
+          nullable: true
         fiscal_year:
           type: integer
         period_month:
@@ -87655,6 +87703,12 @@ components:
           type: string
         name:
           type: string
+        kind:
+          type: string
+          nullable: true
+        supported:
+          type: boolean
+          nullable: true
         rules:
           type: object
           additionalProperties: true
@@ -90070,7 +90124,12 @@ components:
           - site
           - unit
           - team
+          - assigned
           - self
+        scope_breakdown:
+          type: object
+          additionalProperties: true
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -90451,6 +90510,9 @@ components:
         actor_id:
           type: string
           description: Identificador opaco
+        actor_name:
+          type: string
+          nullable: true
         entity:
           type: string
         entity_id:
@@ -90458,6 +90520,12 @@ components:
         fields:
           type: array
           items: *id014
+        category:
+          type: string
+          nullable: true
+        channel:
+          type: string
+          nullable: true
         purpose:
           type: string
           nullable: true

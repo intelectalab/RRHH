@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { ExportButton } from '@/modules/exports/ExportButton'
@@ -51,13 +52,13 @@ export function VacationPlanningScreen() {
   useEffect(() => {
     void loadSchedules().catch((e) => setError(e instanceof Error ? e.message : t('vpl.error')))
     if (canSeeAlerts) {
-      void api.get<{ data: AccumulationAlert[] }>('/vacation-accumulation-alerts').then((r) => setAlerts(sortAlerts(r.data))).catch(() => setAlerts([]))
+      void api.get<{ data: AccumulationAlert[] }>('/vacation-accumulation-alerts').then((r) => setAlerts(sortAlerts(r.data))).catch(loadFailed(() => setAlerts([])))
     }
     if (canSchedule) {
     }
   }, [canSeeAlerts, canSchedule, loadSchedules, t])
 
-  useEffect(() => { void loadLines(selected).catch(() => setLines([])) }, [selected, loadLines])
+  useEffect(() => { void loadLines(selected).catch(loadFailed(() => setLines([]))) }, [selected, loadLines])
 
   const run = async (fn: () => Promise<unknown>, done: string) => {
     try {

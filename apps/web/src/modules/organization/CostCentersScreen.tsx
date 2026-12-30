@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -41,7 +42,7 @@ export function CostCentersScreen() {
 
   useEffect(() => {
     void load()
-    void api.get<{ data: Company[] }>('/legal-entities?per_page=100').then((r) => setCompanies(r.data)).catch(() => setCompanies([]))
+    void api.get<{ data: Company[] }>('/legal-entities?per_page=100').then((r) => setCompanies(r.data)).catch(loadFailed(() => setCompanies([])))
   }, [load])
 
   // Orden de árbol: por la ruta de códigos desde la raíz.

@@ -268,6 +268,14 @@ final class CountryPackService implements CountryPackInstaller
         ];
     }
 
+    /** P-22 · Las plantillas del país están aplicadas y en su última versión (una versión nueva reabre el paso). */
+    public function upToDate(): bool
+    {
+        $packs = $this->available();
+
+        return $packs !== [] && array_filter($packs, fn (array $p): bool => $p['installed_version'] === null || $p['update_available'] === true) === [];
+    }
+
     private function country(): string
     {
         return (string) (DB::table('current_tenant')->value('country_code') ?? '');

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -26,7 +27,7 @@ export function GeofencesTab({ toast }: { toast: Toast }) {
   const [editing, setEditing] = useState<Geofence | 'new' | null>(null)
 
   useEffect(() => {
-    void api.get<{ data: Option[] }>('/sites?per_page=100').then((r) => setSites(r.data)).catch(() => setSites([]))
+    void api.get<{ data: Option[] }>('/sites?per_page=100').then((r) => setSites(r.data)).catch(loadFailed(() => setSites([])))
   }, [])
 
   async function act(g: Geofence, action: 'archive' | 'restore') {

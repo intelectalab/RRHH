@@ -117,6 +117,7 @@ final class EmploymentPresenter
                 'cost_center_id' => $a?->cost_center_id,
                 'cost_center_name' => $a?->cost_center_id === null ? null : ($centers[$a->cost_center_id] ?? null),
                 'manager_employment_id' => $a?->manager_employment_id,
+                'effective_manager_employment_id' => $managerOf[$e->id] ?? null,
                 'manager_name' => $manager === null ? null : self::name($manager),
                 'work_modality' => $a?->work_modality,
                 'labor_regime_code' => $regimes->get($e->id)?->labor_regime_code,

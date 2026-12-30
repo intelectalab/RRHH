@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { ticketTone } from '@/modules/selfservice/portal'
@@ -64,7 +65,7 @@ export function TicketsAdminScreen() {
 
   const helpdesk = Boolean(meta?.helpdesk_enabled)
   useEffect(() => {
-    if (helpdesk && can('helpdesk.tickets.update')) api.get<{ data: Queue[] }>('/ticket-queues').then((r) => setQueues(r.data)).catch(() => undefined)
+    if (helpdesk && can('helpdesk.tickets.update')) api.get<{ data: Queue[] }>('/ticket-queues').then((r) => setQueues(r.data)).catch(loadFailed())
   }, [helpdesk, can])
 
   useEffect(() => { void load() }, [load])

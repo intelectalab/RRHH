@@ -220,7 +220,7 @@ final class EmploymentController
             'labor_regimes' => $rows(DB::table('labor_regimes')->where('country_code', $country)->orderBy('name'), ['code', 'name']),
             'entity_regimes' => $rows(DB::table('legal_entity_regimes')->where('valid_from', '<=', LocalDate::string())
                 ->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', LocalDate::string())), ['legal_entity_id', 'labor_regime_code']),
-            'document_types' => IdentityDocuments::TYPES,
+            'document_types' => app(IdentityDocuments::class)->offered($country),
             'rules' => [
                 'position_required' => $this->parameters->value('posiciones.contratar_solo_con_posicion') === true,
                 'automatic_code' => $this->parameters->value('colaboradores.codigo_automatico') !== false,

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -41,7 +42,7 @@ export function DashboardsScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const loadList = useCallback(() => {
-    void api.get<{ data: Summary[] }>('/dashboards').then((r) => setList(r.data)).catch(() => setList([]))
+    void api.get<{ data: Summary[] }>('/dashboards').then((r) => setList(r.data)).catch(loadFailed(() => setList([])))
   }, [])
   const loadBoard = useCallback(() => {
     setFailed(false)
@@ -52,8 +53,8 @@ export function DashboardsScreen() {
   useEffect(() => { loadList() }, [loadList])
   useEffect(() => { loadBoard() }, [loadBoard])
   useEffect(() => {
-    void api.get<{ data: Metric[] }>('/analytics/metrics').then((r) => setCatalog(r.data)).catch(() => setCatalog([]))
-    void api.get<{ data: Template[] }>('/analytics/dashboard-templates').then((r) => setTemplates(r.data)).catch(() => setTemplates([]))
+    void api.get<{ data: Metric[] }>('/analytics/metrics').then((r) => setCatalog(r.data)).catch(loadFailed(() => setCatalog([])))
+    void api.get<{ data: Template[] }>('/analytics/dashboard-templates').then((r) => setTemplates(r.data)).catch(loadFailed(() => setTemplates([])))
   }, [])
 
   const drag = useDragMove<number>((from, target) => {

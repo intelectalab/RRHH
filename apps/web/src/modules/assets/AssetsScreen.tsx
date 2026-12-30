@@ -6,6 +6,7 @@ import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { loadOptions, searchEmployments, type Option } from '@/modules/careers/careers'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
@@ -49,7 +50,7 @@ export function AssetsScreen() {
   )
 }
 
-const NEW_ASSET = { name: '', asset_category_id: '', serial_number: '', brand: '', model: '', site_id: '', purchased_on: '', amount: '', currency: 'PEN' }
+const NEW_ASSET = { name: '', asset_category_id: '', serial_number: '', brand: '', model: '', site_id: '', purchased_on: '', amount: '', currency: '' }
 
 function InventoryTab({ onError, onDone }: Props) {
   const { t, locale } = useT()
@@ -58,7 +59,8 @@ function InventoryTab({ onError, onDone }: Props) {
   const [categories, setCategories] = useState<AssetCategory[]>([])
   const [sites, setSites] = useState<Option[]>([])
   const [status, setStatus] = useState('')
-  const [form, setForm] = useState(NEW_ASSET)
+  const currency = useCurrency()
+  const [form, setForm] = useState({ ...NEW_ASSET, currency })
   const [cat, setCat] = useState({ code: '', name: '', kind: 'equipment' })
   const [assignTo, setAssignTo] = useState<{ asset: Asset; person: Person | null; condition: string } | null>(null)
 
@@ -77,7 +79,7 @@ function InventoryTab({ onError, onDone }: Props) {
         name: form.name, asset_category_id: form.asset_category_id, serial_number: form.serial_number || null, brand: form.brand || null, model: form.model || null,
         site_id: form.site_id || null, purchased_on: form.purchased_on || null, purchase_value: form.amount ? { amount: form.amount, currency: form.currency } : null,
       })
-      setForm(NEW_ASSET); onDone(t('act.created')); await load()
+      setForm({ ...NEW_ASSET, currency }); onDone(t('act.created')); await load()
     } catch (e) { onError(e) }
   }
 
@@ -134,7 +136,7 @@ function InventoryTab({ onError, onDone }: Props) {
               {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select></div>
           {field('purchased_on', t('act.purchased_on'), 'date')}
-          {can('assets.assets.value.view') && field('amount', t('act.purchase_value'))}
+          {can('assets.assets.value.view') && field('amount', t('act.purchase_value', { currency }))}
           <button type="button" className="btn btn-primary" disabled={!form.name || !form.asset_category_id} onClick={() => void create()}>{t('act.create')}</button>
           <h3 style={{ width: '100%' }}>{t('act.new_category')}</h3>
           <div><label className="form-label" htmlFor="act-ccode">{t('act.code')}</label><input id="act-ccode" className="form-control" value={cat.code} onChange={(e) => setCat({ ...cat, code: e.target.value })} /></div>

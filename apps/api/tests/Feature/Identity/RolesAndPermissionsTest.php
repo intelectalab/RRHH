@@ -186,7 +186,17 @@ test('los roles de sistema no se editan ni se eliminan, pero se duplican', funct
 
     $source = rolCall($admin, 'GET', "/roles/{$systemId}")->json('data');
     expect($copy->json('data.permissions'))->toBe($source['permissions'])
-        ->and($copy->json('data.field_permissions'))->toBe($source['field_permissions']);
+        ->and($copy->json('data.field_permissions'))->toBe($source['field_permissions'])
+        ->and($copy->json('data.scope_breakdown'))->toBe($source['scope_breakdown'])
+        ->and(array_sum($copy->json('data.scope_breakdown')))->toBe(count($source['permissions']) + count($source['field_permissions']));
+
+    // P-04 · «assigned» se muestra como tal y guardar sin cambiar el alcance conserva la mezcla.
+    $manager = TenancyScope::runAs(ROL_TENANT, fn () => Role::query()->where('system_role_code', 'investigador_denuncias')->value('id'));
+    $mixed = rolCall($admin, 'POST', "/roles/{$manager}/duplicate", [])->json('data');
+    expect($mixed['scope_breakdown'])->toHaveKey('assigned');
+    $saved = rolCall($admin, 'PATCH', "/roles/{$mixed['id']}", ['name' => 'Investigación', 'scope' => $mixed['scope'],
+        'permissions' => $mixed['permissions'], 'field_permissions' => $mixed['field_permissions']]);
+    $saved->assertOk()->assertJsonPath('data.scope_breakdown', $mixed['scope_breakdown']);
 });
 
 test('un rol personalizado se elimina (204) salvo que esté asignado (409 in_use)', function (): void {

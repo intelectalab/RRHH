@@ -6,6 +6,7 @@ import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
+import { currencyLabel, currencyOptions, useCurrency } from '@/modules/session/useCurrency'
 import { Card } from '@/ui/components/Card'
 import { Modal } from '@/ui/components/Modal'
 import { Notice } from '@/ui/components/Notice'
@@ -35,7 +36,7 @@ type Bank = { code: string; label: string }
 type Form = { purpose: string; bank_code: string; account_type: string; currency: string; account_number: string; interbank_code: string; valid_from: string }
 
 const TONE: Record<Account['status'], StatusTone> = { pending_approval: 'wa', active: 'ok', rejected: 'er', cancelled: 'gr' }
-const EMPTY: Form = { purpose: 'salary', bank_code: '', account_type: 'savings', currency: 'PEN', account_number: '', interbank_code: '', valid_from: '' }
+const EMPTY: Form = { purpose: 'salary', bank_code: '', account_type: 'savings', currency: '', account_number: '', interbank_code: '', valid_from: '' }
 
 /**
  * COL-8 · Cuentas de pago. Sin permiso de cuenta bancaria la API solo envía los últimos cuatro dígitos; un
@@ -44,6 +45,7 @@ const EMPTY: Form = { purpose: 'salary', bank_code: '', account_type: 'savings',
 export function BankAccountsSection({ employmentId, onToast }: PeopleSectionProps) {
   const { t, locale } = useT()
   const { can } = useSession()
+  const currency = useCurrency()
   const base = `/employments/${employmentId}/bank-accounts`
   const visible = can('people.people.bank_account.view') || can('people.people.bank_account.edit') || can('people.change_requests.approve')
   const editable = can('people.people.bank_account.edit')
@@ -81,7 +83,7 @@ export function BankAccountsSection({ employmentId, onToast }: PeopleSectionProp
     if (banks.length === 0) {
       try { setBanks((await api.get<{ data: Bank[] }>('/catalogs/banks_pe/items')).data) } catch { /* el servidor valida el banco */ }
     }
-    setForm(EMPTY)
+    setForm({ ...EMPTY, currency })
   }
 
   async function save() {
@@ -209,8 +211,7 @@ export function BankAccountsSection({ employmentId, onToast }: PeopleSectionProp
             <div>
               <label className="form-label mt-3" htmlFor="bank-currency">{t('bank.f_currency')}</label>
               <select id="bank-currency" className="form-select" value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
-                <option value="PEN">{t('bank.cur_PEN')}</option>
-                <option value="USD">{t('bank.cur_USD')}</option>
+                {currencyOptions(form.currency || currency, ['PEN', 'USD']).map((c) => <option key={c} value={c}>{currencyLabel(t, c)}</option>)}
               </select>
               {err('currency')}
             </div>

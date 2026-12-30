@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { formErrors } from '@/lib/errors'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, formatDateTime, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { invoiceLabel, invoiceTone, type BillingInvoice, type BillingMoney } from '@/modules/billing/billing'
@@ -42,7 +43,7 @@ export function ConsoleBilling() {
   }, [status])
   useEffect(load, [load])
   useEffect(() => {
-    consoleApi.get<{ data: ConsoleSubscription[] }>('/subscriptions?per_page=100').then((r) => setSubs(r.data)).catch(() => setSubs([]))
+    consoleApi.get<{ data: ConsoleSubscription[] }>('/subscriptions?per_page=100').then((r) => setSubs(r.data)).catch(loadFailed(() => setSubs([])))
   }, [])
 
   async function act(run: () => Promise<{ data: BillingInvoice }>) {

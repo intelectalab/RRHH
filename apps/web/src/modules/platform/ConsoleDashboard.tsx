@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { formatDateTime, formatMoney, formatNumber, localToday } from '@/lib/format'
+import { loadFailed } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState, ErrorState } from '@/ui/components/States'
@@ -36,7 +37,7 @@ export function ConsoleDashboard() {
   }, [from, to, plan])
   useEffect(load, [load])
   useEffect(() => {
-    consoleApi.get<{ data: ConsolePlan[] }>('/plans?per_page=100').then((r) => setPlans(r.data)).catch(() => setPlans([]))
+    consoleApi.get<{ data: ConsolePlan[] }>('/plans?per_page=100').then((r) => setPlans(r.data)).catch(loadFailed(() => setPlans([])))
   }, [])
 
   const nf = (v: number | string) => formatNumber(locale, String(v))

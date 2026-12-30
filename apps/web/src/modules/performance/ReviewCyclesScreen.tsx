@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed, notifyLoadError } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -66,14 +67,14 @@ function Cycles({ toast }: { toast: Toast }) {
   const [form, setForm] = useState(empty)
 
   const load = useCallback(async () => {
-    try { setRows((await api.get<{ data: ReviewCycle[] }>('/review-cycles')).data) } catch { setRows([]) }
+    try { setRows((await api.get<{ data: ReviewCycle[] }>('/review-cycles')).data) } catch (e) { setRows([]); notifyLoadError(e) }
   }, [])
   useEffect(() => { void load() }, [load])
   useEffect(() => {
-    void api.get<{ data: ReviewTemplate[] }>('/review-templates').then((r) => setTemplates(r.data.filter((x) => x.status === 'published'))).catch(() => setTemplates([]))
-    void api.get<{ data: Option[] }>('/org-units').then((r) => setUnits(r.data)).catch(() => setUnits([]))
+    void api.get<{ data: ReviewTemplate[] }>('/review-templates').then((r) => setTemplates(r.data.filter((x) => x.status === 'published'))).catch(loadFailed(() => setTemplates([])))
+    void api.get<{ data: Option[] }>('/org-units').then((r) => setUnits(r.data)).catch(loadFailed(() => setUnits([])))
     // OKR-5 · Ciclo de objetivos cuyo cumplimiento alimenta la sección «objetivos» del formulario.
-    void api.get<{ data: Option[] }>('/goal-cycles').then((r) => setGoalCycles(r.data)).catch(() => setGoalCycles([]))
+    void api.get<{ data: Option[] }>('/goal-cycles').then((r) => setGoalCycles(r.data)).catch(loadFailed(() => setGoalCycles([])))
   }, [])
 
   const create = async () => {
@@ -279,7 +280,7 @@ function Forms({ toast }: { toast: Toast }) {
     try {
       setTemplates((await api.get<{ data: ReviewTemplate[] }>('/review-templates')).data)
       setScales((await api.get<{ data: RatingScale[] }>('/rating-scales')).data)
-    } catch { setTemplates([]) }
+    } catch (e) { setTemplates([]); notifyLoadError(e) }
   }, [])
   useEffect(() => { void load() }, [load])
 
@@ -380,8 +381,8 @@ function Calibration({ toast }: { toast: Toast }) {
   const [adjust, setAdjust] = useState<{ participant_id: string; new_score: string; justification: string }>({ participant_id: '', new_score: '', justification: '' })
 
   useEffect(() => {
-    void api.get<{ data: ReviewCycle[] }>('/review-cycles').then((r) => setCycles(r.data.filter((c) => ['calibration', 'results_published', 'closed'].includes(c.status)))).catch(() => setCycles([]))
-    void api.get<{ data: Option[] }>('/org-units').then((r) => setUnits(r.data)).catch(() => setUnits([]))
+    void api.get<{ data: ReviewCycle[] }>('/review-cycles').then((r) => setCycles(r.data.filter((c) => ['calibration', 'results_published', 'closed'].includes(c.status)))).catch(loadFailed(() => setCycles([])))
+    void api.get<{ data: Option[] }>('/org-units').then((r) => setUnits(r.data)).catch(loadFailed(() => setUnits([])))
   }, [])
   const load = useCallback(async () => {
     if (!cycleId) return

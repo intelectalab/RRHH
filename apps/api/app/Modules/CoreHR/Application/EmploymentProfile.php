@@ -87,6 +87,20 @@ final class EmploymentProfile
     }
 
     /**
+     * Jefe que rige: el asignado o, si no hay, quien ocupa hoy la posición a la que reporta la suya (el mismo criterio de
+     * la cabecera, para que la ficha no muestre dos respuestas). En una consulta a otra fecha solo vale el asignado.
+     */
+    private function effectiveManager(Employment $employment, ?\stdClass $assignment, bool $today): ?string
+    {
+        if ($assignment !== null && $assignment->manager_employment_id !== null) {
+            return (string) $assignment->manager_employment_id;
+        }
+        $manager = $today ? $this->presenter->presentMany([$employment])[0]['effective_manager_employment_id'] : null;
+
+        return $manager === null ? null : (string) $manager;
+    }
+
+    /**
      * COL-5 · Datos laborales vigentes a la fecha: cada uno con su valor, desde cuándo rige y su historia.
      *
      * @return array<string, mixed>
@@ -108,8 +122,9 @@ final class EmploymentProfile
             ->where('valid_from', '<=', $day)->orderByDesc('valid_from')->first();
         $statusSince = DB::table('employment_status_events')->where('employment_id', $employment->id)->where('to_status', $employment->status)
             ->orderByDesc('effective_on')->value('effective_on');
-        $manager = $a?->manager_employment_id === null ? null : DB::table('employments as m')->join('people as p', 'p.id', '=', 'm.person_id')
-            ->where('m.id', $a->manager_employment_id)->first(['p.first_names', 'p.preferred_name', 'p.paternal_surname', 'p.maternal_surname']);
+        $managerId = $this->effectiveManager($employment, $a, $asOf === null);
+        $manager = $managerId === null ? null : DB::table('employments as m')->join('people as p', 'p.id', '=', 'm.person_id')
+            ->where('m.id', $managerId)->first(['p.first_names', 'p.preferred_name', 'p.paternal_surname', 'p.maternal_surname']);
         $since = $a?->valid_from === null ? null : (string) $a->valid_from;
         $hire = $employment->hire_date->toDateString();
 
@@ -125,7 +140,7 @@ final class EmploymentProfile
                 'org_unit' => $item($a?->org_unit_id, $name('org_units', 'name', $a?->org_unit_id), $since, 'assignments'),
                 'job_profile' => $item($a?->job_profile_id, $name('job_profiles', 'name', $a?->job_profile_id), $since, 'assignments'),
                 'position' => $item($a?->position_id, $name('positions', 'title', $a?->position_id), $since, 'assignments'),
-                'manager' => $item($a?->manager_employment_id, $manager === null ? null : EmploymentPresenter::name($manager), $since, 'assignments'),
+                'manager' => $item($managerId, $manager === null ? null : EmploymentPresenter::name($manager), $since, 'assignments'),
                 'cost_center' => $item($a?->cost_center_id, $name('cost_centers', 'name', $a?->cost_center_id), $since, 'assignments'),
                 'work_modality' => $item($a?->work_modality, null, $since, 'assignments'),
                 'hire_date' => $item($hire, null, null, null),

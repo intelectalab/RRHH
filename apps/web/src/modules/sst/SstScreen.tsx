@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { api } from '@/lib/api'
+import { notifyLoadError } from '@/lib/loadErrors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useOptionalCompany } from '@/modules/session/CompanyProvider'
@@ -294,7 +295,7 @@ function CommitteeTab({ onError, onDone }: Props) {
       const list = (await api.get<{ data: Row[] }>('/legal-entities?per_page=100')).data
       const entity = list.find((e) => e.id === selectedCompany) ?? list[0]
       if (entity) setReq((await api.get<{ data: Record<string, unknown> }>(`/sst/committee-requirement?legal_entity_id=${entity.id}`)).data)
-    } catch { setReq(null) }
+    } catch (e) { setReq(null); notifyLoadError(e) }
   })() }, [selectedCompany])
   const meetingActions = ['call', 'record_session', 'record_no_quorum', 'draft_minutes', 'sign_minutes', 'cancel'].filter((a) => can(`sst.committee_meetings.${a}`))
     .filter((a) => a === 'call' || a === 'sign_minutes' || a === 'cancel')

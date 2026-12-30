@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -92,14 +93,14 @@ function PolicyForm({ policy, onClose, onSaved, toast }: { policy: TimePolicy | 
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    void api.get<{ data: WorkSchedule[] }>('/work-schedules?filter[status]=active').then((r) => setSchedules(r.data)).catch(() => setSchedules([]))
+    void api.get<{ data: WorkSchedule[] }>('/work-schedules?filter[status]=active').then((r) => setSchedules(r.data)).catch(loadFailed(() => setSchedules([])))
   }, [])
   useEffect(() => {
     const endpoint = level === 'legal_entity' ? '/legal-entities' : level === 'site' ? '/sites' : level === 'org_unit' ? '/org-units' : null
     if (!endpoint) { setOptions([]); return }
     void api.get<{ data: Array<{ id: string; name?: string; legal_name?: string; trade_name?: string | null }> }>(endpoint)
       .then((r) => setOptions(r.data.map((o) => ({ id: o.id, name: o.name ?? o.trade_name ?? o.legal_name ?? o.id }))))
-      .catch(() => setOptions([]))
+      .catch(loadFailed(() => setOptions([])))
   }, [level])
 
   const num = (v: string) => (v.trim() === '' ? null : Number(v))

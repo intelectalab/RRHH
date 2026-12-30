@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -171,7 +172,7 @@ function AccountsPanel() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [general, setGeneral] = useState<string | null>(null)
   const load = useCallback(() => {
-    void api.get<{ data: Account[] }>('/accounting-accounts').then((r) => setRows(r.data)).catch(() => setRows([]))
+    void api.get<{ data: Account[] }>('/accounting-accounts').then((r) => setRows(r.data)).catch(loadFailed(() => setRows([])))
   }, [])
   useEffect(load, [load])
 

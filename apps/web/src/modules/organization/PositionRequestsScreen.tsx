@@ -7,6 +7,7 @@ import { formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useDateTime } from '@/modules/session/useDateTime'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { DataTable, type TableColumn, type TableFilter } from '@/ui/components/DataTable'
 import { Icon } from '@/ui/components/Icon'
 import { Notice } from '@/ui/components/Notice'
@@ -130,6 +131,7 @@ export function PositionRequestsScreen() {
 
 function RequestPanel({ request, options, onClose, onSaved }: { request: PositionRequest | null; options: Options; onClose: () => void; onSaved: (id: string) => void }) {
   const { t } = useT()
+  const currency = useCurrency(request?.legal_entity_id ?? options.legal_entities[0]?.id)
   const [form, setForm] = useState({
     legal_entity_id: request?.legal_entity_id ?? (options.legal_entities[0]?.id ?? ''),
     org_unit_id: request?.org_unit_id ?? '',
@@ -143,7 +145,7 @@ function RequestPanel({ request, options, onClose, onSaved }: { request: Positio
     needed_by: request?.needed_by ?? '',
     justification: request?.justification ?? '',
     cost_amount: request?.estimated_cost?.amount ?? '',
-    cost_currency: request?.estimated_cost?.currency ?? 'PEN',
+    cost_currency: request?.estimated_cost?.currency ?? currency,
   })
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})

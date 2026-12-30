@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -230,10 +231,10 @@ function AssignPanel({ onClose, toast }: { onClose: () => void; toast: Toast }) 
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    void api.get<{ data: WorkSchedule[] }>('/work-schedules?filter[status]=active').then((r) => setSchedules(r.data)).catch(() => setSchedules([]))
+    void api.get<{ data: WorkSchedule[] }>('/work-schedules?filter[status]=active').then((r) => setSchedules(r.data)).catch(loadFailed(() => setSchedules([])))
   }, [])
   const loadHistory = useCallback((id: string) => {
-    void api.get<{ data: History[] }>(`/employments/${id}/work-schedules`).then((r) => setHistory(r.data)).catch(() => setHistory([]))
+    void api.get<{ data: History[] }>(`/employments/${id}/work-schedules`).then((r) => setHistory(r.data)).catch(loadFailed(() => setHistory([])))
   }, [])
   useEffect(() => { if (person) loadHistory(person.id); else setHistory([]) }, [person, loadHistory])
 

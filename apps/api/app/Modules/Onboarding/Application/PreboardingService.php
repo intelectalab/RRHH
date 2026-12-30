@@ -384,6 +384,7 @@ final class PreboardingService
                 ?? DB::table('legal_entities')->where('id', $process->legal_entity_id)->value('legal_name'),
             'hire_date' => $process->reference_date?->toDateString(), 'status' => $submission->status,
             'expires_at' => $submission->expires_at?->toIso8601String(),
+            'currency' => DB::table('legal_entities')->where('id', $process->legal_entity_id)->value('currency'),
         ];
         if ($withData) {
             $out['personal'] = $data['personal'] ?? null;

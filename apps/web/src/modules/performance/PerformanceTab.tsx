@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import type { ProfileTabContext } from '@/modules/people/profile/types'
@@ -14,7 +15,7 @@ export function PerformanceTab({ header }: ProfileTabContext) {
   const { t, locale } = useT()
   const [rows, setRows] = useState<Row[] | null>(null)
   useEffect(() => {
-    void api.get<{ data: Row[] }>(`/employments/${header.id}/performance-results`).then((r) => setRows(r.data)).catch(() => setRows([]))
+    void api.get<{ data: Row[] }>(`/employments/${header.id}/performance-results`).then((r) => setRows(r.data)).catch(loadFailed(() => setRows([])))
   }, [header.id])
 
   if (rows === null) return <span className="esq" style={{ width: 240 }} />

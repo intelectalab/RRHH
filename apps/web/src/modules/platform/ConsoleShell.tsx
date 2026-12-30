@@ -8,6 +8,7 @@ import { BrandMark } from '@/ui/components/BrandMark'
 import { BrandName } from '@/ui/components/BrandName'
 import { Icon } from '@/ui/components/Icon'
 import { initials } from '@/ui/components/PersonPicker'
+import { LoadGuard } from '@/modules/session/LoadGuard'
 import { ShellTitleProvider, useShellTitle } from '@/modules/session/ShellTitle'
 import { consoleApi, type ConsoleMe } from './consoleApi'
 import { activeConsoleHref, consoleMenu, CONSOLE_GROUPS, type ConsoleLink } from './consoleMenu'
@@ -118,7 +119,7 @@ function Frame({ me, children }: { me: ConsoleMe; children: ReactNode }) {
             {title && <h1 className="ttl">{title}</h1>}
           </div>
         </header>
-        <div className="app-content">{children}</div>
+        <div className="app-content"><LoadGuard>{children}</LoadGuard></div>
       </div>
     </div>
   )

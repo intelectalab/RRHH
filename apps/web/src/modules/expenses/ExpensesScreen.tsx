@@ -7,6 +7,7 @@ import { useT } from '@/lib/useT'
 import { loadOptions, type Option } from '@/modules/careers/careers'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
@@ -259,7 +260,8 @@ function PoliciesTab({ onError, onDone }: Props) {
   const [cats, setCats] = useState<ExpenseCategory[]>([])
   const [policies, setPolicies] = useState<ExpensePolicy[]>([])
   const [cat, setCat] = useState({ code: '', name: '', requires_receipt: true, is_per_diem: false })
-  const [pol, setPol] = useState({ name: '', currency: 'PEN', valid_from: localToday(), excess_handling: 'justify', submission_deadline_days: '30' })
+  const currency = useCurrency()
+  const [pol, setPol] = useState({ name: '', currency, valid_from: localToday(), excess_handling: 'justify', submission_deadline_days: '30' })
   const [limit, setLimit] = useState({ policy: '', expense_category_id: '', limit_period: 'per_item', amount: '' })
 
   const load = useCallback(async () => {

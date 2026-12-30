@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
 import { Icon } from '@/ui/components/Icon'
 import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
@@ -51,7 +52,7 @@ export function EmploymentPicker({ label, value, onChange, exclude, autoSelect =
     void find('', 2).then((rows) => {
       const only = rows.length === 1 ? rows[0] : undefined
       if (live && only) { setPerson(only); change.current(only.id) }
-    }).catch(() => undefined)
+    }).catch(loadFailed())
     return () => { live = false }
   }, [autoSelect])
 

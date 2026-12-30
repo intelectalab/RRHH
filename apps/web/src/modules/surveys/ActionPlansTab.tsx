@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -33,8 +34,8 @@ export function ActionPlansTab({ onError, onDone }: { onError: (e: unknown) => v
   useEffect(() => { void load() }, [load])
   useEffect(() => {
     if (!can('engagement.action_plans.create')) return
-    api.get<{ data: Survey[] }>('/surveys').then((r) => setSurveys(r.data.filter((s) => ['closed', 'results_published', 'archived'].includes(s.status)))).catch(() => setSurveys([]))
-    api.get<{ data: Array<{ id: string; name: string }> }>('/org-units?per_page=100').then((r) => setUnits(r.data.map((u) => ({ id: u.id, name: u.name })))).catch(() => setUnits([]))
+    api.get<{ data: Survey[] }>('/surveys').then((r) => setSurveys(r.data.filter((s) => ['closed', 'results_published', 'archived'].includes(s.status)))).catch(loadFailed(() => setSurveys([])))
+    api.get<{ data: Array<{ id: string; name: string }> }>('/org-units?per_page=100').then((r) => setUnits(r.data.map((u) => ({ id: u.id, name: u.name })))).catch(loadFailed(() => setUnits([])))
   }, [can])
 
   const survey = surveys.find((s) => s.id === form.survey_id)

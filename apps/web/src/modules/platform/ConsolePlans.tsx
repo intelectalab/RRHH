@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { formErrors } from '@/lib/errors'
+import { loadFailed } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
 import { Icon } from '@/ui/components/Icon'
 import { Notice } from '@/ui/components/Notice'
@@ -378,7 +379,7 @@ function PlanVersions({ plan, onClose }: { plan: ConsolePlan; onClose: () => voi
   const [rows, setRows] = useState<ConsolePlan[] | null>(null)
 
   useEffect(() => {
-    consoleApi.get<{ data: ConsolePlan[] }>(`/plans/${plan.id}/versions`).then((r) => setRows(r.data)).catch(() => setRows([]))
+    consoleApi.get<{ data: ConsolePlan[] }>(`/plans/${plan.id}/versions`).then((r) => setRows(r.data)).catch(loadFailed(() => setRows([])))
   }, [plan.id])
 
   return (

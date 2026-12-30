@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Notice } from '@/ui/components/Notice'
@@ -32,7 +33,7 @@ export function AiWorkspaceScreen() {
       setAvailable(r.data)
       const first = ['data_query', 'drafting', 'summaries'].find((u) => r.data.some((a) => a.use_case === u && a.available))
       setTab(first === 'drafting' ? 'drafts' : first === 'summaries' ? 'summaries' : 'query')
-    }).catch(() => setAvailable([]))
+    }).catch(loadFailed(() => setAvailable([])))
   }, [])
   const on = (u: AiUseCaseAvailability['use_case']) => !!available?.some((a) => a.use_case === u && a.available)
   const items = [
@@ -144,7 +145,7 @@ function DraftsTab() {
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(() => {
-    api.get<{ data: AiDraft[] }>('/ai/drafts').then((r) => setDrafts(r.data)).catch(() => setDrafts([]))
+    api.get<{ data: AiDraft[] }>('/ai/drafts').then((r) => setDrafts(r.data)).catch(loadFailed(() => setDrafts([])))
   }, [])
   useEffect(load, [load])
 
@@ -221,9 +222,9 @@ function SummariesTab() {
 
   useEffect(() => {
     api.get<{ data: Array<{ id: string; full_name: string }> }>('/candidates?per_page=100')
-      .then((r) => setCandidates(r.data.map((c) => ({ id: c.id, label: c.full_name })))).catch(() => setCandidates([]))
+      .then((r) => setCandidates(r.data.map((c) => ({ id: c.id, label: c.full_name })))).catch(loadFailed(() => setCandidates([])))
     api.get<{ data: Array<{ id: string; title: string }> }>('/surveys?per_page=100')
-      .then((r) => setSurveys(r.data.map((s) => ({ id: s.id, label: s.title })))).catch(() => setSurveys([]))
+      .then((r) => setSurveys(r.data.map((s) => ({ id: s.id, label: s.title })))).catch(loadFailed(() => setSurveys([])))
   }, [])
 
   async function summarize(path: string) {

@@ -3,6 +3,7 @@
 import { FieldHelp } from '@/modules/help/HelpCenter'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -144,7 +145,7 @@ export function VacationRequestDetailPanel({ id, onClose, onChanged, toast }: { 
   useEffect(() => {
     setFailed(false)
     void api.get<{ data: VacationRequest }>(`/vacation-requests/${id}`).then((r) => setRequest(r.data)).catch(() => setFailed(true))
-    void api.get<{ data: VacationOverlaps }>(`/vacation-requests/${id}/overlaps`).then((r) => setOverlaps(r.data)).catch(() => setOverlaps(null))
+    void api.get<{ data: VacationOverlaps }>(`/vacation-requests/${id}/overlaps`).then((r) => setOverlaps(r.data)).catch(loadFailed(() => setOverlaps(null)))
   }, [id])
 
   async function act(action: 'submit' | 'register' | 'cancel') {

@@ -34,7 +34,7 @@ const EMPTY = {
   legal_entity_id: '', hire_date: '', employee_code: '', kind: 'employee', worker_category: 'employee',
   position_id: '', job_profile_id: '', org_unit_id: '', site_id: '', cost_center_id: '', manager_employment_id: '', work_modality: 'onsite',
   labor_regime_code: '', work_email: '', work_phone: '', work_phone_ext: '',
-  contract_type_id: '', contract_end_date: '', contract_objective_cause: '', salary_amount: '', salary_currency: 'PEN', pay_frequency: 'monthly',
+  contract_type_id: '', contract_end_date: '', contract_objective_cause: '', salary_amount: '', salary_currency: '', pay_frequency: 'monthly',
 }
 type Form = typeof EMPTY
 

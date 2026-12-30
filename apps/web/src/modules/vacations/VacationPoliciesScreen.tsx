@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -56,7 +57,7 @@ export function VacationPoliciesScreen() {
   }, [asOf])
   useEffect(() => { void load() }, [load])
   useEffect(() => {
-    void api.get<{ data: { labor_regimes: Regime[] } }>('/catalogs/organization').then((r) => setRegimes(r.data.labor_regimes)).catch(() => setRegimes([]))
+    void api.get<{ data: { labor_regimes: Regime[] } }>('/catalogs/organization').then((r) => setRegimes(r.data.labor_regimes)).catch(loadFailed(() => setRegimes([])))
   }, [])
 
   const regimeName = (code: string | null) => (code === null ? t('vpol.any') : regimes.find((r) => r.code === code)?.name ?? code)

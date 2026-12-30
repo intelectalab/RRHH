@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { formErrors } from '@/lib/errors'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Icon } from '@/ui/components/Icon'
@@ -219,8 +220,8 @@ function LeadPanel({ id, can, meId, onClose }: { id: string; can: (p: string) =>
   const [note, setNote] = useState('')
   const [notes, setNotes] = useState('')
   const load = useCallback(() => {
-    consoleApi.get<{ data: Row }>(`/web-leads/${id}`).then((r) => { setLead(r.data); setNotes(s(r.data.notes)) }).catch(() => undefined)
-    consoleApi.get<{ data: Row[] }>(`/web-leads/${id}/events`).then((r) => setEvents(r.data)).catch(() => undefined)
+    consoleApi.get<{ data: Row }>(`/web-leads/${id}`).then((r) => { setLead(r.data); setNotes(s(r.data.notes)) }).catch(loadFailed())
+    consoleApi.get<{ data: Row[] }>(`/web-leads/${id}/events`).then((r) => setEvents(r.data)).catch(loadFailed())
   }, [id])
   useEffect(load, [load])
   const { error, run } = useAction(() => { setNote(''); load() })
@@ -296,7 +297,7 @@ function ComplaintPanel({ id, can, onClose }: { id: string; can: (p: string) => 
   const { t } = useT()
   const [row, setRow] = useState<Row | null>(null)
   const [answer, setAnswer] = useState('')
-  const load = useCallback(() => { consoleApi.get<{ data: Row }>(`/web-complaints/${id}`).then((r) => setRow(r.data)).catch(() => undefined) }, [id])
+  const load = useCallback(() => { consoleApi.get<{ data: Row }>(`/web-complaints/${id}`).then((r) => setRow(r.data)).catch(loadFailed()) }, [id])
   useEffect(load, [load])
   const { error, run } = useAction(load)
   const allowed = (row?.allowed_actions as string[] | undefined) ?? []
@@ -562,7 +563,7 @@ type Settings = {
 
 function useSettings() {
   const [data, setData] = useState<Settings | null>(null)
-  const load = useCallback(() => { consoleApi.get<{ data: Settings }>('/web-settings').then((r) => setData(r.data)).catch(() => undefined) }, [])
+  const load = useCallback(() => { consoleApi.get<{ data: Settings }>('/web-settings').then((r) => setData(r.data)).catch(loadFailed()) }, [])
   useEffect(load, [load])
   return { data, setData }
 }
@@ -638,7 +639,7 @@ function Chatbot({ can }: { can: boolean }) {
 function Transcript({ id, locale, onClose }: { id: string; locale: string; onClose: () => void }) {
   const { t } = useT()
   const [row, setRow] = useState<Row | null>(null)
-  useEffect(() => { consoleApi.get<{ data: Row }>(`/web-chat-sessions/${id}`).then((r) => setRow(r.data)).catch(() => undefined) }, [id])
+  useEffect(() => { consoleApi.get<{ data: Row }>(`/web-chat-sessions/${id}`).then((r) => setRow(r.data)).catch(loadFailed()) }, [id])
   const lines = (row?.transcript as { role: string; text: string; at: string; citations?: string[] }[] | undefined) ?? []
   return (
     <SidePanel title={t('console.web.transcript')} onClose={onClose} closeLabel={t('ui.close')} wide>

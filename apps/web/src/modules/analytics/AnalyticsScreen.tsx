@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { useDateTime } from '@/modules/session/useDateTime'
@@ -46,7 +47,7 @@ export function AnalyticsScreen() {
   }, [filters, toast])
 
   useEffect(() => { load() }, [load])
-  useEffect(() => { void api.get<{ data: Metric[] }>('/analytics/metrics').then((r) => setCatalog(r.data)).catch(() => setCatalog([])) }, [])
+  useEffect(() => { void api.get<{ data: Metric[] }>('/analytics/metrics').then((r) => setCatalog(r.data)).catch(loadFailed(() => setCatalog([]))) }, [])
 
   async function runCompare() {
     try {

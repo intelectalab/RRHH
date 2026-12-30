@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { entityLabel, fieldLabel } from './labels'
 import { settingsTabs } from '@/modules/identity/settingsTabs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -39,9 +40,9 @@ export function SensitiveAccessScreen() {
                     <td className="nowrap">{fmt(r.occurred_at)}</td>
                     <td>{r.actor_name ?? t('audit.system')}</td>
                     <td><span className="tag wa">{t(`audit.cat_${r.category}`)}</span></td>
-                    <td>{r.entity}<span className="sub2">{r.entity_id.slice(0, 8)}</span></td>
-                    <td className="small">{r.fields.join(', ')}</td>
-                    <td className="small">{r.channel}</td>
+                    <td>{entityLabel(t, r.entity)}<span className="sub2">{r.entity_id.slice(0, 8)}</span></td>
+                    <td className="small">{r.fields.map((f) => fieldLabel(t, f)).join(', ')}</td>
+                    <td className="small">{t(`audit.chan_${r.channel}`)}</td>
                   </tr>
                 ))}
               </tbody>

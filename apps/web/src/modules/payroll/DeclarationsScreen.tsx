@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
@@ -67,7 +68,7 @@ export function DeclarationsScreen() {
 
   useEffect(() => { void load() }, [load])
   useEffect(() => {
-    void api.get<{ data: Period[] }>('/payroll-periods').then((r) => setPeriods(r.data)).catch(() => setPeriods([]))
+    void api.get<{ data: Period[] }>('/payroll-periods').then((r) => setPeriods(r.data)).catch(loadFailed(() => setPeriods([])))
   }, [])
 
   const run = async (fn: () => Promise<unknown>, done: string) => {
@@ -142,7 +143,7 @@ export function DeclarationsScreen() {
                   <label className="form-label" htmlFor="dec-period">{t('dec.period')}</label>
                   <select id="dec-period" className="form-control" value={period} onChange={(e) => setPeriod(e.target.value)}>
                     <option value="">—</option>
-                    {periods.map((p) => <option key={p.id} value={p.id}>{`${p.period_year}-${String(p.period_number).padStart(2, '0')} · ${p.status}`}</option>)}
+                    {periods.map((p) => <option key={p.id} value={p.id}>{`${p.period_year}-${String(p.period_number).padStart(2, '0')} · ${t(`per.status_${p.status}`)}`}</option>)}
                   </select>
                 </div>
               )}

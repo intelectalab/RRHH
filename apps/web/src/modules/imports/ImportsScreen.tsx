@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
+import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
@@ -153,7 +154,7 @@ function Wizard({ types, job, onJob, onClose, onToast }: {
   useEffect(() => {
     if (job?.status !== 'importing') return
     const timer = window.setInterval(() => {
-      void api.get<{ data: ImportJob }>(`/imports/${job.id}`).then((r) => onJob(r.data)).catch(() => undefined)
+      void api.get<{ data: ImportJob }>(`/imports/${job.id}`).then((r) => onJob(r.data)).catch(loadFailed())
     }, 2000)
     return () => window.clearInterval(timer)
   }, [job?.status, job?.id, onJob])
@@ -336,7 +337,7 @@ function ErrorsDownload({ job }: { job: ImportJob }) {
   return (
     <button type="button" className="btn btn-sec" disabled={busy} aria-busy={busy} onClick={() => {
       setBusy(true)
-      void api.download(`/imports/${job.id}/errors/download`).then(({ blob, filename }) => saveFile(blob, filename)).catch(() => undefined).finally(() => setBusy(false))
+      void api.download(`/imports/${job.id}/errors/download`).then(({ blob, filename }) => saveFile(blob, filename)).catch(loadFailed()).finally(() => setBusy(false))
     }}><Icon name="download" /> {t('imp.download_errors')}</button>
   )
 }
@@ -349,7 +350,7 @@ function OriginalDownload({ job }: { job: ImportJob }) {
   return (
     <button type="button" className="btn btn-sec" disabled={busy} aria-busy={busy} onClick={() => {
       setBusy(true)
-      void api.download(`/imports/${job.id}/file`).then(({ blob, filename }) => saveFile(blob, filename)).catch(() => undefined).finally(() => setBusy(false))
+      void api.download(`/imports/${job.id}/file`).then(({ blob, filename }) => saveFile(blob, filename)).catch(loadFailed()).finally(() => setBusy(false))
     }}><Icon name="download" /> {t('imp.download_original')}</button>
   )
 }
@@ -370,7 +371,7 @@ function ReviewStep({ job, type, onJob, onCancelled }: { job: ImportJob; type: I
 
   useEffect(() => {
     const q = filter === 'all' ? '' : `&filter[status]=${filter}`
-    void api.get<RowsPage>(`/imports/${job.id}/rows?page=${page}&per_page=50${q}`).then(setRows).catch(() => setRows(null))
+    void api.get<RowsPage>(`/imports/${job.id}/rows?page=${page}&per_page=50${q}`).then(setRows).catch(loadFailed(() => setRows(null)))
   }, [job.id, job.status, filter, page])
 
   async function run(action: 'validate' | 'execute') {

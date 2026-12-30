@@ -33,7 +33,7 @@ final class ImportsServiceProvider extends ServiceProvider
         $steps = $this->app->make(SetupStepRegistry::class);
         $exists = fn (string $table): \Closure => fn (): bool => DB::table($table)->exists();
         $steps->register(new DataStep('company', 10, '/organizacion/empresas', fn (): bool => DB::table('legal_entities')->whereNotNull('tax_id')->exists()));
-        $steps->register(new DataStep('country_pack', 20, '/configuracion/paquetes-pais', fn (): bool => DB::table('tenant_country_packs')->where('status', 'active')->exists()));
+        $steps->register(new DataStep('country_pack', 20, '/configuracion/paquetes-pais', fn (): bool => $this->app->make(CountryPackService::class)->upToDate()));
         $steps->register(new DataStep('sites', 30, '/organizacion/sedes', $exists('sites')));
         $steps->register(new DataStep('structure', 40, '/organizacion/unidades', $exists('org_units')));
         $steps->register(new DataStep('jobs', 50, '/organizacion/puestos', $exists('job_profiles')));

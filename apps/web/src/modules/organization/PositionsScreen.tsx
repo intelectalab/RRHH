@@ -7,6 +7,7 @@ import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
 import { useDateTime } from '@/modules/session/useDateTime'
 import { useSession } from '@/modules/session/SessionProvider'
+import { useCurrency } from '@/modules/session/useCurrency'
 import { DataTable, type TableColumn, type TableFilter } from '@/ui/components/DataTable'
 import { Icon } from '@/ui/components/Icon'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -155,6 +156,7 @@ function Occupants({ position }: { position: Position }) {
 function PositionPanel({ position, options, onClose, onSaved }: { position: Position | null; options: Options; onClose: () => void; onSaved: (created: boolean) => void }) {
   const { t } = useT()
   const { can } = useSession()
+  const currency = useCurrency(position?.legal_entity_id ?? options.legal_entities[0]?.id)
   const [form, setForm] = useState({
     code: position?.code ?? '',
     title: position?.title ?? '',
@@ -170,7 +172,7 @@ function PositionPanel({ position, options, onClose, onSaved }: { position: Posi
     seats: String(position?.seats ?? 1),
     is_critical: Boolean(position?.is_critical),
     budget_amount: position?.budget?.amount ?? '',
-    budget_currency: position?.budget?.currency ?? 'PEN',
+    budget_currency: position?.budget?.currency ?? currency,
   })
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})

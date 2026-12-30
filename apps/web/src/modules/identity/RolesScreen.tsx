@@ -5,6 +5,7 @@ import { api, ApiRequestError, type Schema } from '@/lib/api'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
+import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { useToast } from '@/ui/components/Toast'
 import { RoleMfaControl } from './RoleMfaControl'
@@ -14,7 +15,7 @@ type Role = Schema<'Role'> & { code?: string; description?: string | null; versi
 type Permission = { code: string; module: string; module_name: string; resource: string; action: string; kind: 'action' | 'field'; sensitive: boolean; description: string | null }
 type Scope = Role['scope']
 
-const SCOPES: Scope[] = ['organization', 'legal_entity', 'site', 'unit', 'team', 'self']
+const SCOPES: Scope[] = ['organization', 'legal_entity', 'site', 'unit', 'team', 'assigned', 'self']
 
 export function RolesScreen() {
   const { t } = useT()
@@ -159,6 +160,9 @@ export function RolesScreen() {
                   <select id="r-scope" className="form-select" style={{ maxWidth: 320 }} disabled={!editable} value={draft.scope} onChange={(e) => setDraft({ ...draft, scope: e.target.value as Scope })}>
                     {SCOPES.map((s) => <option key={s} value={s}>{t(`roles.scope_${s}`)}</option>)}
                   </select>
+                  {Object.keys(draft.scope_breakdown ?? {}).length > 1 && (
+                    <div className="mt-3"><Notice tone="info" title={t('roles.scope_mixed_title')}>{t('roles.scope_mixed', { list: Object.entries(draft.scope_breakdown ?? {}).map(([s, n]) => `${t(`roles.scope_${s}`)}: ${String(n)}`).join(' · ') })}</Notice></div>
+                  )}
                   <RoleMfaControl key={`${draft.id}-${String(draft.mfa_required)}`} roleId={draft.id} required={draft.mfa_required === true} canChange={can('identity.security_policies.update')} onChanged={(msg) => { toast(msg); void load(draft.id) }} />
                 </div>
                 {byModule.map(([module, perms]) => (
