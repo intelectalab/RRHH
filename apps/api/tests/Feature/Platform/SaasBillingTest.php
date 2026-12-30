@@ -21,6 +21,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Security\Totp;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -212,7 +213,7 @@ test('SAS-11 · un comprobante rechazado queda observado y no se da por emitido;
         ->and($show->json('data.issued_at'))->toBeNull()
         ->and(sbNotices(SB_B))->toBe([]);
     // Un observado no se cobra.
-    $pay = sbConsole($this->token, 'POST', "/invoices/{$id}/payments", ['amount' => ['amount' => '10.00', 'currency' => 'PEN'], 'paid_on' => now()->toDateString()]);
+    $pay = sbConsole($this->token, 'POST', "/invoices/{$id}/payments", ['amount' => ['amount' => '10.00', 'currency' => 'PEN'], 'paid_on' => LocalDate::string()]);
     $this->assertMatchesOpenApi($pay, 'post', '/platform/invoices/{id}/payments', 409);
     // La organización ve el observado con su motivo, sin saldo.
     expect(sbApp($this->adminB, '/billing/account', SB_B)->assertOk()->json('data.balance'))->toBe([]);
@@ -234,7 +235,7 @@ test('SAS-11 · los pagos concilian el comprobante; la pasarela verifica y no se
     $id = (string) sbConsole($this->token, 'POST', "/subscriptions/{$this->subA}/invoices")->assertCreated()->json('data.id');
     sbConsole($this->token, 'POST', "/invoices/{$id}/issue")->assertOk();
     sbDispatch(SB_A, DomainEventTypes::SAAS_INVOICE_ISSUE_REQUESTED);
-    $today = now()->toDateString();
+    $today = LocalDate::string();
 
     $other = sbConsole($this->token, 'POST', "/invoices/{$id}/payments", ['amount' => ['amount' => '10.00', 'currency' => 'USD'], 'paid_on' => $today]);
     $this->assertMatchesOpenApi($other, 'post', '/platform/invoices/{id}/payments', 422);
@@ -265,13 +266,13 @@ test('SAS-11 · la mora avisa antes, marca el vencido, suspende según la regla 
     sbDispatch(SB_A, DomainEventTypes::SAAS_INVOICE_ISSUE_REQUESTED);
 
     // Aviso previo: vence en dos días (el aviso es a tres) y se envía una sola vez.
-    DB::table('saas_invoices')->where('id', $id)->update(['due_on' => now()->addDays(2)->toDateString()]);
+    DB::table('saas_invoices')->where('id', $id)->update(['due_on' => LocalDate::today()->addDays(2)->toDateString()]);
     $this->artisan('billing:dunning')->assertSuccessful();
     $this->artisan('billing:dunning')->assertSuccessful();
     expect(sbNotices(SB_A))->toBe(['issued', 'due_soon']);
 
     // Vencido: la suscripción queda en mora y se avisa con la fecha de suspensión.
-    DB::table('saas_invoices')->where('id', $id)->update(['due_on' => now()->subDay()->toDateString()]);
+    DB::table('saas_invoices')->where('id', $id)->update(['due_on' => LocalDate::today()->subDay()->toDateString()]);
     $this->artisan('billing:dunning')->assertSuccessful();
     expect(DB::table('saas_invoices')->where('id', $id)->value('status'))->toBe('overdue')
         ->and(DB::table('subscriptions')->where('id', $this->subA)->value('status'))->toBe('past_due')
@@ -282,13 +283,13 @@ test('SAS-11 · la mora avisa antes, marca el vencido, suspende según la regla 
     expect($statement->json('data.overdue_invoices'))->toBe(1)->and($statement->json('data.dunning.suspend_after_overdue_days'))->toBe(3);
 
     // Más allá de los días de mora: suspendida (la organización no opera; sus datos se conservan).
-    DB::table('saas_invoices')->where('id', $id)->update(['due_on' => now()->subDays(5)->toDateString()]);
+    DB::table('saas_invoices')->where('id', $id)->update(['due_on' => LocalDate::today()->subDays(5)->toDateString()]);
     $this->artisan('billing:dunning')->assertSuccessful();
     expect(DB::table('subscriptions')->where('id', $this->subA)->value('status'))->toBe('suspended')
         ->and(DB::table('tenants')->where('id', SB_A)->value('status'))->toBe('suspended');
 
     // Pagar lo vencido reactiva sin pérdida.
-    sbConsole($this->token, 'POST', "/invoices/{$id}/payments", ['amount' => ['amount' => '590.00', 'currency' => 'PEN'], 'paid_on' => now()->toDateString()])->assertCreated()
+    sbConsole($this->token, 'POST', "/invoices/{$id}/payments", ['amount' => ['amount' => '590.00', 'currency' => 'PEN'], 'paid_on' => LocalDate::string()])->assertCreated()
         ->assertJsonPath('data.status', 'paid');
     expect(DB::table('subscriptions')->where('id', $this->subA)->value('status'))->toBe('active')
         ->and(DB::table('tenants')->where('id', SB_A)->value('status'))->toBe('active');

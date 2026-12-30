@@ -11,6 +11,7 @@ use App\Modules\Workflow\Infrastructure\Models\ApprovalRequest;
 use App\Modules\Workflow\Infrastructure\Models\WorkflowTask;
 use App\Shared\Exceptions\BusinessRuleViolatedException;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -210,7 +211,7 @@ test('nadie aprueba su propia solicitud: el nivel donde el solicitante es aproba
 test('con una delegación vigente la solicitud llega al delegado; también se puede delegar a mano', function (): void {
     TenancyScope::runAs(WFL_TENANT, fn () => DB::table('approval_delegations')->insert([
         'tenant_id' => WFL_TENANT, 'from_user_id' => $this->boss->id, 'to_user_id' => $this->director->id,
-        'starts_on' => now()->subDay()->toDateString(), 'ends_on' => now()->addWeek()->toDateString(), 'reason' => 'Vacaciones',
+        'starts_on' => LocalDate::today()->subDay()->toDateString(), 'ends_on' => LocalDate::today()->addWeek()->toDateString(), 'reason' => 'Vacaciones',
     ]));
     wflFlow($this->admin, [['mode' => 'sequential', 'approvers' => [['kind' => 'user', 'user_id' => $this->boss->id]]]]);
     $req = wflStart($this->requester);
@@ -295,7 +296,7 @@ test('RN-WFL-12: la aprobación masiva solo aplica a tipos seguros y audita cada
 test('la bandeja de pendientes reúne aprobaciones y tareas y el contador coincide', function (): void {
     wflFlow($this->admin, [['mode' => 'sequential', 'approvers' => [['kind' => 'user', 'user_id' => $this->boss->id]]]]);
     $req = wflStart($this->requester);
-    wflCall($this->hr, 'POST', '/tasks', ['title' => 'Revisar contrato', 'assignee_user_id' => $this->boss->id, 'due_on' => now()->subDay()->toDateString()])->assertCreated();
+    wflCall($this->hr, 'POST', '/tasks', ['title' => 'Revisar contrato', 'assignee_user_id' => $this->boss->id, 'due_on' => LocalDate::today()->subDay()->toDateString()])->assertCreated();
 
     $inbox = wflCall($this->boss, 'GET', '/inbox');
     $inbox->assertOk()->assertJsonPath('data.total', 2)->assertJsonPath('data.counts.approval', 1)->assertJsonPath('data.counts.task', 1);

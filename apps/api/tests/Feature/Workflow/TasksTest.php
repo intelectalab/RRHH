@@ -8,6 +8,7 @@ use App\Modules\Identity\Infrastructure\Models\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Workflow\Application\TaskService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -53,7 +54,7 @@ function tskCall(User $user, string $method, string $path, array $body = [])
 }
 
 test('una tarea se asigna a una persona o a un rol y se completa por acción', function (): void {
-    $toPerson = tskCall($this->hr, 'POST', '/tasks', ['title' => 'Entregar fotocheck', 'assignee_user_id' => $this->employee->id, 'priority' => 'high', 'due_on' => now()->addDays(2)->toDateString()]);
+    $toPerson = tskCall($this->hr, 'POST', '/tasks', ['title' => 'Entregar fotocheck', 'assignee_user_id' => $this->employee->id, 'priority' => 'high', 'due_on' => LocalDate::today()->addDays(2)->toDateString()]);
     $toPerson->assertCreated()->assertJsonPath('data.assignee_name', 'Elsa Empleada')->assertJsonPath('data.status', 'pending');
     $this->assertMatchesOpenApi($toPerson, 'post', '/tasks', 201);
 
@@ -119,7 +120,7 @@ test('el colaborador solo ve sus tareas y no puede crearlas', function (): void 
 });
 
 test('las tareas vencidas se resaltan y se avisan una sola vez', function (): void {
-    $id = tskCall($this->hr, 'POST', '/tasks', ['title' => 'Renovar SCTR', 'assignee_user_id' => $this->hr2->id, 'due_on' => now()->addDay()->toDateString()])->json('data.id');
+    $id = tskCall($this->hr, 'POST', '/tasks', ['title' => 'Renovar SCTR', 'assignee_user_id' => $this->hr2->id, 'due_on' => LocalDate::today()->addDay()->toDateString()])->json('data.id');
     tskCall($this->hr, 'GET', '/tasks/'.$id)->assertJsonPath('data.overdue', false);
 
     $this->travel(3)->days();

@@ -18,6 +18,7 @@ use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -205,7 +206,7 @@ it('simula una o dos fechas de cese sin guardar nada y deja el acceso sensible r
 
 it('envía, aprueba con segregación, controla el plazo de pago, paga y entrega los documentos de cese (LIQ-3 y LIQ-4)', function (): void {
     TenancyScope::runAs(LIQ_TENANT, fn () => PayrollFixtures::parameter('liquidacion_plazo_pago_horas', '48'));
-    $id = liqOpen($this->employment, now()->subDays(2)->toDateString(), 'resignation');
+    $id = liqOpen($this->employment, LocalDate::today()->subDays(2)->toDateString(), 'resignation');
     // Quien calcula no aprueba (RN-LIQ-06).
     liqCall($this->admin, 'POST', "/settlements/{$id}/calculate")->assertOk();
     $sent = liqCall($this->admin, 'POST', "/settlements/{$id}/submit")->assertOk();
@@ -234,7 +235,7 @@ it('envía, aprueba con segregación, controla el plazo de pago, paga y entrega 
     expect($alerted)->toBe([1, 0]);
     TenancyScope::runAs(LIQ_TENANT, fn () => expect(DB::table('outbox_events')->where('event_type', DomainEventTypes::SETTLEMENT_PAYMENT_DUE)->where('aggregate_id', $id)->count())->toBe(1));
 
-    $paid = liqCall($this->payroll, 'POST', "/settlements/{$id}/mark-paid", ['paid_on' => now()->toDateString(), 'payment_reference' => 'TRF-9001'])->assertOk();
+    $paid = liqCall($this->payroll, 'POST', "/settlements/{$id}/mark-paid", ['paid_on' => LocalDate::string(), 'payment_reference' => 'TRF-9001'])->assertOk();
     $this->assertMatchesOpenApi($paid, 'post', '/settlements/{id}/mark-paid', 200);
     expect($paid->json('data.status'))->toBe('paid')->and($paid->json('data.due_status'))->toBe('paid_on_time')
         ->and(collect($paid->json('data.documents'))->pluck('kind')->all())->toBe(['settlement_statement', 'work_certificate', 'cts_release_letter', 'termination_record']);

@@ -23,8 +23,8 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
-use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
@@ -133,7 +133,7 @@ function cavEvents(string $type, string $aggregate): array
 }
 
 test('CON-4 · la lista de por vencer trae los que vencen en la ventana y los vencidos sin regularizar, con el acumulado frente al tope', function (): void {
-    $today = CarbonImmutable::today();
+    $today = LocalDate::today();
     $soon = cavFixedTerm($today->subDays(30)->toDateString(), $today->addDays(40)->toDateString(), $today->subDays(30)->toDateString());
     $later = cavFixedTerm($today->subDays(10)->toDateString(), $today->addDays(200)->toDateString(), $today->subDays(10)->toDateString());
     $expired = cavFixedTerm($today->subDays(120)->toDateString(), $today->subDays(5)->toDateString(), $today->subDays(120)->toDateString());
@@ -167,7 +167,7 @@ test('CON-4 · la lista de por vencer trae los que vencen en la ventana y los ve
 });
 
 test('CON-4 · la tarea diaria avisa una vez por anticipación con el acumulado, y vuelve a avisar si cambia la fecha de fin', function (): void {
-    ['contract' => $id] = cavFixedTerm('2026-12-01', '2027-05-31', CarbonImmutable::today()->toDateString());
+    ['contract' => $id] = cavFixedTerm('2026-12-01', '2027-05-31', LocalDate::today()->toDateString());
 
     Artisan::call('contracts:apply-due', ['--date' => '2027-04-05']);
     $events = cavEvents(DomainEventTypes::CONTRACT_EXPIRING, $id);
@@ -189,7 +189,7 @@ test('CON-4 · la tarea diaria avisa una vez por anticipación con el acumulado,
 
 test('CON-4 · con el tope verificado, la tarea diaria avisa una vez que el acumulado se acerca al tope', function (): void {
     cavLegal('contrato_modalidad_tope_acumulado_anios', 1, 'years');
-    ['contract' => $id] = cavFixedTerm('2026-12-01', '2027-10-31', CarbonImmutable::today()->toDateString());
+    ['contract' => $id] = cavFixedTerm('2026-12-01', '2027-10-31', LocalDate::today()->toDateString());
 
     Artisan::call('contracts:apply-due', ['--date' => '2026-12-02']);
     $events = cavEvents(DomainEventTypes::CONTRACT_CAP_APPROACHING, $id);
@@ -225,7 +225,7 @@ test('CON-4 · renovar por encima del tope exige confirmación expresa con motiv
 });
 
 test('CON-4 · los vencimientos aparecen en el calendario central', function (): void {
-    $today = CarbonImmutable::today();
+    $today = LocalDate::today();
     ['contract' => $id] = cavFixedTerm($today->subDays(30)->toDateString(), $today->addDays(10)->toDateString(), $today->subDays(30)->toDateString());
     $res = cavCall($this->admin, 'get', '/calendar?from='.$today->toDateString().'&to='.$today->addDays(20)->toDateString().'&sources=contracts')->assertOk();
     $item = collect($res->json('data'))->firstWhere('id', $id);
@@ -235,7 +235,7 @@ test('CON-4 · los vencimientos aparecen en el calendario central', function ():
 });
 
 test('CON-4 · sin permiso 403, con el módulo apagado 403 y otra organización no ve los contratos', function (): void {
-    $today = CarbonImmutable::today();
+    $today = LocalDate::today();
     ['contract' => $id] = cavFixedTerm($today->subDays(30)->toDateString(), $today->addDays(20)->toDateString(), $today->subDays(30)->toDateString());
     $recruiter = cavUser(CAL_TENANT, 'recruiter');
     $res = cavCall($recruiter, 'get', '/contracts/expiring')->assertStatus(403);

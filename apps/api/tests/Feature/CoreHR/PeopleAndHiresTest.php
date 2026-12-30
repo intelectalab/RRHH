@@ -21,6 +21,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -196,7 +197,7 @@ test('COL-2 · el ingreso crea asignación, régimen, contrato y compensación c
 });
 
 test('COL-2 · con fecha futura queda «Por ingresar», no se activa antes de tiempo y se activa ese día (RN-COL-04)', function (): void {
-    $future = now()->addDays(10)->toDateString();
+    $future = LocalDate::today()->addDays(10)->toDateString();
     $created = colCall($this->admin, 'post', '/employments', colHire(['hire_date' => $future]));
     $this->assertMatchesOpenApi($created, 'post', '/employments', 201);
     $id = (string) $created->json('data.id');
@@ -269,7 +270,7 @@ test('COL-2 · anular un ingreso por empezar libera la posición; una transició
     $position = TenancyScope::runAs(COL_TENANT, fn () => Position::factory()->create([
         'legal_entity_id' => $this->entity, 'job_profile_id' => $this->profile, 'org_unit_id' => $this->unit, 'site_id' => $this->site, 'status' => 'open',
     ])->id);
-    $id = (string) colCall($this->admin, 'post', '/employments', colHire(['hire_date' => now()->addDays(5)->toDateString(), 'position_id' => $position]))->json('data.id');
+    $id = (string) colCall($this->admin, 'post', '/employments', colHire(['hire_date' => LocalDate::today()->addDays(5)->toDateString(), 'position_id' => $position]))->json('data.id');
 
     $noReason = colCall($this->admin, 'post', "/employments/{$id}/cancel", []);
     $this->assertMatchesOpenApi($noReason, 'post', '/employments/{id}/cancel', 422);
@@ -349,7 +350,7 @@ test('COL-2 · contrato a plazo fijo exige fecha de fin y causa; sueldo solo con
 
 test('COL-9 · el listado aplica alcance, filtros, búsqueda por documento y oculta el sueldo sin permiso', function (): void {
     $a = colCall($this->admin, 'post', '/employments', colHire(['person' => ['first_names' => 'Ana', 'paternal_surname' => 'Alva', 'document_type' => 'dni', 'document_number' => '41000001'], 'base_salary' => ['amount' => '4000.00', 'currency' => 'PEN']]))->json('data.id');
-    colCall($this->admin, 'post', '/employments', colHire(['person' => ['first_names' => 'Beto', 'paternal_surname' => 'Bravo', 'document_type' => 'dni', 'document_number' => '41000002'], 'hire_date' => now()->addDays(20)->toDateString()]))->assertCreated();
+    colCall($this->admin, 'post', '/employments', colHire(['person' => ['first_names' => 'Beto', 'paternal_surname' => 'Bravo', 'document_type' => 'dni', 'document_number' => '41000002'], 'hire_date' => LocalDate::today()->addDays(20)->toDateString()]))->assertCreated();
 
     $all = colCall($this->admin, 'get', '/employments?sort=person_name');
     $this->assertMatchesOpenApi($all, 'get', '/employments', 200);

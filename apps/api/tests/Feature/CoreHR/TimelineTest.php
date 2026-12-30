@@ -18,7 +18,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
-use Carbon\CarbonImmutable;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -57,7 +57,7 @@ beforeEach(function (): void {
         app(ParameterResolver::class)->set('movimientos.tipos_con_aprobacion', [], 'organization', null, null, 'Pruebas');
     });
     $types = collect(tlCall($this->admin, 'get', '/employment-options')->assertOk()->json('data.contract_types'));
-    $hire = CarbonImmutable::today()->subMonths(6)->toDateString();
+    $hire = LocalDate::today()->subMonths(6)->toDateString();
     $this->hireDate = $hire;
     $this->emp = (string) tlCall($this->admin, 'post', '/employments', [
         'person' => ['first_names' => 'Elena', 'paternal_surname' => 'Mamani', 'document_type' => 'dni', 'document_number' => (string) random_int(10000000, 89999999)],
@@ -97,7 +97,7 @@ function tlCall(User $user, string $method, string $path, array $body = [], bool
 function tlHistory(): void
 {
     $t = test();
-    $today = CarbonImmutable::today();
+    $today = LocalDate::today();
     tlCall($t->admin, 'post', '/employments/'.$t->emp.'/personnel-actions', [
         'effective_on' => $today->subMonths(2)->toDateString(), 'reason' => 'Refuerzo de logística', 'changes' => ['org_unit_id' => $t->unit2],
     ])->assertCreated();
@@ -159,7 +159,7 @@ test('HIS-5 · los cambios de sueldo solo se ven con el permiso de campo; cada t
 
 test('HIS-5 · el cese registrado aparece en la línea de tiempo como programado hasta su fecha', function (): void {
     $reasons = collect(tlCall($this->admin, 'get', '/termination-reasons')->assertOk()->json('data'));
-    $date = CarbonImmutable::today()->addDays(20)->toDateString();
+    $date = LocalDate::today()->addDays(20)->toDateString();
     tlCall($this->admin, 'post', '/employments/'.$this->emp.'/terminate', [
         'termination_date' => $date, 'last_working_day' => $date, 'termination_reason_id' => $reasons->first()['id'], 'initiated_by' => 'employee',
     ])->assertOk();

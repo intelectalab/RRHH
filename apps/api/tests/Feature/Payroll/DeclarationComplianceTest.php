@@ -24,7 +24,7 @@ use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Security\Totp;
 use App\Shared\Tenancy\TenancyScope;
-use Carbon\CarbonImmutable;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -230,7 +230,7 @@ test('DEC-8 · el alta queda bloqueada con la lista de faltantes y la pantalla d
 test('DEC-9 · la declaración del portal reemplaza sin sobrescribir, aplica desde su mes y avisa si falta', function (): void {
     $person = TenancyScope::runAs(DC_TENANT, fn () => (string) DB::table('employments')->where('id', $this->a)->value('person_id'));
     TenancyScope::runAs(DC_TENANT, fn () => DB::table('users')->where('id', $this->employee->id)->update(['person_id' => $person]));
-    $year = CarbonImmutable::today()->year;
+    $year = LocalDate::today()->year;
 
     $none = dcCall($this->employee, 'GET', '/me/external-income-declarations')->assertOk();
     $this->assertMatchesOpenApi($none, 'get', '/me/external-income-declarations', 200);
@@ -245,7 +245,7 @@ test('DEC-9 · la declaración del portal reemplaza sin sobrescribir, aplica des
 
     $v1 = dcCall($this->payroll, 'POST', '/external-income-declarations/'.$one->json('data.id').'/validate')->assertOk();
     $this->assertMatchesOpenApi($v1, 'post', '/external-income-declarations/{id}/validate', 200);
-    expect($v1->json('data.applies_from_month'))->toBe(CarbonImmutable::today()->month);
+    expect($v1->json('data.applies_from_month'))->toBe(LocalDate::today()->month);
     $two = dcCall($this->employee, 'POST', '/me/external-income-declarations', ['gross_income' => '13000.00'] + $body)->assertCreated();
     dcCall($this->payroll, 'POST', '/external-income-declarations/'.$two->json('data.id').'/validate')->assertOk();
     $old = dcCall($this->payroll, 'GET', '/external-income-declarations/'.$one->json('data.id'))->assertOk();

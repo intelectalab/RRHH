@@ -15,6 +15,7 @@ use App\Modules\Platform\Application\Web\WebMessages;
 use App\Modules\Platform\Infrastructure\Models\PlatformUser;
 use App\Shared\Security\Totp;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -432,7 +433,7 @@ test('WEB-10 · chatbot con contenido público, fuentes citadas, derivación y r
     $this->assertMatchesOpenApi(wsConsole($support, 'GET', '/web-chat-sessions')->assertForbidden(), 'get', '/platform/web-chat-sessions', 403);
 
     // Retención: la tarea diaria borra las conversaciones vencidas.
-    DB::table('web_chat_sessions')->where('id', $session->id)->update(['delete_after_on' => now()->subDay()->toDateString()]);
+    DB::table('web_chat_sessions')->where('id', $session->id)->update(['delete_after_on' => LocalDate::today()->subDay()->toDateString()]);
     $this->artisan('web:run --purge')->assertSuccessful();
     expect(DB::table('web_chat_sessions')->where('id', $session->id)->exists())->toBeFalse();
 });

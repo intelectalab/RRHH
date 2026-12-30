@@ -15,6 +15,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Security\Totp;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -241,15 +242,15 @@ test('editar un plan en uso crea una versión nueva y la anterior se conserva pa
 test('suscripción en prueba: activa los módulos y límites del plan; un complemento activa su módulo sin migrar', function (): void {
     $planId = psSellable($this->token, 'esencial');
     $created = psConsole($this->token, 'POST', '/subscriptions', [
-        'tenant_id' => PS_TENANT, 'plan_id' => $planId, 'trial_ends_on' => now()->addDays(20)->toDateString(),
+        'tenant_id' => PS_TENANT, 'plan_id' => $planId, 'trial_ends_on' => LocalDate::today()->addDays(20)->toDateString(),
     ]);
     $this->assertMatchesOpenApi($created, 'post', '/platform/subscriptions', 201);
-    $created->assertJsonPath('data.status', 'trialing')->assertJsonPath('data.trial_ends_on', now()->addDays(20)->toDateString())
+    $created->assertJsonPath('data.status', 'trialing')->assertJsonPath('data.trial_ends_on', LocalDate::today()->addDays(20)->toDateString())
         ->assertJsonPath('data.plan.code', 'esencial');
     $id = (string) $created->json('data.id');
     expect(psModuleState('time_off'))->toBe('active');
     expect(TenancyScope::runAs(PS_TENANT, fn () => DB::table('tenant_limits')->where('limit_code', 'employees')->value('limit_value')))->toBe('50.00');
-    expect(DB::table('tenants')->where('id', PS_TENANT)->value('trial_ends_at'))->toStartWith(now()->addDays(20)->toDateString());
+    expect(DB::table('tenants')->where('id', PS_TENANT)->value('trial_ends_at'))->toStartWith(LocalDate::today()->addDays(20)->toDateString());
 
     // Una organización tiene una sola suscripción.
     psConsole($this->token, 'POST', '/subscriptions', ['tenant_id' => PS_TENANT, 'plan_id' => $planId])
@@ -319,12 +320,12 @@ test('cambio de plan: subir activa módulos al instante y bajar los deja en solo
 test('prueba vencida sin conversión: la organización queda en solo lectura y, al terminar la gracia, suspendida', function (): void {
     $planId = psSellable($this->token, 'esencial');
     $id = (string) psConsole($this->token, 'POST', '/subscriptions', [
-        'tenant_id' => PS_TENANT, 'plan_id' => $planId, 'trial_ends_on' => now()->addDays(5)->toDateString(),
+        'tenant_id' => PS_TENANT, 'plan_id' => $planId, 'trial_ends_on' => LocalDate::today()->addDays(5)->toDateString(),
     ])->json('data.id');
     psApp($this->admin, 'POST', '/__ps-write')->assertOk();
 
     // Pasa la fecha de fin de la prueba.
-    DB::table('subscriptions')->where('id', $id)->update(['trial_ends_on' => now()->subDay()->toDateString()]);
+    DB::table('subscriptions')->where('id', $id)->update(['trial_ends_on' => LocalDate::today()->subDay()->toDateString()]);
     DB::table('tenants')->where('id', PS_TENANT)->update(['trial_ends_at' => now()->subDay()->endOfDay()]);
     $this->artisan('platform:subscriptions:trials')->assertSuccessful();
 
@@ -358,7 +359,7 @@ test('convertir la prueba: la organización pasa a activa; una gracia por prueba
     $planId = psSellable($this->token, 'esencial');
     $id = (string) psConsole($this->token, 'POST', '/subscriptions', ['tenant_id' => PS_TENANT, 'plan_id' => $planId])->json('data.id');
 
-    DB::table('subscriptions')->where('id', $id)->update(['trial_ends_on' => now()->subDay()->toDateString()]);
+    DB::table('subscriptions')->where('id', $id)->update(['trial_ends_on' => LocalDate::today()->subDay()->toDateString()]);
     $this->artisan('platform:subscriptions:trials')->assertSuccessful();
     psApp($this->admin, 'POST', '/__ps-write')->assertStatus(403);
 
@@ -387,16 +388,16 @@ test('editar la suscripción no cambia su estado ni su plan; la prueba solo se e
     $planId = psSellable($this->token, 'esencial');
     $id = (string) psConsole($this->token, 'POST', '/subscriptions', ['tenant_id' => PS_TENANT, 'plan_id' => $planId])->json('data.id');
     $patch = psConsole($this->token, 'PATCH', '/subscriptions/'.$id, [
-        'trial_ends_on' => now()->addDays(30)->toDateString(), 'price' => ['amount' => '0.00', 'currency' => 'USD'],
+        'trial_ends_on' => LocalDate::today()->addDays(30)->toDateString(), 'price' => ['amount' => '0.00', 'currency' => 'USD'],
         'status' => 'cancelled', 'plan_id' => (string) Str::uuid(),
     ]);
     $this->assertMatchesOpenApi($patch, 'patch', '/platform/subscriptions/{id}', 200);
     $patch->assertJsonPath('data.status', 'trialing')->assertJsonPath('data.plan_id', $planId)
-        ->assertJsonPath('data.trial_ends_on', now()->addDays(30)->toDateString())->assertJsonPath('data.price.currency', 'USD');
-    expect(DB::table('tenants')->where('id', PS_TENANT)->value('trial_ends_at'))->toStartWith(now()->addDays(30)->toDateString());
+        ->assertJsonPath('data.trial_ends_on', LocalDate::today()->addDays(30)->toDateString())->assertJsonPath('data.price.currency', 'USD');
+    expect(DB::table('tenants')->where('id', PS_TENANT)->value('trial_ends_at'))->toStartWith(LocalDate::today()->addDays(30)->toDateString());
 
     psConsole($this->token, 'POST', '/subscriptions/'.$id.'/convert')->assertOk();
-    psConsole($this->token, 'PATCH', '/subscriptions/'.$id, ['trial_ends_on' => now()->addDays(40)->toDateString()])
+    psConsole($this->token, 'PATCH', '/subscriptions/'.$id, ['trial_ends_on' => LocalDate::today()->addDays(40)->toDateString()])
         ->assertStatus(422)->assertJsonPath('error.meta.rule', 'not_trialing');
     psConsole($this->token, 'GET', '/subscriptions/'.Str::uuid())->assertNotFound();
 });
@@ -405,7 +406,7 @@ test('alta de organización con plan: nace con su suscripción y los módulos de
     $planId = psSellable($this->token, 'profesional');
     $created = psConsole($this->token, 'POST', '/tenants', [
         'name' => 'Pesquera Austral', 'slug' => 'pesquera-austral', 'country' => 'PE', 'currency' => 'PEN',
-        'timezone' => 'America/Lima', 'locale' => 'es', 'trial_ends_on' => now()->addDays(14)->toDateString(),
+        'timezone' => 'America/Lima', 'locale' => 'es', 'trial_ends_on' => LocalDate::today()->addDays(14)->toDateString(),
         'admin_name' => 'Luis Paredes', 'admin_email' => 'luis@austral.test',
         'legal_name' => 'Pesquera Austral S.A.C.', 'tax_id' => '20601234567', 'payroll_regime' => 'pe_general',
         'plan_id' => $planId,

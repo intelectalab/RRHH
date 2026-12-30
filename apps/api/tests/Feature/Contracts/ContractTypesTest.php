@@ -12,6 +12,7 @@ use App\Modules\Identity\Infrastructure\Models\User;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -114,7 +115,7 @@ test('el plazo máximo se resuelve con la vigencia del parámetro en fecha pasad
     $relation = ['country_code' => 'PE', 'labor_regime_code' => null, 'code' => 'contrato_inicio_actividad_max_anios'];
     $current = DB::table('legal_parameters')->where('code', $relation['code'])->first();
     $from = (string) $current->valid_from;
-    $future = now()->addYear()->startOfMonth()->toDateString();
+    $future = LocalDate::today()->addYear()->startOfMonth()->toDateString();
     // Un cambio futuro del parámetro (cierra la vigencia actual, no la sobrescribe).
     app(EffectiveDated::class)->change('legal_parameters', $relation, [
         'name' => $current->name, 'unit' => 'years', 'value_numeric' => '7', 'verified' => false, 'legal_source' => 'Prueba de vigencia',

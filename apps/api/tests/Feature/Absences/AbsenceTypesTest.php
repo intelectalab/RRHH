@@ -15,6 +15,7 @@ use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -95,7 +96,7 @@ test('el paquete Perú precarga los tipos con sus reglas y la duración de ley q
         ->and($mat['rules']['requestable_by'])->toBe('hr')
         ->and($mat['rules']['subsidy_kind'])->toBe('maternity')
         ->and($mat['rules']['payroll_concept_code'])->toBe('subsidio_maternidad')
-        ->and($mat['rules']['valid_from'])->toBe(now()->toDateString())
+        ->and($mat['rules']['valid_from'])->toBe(LocalDate::string())
         ->and($mat['legal_duration']['parameter_code'])->toBe('licencia_maternidad_dias')
         ->and($mat['legal_duration']['value'])->toBeNull()
         ->and($mat['legal_duration']['pending_validation'])->toBeTrue();
@@ -162,13 +163,13 @@ test('la organización crea un tipo propio con goce, sustento, quién solicita, 
 });
 
 test('cambiar una regla cierra la vigente e inserta otra: as_of devuelve el valor correcto en fecha pasada, presente y futura', function (): void {
-    $past = now()->subMonths(2)->toDateString();
+    $past = LocalDate::today()->subMonths(2)->toDateString();
     $created = atCall($this->admin, 'POST', '/absence-types', ['code' => 'capacitacion', 'name' => 'Capacitación', 'category' => 'other', 'effective_from' => $past, 'rules' => ['max_quantity' => 5]]);
     $created->assertCreated()->assertJsonPath('data.rules.valid_from', $past);
     $id = $created->json('data.id');
     $firstRuleId = $created->json('data.rules.id');
 
-    $future = now()->addMonth()->startOfMonth()->toDateString();
+    $future = LocalDate::today()->addMonth()->startOfMonth()->toDateString();
     $upd = atCall($this->admin, 'PATCH', '/absence-types/'.$id, ['effective_from' => $future, 'rules' => ['max_quantity' => 8, 'requires_document' => true]]);
     $upd->assertOk();
     $this->assertMatchesOpenApi($upd, 'patch', '/absence-types/{id}', 200);

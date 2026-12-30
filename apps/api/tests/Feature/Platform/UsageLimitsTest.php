@@ -20,6 +20,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Security\Totp;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Usage\UsageLimits;
 use App\Shared\Usage\UsageMetrics;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -210,7 +211,7 @@ test('el consumo de almacenamiento se actualiza con cada carga y borrado; con el
     $files = app(FileService::class);
     $first = $files->upload(str_repeat('a', 600 * 1024), 'informe.pdf', 'application/pdf', UL_TENANT);
     $stored = fn (): ?string => TenancyScope::runAs(UL_TENANT, fn () => DB::table('tenant_usage_counters')
-        ->where('metric_code', 'storage_mb')->where('period_start', now()->toDateString())->value('value'));
+        ->where('metric_code', 'storage_mb')->where('period_start', LocalDate::string())->value('value'));
     expect($stored())->toBe('0.59');
 
     try {
@@ -262,7 +263,7 @@ test('la consola ve el consumo actual e histórico por organización y lo compar
     ulEmployees(UL_TENANT, 2);
     // Foto de ayer guardada por la tarea diaria anterior.
     TenancyScope::runAs(UL_TENANT, fn () => DB::table('tenant_usage_counters')->insert([
-        'tenant_id' => UL_TENANT, 'metric_code' => 'employees', 'period_start' => now()->subDay()->toDateString(), 'value' => '1', 'measured_at' => now()->subDay(),
+        'tenant_id' => UL_TENANT, 'metric_code' => 'employees', 'period_start' => LocalDate::today()->subDay()->toDateString(), 'value' => '1', 'measured_at' => now()->subDay(),
     ]));
     $this->artisan('usage:snapshot')->assertSuccessful();
 
@@ -271,8 +272,8 @@ test('la consola ve el consumo actual e histórico por organización y lo compar
     expect(collect($usage->json('data.metrics'))->firstWhere('metric', 'employees'))->toMatchArray(['current' => '2', 'limit' => '4', 'percent' => 50]);
     $history = collect($usage->json('data.history'))->where('metric', 'employees')->values()->all();
     expect($history)->toBe([
-        ['metric' => 'employees', 'period_start' => now()->subDay()->toDateString(), 'value' => '1'],
-        ['metric' => 'employees', 'period_start' => now()->toDateString(), 'value' => '2'],
+        ['metric' => 'employees', 'period_start' => LocalDate::today()->subDay()->toDateString(), 'value' => '1'],
+        ['metric' => 'employees', 'period_start' => LocalDate::string(), 'value' => '2'],
     ]);
     // Solo cifras (RN-SAS-12).
     expect(json_encode($usage->json()))->not->toContain('first_names');
@@ -286,7 +287,7 @@ test('la consola ve el consumo actual e histórico por organización y lo compar
     $plan = (string) DB::table('plans')->where('code', 'esencial')->whereNull('superseded_by_plan_id')->value('id');
     DB::table('plan_limits')->upsert([['plan_id' => $plan, 'limit_code' => 'employees', 'limit_value' => '1', 'is_unlimited' => false]], ['plan_id', 'limit_code'], ['limit_value', 'is_unlimited']);
     $subscription = (string) DB::table('subscriptions')->insertGetId([
-        'tenant_id' => UL_TENANT, 'plan_id' => $plan, 'status' => 'active', 'starts_on' => now()->toDateString(),
+        'tenant_id' => UL_TENANT, 'plan_id' => $plan, 'status' => 'active', 'starts_on' => LocalDate::string(),
     ]);
     $fit = ulConsole($this->token, 'GET', '/subscriptions/'.$subscription.'/plan-fit?plan_id='.$plan);
     $this->assertMatchesOpenApi($fit, 'get', '/platform/subscriptions/{id}/plan-fit', 200);
@@ -306,7 +307,7 @@ test('bajar de plan con consumo por encima del nuevo tope se permite, pero bloqu
     $plan = (string) DB::table('plans')->where('code', 'esencial')->whereNull('superseded_by_plan_id')->value('id');
     DB::table('plan_limits')->upsert([['plan_id' => $plan, 'limit_code' => 'employees', 'limit_value' => '2', 'is_unlimited' => false]], ['plan_id', 'limit_code'], ['limit_value', 'is_unlimited']);
     $subscription = (string) DB::table('subscriptions')->insertGetId([
-        'tenant_id' => UL_TENANT, 'plan_id' => $plan, 'status' => 'active', 'starts_on' => now()->toDateString(),
+        'tenant_id' => UL_TENANT, 'plan_id' => $plan, 'status' => 'active', 'starts_on' => LocalDate::string(),
     ]);
     app(Entitlements::class)->sync($subscription, $this->owner);
 

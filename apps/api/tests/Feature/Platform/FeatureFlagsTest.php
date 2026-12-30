@@ -14,6 +14,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Security\Totp;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -158,7 +159,7 @@ test('una función se activa solo para una organización: la organización manda
 
     // Orden de evaluación: país < grupo beta < plan < organización.
     $plan = (string) DB::table('plans')->where('code', 'profesional')->value('id');
-    DB::table('subscriptions')->insert(['tenant_id' => FF_LIMA, 'plan_id' => $plan, 'status' => 'active', 'starts_on' => now()->toDateString()]);
+    DB::table('subscriptions')->insert(['tenant_id' => FF_LIMA, 'plan_id' => $plan, 'status' => 'active', 'starts_on' => LocalDate::string()]);
     $update = ffConsole($this->token, 'PATCH', "/feature-flags/{$id}", ['rules' => [
         ['target_kind' => 'country', 'target_value' => 'PE', 'enabled' => true],
         ['target_kind' => 'beta_group', 'target_value' => 'pioneros', 'enabled' => false],

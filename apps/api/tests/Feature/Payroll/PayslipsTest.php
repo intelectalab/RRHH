@@ -14,6 +14,7 @@ use App\Modules\Payroll\Application\PayrollRuns;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -191,7 +192,7 @@ test('BOL-2 · BOL-3 · RN-BOL-06 · historial con permisos por campo, PDF con r
     expect($period->json('data.published'))->toBe(1);
 
     // RN-BOL-07 · Entrega en físico con cargo: vale como acuse.
-    $printed = bolCall($this->payroll, 'POST', "/payslips/{$ids[$this->b]}/deliver-printed", ['delivered_on' => now()->toDateString(), 'note' => 'Sin acceso al portal'])->assertOk();
+    $printed = bolCall($this->payroll, 'POST', "/payslips/{$ids[$this->b]}/deliver-printed", ['delivered_on' => LocalDate::string(), 'note' => 'Sin acceso al portal'])->assertOk();
     $this->assertMatchesOpenApi($printed, 'post', '/payslips/{id}/deliver-printed', 200);
     expect($printed->json('data.status'))->toBe('acknowledged');
     $this->assertMatchesOpenApi(bolCall($this->payroll, 'POST', "/payslips/{$ids[$this->b]}/deliver-printed", ['delivered_on' => '2999-01-01'])->assertStatus(422), 'post', '/payslips/{id}/deliver-printed', 422);

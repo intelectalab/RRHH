@@ -15,6 +15,7 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Outbox\Models\OutboxEvent;
 use App\Shared\Outbox\OutboxService;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -115,7 +116,7 @@ test('una regla activa reacciona al evento: crea la tarea, avisa y deja la ejecu
             ->and($task->title)->toBe('Liquidar a E-100 (2026-11-30)')
             ->and($task->assignee_role_id)->toBe($this->rrhhRole)
             ->and($task->priority)->toBe('high')
-            ->and($task->due_on)->toBe(now()->addDays(2)->toDateString());
+            ->and($task->due_on)->toBe(LocalDate::today()->addDays(2)->toDateString());
         expect(DB::table('notifications')->where('category', 'automation.notice')->where('recipient_user_id', $this->hr->id)->count())->toBe(1);
     });
 

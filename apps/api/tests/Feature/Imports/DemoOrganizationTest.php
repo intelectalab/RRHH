@@ -6,6 +6,7 @@
  */
 
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -36,8 +37,8 @@ test('la semilla demo recorre estructura, contratos, vacaciones, ausencias, movi
         // Fechas relativas al día de carga: la historia termina hoy y lo próximo cae cerca.
         $first = (string) DB::table('employments')->min('hire_date');
         $last = (string) DB::table('employments')->max('hire_date');
-        expect($first)->toBeGreaterThanOrEqual(now()->subMonths(32)->toDateString())
-            ->and($last)->toBe(now()->addDays(14)->toDateString());
+        expect($first)->toBeGreaterThanOrEqual(LocalDate::today()->subMonths(32)->toDateString())
+            ->and($last)->toBe(LocalDate::today()->addDays(14)->toDateString());
 
         // Cada colaborador tiene contrato y sueldo; hay contratos a plazo que vencen pronto.
         $employments = DB::table('employments')->count();
@@ -70,7 +71,7 @@ test('la semilla demo recorre estructura, contratos, vacaciones, ausencias, movi
             $periods = DB::table('payroll_periods')->where('payroll_group_id', $group)->orderBy('starts_on')->get(['id', 'status', 'starts_on']);
             expect($periods->where('status', 'closed')->count())->toBe($closedMonths)
                 ->and($periods->last()->status)->toBe('open')
-                ->and(substr((string) $periods->last()->starts_on, 0, 10))->toBe(now()->startOfMonth()->toDateString());
+                ->and(substr((string) $periods->last()->starts_on, 0, 10))->toBe(LocalDate::today()->startOfMonth()->toDateString());
             // Cada mes cerrado: corrida del motor sin errores y una boleta publicada por trabajador calculado.
             foreach ($periods->where('status', 'closed') as $p) {
                 $run = DB::table('payroll_runs')->where('payroll_period_id', $p->id)->where('status', 'closed')->value('id');

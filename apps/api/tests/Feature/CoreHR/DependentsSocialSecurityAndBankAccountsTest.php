@@ -20,6 +20,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Security\FieldCipher;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -342,9 +343,9 @@ test('COL-8 · un cambio de cuenta queda pendiente, lo aprueba otra persona y la
 
     $approved = c6Call($this->rrhh, 'post', $this->emp.'/bank-accounts/'.$id.'/approve', ['notes' => 'Verificado con el colaborador']);
     $this->assertMatchesOpenApi($approved->assertOk(), 'post', '/employments/{employment_id}/bank-accounts/{id}/approve', 200);
-    expect($approved->json('data.status'))->toBe('active')->and($approved->json('data.valid_from'))->toBe(now()->toDateString());
+    expect($approved->json('data.status'))->toBe('active')->and($approved->json('data.valid_from'))->toBe(LocalDate::string());
     TenancyScope::runAs(C6_TENANT, function () use ($id): void {
-        expect(DB::table('person_bank_accounts')->where('bank_code', 'bbva')->value('valid_to'))->toBe(now()->subDay()->toDateString());
+        expect(DB::table('person_bank_accounts')->where('bank_code', 'bbva')->value('valid_to'))->toBe(LocalDate::today()->subDay()->toDateString());
         expect(DB::table('audit_events')->where('action', 'bank_account.approved')->where('entity_id', $id)->exists())->toBeTrue();
         /** @var OutboxEvent $event */
         $event = OutboxEvent::query()->where('event_type', 'bank_account.changed.v1')->where('aggregate_id', $id)->firstOrFail();

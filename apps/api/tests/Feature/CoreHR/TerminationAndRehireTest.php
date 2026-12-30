@@ -19,6 +19,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -131,10 +132,10 @@ test('COL-11 · los motivos de cese vienen de la Tabla 17 del paquete Perú, sin
 
 test('COL-11 · un cese con fecha futura no altera la relación hasta ese día; ese día rige y cierra lo abierto', function (): void {
     $id = (string) cesCall($this->admin, 'post', '/employments', cesHire())->json('data.id');
-    $date = now()->addDays(10)->toDateString();
+    $date = LocalDate::today()->addDays(10)->toDateString();
 
     $res = cesCall($this->admin, 'post', "/employments/{$id}/terminate", [
-        'termination_reason_id' => $this->resignation, 'termination_date' => $date, 'notice_date' => now()->toDateString(), 'detail' => 'Se muda de ciudad',
+        'termination_reason_id' => $this->resignation, 'termination_date' => $date, 'notice_date' => LocalDate::string(), 'detail' => 'Se muda de ciudad',
     ]);
     $this->assertMatchesOpenApi($res, 'post', '/employments/{id}/terminate', 200);
     expect($res->json('data.status'))->toBe('terminating')
@@ -181,7 +182,7 @@ test('COL-11 · un cese con fecha pasada rige al registrarlo: nada se borra y la
     $id = (string) cesCall($this->admin, 'post', '/employments', cesHire('a', ['position_id' => $position]))->json('data.id');
     expect(TenancyScope::runAs(CES_TENANT, fn () => DB::table('positions')->where('id', $position)->value('status')))->toBe('filled');
 
-    $date = now()->subDay()->toDateString();
+    $date = LocalDate::today()->subDay()->toDateString();
     $res = cesCall($this->admin, 'post', "/employments/{$id}/terminate", ['termination_reason_id' => $this->dismissal, 'termination_date' => $date, 'detail' => 'Abandono de trabajo']);
     $this->assertMatchesOpenApi($res, 'post', '/employments/{id}/terminate', 200);
     expect($res->json('data.status'))->toBe('terminated')
@@ -203,7 +204,7 @@ test('COL-11 · un cese con fecha pasada rige al registrarlo: nada se borra y la
 
 test('COL-11 · revertir el cese antes de la fecha exige motivo y devuelve la relación a Activa', function (): void {
     $id = (string) cesCall($this->admin, 'post', '/employments', cesHire())->json('data.id');
-    cesCall($this->admin, 'post', "/employments/{$id}/terminate", ['termination_reason_id' => $this->dismissal, 'termination_date' => now()->addDays(20)->toDateString()])->assertOk();
+    cesCall($this->admin, 'post', "/employments/{$id}/terminate", ['termination_reason_id' => $this->dismissal, 'termination_date' => LocalDate::today()->addDays(20)->toDateString()])->assertOk();
 
     $noReason = cesCall($this->admin, 'post', "/employments/{$id}/cancel-termination", []);
     $this->assertMatchesOpenApi($noReason, 'post', '/employments/{id}/cancel-termination', 422);
@@ -222,8 +223,8 @@ test('COL-11 · revertir el cese antes de la fecha exige motivo y devuelve la re
 });
 
 test('COL-11 · transiciones inválidas, datos inválidos, permiso y aislamiento', function (): void {
-    $pending = (string) cesCall($this->admin, 'post', '/employments', cesHire('a', ['hire_date' => now()->addDays(5)->toDateString()]))->json('data.id');
-    $bad = cesCall($this->admin, 'post', "/employments/{$pending}/terminate", ['termination_reason_id' => $this->dismissal, 'termination_date' => now()->addDays(9)->toDateString()]);
+    $pending = (string) cesCall($this->admin, 'post', '/employments', cesHire('a', ['hire_date' => LocalDate::today()->addDays(5)->toDateString()]))->json('data.id');
+    $bad = cesCall($this->admin, 'post', "/employments/{$pending}/terminate", ['termination_reason_id' => $this->dismissal, 'termination_date' => LocalDate::today()->addDays(9)->toDateString()]);
     $this->assertMatchesOpenApi($bad, 'post', '/employments/{id}/terminate', 409);
     expect($bad->json('error.code'))->toBe('invalid_transition');
 
@@ -243,7 +244,7 @@ test('COL-11 · transiciones inválidas, datos inválidos, permiso y aislamiento
     $this->assertMatchesOpenApi($hidden, 'post', '/employments/{id}/terminate', 404);
 
     // Quien ve la relación sin poder cesar no recibe el detalle del cese.
-    cesCall($this->admin, 'post', "/employments/{$id}/terminate", ['termination_reason_id' => $this->dismissal, 'termination_date' => now()->addDays(3)->toDateString(), 'detail' => 'Falta grave'])->assertOk();
+    cesCall($this->admin, 'post', "/employments/{$id}/terminate", ['termination_reason_id' => $this->dismissal, 'termination_date' => LocalDate::today()->addDays(3)->toDateString(), 'detail' => 'Falta grave'])->assertOk();
     $seen = cesCall($viewer, 'get', "/employments/{$id}");
     expect($seen->json('data.termination.reason_code'))->toBe('dismissal')
         ->and(array_key_exists('detail', (array) $seen->json('data.termination')))->toBeFalse();
@@ -263,9 +264,9 @@ test('COL-11 · RN-COL-09 rechaza un cese dentro de un periodo de planilla cerra
 
 test('COL-11 · RN-COL-10 los pendientes advierten y, si la organización lo exige, bloquean', function (): void {
     $id = (string) cesCall($this->admin, 'post', '/employments', cesHire())->json('data.id');
-    $date = now()->addDays(15)->toDateString();
+    $date = LocalDate::today()->addDays(15)->toDateString();
     TenancyScope::runAs(CES_TENANT, fn () => DB::table('vacation_requests')->insert(['tenant_id' => CES_TENANT, 'employment_id' => $id,
-        'starts_on' => now()->addDays(30)->toDateString(), 'ends_on' => now()->addDays(34)->toDateString(), 'days' => 5, 'status' => 'approved']));
+        'starts_on' => LocalDate::today()->addDays(30)->toDateString(), 'ends_on' => LocalDate::today()->addDays(34)->toDateString(), 'days' => 5, 'status' => 'approved']));
 
     TenancyScope::runAs(CES_TENANT, fn () => app(ParameterResolver::class)->set('colaboradores.cese_bloquea_pendientes', true, 'organization', null, null, 'Prueba'));
     $blocked = cesCall($this->admin, 'post', "/employments/{$id}/terminate", ['termination_reason_id' => $this->dismissal, 'termination_date' => $date]);
@@ -340,13 +341,13 @@ test('COL-10 · relaciones simultáneas con otra empresa del grupo, salvo que la
 test('COL-10 · el reingreso puede registrarse mientras el cese anterior aún no rige si empieza después', function (): void {
     $first = cesCall($this->admin, 'post', '/employments', cesHire());
     $old = (string) $first->json('data.id');
-    $end = now()->addDays(10)->toDateString();
+    $end = LocalDate::today()->addDays(10)->toDateString();
     cesCall($this->admin, 'post', "/employments/{$old}/terminate", ['termination_reason_id' => $this->dismissal, 'termination_date' => $end])->assertOk();
 
     $overlap = cesCall($this->admin, 'post', '/employments', cesHire('a', ['person' => null, 'person_id' => $first->json('data.person_id'), 'hire_date' => $end]));
     expect($overlap->json('error.code'))->toBe('employment_overlap');
 
-    $rehire = cesCall($this->admin, 'post', '/employments', cesHire('a', ['person' => null, 'person_id' => $first->json('data.person_id'), 'hire_date' => now()->addDays(20)->toDateString()]));
+    $rehire = cesCall($this->admin, 'post', '/employments', cesHire('a', ['person' => null, 'person_id' => $first->json('data.person_id'), 'hire_date' => LocalDate::today()->addDays(20)->toDateString()]));
     $this->assertMatchesOpenApi($rehire, 'post', '/employments', 201);
     expect($rehire->json('data.status'))->toBe('pending')
         ->and($rehire->json('data.rehire_of_employment_id'))->toBe($old);

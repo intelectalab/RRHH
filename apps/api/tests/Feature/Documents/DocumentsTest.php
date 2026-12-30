@@ -24,8 +24,8 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
-use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
@@ -170,7 +170,7 @@ test('DOC-1 · las carpetas del sistema traen sus tipos y la organización crea,
 });
 
 test('DOC-1 · RRHH sube al legajo: nace vigente, aparece en su carpeta y se descarga; el tipo con vencimiento exige la fecha', function (): void {
-    $today = CarbonImmutable::today();
+    $today = LocalDate::today();
     $bad = docUpload($this->admin, 'identity_document');
     $this->assertMatchesOpenApi($bad, 'post', '/documents', 422);
     expect(collect($bad->json('error.details'))->pluck('field')->all())->toContain('expires_on');
@@ -212,9 +212,9 @@ test('DOC-1 · RRHH sube al legajo: nace vigente, aparece en su carpeta y se des
 });
 
 test('DOC-1 · RN-DOC-08 · un documento confidencial solo lo ve quien tiene el permiso o el titular, y su lectura queda registrada', function (): void {
-    $today = CarbonImmutable::today()->toDateString();
-    $hidden = (string) docUpload($this->admin, 'occupational_exam', ['expires_on' => CarbonImmutable::today()->addYear()->toDateString(), 'visible_to_employee' => 'false'])->assertCreated()->json('data.id');
-    $published = (string) docUpload($this->admin, 'occupational_exam', ['expires_on' => CarbonImmutable::today()->addYear()->toDateString(), 'visible_to_employee' => 'true'])->assertCreated()->json('data.id');
+    $today = LocalDate::today()->toDateString();
+    $hidden = (string) docUpload($this->admin, 'occupational_exam', ['expires_on' => LocalDate::today()->addYear()->toDateString(), 'visible_to_employee' => 'false'])->assertCreated()->json('data.id');
+    $published = (string) docUpload($this->admin, 'occupational_exam', ['expires_on' => LocalDate::today()->addYear()->toDateString(), 'visible_to_employee' => 'true'])->assertCreated()->json('data.id');
     $internal = (string) docUpload($this->admin, 'resume')->assertCreated()->json('data.id');
 
     // El auditor ve el legajo pero no los confidenciales (no los recibe: no se enmascaran en la interfaz).
@@ -237,11 +237,11 @@ test('DOC-1 · RN-DOC-08 · un documento confidencial solo lo ve quien tiene el 
         ->and($log->access_kind)->toBe('download')
         ->and(substr((string) $log->occurred_at, 0, 10))->toBe($today);
     // La clasificación no baja de la del tipo sin el permiso de confidenciales.
-    $this->assertMatchesOpenApi(docUpload($this->titular, 'occupational_exam', ['classification' => 'internal', 'expires_on' => CarbonImmutable::today()->addYear()->toDateString()]), 'post', '/documents', 422);
+    $this->assertMatchesOpenApi(docUpload($this->titular, 'occupational_exam', ['classification' => 'internal', 'expires_on' => LocalDate::today()->addYear()->toDateString()]), 'post', '/documents', 422);
 });
 
 test('ME-12 · lo que entrega el titular en un tipo con revisión queda en revisión; RRHH aprueba o rechaza con motivo', function (): void {
-    $expires = CarbonImmutable::today()->addYears(3)->toDateString();
+    $expires = LocalDate::today()->addYears(3)->toDateString();
     $sent = docUpload($this->titular, 'identity_document', ['expires_on' => $expires]);
     $this->assertMatchesOpenApi($sent, 'post', '/documents', 201);
     expect($sent->json('data.status'))->toBe('pending_approval')
@@ -277,7 +277,7 @@ test('ME-12 · lo que entrega el titular en un tipo con revisión queda en revis
 });
 
 test('DOC-2 · RN-DOC-01 · las versiones se conservan con sus fechas; los documentos de contratos se gestionan en su módulo', function (): void {
-    $today = CarbonImmutable::today();
+    $today = LocalDate::today();
     $id = (string) docUpload($this->admin, 'training_certificate', ['issued_on' => $today->subYears(2)->toDateString(), 'expires_on' => $today->addMonths(2)->toDateString()])
         ->assertCreated()->json('data.id');
     $v2 = docCall($this->admin, 'post', '/documents/'.$id.'/versions', ['file' => docPdf('renovado.pdf', 'dos'), 'issued_on' => $today->toDateString(),
@@ -317,7 +317,7 @@ test('DOC-2 · RN-DOC-01 · las versiones se conservan con sus fechas; los docum
 });
 
 test('DOC-2 · RN-DOC-09 · la tarea diaria avisa una vez, vence al llegar la fecha y lo muestra en por vencer y en el calendario', function (): void {
-    $today = CarbonImmutable::today();
+    $today = LocalDate::today();
     $soon = (string) docUpload($this->admin, 'identity_document', ['expires_on' => $today->addDays(10)->toDateString(), 'visible_to_employee' => 'true'])->assertCreated()->json('data.id');
     $far = (string) docUpload($this->admin, 'identity_document', ['expires_on' => $today->addDays(200)->toDateString()])->assertCreated()->json('data.id');
     expect(docCall($this->admin, 'get', '/documents/'.$soon)->json('data.expiring'))->toBeTrue()

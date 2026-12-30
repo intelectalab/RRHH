@@ -17,6 +17,7 @@ use App\Shared\Imports\ImportValues;
 use App\Shared\Imports\RowCheck;
 use App\Shared\Imports\SpreadsheetReader;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -80,7 +81,7 @@ function impRun(string $jobId): void
 function impSetParameter(string $code, mixed $value): void
 {
     TenancyScope::runAs(IMP_TENANT, fn () => DB::table('tenant_settings')->insert([
-        'tenant_id' => IMP_TENANT, 'parameter_code' => $code, 'scope_kind' => 'organization', 'value' => json_encode($value), 'valid_from' => now()->subDay()->toDateString(),
+        'tenant_id' => IMP_TENANT, 'parameter_code' => $code, 'scope_kind' => 'organization', 'value' => json_encode($value), 'valid_from' => LocalDate::today()->subDay()->toDateString(),
     ]));
 }
 

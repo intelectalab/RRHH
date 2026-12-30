@@ -21,6 +21,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -123,7 +124,7 @@ function movAssignments(string $employment): array
 
 test('HIS-4: un movimiento futuro queda programado, no cambia nada hasta su fecha y se edita o anula antes', function (): void {
     movApprovalKinds([]);
-    $date = now()->addDays(20)->toDateString();
+    $date = LocalDate::today()->addDays(20)->toDateString();
     $r = movCall($this->rrhh, 'post', $this->path, ['effective_on' => $date, 'reason' => 'Traslado a operaciones', 'changes' => ['org_unit_id' => $this->unit2]]);
     $r->assertCreated();
     $this->assertMatchesOpenApi($r, 'post', '/employments/{employment_id}/personnel-actions', 201);
@@ -141,16 +142,16 @@ test('HIS-4: un movimiento futuro queda programado, no cambia nada hasta su fech
     movCall($this->rrhh, 'get', '/personnel-actions?filter[status]=nada')->assertStatus(400);
 
     // Mientras haya uno programado, no se registra otro (409).
-    $dup = movCall($this->rrhh, 'post', $this->path, ['effective_on' => now()->addDays(40)->toDateString(), 'changes' => ['site_id' => $this->site, 'org_unit_id' => $this->unit3]]);
+    $dup = movCall($this->rrhh, 'post', $this->path, ['effective_on' => LocalDate::today()->addDays(40)->toDateString(), 'changes' => ['site_id' => $this->site, 'org_unit_id' => $this->unit3]]);
     $dup->assertStatus(409);
     $this->assertMatchesOpenApi($dup, 'post', '/employments/{employment_id}/personnel-actions', 409);
 
-    $later = now()->addDays(30)->toDateString();
+    $later = LocalDate::today()->addDays(30)->toDateString();
     $edit = movCall($this->rrhh, 'patch', "/personnel-actions/{$id}", ['effective_on' => $later, 'changes' => ['org_unit_id' => $this->unit3]]);
     $edit->assertOk();
     $this->assertMatchesOpenApi($edit, 'patch', '/personnel-actions/{id}', 200);
     expect($edit->json('data.effective_on'))->toBe($later)->and($edit->json('data.changes.org_unit_id'))->toBe($this->unit3);
-    $past = movCall($this->rrhh, 'patch', "/personnel-actions/{$id}", ['effective_on' => now()->subDay()->toDateString()]);
+    $past = movCall($this->rrhh, 'patch', "/personnel-actions/{$id}", ['effective_on' => LocalDate::today()->subDay()->toDateString()]);
     $past->assertStatus(422);
     $this->assertMatchesOpenApi($past, 'patch', '/personnel-actions/{id}', 422);
 
@@ -175,7 +176,7 @@ test('HIS-4: un movimiento futuro queda programado, no cambia nada hasta su fech
 
 test('HIS-4: el día de su fecha el movimiento programado se aplica solo y emite el traslado', function (): void {
     movApprovalKinds([]);
-    $date = now()->addDays(10)->toDateString();
+    $date = LocalDate::today()->addDays(10)->toDateString();
     $id = (string) movCall($this->rrhh, 'post', $this->path, ['effective_on' => $date, 'changes' => ['org_unit_id' => $this->unit2]])->assertCreated()->json('data.id');
 
     // A las 00:30 UTC en Lima todavía es el día anterior (CFG-2): no debe aplicarse.
@@ -201,7 +202,7 @@ test('HIS-4: el día de su fecha el movimiento programado se aplica solo y emite
 
 test('HIS-2: una promoción pasa por el flujo y, aprobada, se aplica identificada como promoción', function (): void {
     movFlow($this->admin);
-    $r = movCall($this->rrhh, 'post', $this->path, ['effective_on' => now()->toDateString(), 'reason' => 'Ascenso a supervisora',
+    $r = movCall($this->rrhh, 'post', $this->path, ['effective_on' => LocalDate::string(), 'reason' => 'Ascenso a supervisora',
         'changes' => ['job_profile_id' => $this->profile2]]);
     $r->assertCreated();
     expect($r->json('data.status'))->toBe('pending_approval')->and($r->json('data.kind'))->toBe('promotion')
@@ -223,7 +224,7 @@ test('HIS-2: lo que propone un jefe siempre pasa por aprobación; rechazado no c
     movApprovalKinds([]);
     movFlow($this->admin);
     $boss = IdentityFixtures::userWithPermissions(MOV_TENANT, ['people.assignments.view', 'people.assignments.propose']);
-    $r = movCall($boss, 'post', "{$this->path}/propose", ['effective_on' => now()->addDays(5)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]]);
+    $r = movCall($boss, 'post', "{$this->path}/propose", ['effective_on' => LocalDate::today()->addDays(5)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]]);
     $this->assertMatchesOpenApi($r, 'post', '/employments/{employment_id}/personnel-actions/propose', 201);
     $r->assertCreated();
     expect($r->json('data.status'))->toBe('pending_approval');
@@ -235,9 +236,9 @@ test('HIS-2: lo que propone un jefe siempre pasa por aprobación; rechazado no c
 
     // Sin flujo publicado, lo que requiere aprobación no se registra.
     TenancyScope::runAs(MOV_TENANT, fn () => DB::table('workflow_definitions')->where('subject_type', PersonnelActions::SUBJECT_TYPE)->update(['status' => 'inactive']));
-    movCall($boss, 'post', "{$this->path}/propose", ['effective_on' => now()->addDays(5)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]])->assertStatus(422);
+    movCall($boss, 'post', "{$this->path}/propose", ['effective_on' => LocalDate::today()->addDays(5)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]])->assertStatus(422);
     // Quien solo propone no registra directamente.
-    movCall($boss, 'post', $this->path, ['effective_on' => now()->addDays(5)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]])->assertForbidden();
+    movCall($boss, 'post', $this->path, ['effective_on' => LocalDate::today()->addDays(5)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]])->assertForbidden();
 });
 
 // ── HIS-4 · Retroactivos y corrección ───────────────────────────────────────────────────────────────
@@ -248,7 +249,7 @@ test('HIS-4: un cambio con fecha pasada emite el rango afectado; corregirlo deja
     $id = (string) $r->json('data.id');
     expect($r->json('data.status'))->toBe('applied')->and($r->json('data.is_retroactive'))->toBeTrue()
         ->and($r->json('data.affected_from'))->toBe('2026-02-01')
-        ->and($r->json('data.affected_to'))->toBe(now()->subDay()->toDateString())
+        ->and($r->json('data.affected_to'))->toBe(LocalDate::today()->subDay()->toDateString())
         ->and($r->json('data.allowed_actions'))->toBe(['correct']);
     TenancyScope::runAs(MOV_TENANT, function () use ($id): void {
         $event = DB::table('outbox_events')->where('aggregate_id', $this->employment)->where('event_type', 'employment.retroactive_change.v1')->first();
@@ -297,13 +298,13 @@ test('HIS-4 · RN-HIS-05: una fecha en un periodo de planilla cerrado exige perm
 
 test('HIS-2: sin permiso 403, de otra organización 404', function (): void {
     $viewer = IdentityFixtures::userWithPermissions(MOV_TENANT, ['people.assignments.view']);
-    $denied = movCall($viewer, 'post', $this->path, ['effective_on' => now()->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]]);
+    $denied = movCall($viewer, 'post', $this->path, ['effective_on' => LocalDate::string(), 'changes' => ['org_unit_id' => $this->unit2]]);
     $denied->assertForbidden();
     $this->assertMatchesOpenApi($denied, 'post', '/employments/{employment_id}/personnel-actions', 403);
     movCall($viewer, 'post', '/personnel-actions/'.Str::uuid().'/correct', ['reason' => 'x'])->assertForbidden();
 
     movApprovalKinds([]);
-    $id = (string) movCall($this->rrhh, 'post', $this->path, ['effective_on' => now()->addDays(9)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]])->json('data.id');
+    $id = (string) movCall($this->rrhh, 'post', $this->path, ['effective_on' => LocalDate::today()->addDays(9)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]])->json('data.id');
     $other = movUser(MOV_OTHER, 'admin_empresa');
     movCall($other, 'get', "/personnel-actions/{$id}")->assertNotFound();
     movCall($other, 'get', $this->path)->assertNotFound();
@@ -316,10 +317,10 @@ test('HIS-2: sin permiso 403, de otra organización 404', function (): void {
 
 test('HIS-4: un movimiento programado después de la fecha de cese bloquea el cese', function (): void {
     movApprovalKinds([]);
-    movCall($this->rrhh, 'post', $this->path, ['effective_on' => now()->addDays(30)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]])->assertCreated();
+    movCall($this->rrhh, 'post', $this->path, ['effective_on' => LocalDate::today()->addDays(30)->toDateString(), 'changes' => ['org_unit_id' => $this->unit2]])->assertCreated();
     $reasons = movCall($this->admin, 'get', '/termination-reasons')->assertOk();
     $reason = collect($reasons->json('data'))->first()['id'];
-    $r = movCall($this->admin, 'post', "/employments/{$this->employment}/terminate", ['termination_reason_id' => $reason, 'termination_date' => now()->addDays(10)->toDateString()]);
+    $r = movCall($this->admin, 'post', "/employments/{$this->employment}/terminate", ['termination_reason_id' => $reason, 'termination_date' => LocalDate::today()->addDays(10)->toDateString()]);
     $r->assertStatus(409)->assertJsonPath('error.code', 'future_changes');
     expect($r->json('error.meta.tables'))->toContain('personnel_actions');
 });

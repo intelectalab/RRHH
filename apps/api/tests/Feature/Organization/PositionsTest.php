@@ -23,6 +23,7 @@ use App\Shared\Organization\PositionOccupancy;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
@@ -258,7 +259,7 @@ test('la posición guarda la historia de sus ocupantes y ocupada / vacante se de
         ->and($show->json('data.allowed_actions'))->toBe([]);
 
     // RN-POS-04: al cesar el ocupante, la posición vuelve a vacante.
-    TenancyScope::runAs(POS_TENANT, fn () => DB::table('employment_assignments')->where('position_id', $id)->whereNull('valid_to')->update(['valid_to' => now()->subDay()->toDateString()]));
+    TenancyScope::runAs(POS_TENANT, fn () => DB::table('employment_assignments')->where('position_id', $id)->whereNull('valid_to')->update(['valid_to' => LocalDate::today()->subDay()->toDateString()]));
     Artisan::call('positions:sync-occupancy');
     TenancyScope::clear();
     expect(posCall($this->admin, 'GET', "/positions/{$id}")->json('data.status'))->toBe('open');

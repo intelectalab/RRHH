@@ -17,6 +17,7 @@ use App\Shared\Security\SupportContext;
 use App\Shared\Security\Totp;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -299,7 +300,7 @@ test('SAS-12 · la copia diaria vence las antiguas y la prueba periódica de res
     /** @var FakeBackupStorageAdapter $fake */
     $fake = app(IntegrationManager::class)->backups();
     DB::table('backup_runs')->insert(['id' => (string) Str::uuid(), 'kind' => 'automatic', 'coverage' => 'platform', 'status' => 'completed',
-        'storage_key' => 'old-key', 'checksum' => hash('sha256', 'old-key'), 'started_at' => now()->subDays(60), 'retention_until' => now()->subDays(30)->toDateString()]);
+        'storage_key' => 'old-key', 'checksum' => hash('sha256', 'old-key'), 'started_at' => now()->subDays(60), 'retention_until' => LocalDate::today()->subDays(30)->toDateString()]);
 
     $this->artisan('backups:run', ['--force' => true])->assertSuccessful();
     expect(DB::table('backup_runs')->where('storage_key', 'old-key')->value('status'))->toBe('expired')
@@ -353,7 +354,7 @@ test('SAS-13 · configuración global validada y aplicada a las organizaciones n
 
 test('SAS-13 · registros por separado: auditoría con filtros, actividad de una organización y logs técnicos', function (): void {
     sxConsole($this->owner, 'PATCH', '/settings/support.max_session_minutes', ['value' => 45])->assertOk();
-    $audit = sxConsole($this->owner, 'GET', '/audit-events?action=settings.updated&from='.now()->toDateString().'&to='.now()->toDateString());
+    $audit = sxConsole($this->owner, 'GET', '/audit-events?action=settings.updated&from='.LocalDate::string().'&to='.LocalDate::string());
     $this->assertMatchesOpenApi($audit, 'get', '/platform/audit-events', 200);
     expect($audit->json('meta.total'))->toBe(1);
     expect(sxConsole($this->owner, 'GET', '/audit-events?tenant_id='.SX_TENANT.'&action=settings.updated')->json('meta.total'))->toBe(0);

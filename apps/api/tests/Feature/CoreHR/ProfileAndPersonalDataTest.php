@@ -19,6 +19,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -114,7 +115,7 @@ test('COL-3: la cabecera trae puesto, estado, antigüedad calculada y las relaci
     $r = fichaCall($this->admin, 'get', "/employments/{$this->employment}/profile")->assertOk();
     $this->assertMatchesOpenApi($r, 'get', '/employments/{id}/profile', 200);
 
-    $expected = (new DateTime('2025-03-10'))->diff(new DateTime(now()->toDateString()));
+    $expected = (new DateTime('2025-03-10'))->diff(new DateTime(LocalDate::string()));
     expect($r->json('data.person_name'))->toBe('Rosa Quispe Mamani')
         ->and($r->json('data.status'))->toBe('active')
         ->and($r->json('data.seniority.years'))->toBe($expected->y)

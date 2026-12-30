@@ -15,6 +15,7 @@ use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Security\Totp;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -120,7 +121,7 @@ function taNewTenant(array $overrides = []): array
 {
     return $overrides + [
         'name' => 'Textiles del Sur', 'slug' => 'textiles-sur', 'country' => 'PE', 'currency' => 'PEN',
-        'timezone' => 'America/Lima', 'locale' => 'es', 'trial_ends_on' => now()->addDays(15)->toDateString(),
+        'timezone' => 'America/Lima', 'locale' => 'es', 'trial_ends_on' => LocalDate::today()->addDays(15)->toDateString(),
         'contact_name' => 'Rosa Quispe', 'contact_email' => 'rosa@textiles.test', 'contact_phone' => '+51 999 111 222',
         'admin_name' => 'Rosa Quispe', 'admin_email' => 'rosa@textiles.test',
         'legal_name' => 'Textiles del Sur S.A.C.', 'tax_id' => '20601234567', 'payroll_regime' => 'pe_general',
@@ -132,7 +133,7 @@ test('alta: la organización nace en prueba con su primera empresa, su administr
     $created = taConsole($this->token, 'POST', '/tenants', taNewTenant());
     $this->assertMatchesOpenApi($created, 'post', '/platform/tenants', 201);
     $created->assertJsonPath('data.status', 'trial')
-        ->assertJsonPath('data.trial_ends_on', now()->addDays(15)->toDateString())
+        ->assertJsonPath('data.trial_ends_on', LocalDate::today()->addDays(15)->toDateString())
         ->assertJsonPath('data.usage.legal_entities', 1)
         ->assertJsonPath('data.usage.users', 1)
         ->assertJsonPath('data.legal_entities.0.legal_name', 'Textiles del Sur S.A.C.');
@@ -238,7 +239,7 @@ test('la baja no borra datos: aplica la retención y se puede reactivar mientras
     $cancel = taConsole($this->token, 'POST', '/tenants/'.TA_TENANT.'/cancel', ['reason' => 'Cierre del contrato']);
     $this->assertMatchesOpenApi($cancel, 'post', '/platform/tenants/{id}/cancel', 200);
     $days = (int) ((array) config('platform.settings'))['tenants.retention_days_after_cancel']['default'];
-    $cancel->assertJsonPath('data.status', 'cancelled')->assertJsonPath('data.retention_until', now()->addDays($days)->toDateString());
+    $cancel->assertJsonPath('data.status', 'cancelled')->assertJsonPath('data.retention_until', LocalDate::today()->addDays($days)->toDateString());
 
     taApp($this->admin, 'GET', '/me')->assertStatus(403)->assertJsonPath('error.code', 'tenant_cancelled');
     // Los datos siguen ahí.
@@ -249,7 +250,7 @@ test('la baja no borra datos: aplica la retención y se puede reactivar mientras
 
     // Vencida la retención ya no se reactiva (RN-SAS-10).
     taConsole($this->token, 'POST', '/tenants/'.TA_TENANT.'/cancel', ['reason' => 'Cierre'])->assertOk();
-    DB::table('tenants')->where('id', TA_TENANT)->update(['retention_until' => now()->subDay()->toDateString()]);
+    DB::table('tenants')->where('id', TA_TENANT)->update(['retention_until' => LocalDate::today()->subDay()->toDateString()]);
     taConsole($this->token, 'POST', '/tenants/'.TA_TENANT.'/reactivate')->assertStatus(422)->assertJsonPath('error.meta.rule', 'RN-SAS-10');
 });
 

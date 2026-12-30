@@ -20,6 +20,7 @@ use App\Shared\Permissions\DataScope;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -105,7 +106,7 @@ function hoPublished(object $ctx, string $title, string $body, array $extra = []
 
 test('AYU-4 · RRHH publica una política versionada con responsable; el borrador no cambia lo publicado', function (): void {
     $created = hoCall($this->hr, 'post', '/help/org-articles', [
-        'title' => 'Reglamento interno de trabajo', 'body' => 'Horario de oficina de 9 a 18.', 'owner_user_id' => $this->hr->id, 'review_on' => now()->addMonths(6)->toDateString(),
+        'title' => 'Reglamento interno de trabajo', 'body' => 'Horario de oficina de 9 a 18.', 'owner_user_id' => $this->hr->id, 'review_on' => LocalDate::today()->addMonths(6)->toDateString(),
     ])->assertCreated();
     test()->assertMatchesOpenApi($created, 'post', '/help/org-articles', 201);
     expect($created->json('data.status'))->toBe('draft')->and($created->json('data.version'))->toBe(0)->and($created->json('data.owner_name'))->not->toBeNull();
@@ -152,14 +153,14 @@ test('AYU-4 · RN-AYU-03 · un artículo propio solo lo ve la audiencia elegida 
 });
 
 test('AYU-4 · RN-AYU-04 · al acercarse la revisión se marca «por revisar», sigue visible y avisa al responsable una vez', function (): void {
-    $id = hoPublished($this, 'Política de vacaciones', 'Se piden con 15 días de anticipación.', ['review_on' => now()->addDays(3)->toDateString()]);
-    $marked = TenancyScope::runAs(HO_TENANT, fn (): int => app(OrgArticles::class)->markReviewDue(now()->toDateString()));
+    $id = hoPublished($this, 'Política de vacaciones', 'Se piden con 15 días de anticipación.', ['review_on' => LocalDate::today()->addDays(3)->toDateString()]);
+    $marked = TenancyScope::runAs(HO_TENANT, fn (): int => app(OrgArticles::class)->markReviewDue(LocalDate::string()));
     expect($marked)->toBe(1);
-    expect(TenancyScope::runAs(HO_TENANT, fn (): int => app(OrgArticles::class)->markReviewDue(now()->toDateString())))->toBe(0);
+    expect(TenancyScope::runAs(HO_TENANT, fn (): int => app(OrgArticles::class)->markReviewDue(LocalDate::string())))->toBe(0);
     expect(hoCall($this->hr, 'get', "/help/org-articles/{$id}")->json('data.status'))->toBe('in_review');
     expect(hoCall($this->employee, 'get', "/help/articles/{$id}")->assertOk()->json('data.review_due'))->toBeTrue();
     expect(TenancyScope::runAs(HO_TENANT, fn () => DB::table('notifications')->where('recipient_user_id', $this->hr->id)->where('category', OrgArticles::NOTIFY_REVIEW)->count()))->toBe(1);
-    hoCall($this->hr, 'patch', "/help/org-articles/{$id}", ['review_on' => now()->addYear()->toDateString()])->assertOk();
+    hoCall($this->hr, 'patch', "/help/org-articles/{$id}", ['review_on' => LocalDate::today()->addYear()->toDateString()])->assertOk();
     expect(hoCall($this->hr, 'post', "/help/org-articles/{$id}/publish")->json('data.status'))->toBe('published');
 });
 

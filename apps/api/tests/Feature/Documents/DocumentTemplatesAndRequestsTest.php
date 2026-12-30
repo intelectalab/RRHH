@@ -19,6 +19,7 @@ use App\Shared\Outbox\OutboxService;
 use App\Shared\Permissions\ModuleGate;
 use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -292,7 +293,7 @@ test('DOC-5 · la generación en lote corre en segundo plano e informa avance y 
 test('DOC-3 · RRHH solicita, el colaborador entrega desde el portal, se rechaza con observación y se aprueba al reentregar', function (): void {
     $type = dtType('academic_degree');
     $r = dtCall($this->rrhh, 'post', '/document-requests', ['category_id' => $type, 'employment_ids' => [$this->employment, $this->employment2],
-        'due_on' => now()->addWeek()->toDateString(), 'instructions' => 'Copia legalizada del título.']);
+        'due_on' => LocalDate::today()->addWeek()->toDateString(), 'instructions' => 'Copia legalizada del título.']);
     $r->assertCreated();
     $this->assertMatchesOpenApi($r, 'post', '/document-requests', 201);
     expect($r->json('meta.created'))->toBe(2);
