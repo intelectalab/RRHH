@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Icon } from '@/ui/components/Icon'
 import { EmptyState, ErrorState } from '@/ui/components/States'
@@ -45,7 +45,7 @@ export function HomeBoard({ audience }: { audience: 'hr' | 'manager' }) {
   const value = (card: HomeCard): string => {
     if (card.key === 'labor_cost') {
       const amounts = cardAmounts(card)
-      return amounts.length === 0 ? '—' : amounts.map((m) => `${m.currency} ${formatNumber(locale, m.amount)}`).join(' · ')
+      return amounts.length === 0 ? '—' : amounts.map((m) => formatMoney(locale, m)).join(' · ')
     }
     if (card.value === null) return '—'
     const text = formatNumber(locale, String(card.value))

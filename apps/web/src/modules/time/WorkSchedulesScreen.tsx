@@ -30,6 +30,7 @@ export function WorkSchedulesScreen() {
   const [reloadKey, setReloadKey] = useState(0)
   const [editing, setEditing] = useState<WorkSchedule | 'new' | null>(null)
   const [assigning, setAssigning] = useState(false)
+  const [warnings, setWarnings] = useState<Issue[]>([])
 
   const columns: Array<TableColumn<WorkSchedule>> = [
     { key: 'name', label: t('tur.col_name'), hideable: false, width: 240, render: (r) => <><b>{r.name}</b><span className="sub2">{r.code}</span></> },
@@ -54,6 +55,11 @@ export function WorkSchedulesScreen() {
         </>}
       />
       <main className="main" id="contenido" tabIndex={-1}>
+        {warnings.length > 0 && (
+          <Notice tone="warn" title={t('tur.saved_with_warnings')} onDismiss={() => setWarnings([])}>
+            <ul className="list-unstyled mb-0">{warnings.map((w, i) => <li key={i}>{w.message}</li>)}</ul>
+          </Notice>
+        )}
         <DataTable<WorkSchedule>
           resource="work-schedules"
           endpoint="/work-schedules"
@@ -67,14 +73,14 @@ export function WorkSchedulesScreen() {
           rowActions={(r) => <button type="button" className="btn btn-ter btn-sm" onClick={() => setEditing(r)}>{t('tur.open')}</button>}
         />
       </main>
-      {editing && <ScheduleForm schedule={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => setReloadKey((k) => k + 1)} toast={toast} />}
+      {editing && <ScheduleForm schedule={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={(w) => { setWarnings(w); setReloadKey((k) => k + 1) }} toast={toast} />}
       {assigning && <AssignPanel onClose={() => setAssigning(false)} toast={toast} />}
       {toastNode}
     </>
   )
 }
 
-function ScheduleForm({ schedule, onClose, onSaved, toast }: { schedule: WorkSchedule | null; onClose: () => void; onSaved: () => void; toast: Toast }) {
+function ScheduleForm({ schedule, onClose, onSaved, toast }: { schedule: WorkSchedule | null; onClose: () => void; onSaved: (warnings: Issue[]) => void; toast: Toast }) {
   const { t } = useT()
   const { can } = useSession()
   const [form, setForm] = useState({
@@ -84,7 +90,6 @@ function ScheduleForm({ schedule, onClose, onSaved, toast }: { schedule: WorkSch
   })
   const [days, setDays] = useState(() => weekForm(schedule?.days, schedule?.cycle_days ?? 7))
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [warnings, setWarnings] = useState<Issue[]>([])
   const [busy, setBusy] = useState(false)
   const cyclic = form.kind === 'rotating' || form.kind === 'atypical'
   const locked = schedule?.in_use === true
@@ -107,10 +112,10 @@ function ScheduleForm({ schedule, onClose, onSaved, toast }: { schedule: WorkSch
       const res = schedule
         ? await api.request<{ meta?: { warnings?: Issue[] } }>(`/work-schedules/${schedule.id}`, 'PATCH', body)
         : await api.post<{ meta?: { warnings?: Issue[] } }>('/work-schedules', { ...body, code: form.code })
-      setWarnings(res.meta?.warnings ?? [])
       toast(t('tur.saved'))
-      onSaved()
-      if ((res.meta?.warnings ?? []).length === 0) onClose()
+      // Ya quedó guardado: el panel se cierra y los avisos se leen en la lista (dejarlo abierto invitaba a guardar dos veces).
+      onSaved(res.meta?.warnings ?? [])
+      onClose()
     } catch (err) {
       const { fields, general } = formErrors(err, t)
       setErrors(fields)
@@ -125,7 +130,7 @@ function ScheduleForm({ schedule, onClose, onSaved, toast }: { schedule: WorkSch
     try {
       await api.post(`/work-schedules/${schedule.id}/${action}`, {})
       toast(t(`tur.done_${action}`))
-      onSaved()
+      onSaved([])
       onClose()
     } catch (err) {
       toast(formErrors(err, t).general ?? t('tur.error'), 'error')
@@ -144,7 +149,6 @@ function ScheduleForm({ schedule, onClose, onSaved, toast }: { schedule: WorkSch
   return (
     <SidePanel title={schedule ? schedule.name : t('tur.new_schedule')} onClose={onClose} closeLabel={t('common.close')} footer={footer}>
       {locked && <Notice tone="info">{t('tur.schedule_locked')}</Notice>}
-      {warnings.map((w, i) => <Notice key={i} tone="warn">{w.message}</Notice>)}
       <form id="horario" onSubmit={submit} noValidate>
         <div className="row g-2 mb-3">
           <div className="col-4">

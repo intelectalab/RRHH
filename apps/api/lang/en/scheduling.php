@@ -7,7 +7,12 @@ return [
     'day_out_of_cycle' => 'Each day must be between 1 and :cycle.',
     'day_needs_times' => 'A working day needs a start and an end time.',
     'day_without_minutes' => 'The span leaves no working time after the break.',
-    'legal_pending' => 'The legal limit :code is pending validation: the check only warns.',
+    'legal_pending' => 'The legal limit on :name has not been validated by a labor specialist yet: the system warns but does not block.',
+    'legal_limit_names' => [
+        'jornada_maxima_semanal_horas' => 'weekly hours',
+        'jornada_maxima_diaria_horas' => 'daily hours',
+        'other' => 'working time',
+    ],
     'over_legal_weekly_max' => 'The weekly hours exceed the legal maximum of :hours hours.',
     'over_legal_daily_max' => 'A day exceeds the legal daily maximum of :hours hours.',
     'policy_scope_exists' => 'That level already has a policy in force: change it from a date.',

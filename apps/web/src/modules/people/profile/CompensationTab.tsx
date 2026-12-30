@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
-import { formatDate, formatNumber, localToday } from '@/lib/format'
+import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Card } from '@/ui/components/Card'
@@ -85,7 +85,7 @@ export function CompensationTab({ header, toast }: ProfileTabContext) {
 
   useEffect(() => { void load() }, [load])
 
-  const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
   const date = (v: string | null) => (v ? formatDate(locale, v) : t('comp.open_ended'))
   const current = history?.[0]
   const reset = () => { setErrors({}); setGeneral(null) }

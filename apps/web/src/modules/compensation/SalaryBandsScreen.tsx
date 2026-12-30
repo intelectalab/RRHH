@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber, localToday } from '@/lib/format'
+import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -20,7 +20,7 @@ const CATALOGS = { job_profile_id: '/job-profiles', job_level_id: '/job-levels',
 const EMPTY = { name: '', job_profile_id: '', job_level_id: '', job_category_id: '', min: '', mid: '', max: '', currency: 'PEN', valid_from: '' }
 
 export function money(m: Money | null | undefined, locale: string): string {
-  return m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—'
+  return m ? formatMoney(locale, m) : '—'
 }
 
 /**

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatNumber } from '@/lib/format'
+import { formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -267,7 +267,7 @@ export function DeclarationsScreen() {
                     <td>{c.fiscal_year}</td>
                     <td>{t(`dec.reason_${c.reason}`)}</td>
                     <td>{c.issued_on ?? '—'}</td>
-                    <td>{c.total_withheld ? `${c.total_withheld.currency} ${formatNumber(locale, c.total_withheld.amount)}` : '—'}</td>
+                    <td>{c.total_withheld ? formatMoney(locale, c.total_withheld) : '—'}</td>
                     <td><button type="button" className="btn btn-ter" onClick={() => void save(`/withholding-certificates/${c.id}/certificate`)}>{t('dec.download')}</button></td>
                   </tr>
                 ))}

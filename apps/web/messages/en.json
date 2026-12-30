@@ -6956,6 +6956,7 @@
     "schedules_empty_text": "Create the first schedule with its start and end times.",
     "schedules_empty_title": "No schedules",
     "schedules_sub": "Working hours and schedules with validity per worker",
+    "saved_with_warnings": "Schedule saved, with notices",
     "schedules_title": "Schedules",
     "search": "Search by name or code",
     "second_end": "Second span end",

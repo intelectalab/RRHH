@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber, localToday } from '@/lib/format'
+import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -58,7 +58,7 @@ export function ContractorsScreen() {
   const [eng, setEng] = useState({ title: '', starts_on: '', ends_on: '', fee: '' })
   const [inv, setInv] = useState({ engagement: '', series: '', number: '', issued_on: '', service_from: '', service_to: '', gross: '' })
   const [file, setFile] = useState<File | null>(null)
-  const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
   const fail = useCallback((e: unknown) => toast(e instanceof Error ? e.message : t('loc.error'), 'error'), [toast, t])
 
   useEffect(() => {

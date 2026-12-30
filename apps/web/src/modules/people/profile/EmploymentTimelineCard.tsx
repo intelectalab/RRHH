@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Card } from '@/ui/components/Card'
 import { ErrorState } from '@/ui/components/States'
@@ -43,7 +43,7 @@ export function EmploymentTimelineCard({ header }: { header: ProfileHeader }) {
     setSelected(next.length === 0 || next.length === types.length ? null : types.filter((x) => next.includes(x)))
   }
 
-  const money = (m: { amount: string; currency: string } | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m: { amount: string; currency: string } | null) => (m ? formatMoney(locale, m) : '—')
   const active = selected ?? types
 
   return (

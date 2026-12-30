@@ -76,20 +76,22 @@ function TodayTab() {
       <dl className="row g-3 mb-3">
         {metrics.map((m) => (
           <div key={m} className="col-6 col-md-2">
-            <div className="card card-body mb-0"><dt className="sub2 fw-normal">{t(`atc.m_${m}`)}</dt><dd className="fs-3 fw-bold mb-0">{data.totals[m]}</dd></div>
+            <div className="card card-body mb-0"><dt className="sub2 fw-normal">{t(`atc.m_${m}`)}</dt><dd className="cifra">{data.totals[m]}</dd></div>
           </div>
         ))}
       </dl>
       {data.sites.length > 1 && (
-        <table className="table mb-3">
-          <caption>{t('atc.by_site')}</caption>
-          <thead><tr><th scope="col">{t('atc.site')}</th>{metrics.map((m) => <th key={m} scope="col" className="text-end">{t(`atc.m_${m}`)}</th>)}</tr></thead>
-          <tbody>
-            {data.sites.map((s) => (
-              <tr key={String(s.site_id)}><th scope="row">{s.site_name ?? t('atc.no_site')}</th>{metrics.map((m) => <td key={m} className="text-end">{String(s[m] ?? 0)}</td>)}</tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="table-responsive mb-3">
+          <table className="table">
+            <caption>{t('atc.by_site')}</caption>
+            <thead><tr><th scope="col">{t('atc.site')}</th>{metrics.map((m) => <th key={m} scope="col" className="text-end">{t(`atc.m_${m}`)}</th>)}</tr></thead>
+            <tbody>
+              {data.sites.map((s) => (
+                <tr key={String(s.site_id)}><th scope="row">{s.site_name ?? t('atc.no_site')}</th>{metrics.map((m) => <td key={m} className="text-end">{String(s[m] ?? 0)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {data.people.length === 0
         ? <EmptyState title={t('atc.none_today')} text={t('atc.none_today_text')} />

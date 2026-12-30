@@ -1,3 +1,4 @@
+import { numberLocale } from '@/lib/format'
 /**
  * PAR-1 a PAR-7 · Tipos y formato de los parámetros legales que muestra la pantalla. Los valores, la vigencia y lo
  * que falta los decide el servidor (regla 11); aquí solo se presentan.
@@ -45,7 +46,7 @@ export function formatValue(value: unknown, unit: string | null, locale: string)
   if (typeof value === 'object') return JSON.stringify(value)
   const text = String(value)
   const n = Number(text)
-  const shown = Number.isFinite(n) && text.trim() !== '' ? new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(n) : text
+  const shown = Number.isFinite(n) && text.trim() !== '' ? new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: 6 }).format(n) : text
   if (unit === 'percent') return `${shown} %`
   return shown
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { numberLocale } from '@/lib/format'
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useT } from '@/lib/useT'
@@ -170,7 +171,7 @@ export function DrillDownPanel({ metric, filters, segment, onClose }: { metric: 
                   <td>{r.org_unit_name ?? '—'}</td>
                   <td>{r.job_profile_name ?? '—'}</td>
                   <td>{r.date ?? '—'}</td>
-                  <td>{typeof r.quantity === 'number' ? new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(r.quantity) : '—'}</td>
+                  <td>{typeof r.quantity === 'number' ? new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: 2 }).format(r.quantity) : '—'}</td>
                 </tr>
               ))}
             </tbody>

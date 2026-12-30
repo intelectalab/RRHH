@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatNumber } from '@/lib/format'
+import { formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -67,7 +67,7 @@ export function MyAdvanceScreen() {
 
   useEffect(() => { void load() }, [load])
 
-  const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
 
   const request = async () => {
     setSending(true)

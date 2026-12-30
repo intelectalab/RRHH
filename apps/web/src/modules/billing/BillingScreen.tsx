@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatDateTime, formatNumber } from '@/lib/format'
+import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -19,7 +19,7 @@ export function BillingScreen() {
   const { t, locale } = useT()
   const [data, setData] = useState<BillingStatement | null>(null)
   const [failed, setFailed] = useState(false)
-  const money = (m: BillingMoney) => `${m.currency} ${formatNumber(locale, m.amount)}`
+  const money = (m: BillingMoney) => formatMoney(locale, m)
 
   const load = useCallback(() => {
     setFailed(false)

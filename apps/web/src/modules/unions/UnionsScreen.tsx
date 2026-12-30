@@ -1,5 +1,6 @@
 'use client'
 
+import { formatMoney } from '@/lib/format'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
@@ -51,7 +52,7 @@ export function UnionsScreen() {
 }
 
 function UnionsTab({ onError, onDone }: Props) {
-  const { t } = useT()
+  const { t, locale } = useT()
   const { can } = useSession()
   const [rows, setRows] = useState<Union[]>([])
   const [entities, setEntities] = useState<Entity[]>([])
@@ -122,7 +123,7 @@ function UnionsTab({ onError, onDone }: Props) {
             <tr key={u.id}>
               <td>{u.name}{u.registry_number && <div className="muted">{u.registry_number}</div>}</td>
               <td>{u.legal_entity_name}</td>
-              <td>{u.dues_calculation === 'fixed' ? (u.dues_amount ? `${u.dues_amount.currency} ${u.dues_amount.amount}` : '—') : `${u.dues_percentage ?? '—'} %`}</td>
+              <td>{u.dues_calculation === 'fixed' ? (u.dues_amount ? formatMoney(locale, u.dues_amount) : '—') : `${u.dues_percentage ?? '—'} %`}</td>
               <td><StatusBadge tone={u.status === 'active' ? 'ok' : 'gr'}>{t(`sin.union_${u.status}`)}</StatusBadge></td>
               <td style={{ display: 'flex', gap: 4 }}>
                 {can('unions.unions.manage_leaves') && <button type="button" className="btn btn-tertiary" onClick={() => void loadBalances(u.id)}>{t('sin.leave_balances')}</button>}
@@ -144,8 +145,8 @@ function UnionsTab({ onError, onDone }: Props) {
           </div>
           {dues && (dues.items.length === 0 ? <p className="muted">{t('sin.no_dues')}</p> : (
             <table className="table table-sm">
-              <tbody>{dues.items.map((i) => <tr key={i.employment_id}><td>{i.employee_name}</td><td>{i.amount.currency} {i.amount.amount}</td></tr>)}</tbody>
-              {dues.total && <tfoot><tr><th>{t('sin.total')}</th><th>{dues.total.currency} {dues.total.amount}</th></tr></tfoot>}
+              <tbody>{dues.items.map((i) => <tr key={i.employment_id}><td>{i.employee_name}</td><td>{formatMoney(locale, i.amount)}</td></tr>)}</tbody>
+              {dues.total && <tfoot><tr><th>{t('sin.total')}</th><th>{formatMoney(locale, dues.total)}</th></tr></tfoot>}
             </table>
           ))}
         </section>

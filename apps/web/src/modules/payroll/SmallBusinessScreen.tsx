@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -130,8 +130,8 @@ export function SmallBusinessScreen() {
                     return (
                       <tr key={f.id}>
                         <td>{f.fiscal_year}</td>
-                        <td className="nowrap">{f.net_sales.currency} {formatNumber(locale, f.net_sales.amount)}</td>
-                        <td className="nowrap">{f.uit_value.currency} {formatNumber(locale, f.uit_value.amount)}</td>
+                        <td className="nowrap">{formatMoney(locale, f.net_sales)}</td>
+                        <td className="nowrap">{formatMoney(locale, f.uit_value)}</td>
                         <td>{formatNumber(locale, String(f.sales_in_uit))}{y?.exceeds && <span className="tag wa" style={{ marginLeft: 6 }}>{t('myp.exceeds')}</span>}</td>
                         <td>{y?.cap_in_uit ?? '—'}</td>
                         <td>{f.average_headcount ?? '—'}</td>

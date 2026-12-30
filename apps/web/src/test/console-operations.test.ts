@@ -13,7 +13,7 @@ describe('SAS-8 · SAS-9 · SAS-12 · consola de operación', () => {
   })
 
   it('muestra el tamaño de la copia en MB con el formato del idioma', () => {
-    expect(bytesLabel('es', 1572864)).toBe('1,5 MB')
+    expect(bytesLabel('es', 1572864)).toBe('1.5 MB')
     expect(bytesLabel('en', 1572864)).toBe('1.5 MB')
     expect(bytesLabel('es', null)).toBe('')
   })

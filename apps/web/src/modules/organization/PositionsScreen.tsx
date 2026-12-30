@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
-import { localToday } from '@/lib/format'
+import { formatMoney, localToday } from '@/lib/format'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
 import { useDateTime } from '@/modules/session/useDateTime'
@@ -136,10 +136,7 @@ function StatusBadge({ status }: { status: string }) {
 function Money({ value }: { value?: { amount: string; currency: string } | null }) {
   const { locale } = useT()
   if (!value) return <>—</>
-  // Solo formato: el monto viene exacto de la API (regla 12).
-  const [int, dec = ''] = value.amount.split('.')
-  const grouped = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(BigInt(int ?? '0'))
-  return <>{value.currency} {grouped}{dec ? `${new Intl.NumberFormat(locale).formatToParts(1.1).find((p) => p.type === 'decimal')?.value ?? '.'}${dec.padEnd(2, '0')}` : ''}</>
+  return <>{formatMoney(locale, value)}</>
 }
 
 function Occupants({ position }: { position: Position }) {

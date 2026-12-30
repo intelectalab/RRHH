@@ -12,7 +12,7 @@ describe('ANA · formato de indicadores (sin cálculo en el navegador)', () => {
     expect(formatMetric(4, 'count', 'es', t)).toBe('4')
     expect(formatMetric(23.64, 'pct', 'en', t)).toBe('23.64 %')
     expect(formatMetric(2.21, 'years', 'en', t)).toBe('analytics.unit_years{"n":"2.21"}')
-    expect(formatMetric([{ amount: '7000.00', currency: 'PEN' }], 'money', 'en', t)).toBe('PEN 7,000.00')
+    expect(formatMetric([{ amount: '7000.00', currency: 'PEN' }], 'money', 'en', t)).toBe('S/ 7,000.00')
     expect(formatMetric(null, 'count', 'es', t)).toBe('—')
   })
 

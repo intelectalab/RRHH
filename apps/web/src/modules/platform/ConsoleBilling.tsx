@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { formErrors } from '@/lib/errors'
-import { formatDate, formatDateTime, formatNumber, localToday } from '@/lib/format'
+import { formatDate, formatDateTime, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { invoiceLabel, invoiceTone, type BillingInvoice, type BillingMoney } from '@/modules/billing/billing'
 import { Icon } from '@/ui/components/Icon'
@@ -33,7 +33,7 @@ export function ConsoleBilling() {
   const [error, setError] = useState<string | null>(null)
   const [reason, setReason] = useState('')
   const [pay, setPay] = useState<PaymentForm>({ amount: '', paid_on: localToday(), method: 'transfer', reference: '', gateway_ref: '' })
-  const money = (m: BillingMoney) => `${m.currency} ${formatNumber(locale, m.amount)}`
+  const money = (m: BillingMoney) => formatMoney(locale, m)
 
   const load = useCallback(() => {
     setFailed(false)

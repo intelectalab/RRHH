@@ -3,7 +3,7 @@
 import { ExternalAssessmentsPanel } from '@/modules/integrations/ExternalAssessmentsPanel'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Kanban, type KanbanCard } from '@/ui/components/Kanban'
@@ -141,7 +141,7 @@ export function CandidatePanel({ id, onClose }: { id: string; onClose: () => voi
       {c && (
         <div style={{ display: 'grid', gap: 12 }}>
           <p className="sub2">{[c.email, c.phone, c.location, t(`ats.source_${c.source}`)].filter(Boolean).join(' · ')}</p>
-          {c.salary_expectation && <p>{t('ats.salary_expectation', { amount: `${c.salary_expectation.currency} ${formatNumber(locale, c.salary_expectation.amount)}` })}</p>}
+          {c.salary_expectation && <p>{t('ats.salary_expectation', { amount: formatMoney(locale, c.salary_expectation) })}</p>}
           {c.has_accommodation_request && <Notice tone="info">{c.accommodation_needs ?? t('ats.accommodation_requested')}</Notice>}
           {c.summary && <p>{c.summary}</p>}
           {c.skills.length > 0 && <p className="sub2">{t('ats.skills')}: {c.skills.join(', ')}</p>}

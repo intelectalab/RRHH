@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
-import { formatDate, localToday } from '@/lib/format'
+import { formatDate, localToday, numberLocale } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
@@ -142,7 +142,7 @@ function Converter() {
       setError(formErrors(err, t).general ?? Object.values(formErrors(err, t).fields)[0] ?? null)
     }
   }
-  const money = (m: { amount: string; currency: string }) => new Intl.NumberFormat(locale, { style: 'currency', currency: m.currency }).format(Number(m.amount))
+  const money = (m: { amount: string; currency: string }) => new Intl.NumberFormat(numberLocale(locale), { style: 'currency', currency: m.currency }).format(Number(m.amount))
   return (
     <section className="bloque-plano">
       <div className="cab"><h2>{t('fx.convert_title')}</h2></div>

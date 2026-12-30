@@ -1,4 +1,4 @@
-import { formatNumber } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 import type { StatusTone } from '@/ui/components/Status'
 
 /** BNF · Tipos de las respuestas de la API de beneficios (montos como {amount, currency}; los calcula el servidor). */
@@ -102,5 +102,5 @@ export type UnitCost = { as_of: string; units: Array<{ org_unit_id: string; org_
 
 export function money(locale: string, m: Money | null | undefined): string {
   if (!m) return '—'
-  return `${m.currency} ${formatNumber(locale, m.amount)}`
+  return formatMoney(locale, m)
 }

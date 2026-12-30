@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatDateTime, formatNumber } from '@/lib/format'
+import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -292,7 +292,7 @@ export function InterviewsScreen() {
                       {offers.map((o) => (
                         <tr key={o.id}>
                           <td>{o.candidate_name}<div className="sub2">{t('ent.offer_line', { title: o.requisition_title ?? '', version: o.version })}</div></td>
-                          <td className="nowrap">{o.salary ? `${o.salary.currency} ${formatNumber(locale, o.salary.amount)}` : '—'}{o.over_band && <div className="sub2">{t('ent.over_band')}</div>}</td>
+                          <td className="nowrap">{o.salary ? formatMoney(locale, o.salary) : '—'}{o.over_band && <div className="sub2">{t('ent.over_band')}</div>}</td>
                           <td className="nowrap">{formatDate(locale, o.start_date)}</td>
                           <td>{t(`ent.offer_${o.status}`)}
                             {o.managed_by_flow && <div className="sub2">{t('ent.by_flow')}</div>}

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDateTime, formatNumber } from '@/lib/format'
+import { formatDateTime, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -107,7 +107,7 @@ export function PayslipsScreen() {
     }
   }
 
-  const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
   const period = periods?.find((p) => p.id === selected)
 
   return (

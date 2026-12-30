@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatNumber } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -52,7 +52,7 @@ export function AccountingScreen() {
   const [fmtName, setFmtName] = useState('')
   const [fmtDelimiter, setFmtDelimiter] = useState(';')
   const [fmtDecimal, setFmtDecimal] = useState(',')
-  const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
   const fail = useCallback((e: unknown) => setError(e instanceof Error ? e.message : t('acc.error')), [t])
 
   useEffect(() => {

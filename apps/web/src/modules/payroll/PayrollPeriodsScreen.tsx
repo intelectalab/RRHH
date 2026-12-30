@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -229,7 +229,7 @@ export function PayrollPeriodsScreen() {
                       <tr key={i.id}>
                         <td>{i.person_name ?? i.employee_code ?? '—'}</td>
                         <td>{i.concept_code}{i.concept_name ? ` · ${i.concept_name}` : ''}</td>
-                        <td className="nowrap">{i.amount ? `${i.amount.currency} ${i.amount.amount}` : (i.quantity ?? '—')}</td>
+                        <td className="nowrap">{i.amount ? formatMoney(locale, i.amount) : (i.quantity ?? '—')}</td>
                         <td>{t(`per.source_${i.source}`)}{isFromModule(i) ? '' : i.created_by_name ? ` · ${i.created_by_name}` : ''}</td>
                         <td><span className="tag">{t(`per.inc_status_${i.status}`)}</span></td>
                         <td className="nowrap">

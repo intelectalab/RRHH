@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { formErrors } from '@/lib/errors'
-import { formatDateTime } from '@/lib/format'
+import { formatDateTime, numberLocale } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Icon } from '@/ui/components/Icon'
 import { Notice } from '@/ui/components/Notice'
@@ -27,7 +27,7 @@ export function opsTone(status: string): StatusTone {
 export function bytesLabel(locale: string, bytes: number | null): string {
   if (bytes === null) return ''
   const mb = bytes / 1048576
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(mb)} MB`
+  return `${new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: 1 }).format(mb)} MB`
 }
 
 function Page({ title, sub, actions, children }: { title: string; sub: string; actions?: ReactNode; children: ReactNode }) {

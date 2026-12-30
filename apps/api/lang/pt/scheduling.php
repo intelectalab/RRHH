@@ -7,7 +7,12 @@ return [
     'day_out_of_cycle' => 'Cada dia deve estar entre 1 e :cycle.',
     'day_needs_times' => 'Um dia útil precisa de hora de entrada e de saída.',
     'day_without_minutes' => 'O período não deixa tempo de trabalho depois do intervalo.',
-    'legal_pending' => 'O limite legal :code está pendente de validação: a verificação só avisa.',
+    'legal_pending' => 'O limite legal de :name ainda não foi validado por um especialista trabalhista: o sistema avisa, mas não bloqueia.',
+    'legal_limit_names' => [
+        'jornada_maxima_semanal_horas' => 'jornada semanal',
+        'jornada_maxima_diaria_horas' => 'jornada diária',
+        'other' => 'tempo de trabalho',
+    ],
     'over_legal_weekly_max' => 'A jornada semanal ultrapassa o máximo legal de :hours horas.',
     'over_legal_daily_max' => 'Um dia ultrapassa a jornada máxima diária legal de :hours horas.',
     'policy_scope_exists' => 'Esse nível já tem uma política vigente: altere-a a partir de uma data.',

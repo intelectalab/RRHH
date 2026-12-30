@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatNumber } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -46,7 +46,7 @@ export function ParallelPayrollScreen() {
   const canRun = can('payroll.periods.calculate')
   const amounts = can('payroll.results.view')
   const fail = useCallback((e: unknown) => toast(e instanceof Error ? e.message : t('ppar.error'), 'error'), [t, toast])
-  const money = (v: string | null | undefined, currency: string) => (v === null || v === undefined ? '—' : `${currency} ${formatNumber(locale, v)}`)
+  const money = (v: string | null | undefined, currency: string) => (v === null || v === undefined ? '—' : formatMoney(locale, { amount: v, currency }))
 
   useEffect(() => {
     api.get<{ data: PayrollPeriod[] }>('/payroll-periods')

@@ -338,7 +338,7 @@ final class WorkScheduleCatalog
         foreach ($checks as [$key, $value, $field]) {
             $limit = $limits[$key];
             if ($limit['pending_validation']) {
-                $warnings[] = ['code' => 'legal_pending_validation', 'message' => (string) trans('scheduling.legal_pending', ['code' => $limit['code']])];
+                $warnings[] = ['code' => 'legal_pending_validation', 'message' => self::legalPendingMessage((string) $limit['code'])];
 
                 continue;
             }
@@ -352,6 +352,15 @@ final class WorkScheduleCatalog
         }
 
         return $warnings;
+    }
+
+    /** Aviso de límite legal «por validar», con el nombre del límite y no con el código del parámetro. */
+    public static function legalPendingMessage(string $code): string
+    {
+        $names = trans('scheduling.legal_limit_names');
+        $name = is_array($names) ? ($names[$code] ?? $names['other'] ?? $code) : $code;
+
+        return (string) trans('scheduling.legal_pending', ['name' => (string) $name]);
     }
 
     /**

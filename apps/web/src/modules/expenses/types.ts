@@ -1,4 +1,4 @@
-import { formatNumber } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 import type { StatusTone } from '@/ui/components/Status'
 
 /** GAS · Tipos de las respuestas de la API de gastos (conversión, topes, excesos y saldos los calcula el servidor). */
@@ -80,5 +80,5 @@ export type Suggestion = { days: number; currency: string; suggested: Money; lin
 
 export function money(locale: string, m: Money | null | undefined): string {
   if (!m) return '—'
-  return `${m.currency} ${formatNumber(locale, m.amount)}`
+  return formatMoney(locale, m)
 }

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
-import { formatDate, formatNumber, localToday } from '@/lib/format'
+import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
@@ -310,7 +310,7 @@ function Tester({ id }: { id: string }) {
           {!result.applied && <Notice tone="info">{t('pcon.test_not_applied')}</Notice>}
           <table className="table table-sm">
             <thead><tr><th scope="col">{t('pcon.col_name')}</th><th scope="col" className="text-end">{t('pcon.amount')}</th></tr></thead>
-            <tbody>{result.lines.map((l) => <tr key={l.concept_code}><td>{l.concept_name} <span className="small text-secondary">{l.concept_code}</span></td><td className="text-end">{l.amount.currency} {formatNumber(locale, l.amount.amount)}</td></tr>)}</tbody>
+            <tbody>{result.lines.map((l) => <tr key={l.concept_code}><td>{l.concept_name} <span className="small text-secondary">{l.concept_code}</span></td><td className="text-end">{formatMoney(locale, l.amount)}</td></tr>)}</tbody>
           </table>
         </div>
       )}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
-import { formatDate, formatNumber, localToday } from '@/lib/format'
+import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -32,7 +32,7 @@ export function ScenariosScreen() {
   const [selected, setSelected] = useState<string[]>([])
   const [comparison, setComparison] = useState<ScenarioComparison | null>(null)
   const [options, setOptions] = useState<{ legal_entities: Option[]; org_units: Option[]; job_profiles: Option[] }>({ legal_entities: [], org_units: [], job_profiles: [] })
-  const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
 
   const load = useCallback(() => {
     setFailed(false)

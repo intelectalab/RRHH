@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, localToday } from '@/lib/format'
+import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { loadOptions, searchEmployments, type Option } from '@/modules/careers/careers'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -158,7 +158,7 @@ function InventoryTab({ onError, onDone }: Props) {
             {rows.map((a) => (
               <tr key={a.id}>
                 <td className="mono">{a.label}</td>
-                <td>{a.name}{a.serial_number && <div className="sub2">{t('act.serial')}: {a.serial_number}</div>}{a.purchase_value && <div className="sub2">{a.purchase_value.currency} {a.purchase_value.amount}</div>}</td>
+                <td>{a.name}{a.serial_number && <div className="sub2">{t('act.serial')}: {a.serial_number}</div>}{a.purchase_value && <div className="sub2">{formatMoney(locale, a.purchase_value)}</div>}</td>
                 <td>{a.category_name}</td>
                 <td>{a.current_assignment ? (<>{a.current_assignment.person_name}<div className="sub2">{t('act.since', { date: formatDate(locale, a.current_assignment.assigned_on) })}{a.current_assignment.pending_signature && ` · ${t('act.pending_signature')}`}</div></>) : '—'}</td>
                 <td><StatusBadge tone={ASSET_TONE[a.status]}>{t(`act.st_${a.status}`)}</StatusBadge>{a.status_reason && <div className="sub2">{a.status_reason}</div>}</td>

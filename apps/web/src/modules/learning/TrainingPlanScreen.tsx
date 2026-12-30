@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
-import { formatDate, formatDateTime, formatNumber } from '@/lib/format'
+import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -83,7 +83,7 @@ export function TrainingPlanScreen() {
   }
 
   const refreshPlan = async () => { if (plan) await openPlan(plan.id); await loadPlans() }
-  const fmtMoney = (m: Money | null | undefined) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const fmtMoney = (m: Money | null | undefined) => (m ? formatMoney(locale, m) : '—')
   const currency = plan?.budget_amount?.currency ?? plan?.totals.planned_cost.currency ?? 'PEN'
   const draft = plan?.status === 'draft' && can('learning.training_plans.update')
 
@@ -224,7 +224,7 @@ export function TrainingPlanScreen() {
           {plan.totals.by_org_unit.length > 0 && (
             <>
               <h3>{t('lms.budget_by_unit')}</h3>
-              <ul>{plan.totals.by_org_unit.map((b) => <li key={b.key ?? 'none'}>{b.name ?? t('lms.unassigned')}: {currency} {formatNumber(locale, b.planned_cost)} ({t('lms.n_items', { n: b.items })})</li>)}</ul>
+              <ul>{plan.totals.by_org_unit.map((b) => <li key={b.key ?? 'none'}>{b.name ?? t('lms.unassigned')}: {formatMoney(locale, { amount: b.planned_cost, currency })} ({t('lms.n_items', { n: b.items })})</li>)}</ul>
             </>
           )}
         </section>

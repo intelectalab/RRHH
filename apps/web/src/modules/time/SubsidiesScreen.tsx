@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { DataTable, type TableColumn, type TableFilter } from '@/ui/components/DataTable'
 import { Notice } from '@/ui/components/Notice'
@@ -19,7 +19,7 @@ type Toast = (text: string, kind?: 'ok' | 'error') => void
 function MoneyText({ value }: { value: Money | null }) {
   const { locale } = useT()
   if (!value) return <>{'—'}</>
-  return <>{value.currency ? `${value.currency} ` : ''}{formatNumber(locale, value.amount)}</>
+  return <>{formatMoney(locale, value)}</>
 }
 
 /**

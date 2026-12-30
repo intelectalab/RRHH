@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -210,7 +210,7 @@ export function FifthRefundsScreen() {
   const { toast, node: toastNode } = useToast()
   const [rows, setRows] = useState<Refund[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const money = (m?: Money) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money) => (m ? formatMoney(locale, m) : '—')
 
   const load = useCallback(async () => {
     setError(null)
@@ -291,7 +291,7 @@ export function MyExternalIncomeScreen() {
   const [rows, setRows] = useState<Declaration[] | null>(null)
   const [warning, setWarning] = useState<string | null>(null)
   const [form, setForm] = useState({ employer_tax_id: '', employer_name: '', gross_income: '', tax_withheld: '', kind: 'previous_employer' })
-  const money = (m?: Money) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money) => (m ? formatMoney(locale, m) : '—')
 
   const load = useCallback(async () => {
     try {

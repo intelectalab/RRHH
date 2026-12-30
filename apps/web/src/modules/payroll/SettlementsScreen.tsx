@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber, localToday } from '@/lib/format'
+import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -37,7 +37,7 @@ export function SettlementsScreen() {
   const [simulation, setSimulation] = useState<Simulation | null>(null)
 
   const fail = useCallback((e: unknown) => toast(e instanceof Error ? e.message : t('nliq.error'), 'error'), [t, toast])
-  const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
 
   const load = useCallback(async () => {
     try {

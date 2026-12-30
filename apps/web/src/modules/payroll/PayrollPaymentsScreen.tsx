@@ -3,7 +3,7 @@
 import { BankTransmissionActions } from '@/modules/integrations/BankTransmissionActions'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -96,7 +96,7 @@ export function PayrollPaymentsScreen() {
   }
 
   const period = periods?.find((p) => p.id === selected)
-  const money = (amount: string, currency?: string) => `${currency ?? ''} ${formatNumber(locale, amount)}`.trim()
+  const money = (amount: string, currency?: string) => formatMoney(locale, { amount, currency })
 
   return (
     <>

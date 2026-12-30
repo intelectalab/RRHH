@@ -1,5 +1,6 @@
 'use client'
 
+import { numberLocale } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { BarChart, DonutChart, LineChart } from '@/ui/components/Charts'
 
@@ -23,7 +24,7 @@ export function cell(value: unknown, locale: string, type: string): string {
   if (value === null || value === undefined || value === '') return '—'
   if (typeof value === 'boolean') return value ? '✓' : '✗'
   if ((type === 'number' || type === 'money') && (typeof value === 'number' || typeof value === 'string') && value !== '' && !Number.isNaN(Number(value))) {
-    return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, minimumFractionDigits: type === 'money' ? 2 : 0 }).format(Number(value))
+    return new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: 2, minimumFractionDigits: type === 'money' ? 2 : 0 }).format(Number(value))
   }
   return String(value)
 }

@@ -62,7 +62,7 @@ describe('UI-3 · validación del cargador de archivos', () => {
 
   it('formatea tamaños con el formato del idioma', () => {
     expect(formatBytes(512, 'es')).toBe('512 B')
-    expect(formatBytes(1536, 'es')).toBe('1,5 KB')
+    expect(formatBytes(1536, 'es')).toBe('1.5 KB')
     expect(formatBytes(5 * 1024 * 1024, 'en')).toBe('5 MB')
   })
 })

@@ -1,4 +1,4 @@
-import { formatNumber } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 
 /**
  * TSH-2 · TSH-3 · TSH-4 · Tipos y ayudas de presentación de hojas de tiempo. La comparación con la asistencia, la
@@ -63,5 +63,5 @@ export function fromGrid(rows: GridRow[]): Array<{ project_id: string; project_t
 
 export function money(m: Money | undefined | null, locale: string): string {
   if (!m) return '—'
-  return `${m.currency} ${formatNumber(locale, m.amount)}`
+  return formatMoney(locale, m)
 }

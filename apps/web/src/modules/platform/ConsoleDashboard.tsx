@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { formatDateTime, formatNumber, localToday } from '@/lib/format'
+import { formatDateTime, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState, ErrorState } from '@/ui/components/States'
@@ -40,7 +40,7 @@ export function ConsoleDashboard() {
   }, [])
 
   const nf = (v: number | string) => formatNumber(locale, String(v))
-  const money = (m: Money) => `${m.currency} ${formatNumber(locale, m.amount)}`
+  const money = (m: Money) => formatMoney(locale, m)
   const def = (key: string) => data?.definitions[key] ?? ''
   const cards = data ? [
     { key: 'tenants_active', value: nf(data.tenants.active) },

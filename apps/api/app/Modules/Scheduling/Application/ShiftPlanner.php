@@ -274,7 +274,7 @@ final class ShiftPlanner
         $coverage = array_map(fn (string $d): array => ['date' => $d, 'scheduled' => $perDay[$d], 'min_coverage' => $min, 'below' => $min !== null && $perDay[$d] < $min], $dates);
         $warnings = [];
         foreach (array_keys($pending) as $code) {
-            $warnings[] = ['code' => 'legal_pending_validation', 'message' => (string) trans('scheduling.legal_pending', ['code' => $code])];
+            $warnings[] = ['code' => 'legal_pending_validation', 'message' => WorkScheduleCatalog::legalPendingMessage($code)];
         }
         foreach ($coverage as $c) {
             if ($c['below']) {
@@ -349,7 +349,7 @@ final class ShiftPlanner
             $limits['mode'] === 'block' ? $errors[] = $issue : $warnings[] = $issue;
         }
         foreach ($limits['pending'] as $code) {
-            $warnings[] = ['code' => 'legal_pending_validation', 'message' => (string) trans('scheduling.legal_pending', ['code' => $code])];
+            $warnings[] = ['code' => 'legal_pending_validation', 'message' => WorkScheduleCatalog::legalPendingMessage($code)];
         }
 
         return ['errors' => $errors, 'warnings' => $warnings];

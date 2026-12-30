@@ -1,3 +1,4 @@
+import { formatMoney, numberLocale } from '@/lib/format'
 /**
  * ANA-1 a ANA-6 · Tipos y formato de la analítica. Todo el cálculo lo hace la API: aquí solo se da formato a
  * los valores que llegan (número, porcentaje, años, días, horas, montos por moneda y distribuciones).
@@ -84,13 +85,13 @@ export function cleanFilters(filters: Filters): Filters {
 export function formatMetric(value: MetricValue | undefined, unit: string, locale: string, t: (k: string, v?: Record<string, string | number>) => string): string {
   if (value === null || value === undefined) return '—'
   if (typeof value === 'number') {
-    const n = new Intl.NumberFormat(locale, { maximumFractionDigits: unit === 'count' ? 0 : 2 }).format(value)
+    const n = new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: unit === 'count' ? 0 : 2 }).format(value)
     if (unit === 'pct') return `${n} %`
     if (unit === 'years' || unit === 'days' || unit === 'hours') return t(`analytics.unit_${unit}`, { n })
     return n
   }
   if (unit === 'money') {
-    return (value as Money[]).map((m) => `${m.currency} ${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(m.amount))}`).join(' · ') || '—'
+    return (value as Money[]).map((m) => formatMoney(locale, m)).join(' · ') || '—'
   }
   return ''
 }
@@ -99,8 +100,8 @@ export function formatMetric(value: MetricValue | undefined, unit: string, local
 export function deltaView(delta: Delta | undefined, code: string, locale: string): { text: string; tone: 'ok' | 'er' | 'gr' } | null {
   if (!delta) return null
   const sign = delta.absolute > 0 ? '+' : ''
-  const n = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(delta.absolute)
-  const pct = delta.pct === null ? '' : ` (${sign}${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(delta.pct)} %)`
+  const n = new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: 2 }).format(delta.absolute)
+  const pct = delta.pct === null ? '' : ` (${sign}${new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: 1 }).format(delta.pct)} %)`
   const worseWhenUp = ['terminations', 'turnover_rate', 'absence_days', 'absence_days_per_employee', 'late_days', 'overtime_hours', 'sst_accidents', 'time_to_fill_days', 'open_requisitions']
   const tone = delta.absolute === 0 ? 'gr' : (delta.absolute > 0) !== worseWhenUp.includes(code) ? 'ok' : 'er'
   return { text: `${sign}${n}${pct}`, tone }

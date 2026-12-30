@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import '@/ui/tokens.css'
 import '@/ui/base.css'
 import '@/ui/shell.css'
+import '@/ui/utilities.css'
 import { themeBootScript } from '@/lib/theme'
 import { ServiceWorker } from '@/modules/pwa/ServiceWorker'
 

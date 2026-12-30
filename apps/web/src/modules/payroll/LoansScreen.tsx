@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -33,7 +33,7 @@ export function LoansScreen() {
   const [balance, setBalance] = useState<Balance | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({ employment_id: '', amount: '', installments: '6', period_code: new Date().toISOString().slice(0, 7) })
-  const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
   const fail = (e: unknown) => toast(e instanceof Error ? e.message : t('loan.error'), 'error')
 
   const load = useCallback(async () => {

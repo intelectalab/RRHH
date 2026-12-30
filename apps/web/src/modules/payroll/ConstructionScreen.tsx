@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber, localToday } from '@/lib/format'
+import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
@@ -155,7 +155,7 @@ export function ConstructionScreen() {
                     <tr key={w.id} className={work?.id === w.id ? 'is-selected' : undefined}>
                       <td><button type="button" className="btn-link" onClick={() => setWork(w)}>{w.code}</button></td>
                       <td>{w.name}</td>
-                      <td className="nowrap">{w.budget ? `${w.budget.currency} ${formatNumber(locale, w.budget.amount)}` : '—'}</td>
+                      <td className="nowrap">{w.budget ? formatMoney(locale, w.budget) : '—'}</td>
                       <td>{w.budget_in_uit === null ? '—' : formatNumber(locale, String(w.budget_in_uit))}</td>
                       <td>
                         {w.special_regime_applies === null

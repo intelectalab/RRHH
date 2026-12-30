@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
-import { formatNumber, localToday } from '@/lib/format'
+import { formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useDateTime } from '@/modules/session/useDateTime'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -287,7 +287,7 @@ function RequestDetail({ id, onClose, onChanged, toast }: { id: string; onClose:
             <dt>{t('preq.col_needed_by')}</dt><dd>{request.needed_by ?? t('preq.asap', { date: today })}</dd>
             <dt>{t('preq.justification')}</dt><dd>{request.justification}</dd>
             <dt>{t('preq.col_requested_by')}</dt><dd>{request.requested_by_name ?? '—'}</dd>
-            {request.estimated_cost && <><dt>{t('preq.cost_per_position')}</dt><dd>{request.estimated_cost.currency} {formatNumber(locale, request.estimated_cost.amount)}</dd></>}
+            {request.estimated_cost && <><dt>{t('preq.cost_per_position')}</dt><dd>{formatMoney(locale, request.estimated_cost)}</dd></>}
             {request.submitted_at && <><dt>{t('preq.submitted_at')}</dt><dd>{fmt(request.submitted_at)}</dd></>}
             {request.decided_at && <><dt>{t('preq.decided_at')}</dt><dd>{fmt(request.decided_at)}</dd></>}
           </dl>

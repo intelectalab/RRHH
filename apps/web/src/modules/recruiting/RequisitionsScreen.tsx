@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { loadOptions, type Option } from '@/modules/careers/careers'
 import { api } from '@/lib/api'
-import { formatNumber } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -99,7 +99,7 @@ export function RequisitionsScreen() {
     } catch (e) { fail(e) }
   }
 
-  const money = (m?: Money | null) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
   const toggle = (c: 'career_site' | 'internal') => setChannels((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]))
 
   const requisitionsTab = (

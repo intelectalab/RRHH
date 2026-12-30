@@ -1,3 +1,4 @@
+import { numberLocale } from '@/lib/format'
 /**
  * UI-3 · Validación previa del cargador de archivos. Solo mejora la respuesta inmediata: el servidor
  * vuelve a validar tipo y tamaño (PLT-7, regla 10).
@@ -49,5 +50,5 @@ export function formatBytes(bytes: number, locale: string): string {
     unit++
   }
   const digits = unit === 0 ? 0 : value < 10 ? 1 : 0
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)} ${units[unit]}`
+  return `${new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: digits }).format(value)} ${units[unit]}`
 }

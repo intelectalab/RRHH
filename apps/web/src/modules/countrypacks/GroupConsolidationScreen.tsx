@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { ErrorState } from '@/ui/components/States'
@@ -29,7 +29,7 @@ export function GroupConsolidationScreen() {
   }, [currency])
   useEffect(load, [load])
 
-  const money = (a: Amount | null | undefined) => (a ? `${formatNumber(locale, a.amount)} ${a.currency}` : '—')
+  const money = (a: Amount | null | undefined) => (a ? formatMoney(locale, a) : '—')
 
   return (
     <>

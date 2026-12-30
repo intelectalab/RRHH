@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatNumber } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { ExportButton } from '@/modules/exports/ExportButton'
 import { Notice } from '@/ui/components/Notice'
@@ -39,7 +39,7 @@ export function FifthLedgerScreen() {
   const money = (m?: Money | string, currency?: string | null) => {
     if (m === undefined) return '—'
     const v = typeof m === 'string' ? { amount: m, currency: currency ?? '' } : m
-    return `${v.currency} ${formatNumber(locale, v.amount)}`
+    return formatMoney(locale, v)
   }
 
   const load = useCallback(async () => {

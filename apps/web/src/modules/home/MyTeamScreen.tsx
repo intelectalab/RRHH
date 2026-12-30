@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -122,7 +122,7 @@ export function MyTeamScreen() {
                       <td><span className={`tag ${m.is_direct ? 'pe' : 'gr'}`}>{m.is_direct ? t('my_team.level_direct_one') : t('my_team.level_n', { n: m.level })}</span></td>
                       <td><span className={`tag ${TODAY_TAG[m.today_status]}`}>{t(`my_team.today_${m.today_status}`)}</span></td>
                       <td>{m.contract_end_date ? formatDate(locale, m.contract_end_date) : '—'}</td>
-                      {showSalary && <td className="num">{m.base_salary ? `${m.base_salary.currency} ${formatNumber(locale, m.base_salary.amount)}` : '—'}</td>}
+                      {showSalary && <td className="num">{m.base_salary ? formatMoney(locale, m.base_salary) : '—'}</td>}
                       <td style={{ whiteSpace: 'nowrap' }}>
                         {memberLinks(m).map((l) => <Link key={l.key} className="btn btn-sec btn-sm" style={{ marginLeft: 4 }} href={l.href}>{t(l.key)}</Link>)}
                       </td>

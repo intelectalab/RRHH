@@ -140,7 +140,9 @@ test('TUR-1 · horarios con días y jornada legal por parámetro; asignación co
     expect($created->json('data.weekly_hours'))->toBe('40')
         ->and($created->json('data.days.0.expected_minutes'))->toBe(480)
         ->and($created->json('data.days.5.is_working'))->toBeFalse()
-        ->and(collect($created->json('meta.warnings'))->pluck('code')->unique()->all())->toBe(['legal_pending_validation']);
+        ->and(collect($created->json('meta.warnings'))->pluck('code')->unique()->all())->toBe(['legal_pending_validation'])
+        // El aviso nombra el límite, no el código interno del parámetro.
+        ->and((string) $created->json('meta.warnings.0.message'))->toContain('jornada semanal')->not->toContain('jornada_maxima');
     $office = (string) $created->json('data.id');
 
     $limits = turCall($this->admin, 'GET', '/work-schedule-legal-limits');

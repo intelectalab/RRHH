@@ -6956,6 +6956,7 @@
     "schedules_empty_text": "Crea el primer horario con sus días de entrada y salida.",
     "schedules_empty_title": "Sin horarios",
     "schedules_sub": "Jornadas y horarios con vigencia por trabajador",
+    "saved_with_warnings": "Horario guardado, con avisos",
     "schedules_title": "Horarios",
     "search": "Buscar por nombre o código",
     "second_end": "Salida del segundo tramo",

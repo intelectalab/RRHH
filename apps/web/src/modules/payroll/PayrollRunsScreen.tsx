@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -13,7 +13,7 @@ import { canDiscard, canResume, isActive, RUN_TONE, type PayrollRun, type RunEmp
 
 /** Monto con su moneda, tal como lo dio el servidor (sin cálculo en el navegador). */
 function money(locale: string, amount: string, currency?: string): string {
-  return `${currency ?? ''} ${formatNumber(locale, amount)}`.trim()
+  return formatMoney(locale, { amount, currency })
 }
 
 /**

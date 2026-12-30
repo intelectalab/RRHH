@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { BarChart, DonutChart } from '@/ui/components/Charts'
 import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
-import { formatDate, formatNumber, localToday } from '@/lib/format'
+import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
@@ -67,7 +67,7 @@ export function HeadcountScreen() {
   const [reportCurrency, setReportCurrency] = useState('')
   const [consolidateError, setConsolidateError] = useState<string | null>(null)
   const canCost = can('org.positions.budget.view')
-  const money = (m?: Money) => (m ? `${m.currency} ${formatNumber(locale, m.amount)}` : '—')
+  const money = (m?: Money) => (m ? formatMoney(locale, m) : '—')
 
   const load = useCallback(() => {
     setFailed(false)
@@ -247,7 +247,7 @@ function ExplainPanel({ unit, asOf, onClose }: { unit: UnitRow; asOf: string; on
                 <span className={`st ${BUDGET_TONE[r.budget_status] ?? 'gr'}`}>{t(`hc.budget_status_${r.budget_status}`)}</span>
               </div>
               <p className="small mb-0">{r.explanation}</p>
-              {r.projected_cost && <p className="small text-secondary mb-0">{t('hc.projected_cost')}: {r.projected_cost.currency} {formatNumber(locale, r.projected_cost.amount)}</p>}
+              {r.projected_cost && <p className="small text-secondary mb-0">{t('hc.projected_cost')}: {formatMoney(locale, r.projected_cost)}</p>}
             </li>
           ))}
         </ul>
