@@ -215,7 +215,7 @@ return [
             'employees' => ['title' => 'Colaboradores', 'description' => 'Cadastre sua equipe um a um ou importe de um arquivo.'],
             'users' => ['title' => 'Usuários e papéis', 'description' => 'Convide RH e gestores e atribua o papel de cada um.'],
             'policies' => ['title' => 'Políticas de férias', 'description' => 'Revise as políticas por regime ou crie as próprias.'],
-            'payroll_parameters' => ['title' => 'Valores legais da folha', 'description' => 'Comissões de previdência, tetos e parâmetros exigidos pelo regime. Complete-os com seu especialista antes de calcular.'],
+            'payroll_parameters' => ['title' => 'Valores legais da folha', 'description' => 'Comissões de previdência, tetos e parâmetros exigidos pelo regime, com valor vigente e validados pelo seu especialista.'],
             'approval_flows' => ['title' => 'Fluxos de aprovação', 'description' => 'Quem aprova férias, ausências e mudanças.'],
         ],
     ],

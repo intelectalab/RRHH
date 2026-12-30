@@ -215,7 +215,7 @@ return [
             'employees' => ['title' => 'Employees', 'description' => 'Add your staff one by one or import them from a file.'],
             'users' => ['title' => 'Users and roles', 'description' => 'Invite HR and managers and assign their role.'],
             'policies' => ['title' => 'Vacation policies', 'description' => 'Review the policies by regime or create your own.'],
-            'payroll_parameters' => ['title' => 'Legal payroll values', 'description' => 'Pension fund rates, caps and parameters required by the regime. Complete them with your specialist before calculating.'],
+            'payroll_parameters' => ['title' => 'Legal payroll values', 'description' => 'Pension fund rates, caps and parameters required by the regime, with a current value and validated by your specialist.'],
             'approval_flows' => ['title' => 'Approval flows', 'description' => 'Who approves vacations, absences and changes.'],
         ],
     ],

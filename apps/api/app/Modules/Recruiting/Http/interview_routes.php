@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): void {
     // ENT-1 · Agenda de entrevistas.
+    Route::get('/interviewers', [InterviewController::class, 'interviewers'])->middleware('permission:recruiting.interviews.create');
     Route::get('/interviews', [InterviewController::class, 'index'])->middleware('permission:recruiting.interviews.view');
     Route::post('/interviews', [InterviewController::class, 'store'])->middleware('permission:recruiting.interviews.create');
     Route::get('/interviews/{id}', [InterviewController::class, 'show'])->middleware('permission:recruiting.interviews.view');
@@ -31,6 +32,7 @@ Route::prefix('api/v1')->middleware(['api', 'auth:ayni'])->group(function (): vo
     Route::get('/job-requisitions/{id}/scorecards', [ScorecardTemplateController::class, 'requisitionStages'])->middleware('permission:recruiting.requisitions.view');
     Route::put('/job-requisitions/{id}/scorecards', [ScorecardTemplateController::class, 'setRequisitionStages'])->middleware('permission:recruiting.requisitions.update');
     // ENT-4 · ENT-5 · ENT-6 · Ofertas (ME-07) y contratación.
+    Route::get('/offer-templates', [JobOfferController::class, 'templates'])->middleware('permission:recruiting.offers.create');
     Route::get('/offers', [JobOfferController::class, 'index'])->middleware('permission:recruiting.offers.view');
     Route::post('/offers', [JobOfferController::class, 'store'])->middleware('permission:recruiting.offers.create');
     Route::get('/offers/{id}', [JobOfferController::class, 'show'])->middleware('permission:recruiting.offers.view');

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -86,14 +87,14 @@ export function PayslipsScreen() {
     window.open(r.data.url, '_blank', 'noopener')
   }, 'bol.bulk_ready')
 
-  const voidOne = (p: Payslip) => {
-    const reason = window.prompt(t('bol.void_reason'))
+  const voidOne = async (p: Payslip) => {
+    const reason = await askText(t('bol.void_reason'))
     if (!reason) return
     void run(() => api.post(`/payslips/${p.id}/void`, { reason }), 'bol.voided')
   }
 
-  const printed = (p: Payslip) => {
-    const note = window.prompt(t('bol.printed_note'))
+  const printed = async (p: Payslip) => {
+    const note = await askText(t('bol.printed_note'), { optional: true })
     if (note === null) return
     void run(() => api.post(`/payslips/${p.id}/deliver-printed`, { note: note || null }), 'bol.printed_done')
   }

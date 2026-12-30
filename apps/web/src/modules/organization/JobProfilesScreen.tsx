@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { api, ApiRequestError, type Schema } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useDateTime } from '@/modules/session/useDateTime'
 import { useSession } from '@/modules/session/SessionProvider'
 import { DataTable, type TableColumn, type TableFilter } from '@/ui/components/DataTable'
@@ -78,7 +79,7 @@ function StatusBadge({ status }: { status: string }) {
 function useTransition(base: string, onChanged: () => void, toast: Toast) {
   const { t } = useT()
   return async (id: string, name: string, action: 'archive' | 'restore') => {
-    if (action === 'archive' && !window.confirm(t('jobs.confirm_archive', { name }))) return
+    if (action === 'archive' && !(await askConfirm(t('jobs.confirm_archive', { name })))) return
     try {
       await api.post(`${base}/${id}/${action}`, {})
       toast(t(action === 'archive' ? 'jobs.archived' : 'jobs.restored'))

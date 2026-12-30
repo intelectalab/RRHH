@@ -25,6 +25,24 @@ final class InterviewController extends InterviewBaseController
         parent::__construct($scope, $assigned);
     }
 
+    /**
+     * ENT-1 · Quién puede entrevistar: usuarios activos de la organización. Quien agenda no siempre administra usuarios,
+     * por eso solo viajan el nombre y el código de colaborador (para distinguir a dos personas con el mismo nombre).
+     */
+    public function interviewers(Request $request): JsonResponse
+    {
+        $request->validate(['q' => ['sometimes', 'nullable', 'string', 'max:100']]);
+        $term = trim((string) $request->query('q', ''));
+        $rows = DB::table('users as u')->where('u.status', 'active')->where('u.is_service_account', false)->whereNull('u.deleted_at')
+            ->when($term !== '', fn ($q) => $q->where('u.display_name', 'ilike', '%'.addcslashes($term, '%_\\').'%'))
+            ->select(['u.id', 'u.display_name'])
+            ->selectSub(DB::table('employments as e')->whereColumn('e.person_id', 'u.person_id')->whereNull('e.deleted_at')
+                ->orderByDesc('e.created_at')->limit(1)->select('e.employee_code'), 'employee_code')
+            ->orderBy('u.display_name')->orderBy('u.id')->limit(10)->get();
+
+        return response()->json(['data' => $rows->map(fn ($u): array => ['id' => (string) $u->id, 'name' => (string) $u->display_name, 'employee_code' => $u->employee_code])->values()->all()]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $q = $this->interviewQuery($request, 'recruiting.interviews.view');

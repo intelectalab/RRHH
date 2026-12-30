@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { ask, askConfirm, askText } from '@/ui/dialogs'
 import { loadOptions, type Option } from '@/modules/careers/careers'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -69,14 +70,17 @@ function ReportsTab({ queue, onError, onDone }: Props & { queue: string }) {
   const act = async (r: ExpenseReport, action: string) => {
     const body: Record<string, unknown> = {}
     if (action === 'observe' || action === 'reject') {
-      const reason = window.prompt(t('gas.prompt_reason')) ?? ''
+      const reason = await askText(t('gas.prompt_reason'))
       if (!reason) return
       body.reason = reason
     }
     if (action === 'finance-approve') {
-      body.payment_channel = window.confirm(t('gas.confirm_payroll')) ? 'payroll' : 'treasury'
+      const v = await ask({ title: t('gas.payment_channel'), fields: [{ name: 'channel', label: t('gas.payment_channel'), type: 'select',
+        options: [{ value: 'payroll', label: t('gas.channel_payroll') }, { value: 'treasury', label: t('gas.channel_treasury') }] }] })
+      if (!v) return
+      body.payment_channel = v.channel
       if (r.alerts.possible_duplicates > 0) {
-        if (!window.confirm(t('gas.confirm_duplicates'))) return
+        if (!(await askConfirm(t('gas.confirm_duplicates')))) return
         body.confirm_duplicates = true
       }
     }
@@ -152,12 +156,17 @@ function AdvancesTab({ onError, onDone }: Props) {
   const act = async (a: TravelAdvance, action: string) => {
     const body: Record<string, unknown> = {}
     if (action === 'reject') {
-      const reason = window.prompt(t('gas.prompt_reason')) ?? ''
+      const reason = await askText(t('gas.prompt_reason'))
       if (!reason) return
       body.reason = reason
     }
     if (action === 'deliver') body.paid_on = localToday()
-    if (action === 'close' && a.settlement_outcome === 'return_to_company' && window.confirm(t('gas.confirm_returned'))) body.resolution = 'returned'
+    if (action === 'close' && a.settlement_outcome === 'return_to_company') {
+      const v = await ask({ title: t('gas.settle_title'), fields: [{ name: 'how', label: t('gas.settle_title'), type: 'select',
+        options: [{ value: 'returned', label: t('gas.settle_returned') }, { value: 'deduct', label: t('gas.settle_deduct') }] }] })
+      if (!v) return
+      if (v.how === 'returned') body.resolution = 'returned'
+    }
     try { await api.post(`/travel-advances/${a.id}/${action}`, body); onDone(t('gas.done')); await load() } catch (e) { onError(e) }
   }
 
@@ -203,11 +212,15 @@ function PaymentsTab({ onError, onDone }: Props) {
   const act = async (b: Batch, action: string) => {
     const body: Record<string, string> = {}
     if (action === 'confirm') {
-      const ref = window.prompt(t('gas.prompt_reference')) ?? ''
+      const ref = await askText(t('gas.prompt_reference'), { type: 'text' })
       if (!ref) return
       body.external_reference = ref
     }
-    if (action === 'cancel') body.reason = window.prompt(t('gas.prompt_reason')) ?? ''
+    if (action === 'cancel') {
+      const reason = await askText(t('gas.prompt_reason'))
+      if (!reason) return
+      body.reason = reason
+    }
     try { await api.post(`/expense-payment-batches/${b.id}/${action}`, body); onDone(t('gas.done')); await load() } catch (e) { onError(e) }
   }
   const download = async (b: Batch) => {
@@ -292,7 +305,7 @@ function PoliciesTab({ onError, onDone }: Props) {
     try { await api.request(`/expense-policies/${p.id}`, 'PATCH', { limits }); onDone(t('gas.done')); await load() } catch (e) { onError(e) }
   }
   const archive = async (p: ExpensePolicy) => {
-    const reason = window.prompt(t('gas.prompt_reason')) ?? ''
+    const reason = await askText(t('gas.prompt_reason'))
     if (!reason) return
     try { await api.post(`/expense-policies/${p.id}/archive`, { reason }); onDone(t('gas.done')); await load() } catch (e) { onError(e) }
   }

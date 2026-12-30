@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { ask, askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -53,27 +54,27 @@ export function SettlementsScreen() {
     try { setDetail((await api.get<{ data: Settlement }>(`/settlements/${id}`)).data) } catch (e) { fail(e) }
   }
 
-  const act = (s: Settlement, action: SettlementAction) => {
+  const act = async (s: Settlement, action: SettlementAction) => {
     const body: Record<string, unknown> = {}
     if (NEEDS_REASON.includes(action)) {
-      const reason = window.prompt(t('nliq.reason'))
+      const reason = await askText(t('nliq.reason'))
       if (!reason) return
       body.reason = reason
     }
     if (action === 'mark-paid') {
-      const paid = window.prompt(t('nliq.paid_on'), localToday())
-      if (!paid) return
-      body.paid_on = paid
-      const reference = window.prompt(t('nliq.payment_reference'))
-      if (reference) body.payment_reference = reference
-      if (s.reason_code === 'death') {
-        const beneficiary = window.prompt(t('nliq.beneficiary_reference'))
-        if (!beneficiary) return
-        body.beneficiary_reference = beneficiary
-      }
+      const v = await ask({ title: t('nliq.action_mark-paid'), fields: [
+        { name: 'paid_on', label: t('nliq.paid_on'), type: 'date', value: localToday() },
+        { name: 'payment_reference', label: t('nliq.payment_reference_optional'), optional: true },
+        ...(s.reason_code === 'death' ? [{ name: 'beneficiary_reference' as const, label: t('nliq.beneficiary_reference') }] : []),
+      ] })
+      if (!v) return
+      for (const [k, value] of Object.entries(v)) if (value) body[k] = value
     }
     if (action === 'deliver-documents') {
-      body.confirm_physical_signature = window.confirm(t('nliq.confirm_physical'))
+      const v = await ask({ title: t('nliq.action_deliver-documents'), fields: [{ name: 'signed', label: t('nliq.how_signed'), type: 'select',
+        options: [{ value: 'no', label: t('nliq.signed_digital') }, { value: 'yes', label: t('nliq.signed_physical') }] }] })
+      if (!v) return
+      body.confirm_physical_signature = v.signed === 'yes'
     }
     void (async () => {
       try {

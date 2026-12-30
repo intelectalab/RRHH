@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { notifyLoadError } from '@/lib/loadErrors'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { ask, askText } from '@/ui/dialogs'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -96,20 +97,27 @@ export function ReviewCyclesScreen() {
     if (!current) return
     const body: Record<string, unknown> = {}
     if (action === 'return' || action === 'cancel') {
-      const reason = window.prompt(t('com.prompt_reason')) ?? ''
+      const reason = await askText(t('com.prompt_reason'))
       if (!reason) return
       body.reason = reason
     }
-    if (action === 'approve' && window.confirm(t('com.confirm_out_of_band'))) body.confirm_out_of_band = true
+    if (action === 'approve') {
+      const v = await ask({ title: t('com.confirm_out_of_band'), fields: [{ name: 'out', label: t('com.confirm_out_of_band'), type: 'select',
+        options: [{ value: 'no', label: t('com.out_of_band_no') }, { value: 'yes', label: t('com.out_of_band_yes') }] }] })
+      if (!v) return
+      if (v.out === 'yes') body.confirm_out_of_band = true
+    }
     try { await api.post(`/compensation-cycles/${current.id}/${path}`, body); toast(t('com.done')); await load(); await open(current.id) } catch (e) { fail(e) }
   }
 
   const editProposal = async (p: Proposal) => {
-    const pct = window.prompt(t('com.prompt_increase_pct'), p.increase_pct ?? '') ?? ''
-    if (pct === '') return
-    const justification = window.prompt(t('com.prompt_justification'), p.justification ?? '') ?? ''
+    const v = await ask({ title: t('com.edit'), fields: [
+      { name: 'pct', label: t('com.prompt_increase_pct'), type: 'number', min: 0, value: p.increase_pct ?? '' },
+      { name: 'justification', label: t('com.prompt_justification'), type: 'textarea', value: p.justification ?? '', optional: true },
+    ] })
+    if (!v) return
     try {
-      await api.request(`/compensation-proposals/${p.id}`, 'PATCH', { increase_pct: pct, justification: justification || undefined })
+      await api.request(`/compensation-proposals/${p.id}`, 'PATCH', { increase_pct: v.pct, justification: v.justification || undefined })
       if (current) await open(current.id)
     } catch (e) { fail(e) }
   }
@@ -117,7 +125,7 @@ export function ReviewCyclesScreen() {
   const proposalAction = async (p: Proposal, action: 'submit' | 'approve' | 'reject') => {
     const body: Record<string, unknown> = {}
     if (action === 'reject') {
-      const reason = window.prompt(t('com.prompt_reason')) ?? ''
+      const reason = await askText(t('com.prompt_reason'))
       if (!reason) return
       body.reason = reason
     }

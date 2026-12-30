@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { loadFailed } from '@/lib/loadErrors'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -36,6 +38,10 @@ export function ObjectivesScreen() {
   const [detail, setDetail] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({ level: 'individual', title: '', parent_goal_id: '', weight: '', visibility: 'public', org_unit_id: '' })
+  const [orgUnits, setOrgUnits] = useState<Array<{ id: string; name: string }>>([])
+  useEffect(() => {
+    if (form.level === 'org_unit') void api.get<{ data: Array<{ id: string; name: string }> }>('/org-units').then((r) => setOrgUnits(r.data)).catch(loadFailed(() => setOrgUnits([])))
+  }, [form.level])
   const [krs, setKrs] = useState<KrDraft[]>([{ ...EMPTY_KR }])
   const [cycleForm, setCycleForm] = useState({ name: '', starts_on: '', ends_on: '', checkin_frequency_days: '14' })
   const manages = can('performance.objectives.manage_company')
@@ -95,7 +101,7 @@ export function ObjectivesScreen() {
   }
 
   const cycleAction = async (c: GoalCycle, action: 'activate' | 'close') => {
-    if (action === 'close' && !window.confirm(t('okr.confirm_close_cycle'))) return
+    if (action === 'close' && !(await askConfirm(t('okr.confirm_close_cycle')))) return
     try { await api.post(`/goal-cycles/${c.id}/${action}`); await loadCycles(); await load() } catch (e) { fail(e) }
   }
 
@@ -135,7 +141,10 @@ export function ObjectivesScreen() {
               </select></div>
             {form.level === 'org_unit' && (
               <div><label className="form-label" htmlFor="okr-unit">{t('okr.org_unit_id')}</label>
-                <input id="okr-unit" className="form-control" value={form.org_unit_id} onChange={(e) => setForm({ ...form, org_unit_id: e.target.value })} /></div>
+                <select id="okr-unit" className="form-select" value={form.org_unit_id} onChange={(e) => setForm({ ...form, org_unit_id: e.target.value })}>
+                  <option value="">{t('okr.choose_unit')}</option>
+                  {orgUnits.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                </select></div>
             )}
           </div>
           <h3>{t('okr.key_results')}</h3>

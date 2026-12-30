@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { StatusBadge } from '@/ui/components/Status'
 import { SurveyForm } from './SurveyForm'
@@ -77,7 +78,7 @@ export function SurveyDetail({ id, onClose, onChanged, onOpen, onError, onDone }
     } catch (e) {
       // RN-ENC-09: con participación bajo el mínimo, publicar exige confirmarlo con una nota.
       if (action === 'publish' && e instanceof ApiRequestError && e.code === 'low_participation') {
-        const note = window.prompt(`${e.message}\n\n${t('enc.prompt_low_participation')}`) ?? ''
+        const note = await askText(t('enc.prompt_low_participation'), { text: e.message })
         if (!note) return
         try {
           await api.post(`/surveys/${id}/publish`, { confirm_low_participation: true, note })

@@ -5,6 +5,7 @@ import { loadFailed } from '@/lib/loadErrors'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { DocumentField } from '@/modules/documents/DocumentField'
 import { loadOptions, searchEmployments, type Option } from '@/modules/careers/careers'
 import { ExportButton } from '@/modules/exports/ExportButton'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
@@ -206,13 +207,12 @@ function MembersTab({ onError, onDone }: Props) {
               <option value="">{t('sin.choose')}</option>
               {unions.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select></div>
-          <PersonPicker label={t('sin.worker')} value={person} onChange={setPerson} search={searchEmployments} />
+          <PersonPicker label={t('sin.worker')} value={person} onChange={(p) => { setPerson(p); setForm((f) => ({ ...f, authorization_document_id: '' })) }} search={searchEmployments} />
           <div><label className="form-label" htmlFor="sm-from">{t('sin.valid_from')}</label>
             <input id="sm-from" type="date" className="form-control" value={form.valid_from} onChange={(e) => setForm({ ...form, valid_from: e.target.value })} /></div>
           <label><input type="checkbox" checked={form.dues_authorized} onChange={(e) => setForm({ ...form, dues_authorized: e.target.checked })} /> {t('sin.dues_authorized')}</label>
-          {form.dues_authorized && (
-            <div><label className="form-label" htmlFor="sm-doc">{t('sin.authorization_document')}</label>
-              <input id="sm-doc" className="form-control" value={form.authorization_document_id} onChange={(e) => setForm({ ...form, authorization_document_id: e.target.value })} /></div>
+          {form.dues_authorized && person && (
+            <DocumentField key={person.id} label={t('sin.authorization_document')} owner={{ employment_id: person.id }} value={form.authorization_document_id} onChange={(id) => setForm((f) => ({ ...f, authorization_document_id: id }))} />
           )}
           <label><input type="checkbox" checked={form.is_representative} onChange={(e) => setForm({ ...form, is_representative: e.target.checked })} /> {t('sin.is_representative')}</label>
           {form.is_representative && (

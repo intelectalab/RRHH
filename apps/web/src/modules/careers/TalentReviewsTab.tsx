@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { searchActiveUsers } from '@/modules/identity/peopleSearch'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -73,7 +74,9 @@ export function TalentReviewsTab({ onError, onDone }: { onError: (e: unknown) =>
   const transition = async (a: string) => {
     if (!open) return
     try {
-      const body = a === 'close' ? { summary: window.prompt(t('car.prompt_summary')) ?? undefined } : {}
+      const summary = a === 'close' ? await askText(t('car.prompt_summary')) : ''
+      if (summary === null) return
+      const body = summary ? { summary } : {}
       await api.post(`/talent-reviews/${open.id}/${a}`, body)
       onDone(t('car.done')); await load(); await openReview(open.id)
     } catch (e) { onError(e) }

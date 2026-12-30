@@ -244,6 +244,41 @@ test('ENT-1 · permiso, módulo apagado, datos inválidos, aislamiento y transic
     expect(entCall($this->recruiter, 'GET', '/interviews')->assertForbidden()->json('error.code'))->toBe('module_not_enabled');
 });
 
+test('ENT-1 · P-13 · quien agenda elige a los entrevistadores por nombre sin administrar usuarios', function (): void {
+    $path = '/interviewers';
+    $res = entCall($this->recruiter, 'GET', $path.'?q=raúl');
+    $this->assertMatchesOpenApi($res, 'get', $path, 200);
+    expect($res->json('data'))->toHaveCount(1)
+        ->and($res->json('data.0.id'))->toBe($this->recruiter2->id)
+        ->and(array_keys($res->json('data.0')))->toBe(['id', 'name', 'employee_code']);
+
+    // Una cuenta desactivada no se ofrece; un comodín se busca como texto.
+    TenancyScope::runAs(ENT_TENANT, fn () => DB::table('users')->where('id', $this->recruiter2->id)->update(['status' => 'disabled']));
+    expect(entCall($this->recruiter, 'GET', $path.'?q=raúl')->json('data'))->toBe([])
+        ->and(entCall($this->recruiter, 'GET', $path.'?q=%25')->json('data'))->toBe([]);
+
+    // Aislamiento, permiso, datos inválidos y módulo apagado.
+    expect(collect(entCall($this->other, 'GET', $path)->json('data'))->pluck('name')->all())->not->toContain('Rosa Reclutadora');
+    $this->assertMatchesOpenApi(entCall($this->employee, 'GET', $path), 'get', $path, 403);
+    entCall($this->recruiter, 'GET', $path.'?q='.str_repeat('a', 101))->assertStatus(422);
+    IdentityFixtures::disableModule(ENT_TENANT, 'recruiting');
+    entCall($this->recruiter, 'GET', $path)->assertStatus(403)->assertJsonPath('error.code', 'module_not_enabled');
+});
+
+test('ENT-4 · P-13 · quien prepara la oferta elige la plantilla por nombre', function (): void {
+    $path = '/offer-templates';
+    TenancyScope::runAs(ENT_TENANT, fn () => DB::table('document_templates')->insert(['tenant_id' => ENT_TENANT, 'code' => 'OFERTA-INACTIVA', 'name' => 'Carta retirada', 'kind' => 'offer', 'status' => 'inactive']));
+    $res = entCall($this->recruiter, 'GET', $path);
+    $this->assertMatchesOpenApi($res, 'get', $path, 200);
+    expect(collect($res->json('data'))->pluck('id')->all())->toContain($this->offerTemplate)
+        ->and(collect($res->json('data'))->pluck('name')->all())->not->toContain('Carta retirada')
+        ->and(array_keys($res->json('data.0')))->toBe(['id', 'name'])
+        ->and(collect(entCall($this->other, 'GET', $path)->json('data'))->pluck('id')->all())->not->toContain($this->offerTemplate);
+    $this->assertMatchesOpenApi(entCall($this->employee, 'GET', $path), 'get', $path, 403);
+    IdentityFixtures::disableModule(ENT_TENANT, 'recruiting');
+    entCall($this->recruiter, 'GET', $path)->assertStatus(403)->assertJsonPath('error.code', 'module_not_enabled');
+});
+
 test('ENT-2 · formularios versionados con competencias y uno distinto por etapa de la vacante', function (): void {
     $competency = TenancyScope::runAs(ENT_TENANT, fn () => (string) DB::table('competencies')->insertGetId(['tenant_id' => ENT_TENANT, 'code' => 'COM-'.Str::random(4), 'name' => 'Orientación al detalle']));
     $hr = entCall($this->recruiter, 'POST', '/scorecard-templates', entTemplateBody());

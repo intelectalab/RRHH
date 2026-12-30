@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
@@ -111,7 +112,7 @@ export function AgrarianScreen() {
   }
 
   const act = async (c: Call, action: 'send' | 'close') => {
-    if (!window.confirm(t(`agr.confirm_${action}`, { name: c.season_name }))) return
+    if (!(await askConfirm(t(`agr.confirm_${action}`, { name: c.season_name })))) return
     try {
       await api.post(`/agrarian-season-calls/${c.id}/${action}`, {})
       toast(t(`agr.call_${action}`))

@@ -5,6 +5,8 @@ import { api } from '@/lib/api'
 import { loadFailed } from '@/lib/loadErrors'
 import { formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -83,20 +85,20 @@ export function DeclarationsScreen() {
 
   const create = () => run(() => api.post('/declaration-files', { legal_entity_id: entity, kind, ...(kind === 't_registro' ? {} : { payroll_period_id: period }) }), 'dec.created')
 
-  const act = (f: Filing, action: string) => {
+  const act = async (f: Filing, action: string) => {
     const body: Record<string, string> = {}
     if (action === 'mark-submitted') {
-      const ref = window.prompt(t('dec.reference'))
+      const ref = await askText(t('dec.reference'), { type: 'text' })
       if (!ref) return
       body.external_reference = ref
     }
     if (action === 'observe') {
-      const obs = window.prompt(t('dec.observation'))
+      const obs = await askText(t('dec.observation'))
       if (!obs) return
       body.observation = obs
     }
     if (action === 'rectify') {
-      const reason = window.prompt(t('dec.rectify_reason'))
+      const reason = await askText(t('dec.rectify_reason'))
       if (!reason) return
       body.reason = reason
     }
@@ -154,8 +156,7 @@ export function DeclarationsScreen() {
           {tab === 'certificates' && (
             <>
               <div>
-                <label className="form-label" htmlFor="dec-cert-emp">{t('dec.employment')}</label>
-                <input id="dec-cert-emp" className="form-control" value={certEmployment} onChange={(e) => setCertEmployment(e.target.value.trim())} />
+                <EmploymentPicker label={t('dec.employment')} value={certEmployment} onChange={setCertEmployment} required />
               </div>
               <div>
                 <label className="form-label" htmlFor="dec-cert-year">{t('dec.year')}</label>

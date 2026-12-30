@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm, askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -73,10 +74,10 @@ export function PayrollPeriodsScreen() {
     void run(() => api.post('/payroll-periods', { payroll_group_id: open.payroll_group_id, period_year: Number(open.period_year), period_number: Number(open.period_number) }), 'per.opened')
   }
 
-  const act = (p: PayrollPeriod, action: PeriodAction) => {
+  const act = async (p: PayrollPeriod, action: PeriodAction) => {
     let reason: string | null = null
     if (NEEDS_REASON.includes(action)) {
-      reason = window.prompt(t('per.reason'))
+      reason = await askText(t('per.reason'))
       if (!reason) return
     }
     void run(async () => {
@@ -84,7 +85,7 @@ export function PayrollPeriodsScreen() {
         return await api.post(`/payroll-periods/${p.id}/${action}`, reason ? { reason } : {})
       } catch (e) {
         // PER-8 · Con anomalías abiertas el envío pide confirmarlas expresamente (el servidor lo exige).
-        if (action === 'submit' && e instanceof ApiRequestError && e.code === 'anomalies_pending' && window.confirm(`${e.message}\n${t('per.confirm_anomalies')}`)) {
+        if (action === 'submit' && e instanceof ApiRequestError && e.code === 'anomalies_pending' && (await askConfirm(`${e.message}\n${t('per.confirm_anomalies')}`))) {
           return api.post(`/payroll-periods/${p.id}/submit`, { confirm_anomalies: true })
         }
         throw e
@@ -101,8 +102,8 @@ export function PayrollPeriodsScreen() {
     }), 'per.incident_added').then(() => setInc((f) => ({ ...f, quantity: '', amount: '', notes: '' })))
   }
 
-  const decide = (i: PayrollIncident, action: 'approve' | 'reject') => {
-    const reason = action === 'reject' ? window.prompt(t('per.reason')) : null
+  const decide = async (i: PayrollIncident, action: 'approve' | 'reject') => {
+    const reason = action === 'reject' ? await askText(t('per.reason')) : null
     if (action === 'reject' && !reason) return
     void run(() => api.post(`/payroll-incidents/${i.id}/${action}`, reason ? { reason } : {}), 'per.done')
   }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
 import { loadFailed } from '@/lib/loadErrors'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useCompany } from '@/modules/session/CompanyProvider'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
@@ -90,7 +91,7 @@ export function CompaniesScreen() {
   }] : []
 
   async function transition(row: Company, action: 'archive' | 'restore') {
-    if (action === 'archive' && !window.confirm(t('org.confirm_archive', { name: row.name }))) return
+    if (action === 'archive' && !(await askConfirm(t('org.confirm_archive', { name: row.name })))) return
     try {
       await api.post(`/legal-entities/${row.id}/${action}`, {})
       toast(t(action === 'archive' ? 'org.archived' : 'org.restored'))

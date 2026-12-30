@@ -27,6 +27,18 @@ final class JobOfferController extends InterviewBaseController
         parent::__construct($scope, $assigned);
     }
 
+    /**
+     * ENT-4 · Plantillas de oferta activas, para elegirlas al crear la oferta: quien recluta no siempre administra las
+     * plantillas de documentos, por eso solo viaja el nombre.
+     */
+    public function templates(): JsonResponse
+    {
+        $rows = DB::table('document_templates')->where('kind', 'offer')->where('status', 'active')->whereNull('deleted_at')
+            ->orderBy('name')->orderBy('id')->get(['id', 'name']);
+
+        return response()->json(['data' => $rows->map(fn ($r): array => ['id' => (string) $r->id, 'name' => (string) $r->name])->values()->all()]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $q = DB::table('job_offers as o')->whereNull('o.deleted_at')->select('o.*');

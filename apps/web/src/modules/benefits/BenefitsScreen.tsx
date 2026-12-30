@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { loadOptions, searchEmployments, type Option } from '@/modules/careers/careers'
 import { useSession } from '@/modules/session/SessionProvider'
 import { useCurrency } from '@/modules/session/useCurrency'
@@ -92,7 +93,7 @@ function CatalogTab({ onError, onDone }: Props) {
   const act = async (b: Benefit, action: 'archive' | 'restore') => {
     const body: Record<string, string> = {}
     if (action === 'archive') {
-      const reason = window.prompt(t('bnf.prompt_archive')) ?? ''
+      const reason = await askText(t('bnf.prompt_archive'))
       if (!reason) return
       body.reason = reason
     }
@@ -184,7 +185,8 @@ function EnrollmentsTab({ onError, onDone }: Props) {
 
   const enroll = async () => {
     if (!person || !benefit) return
-    const exception = window.prompt(t('bnf.prompt_exception')) ?? ''
+    const exception = await askText(t('bnf.prompt_exception'), { optional: true })
+    if (exception === null) return
     try {
       await api.post('/benefit-enrollments', { benefit_id: benefit, employment_id: person.id, accept_cost: true, exception_reason: exception || undefined })
       setPerson(null); onDone(t('bnf.enrolled_done')); await load()
@@ -194,7 +196,7 @@ function EnrollmentsTab({ onError, onDone }: Props) {
   const act = async (e: Enrollment, action: string) => {
     const body: Record<string, string> = {}
     if (action === 'reject' || action === 'end') {
-      const reason = window.prompt(t(`bnf.prompt_${action}`)) ?? ''
+      const reason = await askText(t(`bnf.prompt_${action}`))
       if (!reason) return
       body.reason = reason
     }
@@ -259,7 +261,7 @@ function WindowsTab({ onError, onDone }: Props) {
     try { await api.post('/benefit-enrollment-windows', form); setForm({ ...form, name: '' }); onDone(t('bnf.window_created')); await load() } catch (e) { onError(e) }
   }
   const archive = async (w: EnrollmentWindow) => {
-    const reason = window.prompt(t('bnf.prompt_archive')) ?? ''
+    const reason = await askText(t('bnf.prompt_archive'))
     if (!reason) return
     try { await api.post(`/benefit-enrollment-windows/${w.id}/archive`, { reason }); onDone(t('bnf.done')); await load() } catch (e) { onError(e) }
   }

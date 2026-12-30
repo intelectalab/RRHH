@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -77,7 +78,7 @@ function CasesTab({ onError, onDone }: { onError: (e: unknown) => void; onDone: 
         <section className="card" style={{ padding: 16, display: 'grid', gap: 8 }}>
           <h2>{t('dis.new')}</h2>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
-            <div><label className="form-label" htmlFor="dis-emp">{t('dis.employment_id')}</label><input id="dis-emp" className="form-control" value={form.employment_id} onChange={(e) => setForm({ ...form, employment_id: e.target.value })} /></div>
+            <EmploymentPicker label={t('dis.employment_id')} value={form.employment_id} onChange={(id) => setForm((f) => ({ ...f, employment_id: id }))} required />
             <div><label className="form-label" htmlFor="dis-kind">{t('dis.kind')}</label><select id="dis-kind" className="form-control" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
               {['misconduct', 'performance', 'attendance', 'policy_violation', 'other'].map((k) => <option key={k} value={k}>{t(`dis.kind_${k}`)}</option>)}</select></div>
             <div><label className="form-label" htmlFor="dis-fault">{t('dis.fault_type')}</label><select id="dis-fault" className="form-control" value={form.fault_type_id} onChange={(e) => setForm({ ...form, fault_type_id: e.target.value })}>
@@ -163,7 +164,7 @@ function ReportsTab({ onError, onDone }: { onError: (e: unknown) => void; onDone
     <div style={{ display: 'grid', gap: 12 }}>
       <section className="card" style={{ padding: 16, display: 'grid', gap: 8 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <div><label className="form-label" htmlFor="rp-emp">{t('dis.employment_id')}</label><input id="rp-emp" className="form-control" value={form.employment_id} onChange={(e) => setForm({ ...form, employment_id: e.target.value })} /></div>
+          <EmploymentPicker label={t('dis.employment_id')} value={form.employment_id} onChange={(id) => setForm((f) => ({ ...f, employment_id: id }))} required />
           <div><label className="form-label" htmlFor="rp-date">{t('dis.incident_on')}</label><input id="rp-date" type="date" className="form-control" value={form.incident_on} onChange={(e) => setForm({ ...form, incident_on: e.target.value })} /></div>
         </div>
         <div><label className="form-label" htmlFor="rp-facts">{t('dis.facts')}</label><textarea id="rp-facts" className="form-control" rows={3} value={form.facts} onChange={(e) => setForm({ ...form, facts: e.target.value })} /></div>

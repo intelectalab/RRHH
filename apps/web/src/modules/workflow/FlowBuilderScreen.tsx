@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { api, ApiRequestError } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
+import { askConfirm, askText } from '@/ui/dialogs'
 import { settingsTabs } from '@/modules/identity/settingsTabs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { useDateTime } from '@/modules/session/useDateTime'
@@ -51,10 +52,10 @@ export function FlowBuilderListScreen() {
   useEffect(() => { void load() }, [load])
 
   async function create() {
-    const name = window.prompt(t('vflow.new_name'))
-    if (!name?.trim()) return
+    const name = await askText(t('vflow.new_name'), { type: 'text' })
+    if (!name) return
     try {
-      const r = await api.post<{ data: Flow }>('/visual-flows', { name: name.trim() })
+      const r = await api.post<{ data: Flow }>('/visual-flows', { name })
       router.push(`/configuracion/constructor/${r.data.id}`)
     } catch (e) {
       toast(e instanceof ApiRequestError ? e.message : t('auth.generic_error'), 'error')
@@ -153,7 +154,7 @@ export function FlowEditorScreen({ id }: { id: string }) {
   }
 
   async function act(action: 'publish' | 'pause' | 'activate' | 'retire') {
-    if (action === 'retire' && !window.confirm(t('vflow.confirm_retire', { name: flow?.name ?? '' }))) return
+    if (action === 'retire' && !(await askConfirm(t('vflow.confirm_retire', { name: flow?.name ?? '' })))) return
     if (dirty && !(await save())) return
     setBusy(true)
     try {

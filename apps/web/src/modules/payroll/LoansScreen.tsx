@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
+import { ask, askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -67,12 +69,24 @@ export function LoansScreen() {
     if (!loan) return
     try {
       const body: Record<string, unknown> = {}
-      if (action === 'reject' || action === 'cancel') body.reason = window.prompt(t('loan.reason_prompt')) ?? ''
-      if (action === 'refinance') {
-        body.installments = Number(window.prompt(t('loan.installments_prompt')) ?? '0')
-        body.reason = window.prompt(t('loan.reason_prompt')) ?? ''
+      if (action === 'reject' || action === 'cancel') {
+        const reason = await askText(t('loan.reason_prompt'))
+        if (!reason) return
+        body.reason = reason
       }
-      if (action === 'prepay') body.payment_reference = window.prompt(t('loan.reference_prompt')) ?? ''
+      if (action === 'refinance') {
+        const v = await ask({ title: t('loan.action_refinance'), fields: [
+          { name: 'installments', label: t('loan.installments_prompt'), type: 'number', integer: true, min: 1 }, { name: 'reason', label: t('loan.reason_prompt'), type: 'textarea' },
+        ] })
+        if (!v) return
+        body.installments = Number(v.installments)
+        body.reason = v.reason
+      }
+      if (action === 'prepay') {
+        const reference = await askText(t('loan.reference_prompt'), { type: 'text' })
+        if (!reference) return
+        body.payment_reference = reference
+      }
       const r = await api.post<{ data: Loan }>(`/loans/${loan.id}/${action}`, body)
       toast(t('loan.done'))
       await open(r.data.id)
@@ -83,9 +97,17 @@ export function LoansScreen() {
   const advanceAction = async (a: Advance, action: string) => {
     try {
       const body: Record<string, unknown> = {}
-      if (action === 'reject' || action === 'cancel') body.reason = window.prompt(t('loan.reason_prompt')) ?? ''
+      if (action === 'reject' || action === 'cancel') {
+        const reason = await askText(t('loan.reason_prompt'))
+        if (!reason) return
+        body.reason = reason
+      }
       // PRE-5 · Por billetera, el pago lo ordena la API y lo confirma el proveedor: no se pide referencia.
-      if (action === 'pay' && a.channel !== 'wallet') body.payment_reference = window.prompt(t('loan.reference_prompt')) ?? ''
+      if (action === 'pay' && a.channel !== 'wallet') {
+        const reference = await askText(t('loan.reference_prompt'), { type: 'text' })
+        if (!reference) return
+        body.payment_reference = reference
+      }
       await api.post(`/salary-advances/${a.id}/${action}`, body)
       toast(t('loan.done'))
       await load()
@@ -104,7 +126,7 @@ export function LoansScreen() {
         {error && <Notice tone="error">{error}</Notice>}
         {canCreate && (
           <div className="card" style={{ padding: 16, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-            <div><label className="form-label" htmlFor="loan-emp">{t('loan.employment_id')}</label><input id="loan-emp" className="form-control" value={form.employment_id} onChange={(e) => setForm({ ...form, employment_id: e.target.value })} /></div>
+            <EmploymentPicker label={t('loan.employment_id')} value={form.employment_id} onChange={(id) => setForm((f) => ({ ...f, employment_id: id }))} required />
             <div><label className="form-label" htmlFor="loan-amount">{t('loan.amount')}</label><input id="loan-amount" inputMode="decimal" className="form-control" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
             {tab === 'loans'
               ? <div><label className="form-label" htmlFor="loan-inst">{t('loan.installments')}</label><input id="loan-inst" type="number" min={1} max={120} className="form-control" value={form.installments} onChange={(e) => setForm({ ...form, installments: e.target.value })} /></div>

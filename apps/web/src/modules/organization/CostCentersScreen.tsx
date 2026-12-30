@@ -6,6 +6,7 @@ import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -51,7 +52,7 @@ export function CostCentersScreen() {
   const open = rows?.filter((r) => r.status === 'active').length ?? 0
 
   async function transition(row: CostCenter, action: 'reopen' | 'archive' | 'restore') {
-    if (action === 'archive' && !window.confirm(t('cc.confirm_archive', { name: row.name }))) return
+    if (action === 'archive' && !(await askConfirm(t('cc.confirm_archive', { name: row.name })))) return
     try {
       await api.post(`/cost-centers/${row.id}/${action}`, {})
       toast(t(`cc.done_${action}`))

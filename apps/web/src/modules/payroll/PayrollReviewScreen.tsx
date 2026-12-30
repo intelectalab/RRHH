@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import type { AiSummary, AiUseCaseAvailability } from '@/modules/ai/ai'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -67,7 +68,7 @@ export function PayrollReviewScreen() {
   useEffect(() => { void load(selected) }, [selected, load])
 
   const decide = async (a: Anomaly, action: 'review' | 'dismiss') => {
-    const note = window.prompt(t('nrev.note'))
+    const note = await askText(t('nrev.note'))
     if (!note) return
     try {
       await api.post(`/payroll-run-anomalies/${a.id}/${action}`, { note })

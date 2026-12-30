@@ -95,7 +95,7 @@ Todas las épicas tienen especificación, tablas, operaciones de API e historias
 | 3 | [LIQ](../prompts/LIQ.md) · Liquidación de beneficios sociales | Nómina Perú | 3 | 1 | 4 | 13 | Sí | — |
 | 3 | [LOC](../prompts/LOC.md) · Locadores y cuarta categoría | Locadores | 3 | 1 | 0 | 31 | — | — |
 | 4 | [ATS](../prompts/ATS.md) · Reclutamiento, portal de empleos y base de talento | Reclutamiento | 9 | 0 | 0 | 52 | — | — |
-| 4 | [ENT](../prompts/ENT.md) · Entrevistas y ofertas | Reclutamiento | 6 | 0 | 0 | 39 | — | — |
+| 4 | [ENT](../prompts/ENT.md) · Entrevistas y ofertas | Reclutamiento | 6 | 0 | 0 | 41 | — | — |
 | 4 | [ONB](../prompts/ONB.md) · Pre-onboarding y onboarding | Onboarding y offboarding | 6 | 0 | 0 | 38 | — | — |
 | 4 | [OFF](../prompts/OFF.md) · Offboarding | Onboarding y offboarding | 4 | 1 | 0 | 20 | — | — |
 | 4 | [DES](../prompts/DES.md) · Evaluación de desempeño | Desempeño y objetivos | 6 | 0 | 0 | 52 | — | — |
@@ -121,10 +121,10 @@ Todas las épicas tienen especificación, tablas, operaciones de API e historias
 | 8 | [ANA](../prompts/ANA.md) · People analytics y tableros | Analítica y reportes | 4 | 2 | 0 | 18 | — | — |
 | 8 | [RPT](../prompts/RPT.md) · Reportes y constructor | Analítica y reportes | 4 | 1 | 0 | 23 | — | — |
 | 8 | [ALE](../prompts/ALE.md) · Alertas explicadas | Analítica y reportes | 3 | 1 | 0 | 15 | — | — |
-| 8 | [IAR](../prompts/IAR.md) · Asistente de IA y gobierno | Asistente de IA | 7 | 5 | 5 | 26 | — | — |
+| 8 | [IAR](../prompts/IAR.md) · Asistente de IA y gobierno | Asistente de IA | 7 | 5 | 5 | 27 | — | — |
 | 9 | [API](../prompts/API.md) · API pública, webhooks y MCP | API e integraciones | 3 | 2 | 0 | 23 | — | — |
 | 9 | [INT](../prompts/INT.md) · Integraciones | API e integraciones | 7 | 0 | 0 | 31 | — | — |
-| 9 | [WHA](../prompts/WHA.md) · Autoservicio por WhatsApp | WhatsApp | 4 | 1 | 0 | 10 | — | — |
+| 9 | [WHA](../prompts/WHA.md) · Autoservicio por WhatsApp | WhatsApp | 4 | 1 | 0 | 12 | — | — |
 | 9 | [PAI](../prompts/PAI.md) · Paquetes de país | — | 1 | 3 | 0 | 4 | Sí | — |
 | 9 | [WLB](../prompts/WLB.md) · Marca blanca | Marca blanca | 3 | 1 | 0 | 10 | — | — |
 | 9 | [EST](../prompts/EST.md) · Modo estudio contable | Estudio contable | 5 | 0 | 0 | 14 | — | — |

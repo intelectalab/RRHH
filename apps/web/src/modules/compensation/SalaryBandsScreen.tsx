@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { notifyLoadError } from '@/lib/loadErrors'
 import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { ask } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { useCurrency } from '@/modules/session/useCurrency'
 import { Notice } from '@/ui/components/Notice'
@@ -79,23 +80,25 @@ export function SalaryBandsScreen() {
   }
 
   const newVersion = async (b: SalaryBand) => {
-    const effective = window.prompt(t('com.prompt_effective_on'), localToday()) ?? ''
-    if (!effective) return
-    const min = window.prompt(t('com.prompt_min'), b.min?.amount ?? '') ?? ''
-    const max = window.prompt(t('com.prompt_max'), b.max?.amount ?? '') ?? ''
-    const reason = window.prompt(t('com.prompt_reason')) ?? ''
-    if (!min || !max || !reason) return
+    const v = await ask({ title: t('com.new_version'), fields: [
+      { name: 'effective', label: t('com.prompt_effective_on'), type: 'date', value: localToday() },
+      { name: 'min', label: `${t('com.prompt_min')} (${b.min?.currency ?? currency})`, type: 'money', value: b.min?.amount ?? '' },
+      { name: 'max', label: `${t('com.prompt_max')} (${b.max?.currency ?? currency})`, type: 'money', value: b.max?.amount ?? '' },
+      { name: 'reason', label: t('com.prompt_reason'), type: 'textarea' },
+    ] })
+    if (!v) return
     try {
-      await api.request(`/salary-bands/${b.id}`, 'PATCH', { effective_on: effective, min: { amount: min, currency: b.min?.currency ?? currency }, max: { amount: max, currency: b.max?.currency ?? currency }, change_reason: reason })
+      await api.request(`/salary-bands/${b.id}`, 'PATCH', { effective_on: v.effective, min: { amount: v.min, currency: b.min?.currency ?? currency }, max: { amount: v.max, currency: b.max?.currency ?? currency }, change_reason: v.reason })
       toast(t('com.band_versioned')); await load()
     } catch (e) { fail(e) }
   }
 
   const archive = async (b: SalaryBand) => {
-    const lastDay = window.prompt(t('com.prompt_last_day'), localToday()) ?? ''
-    const reason = lastDay ? window.prompt(t('com.prompt_reason')) ?? '' : ''
-    if (!lastDay || !reason) return
-    try { await api.post(`/salary-bands/${b.id}/archive`, { last_day: lastDay, reason }); toast(t('com.band_archived')); await load() } catch (e) { fail(e) }
+    const v = await ask({ title: t('com.archive'), fields: [
+      { name: 'last_day', label: t('com.prompt_last_day'), type: 'date', value: localToday() }, { name: 'reason', label: t('com.prompt_reason'), type: 'textarea' },
+    ] })
+    if (!v) return
+    try { await api.post(`/salary-bands/${b.id}/archive`, v); toast(t('com.band_archived')); await load() } catch (e) { fail(e) }
   }
 
   const openHistory = async (b: SalaryBand) => {

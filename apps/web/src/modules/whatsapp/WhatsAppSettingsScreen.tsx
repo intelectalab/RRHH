@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -133,8 +134,8 @@ export function WhatsAppSettingsScreen() {
               <td><StatusBadge tone={statusTone(c.status)}>{t(`wha.contact_${c.status}`)}</StatusBadge>{c.revoke_reason && <div className="muted">{c.revoke_reason}</div>}</td>
               <td>{c.last_message_at ? formatDateTime(locale, c.last_message_at) : '—'}</td>
               <td>{edit && c.allowed_actions.includes('revoke') && (
-                <button type="button" className="btn btn-tertiary" onClick={() => {
-                  const reason = window.prompt(t('wha.revoke_reason'))
+                <button type="button" className="btn btn-tertiary" onClick={async () => {
+                  const reason = await askText(t('wha.revoke_reason'), { optional: true })
                   if (reason !== null) void run(() => api.post(`/whatsapp/contacts/${c.id}/revoke`, { reason: reason.trim() || null }), t('wha.revoked'))
                 }}>{t('wha.revoke')}</button>
               )}</td>

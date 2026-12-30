@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
@@ -45,7 +46,7 @@ export function PeriodSummaryScreen() {
   const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); void load() }
 
   const close = async () => {
-    if (!summary || !window.confirm(t('aps.confirm_close'))) return
+    if (!summary || !(await askConfirm(t('aps.confirm_close')))) return
     try {
       const r = await api.post<{ data: { closed: number; unchanged: number } }>('/absence-summaries/close', { from: summary.from, to: summary.to, employment_ids: [summary.employment_id] })
       toast(r.data.closed > 0 ? t('aps.closed') : t('aps.unchanged'))

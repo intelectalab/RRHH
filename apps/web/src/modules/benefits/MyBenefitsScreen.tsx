@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { Card } from '@/ui/components/Card'
 import { Modal } from '@/ui/components/Modal'
 import { Notice } from '@/ui/components/Notice'
@@ -45,7 +46,7 @@ export function MyBenefitsScreen() {
   }
 
   const cancel = async (e: Enrollment) => {
-    if (!window.confirm(t('bnf.confirm_cancel'))) return
+    if (!(await askConfirm(t('bnf.confirm_cancel')))) return
     try { await api.post(`/me/benefit-enrollments/${e.id}/cancel`); setDone(t('bnf.my_cancelled')); await load() } catch (err) { fail(err) }
   }
 

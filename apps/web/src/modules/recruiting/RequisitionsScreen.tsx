@@ -6,6 +6,7 @@ import { api } from '@/lib/api'
 import { loadFailed } from '@/lib/loadErrors'
 import { formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -89,7 +90,11 @@ export function RequisitionsScreen() {
   const act = async (r: Requisition, action: string) => {
     try {
       const body: Record<string, unknown> = {}
-      if (NEEDS_REASON.has(action)) body.reason = window.prompt(t('ats.reason_prompt')) ?? ''
+      if (NEEDS_REASON.has(action)) {
+        const reason = await askText(t('ats.reason_prompt'))
+        if (!reason) return
+        body.reason = reason
+      }
       if (action === 'publish') {
         body.channels = channels
         if (closesOn) body.closes_on = closesOn

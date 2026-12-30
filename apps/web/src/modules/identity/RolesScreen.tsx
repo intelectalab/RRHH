@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
 import { Notice } from '@/ui/components/Notice'
@@ -90,8 +91,8 @@ export function RolesScreen() {
     return res.data.id
   }, 'roles.duplicated')
 
-  const remove = () => {
-    if (!draft || !window.confirm(t('roles.confirm_delete', { name: draft.name }))) return
+  const remove = async () => {
+    if (!draft || !(await askConfirm(t('roles.confirm_delete', { name: draft.name }), { danger: true }))) return
     void run(async () => {
       await api.request(`/roles/${draft.id}`, 'DELETE')
       setSelectedId(null)

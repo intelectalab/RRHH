@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { useCurrency } from '@/modules/session/useCurrency'
@@ -78,7 +79,7 @@ export function SmallBusinessScreen() {
 
   const applyChange = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!window.confirm(t('myp.confirm_change'))) return
+    if (!(await askConfirm(t('myp.confirm_change')))) return
     try {
       const r = await api.post<{ data: { changed: number; errors: unknown[] } }>(`/legal-entities/${entity}/labor-regime-change`, change)
       toast(t('myp.changed', { n: r.data.changed, errors: r.data.errors.length }))

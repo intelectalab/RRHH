@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { settingsTabs } from '@/modules/identity/settingsTabs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
@@ -43,7 +44,7 @@ export function FlowsScreen() {
   useEffect(() => { void load() }, [load])
 
   async function act(flow: Flow, action: 'publish' | 'retire') {
-    if (action === 'retire' && !window.confirm(t('flows.confirm_retire', { name: flow.name }))) return
+    if (action === 'retire' && !(await askConfirm(t('flows.confirm_retire', { name: flow.name })))) return
     try {
       await api.post(`/approval-flows/${flow.id}/${action}`, {})
       toast(t(action === 'publish' ? 'flows.published' : 'flows.retired'))

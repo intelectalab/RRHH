@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { searchPeople } from '@/modules/careers/careers'
+import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
 import { ExportButton } from '@/modules/exports/ExportButton'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -384,6 +386,7 @@ function RetentionTab({ onError, onDone }: Props) {
   const [holds, setHolds] = useState<Hold[]>([])
   const [types, setTypes] = useState<Array<{ code: string; name: string; actions: string[] }>>([])
   const [form, setForm] = useState({ code: '', name: '', entity_type: 'candidate', retention_years: '2', action: 'anonymize' })
+  const [holdPerson, setHoldPerson] = useState<Person | null>(null)
   const [hold, setHold] = useState({ name: '', reason: '', person_id: '' })
   const load = useCallback(async () => {
     try {
@@ -439,7 +442,7 @@ function RetentionTab({ onError, onDone }: Props) {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
             <Field id="lh-name" label={t('pri.name')}><input id="lh-name" className="form-control" value={hold.name} onChange={(e) => setHold({ ...hold, name: e.target.value })} /></Field>
             <Field id="lh-reason" label={t('pri.reason')}><input id="lh-reason" className="form-control" value={hold.reason} onChange={(e) => setHold({ ...hold, reason: e.target.value })} /></Field>
-            <Field id="lh-person" label={t('pri.person_id')}><input id="lh-person" className="form-control" value={hold.person_id} onChange={(e) => setHold({ ...hold, person_id: e.target.value })} /></Field>
+            <PersonPicker label={t('pri.person_id')} value={holdPerson} onChange={(p) => { setHoldPerson(p); setHold((h) => ({ ...h, person_id: p?.id ?? '' })) }} search={searchPeople} />
             <button type="button" className="btn btn-primary" onClick={() => void run(() => api.post('/privacy/legal-holds', hold))}>{t('pri.add')}</button>
           </div>
         )}

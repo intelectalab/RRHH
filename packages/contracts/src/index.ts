@@ -12652,6 +12652,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/interviewers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENT-1 · Usuarios activos que pueden entrevistar, para elegirlos al agendar: hasta 10, solo nombre y código de colaborador, sin exigir la administración de usuarios */
+        get: operations["getInterviewers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/interviews": {
         parameters: {
             query?: never;
@@ -16221,6 +16238,23 @@ export interface paths {
         };
         /** OFF-3 · Motivos de salida para la analítica de rotación (?from, ?to, ?legal_entity_id): ceses por tipo y por motivo del catálogo, voluntarios e involuntarios; con onboarding.offboardings.exit_reason.view también el motivo principal declarado en la entrevista. Solo cantidades */
         get: operations["getOffboardingTurnoverReasons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offer-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ENT-4 · Plantillas de oferta activas, para elegirlas al crear la oferta: solo el nombre, sin exigir la administración de plantillas */
+        get: operations["getOfferTemplates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -73164,6 +73198,33 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    getInterviewers: {
+        parameters: {
+            query?: {
+                /** @description Buscar por nombre (máx. 100 caracteres) */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     getInterviews: {
         parameters: {
             query?: {
@@ -80961,6 +81022,28 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    getOfferTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Correcto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getOffers: {

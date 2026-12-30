@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { loadFailed } from '@/lib/loadErrors'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { EmptyState } from '@/ui/components/States'
 import { StatusBadge } from '@/ui/components/Status'
@@ -51,7 +52,7 @@ export function ActionPlansTab({ onError, onDone }: { onError: (e: unknown) => v
   const transition = async (p: ActionPlan, a: string) => {
     const body: Record<string, unknown> = {}
     if (a === 'cancel') {
-      const reason = window.prompt(t('enc.prompt_cancel')) ?? ''
+      const reason = await askText(t('enc.prompt_cancel'))
       if (!reason) return
       body.reason = reason
     }

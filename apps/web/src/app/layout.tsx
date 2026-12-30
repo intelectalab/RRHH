@@ -4,6 +4,7 @@ import '@/ui/base.css'
 import '@/ui/shell.css'
 import '@/ui/utilities.css'
 import { themeBootScript } from '@/lib/theme'
+import { DialogHost } from '@/ui/components/DialogHost'
 import { ServiceWorker } from '@/modules/pwa/ServiceWorker'
 
 export const metadata: Metadata = {
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
+        <DialogHost />
         <ServiceWorker />
       </body>
     </html>

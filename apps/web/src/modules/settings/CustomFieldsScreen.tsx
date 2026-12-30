@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -41,7 +42,7 @@ export function CustomFieldsScreen() {
   useEffect(() => { void load() }, [load])
 
   async function deactivate(f: Field) {
-    if (!window.confirm(t('cf.confirm_deactivate', { label: f.label }))) return
+    if (!(await askConfirm(t('cf.confirm_deactivate', { label: f.label })))) return
     try {
       await api.request(`/custom-fields/${f.id}`, 'DELETE')
       toast(t('cf.deactivated'))

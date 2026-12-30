@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { openApplications, searchInterviewers } from '@/modules/careers/careers'
+import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
+import { ask, askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -27,7 +30,10 @@ export function InterviewsScreen() {
   const [templates, setTemplates] = useState<ScorecardTemplate[]>([])
   const [offers, setOffers] = useState<Offer[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [schedule, setSchedule] = useState({ application_id: '', kind: 'hr', mode: 'video', starts_at: '', ends_at: '', meeting_url: '', location: '', interviewer_ids: '' })
+  const [applications, setApplications] = useState<Person[]>([])
+  const [offerTemplates, setOfferTemplates] = useState<Array<{ id: string; name: string }>>([])
+  const [interviewers, setInterviewers] = useState<Person[]>([])
+  const [schedule, setSchedule] = useState({ application_id: '', kind: 'hr', mode: 'video', starts_at: '', ends_at: '', meeting_url: '', location: '' })
   const [evaluating, setEvaluating] = useState<{ interview: Interview; template: ScorecardTemplate | null } | null>(null)
   const [ratings, setRatings] = useState<Record<string, string>>({})
   const [recommendation, setRecommendation] = useState('')
@@ -44,6 +50,8 @@ export function InterviewsScreen() {
     try {
       if (can('recruiting.interviews.view')) setInterviews((await api.get<{ data: Interview[] }>('/interviews')).data)
       if (can('recruiting.scorecard_templates.view')) setTemplates((await api.get<{ data: ScorecardTemplate[] }>('/scorecard-templates')).data)
+      if (can('recruiting.applications.view')) setApplications(await openApplications())
+      if (can('recruiting.offers.create')) setOfferTemplates((await api.get<{ data: Array<{ id: string; name: string }> }>('/offer-templates')).data)
       if (can('recruiting.offers.view')) setOffers((await api.get<{ data: Offer[] }>('/offers')).data)
       setError(null)
     } catch (e) {
@@ -65,12 +73,22 @@ export function InterviewsScreen() {
     application_id: schedule.application_id, kind: schedule.kind, mode: schedule.mode,
     starts_at: new Date(schedule.starts_at).toISOString(), ends_at: new Date(schedule.ends_at).toISOString(),
     meeting_url: schedule.meeting_url || null, location: schedule.location || null,
-    interviewer_ids: schedule.interviewer_ids.split(',').map((s) => s.trim()).filter(Boolean),
+    interviewer_ids: interviewers.map((p) => p.id),
   }), 'ent.scheduled')
 
-  const interviewAction = (i: Interview, action: string) => {
+  const applicationSearch = useCallback((q: string) => {
+    const term = q.trim().toLocaleLowerCase()
+    return Promise.resolve(applications.filter((a) => `${a.name} ${a.detail ?? ''}`.toLocaleLowerCase().includes(term)).slice(0, 10))
+  }, [applications])
+  const interviewerSearch = useCallback(async (q: string) => (await searchInterviewers(q)).filter((p) => !interviewers.some((x) => x.id === p.id)), [interviewers])
+
+  const interviewAction = async (i: Interview, action: string) => {
     const body: Record<string, unknown> = {}
-    if (NEEDS_REASON.has(action)) body.reason = window.prompt(t('ent.reason_prompt')) ?? ''
+    if (NEEDS_REASON.has(action)) {
+      const reason = await askText(t('ent.reason_prompt'))
+      if (!reason) return
+      body.reason = reason
+    }
     return run(() => api.post(`/interviews/${i.id}/${action === 'no_show' ? 'no-show' : action}`, body))
   }
 
@@ -114,11 +132,19 @@ export function InterviewsScreen() {
 
   const offerAction = async (o: Offer, action: string) => {
     if (action === 'hire') {
-      const documentNumber = window.prompt(t('ent.document_prompt')) ?? ''
-      return run(() => api.post(`/offers/${o.id}/hire`, { document_type: 'dni', document_number: documentNumber }), 'ent.hired')
+      const v = await ask({ title: t('ent.hire_document'), fields: [
+        { name: 'document_type', label: t('emp.f_document_type'), type: 'select', options: ['dni', 'ce', 'passport', 'ptp', 'cpp', 'other'].map((d) => ({ value: d, label: t(`emp.doc_${d}`) })) },
+        { name: 'document_number', label: t('ent.document_prompt') },
+      ] })
+      if (!v) return
+      return run(() => api.post(`/offers/${o.id}/hire`, v), 'ent.hired')
     }
     const body: Record<string, unknown> = {}
-    if (NEEDS_REASON.has(action)) body.reason = window.prompt(t('ent.reason_prompt')) ?? ''
+    if (NEEDS_REASON.has(action)) {
+      const reason = await askText(t('ent.reason_prompt'))
+      if (!reason) return
+      body.reason = reason
+    }
     return run(() => api.post(`/offers/${o.id}/${action}`, body))
   }
 
@@ -148,7 +174,7 @@ export function InterviewsScreen() {
               <section className="card" style={{ padding: 16, display: 'grid', gap: 8 }}>
                 <h2>{t('ent.schedule')}</h2>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <div><label className="form-label" htmlFor="ent-app">{t('ent.application_id')}</label><input id="ent-app" className="form-control" value={schedule.application_id} onChange={(e) => setSchedule({ ...schedule, application_id: e.target.value })} /></div>
+                  <PersonPicker label={t('ent.application_id')} value={applications.find((a) => a.id === schedule.application_id) ?? null} onChange={(p) => setSchedule((s) => ({ ...s, application_id: p?.id ?? '' }))} search={applicationSearch} required />
                   <div><label className="form-label" htmlFor="ent-kind">{t('ent.kind')}</label>
                     <select id="ent-kind" className="form-control" value={schedule.kind} onChange={(e) => setSchedule({ ...schedule, kind: e.target.value })}>
                       {KINDS.map((k) => <option key={k} value={k}>{t(`ent.kind_${k}`)}</option>)}
@@ -161,9 +187,14 @@ export function InterviewsScreen() {
                   <div><label className="form-label" htmlFor="ent-end">{t('ent.ends_at')}</label><input id="ent-end" type="datetime-local" className="form-control" value={schedule.ends_at} onChange={(e) => setSchedule({ ...schedule, ends_at: e.target.value })} /></div>
                   <div><label className="form-label" htmlFor="ent-url">{t('ent.meeting_url')}</label><input id="ent-url" className="form-control" value={schedule.meeting_url} onChange={(e) => setSchedule({ ...schedule, meeting_url: e.target.value })} /></div>
                   <div><label className="form-label" htmlFor="ent-loc">{t('ent.location')}</label><input id="ent-loc" className="form-control" value={schedule.location} onChange={(e) => setSchedule({ ...schedule, location: e.target.value })} /></div>
-                  <div><label className="form-label" htmlFor="ent-who">{t('ent.interviewer_ids')}</label><input id="ent-who" className="form-control" value={schedule.interviewer_ids} onChange={(e) => setSchedule({ ...schedule, interviewer_ids: e.target.value })} /></div>
+                  <div>
+                    <PersonPicker label={t('ent.interviewer_ids')} value={null} onChange={(p) => { if (p) setInterviewers((cur) => [...cur, p]) }} search={interviewerSearch} />
+                    {interviewers.length > 0 && <ul className="list-unstyled mt-2">{interviewers.map((p) => (
+                      <li key={p.id}>{p.name} <button type="button" className="btn btn-ter btn-sm" onClick={() => setInterviewers((cur) => cur.filter((x) => x.id !== p.id))} aria-label={t('ui.person_clear', { name: p.name })}>{t('ent.remove_interviewer')}</button></li>
+                    ))}</ul>}
+                  </div>
                 </div>
-                <div><button type="button" className="btn btn-primary" disabled={!schedule.application_id || !schedule.starts_at || !schedule.ends_at} onClick={() => void scheduleInterview()}>{t('ent.schedule_action')}</button></div>
+                <div><button type="button" className="btn btn-primary" disabled={!schedule.application_id || !schedule.starts_at || !schedule.ends_at || interviewers.length === 0} onClick={() => void scheduleInterview()}>{t('ent.schedule_action')}</button></div>
               </section>
             )}
 
@@ -267,8 +298,11 @@ export function InterviewsScreen() {
               <section className="card" style={{ padding: 16, display: 'grid', gap: 8 }}>
                 <h2>{t('ent.new_offer')}</h2>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <div><label className="form-label" htmlFor="ent-oapp">{t('ent.application_id')}</label><input id="ent-oapp" className="form-control" value={offerForm.application_id} onChange={(e) => setOfferForm({ ...offerForm, application_id: e.target.value })} /></div>
-                  <div><label className="form-label" htmlFor="ent-otpl">{t('ent.offer_template_id')}</label><input id="ent-otpl" className="form-control" value={offerForm.template_id} onChange={(e) => setOfferForm({ ...offerForm, template_id: e.target.value })} /></div>
+                  <PersonPicker label={t('ent.application_id')} value={applications.find((a) => a.id === offerForm.application_id) ?? null} onChange={(p) => setOfferForm((s) => ({ ...s, application_id: p?.id ?? '' }))} search={applicationSearch} required />
+                  <div><label className="form-label" htmlFor="ent-otpl">{t('ent.offer_template_id')}</label><select id="ent-otpl" className="form-select" value={offerForm.template_id} onChange={(e) => setOfferForm({ ...offerForm, template_id: e.target.value })}>
+                    <option value="">{t('ent.choose_template')}</option>
+                    {offerTemplates.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                  </select></div>
                   <div><label className="form-label" htmlFor="ent-osal">{t('ent.salary')}</label><input id="ent-osal" inputMode="decimal" className="form-control" value={offerForm.salary} onChange={(e) => setOfferForm({ ...offerForm, salary: e.target.value })} /></div>
                   <div><label className="form-label" htmlFor="ent-ostart">{t('ent.start_date')}</label><input id="ent-ostart" type="date" className="form-control" value={offerForm.start_date} onChange={(e) => setOfferForm({ ...offerForm, start_date: e.target.value })} /></div>
                 </div>

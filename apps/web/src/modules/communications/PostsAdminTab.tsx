@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { loadOptions, searchEmployments, type Option } from '@/modules/careers/careers'
 import { ExportButton } from '@/modules/exports/ExportButton'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -126,8 +127,8 @@ export function PostsAdminTab({ onError, onDone }: { onError: (e: unknown) => vo
     try {
       const body: Record<string, unknown> = {}
       if (action === 'return' || action === 'archive') {
-        const reason = window.prompt(t(action === 'return' ? 'cin.prompt_return' : 'cin.prompt_archive')) ?? ''
-        if (action === 'return' && reason === '') return
+        const reason = await askText(t(action === 'return' ? 'cin.prompt_return' : 'cin.prompt_archive'), { optional: action === 'archive' })
+        if (reason === null) return
         if (reason !== '') body.reason = reason
       }
       const r = await api.post<{ data: Announcement }>(`/announcements/${a.id}/${action}`, body)
@@ -160,8 +161,8 @@ export function PostsAdminTab({ onError, onDone }: { onError: (e: unknown) => vo
 
   const cancelEvent = async (a: Announcement) => {
     if (!a.event) return
-    const reason = window.prompt(t('cin.prompt_cancel_event')) ?? ''
-    if (reason === '') return
+    const reason = await askText(t('cin.prompt_cancel_event'))
+    if (!reason) return
     try {
       await api.post(`/company-events/${a.event.id}/cancel`, { reason })
       onDone(t('cin.event_cancel_done')); await show(a)

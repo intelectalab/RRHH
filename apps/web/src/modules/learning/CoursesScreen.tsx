@@ -6,6 +6,7 @@ import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -283,8 +284,8 @@ export function CoursesScreen() {
                         <button type="button" className="btn btn-ter btn-sm" onClick={() => void act(() => api.post(`/enrollments/${e.id}/reset`, {}), 'lms.reset_done', loadTracking)}>{t('lms.reset')}</button>
                       )}
                       {['not_started', 'in_progress', 'overdue', 'failed'].includes(e.status) && can('learning.enrollments.update') && (
-                        <button type="button" className="btn btn-ter btn-sm" onClick={() => {
-                          const reason = window.prompt(t('lms.cancel_reason'))
+                        <button type="button" className="btn btn-ter btn-sm" onClick={async () => {
+                          const reason = await askText(t('lms.cancel_reason'))
                           if (reason) void act(() => api.post(`/enrollments/${e.id}/cancel`, { reason }), 'lms.cancelled', loadTracking)
                         }}>{t('lms.cancel')}</button>
                       )}
@@ -404,8 +405,8 @@ export function CoursesScreen() {
                     <td><code>{c.verification_code}</code></td>
                     <td>
                       {c.status !== 'revoked' && can('learning.certificates.issue') && (
-                        <button type="button" className="btn btn-ter btn-sm" onClick={() => {
-                          const reason = window.prompt(t('lms.revoke_reason'))
+                        <button type="button" className="btn btn-ter btn-sm" onClick={async () => {
+                          const reason = await askText(t('lms.revoke_reason'))
                           if (reason) void act(() => api.post(`/certificates/${c.id}/revoke`, { reason }), 'lms.revoked', loadCerts)
                         }}>{t('lms.revoke')}</button>
                       )}

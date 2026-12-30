@@ -5,6 +5,7 @@ import { api, ApiRequestError, type Schema } from '@/lib/api'
 import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -50,7 +51,7 @@ export function SitesScreen() {
   const active = rows?.filter((r) => r.status === 'active').length ?? 0
 
   async function transition(row: Site, action: 'archive' | 'restore') {
-    if (action === 'archive' && !window.confirm(t('sites.confirm_archive', { name: row.name }))) return
+    if (action === 'archive' && !(await askConfirm(t('sites.confirm_archive', { name: row.name })))) return
     try {
       await api.post(`/sites/${row.id}/${action}`, {})
       toast(t(action === 'archive' ? 'sites.archived' : 'sites.restored'))

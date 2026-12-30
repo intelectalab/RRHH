@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Card } from '@/ui/components/Card'
 import { Notice } from '@/ui/components/Notice'
@@ -43,14 +44,16 @@ export function MyDevelopmentScreen() {
 
   const agree = async (p: DevelopmentPlan) => {
     try {
-      await api.post(`/me/development-plans/${p.id}/agree`, { comment: window.prompt(t('car.prompt_agree')) ?? undefined })
+      const comment = await askText(t('car.prompt_agree'), { optional: true })
+      if (comment === null) return
+      await api.post(`/me/development-plans/${p.id}/agree`, comment ? { comment } : {})
       setDone(t('car.agreed')); await load()
     } catch (e) { fail(e) }
   }
 
   const progress = async (actionId: string) => {
-    const value = window.prompt(t('car.prompt_progress')) ?? ''
-    if (value === '') return
+    const value = await askText(t('car.prompt_progress'), { type: 'number', integer: true, min: 0, max: 100 })
+    if (value === null) return
     try { await api.post(`/me/development-plan-actions/${actionId}/progress`, { progress_pct: Number(value) }); await load() } catch (e) { fail(e) }
   }
 

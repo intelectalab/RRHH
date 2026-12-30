@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -88,7 +89,8 @@ export function CompetenciesScreen() {
   const saveProfile = async () => {
     if (!profile) return
     try {
-      const reason = window.prompt(t('cmp.prompt_change_reason')) ?? ''
+      const reason = await askText(t('cmp.prompt_change_reason'), { optional: true })
+      if (reason === null) return
       await api.request(`/job-profiles/${profile.job_profile_id}/competency-profile`, 'PUT', {
         requirements: draft.filter((d) => d.competency_id).map((d) => ({ competency_id: d.competency_id, required_level: Number(d.required_level) })),
         change_reason: reason || undefined,
@@ -109,7 +111,7 @@ export function CompetenciesScreen() {
     try {
       const body: Record<string, unknown> = {}
       if (action === 'reject') {
-        const c = window.prompt(t('cmp.prompt_reject')) ?? ''
+        const c = await askText(t('cmp.prompt_reject'))
         if (!c) return
         body.comment = c
       }

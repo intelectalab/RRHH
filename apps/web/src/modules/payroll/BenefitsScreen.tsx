@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { ask } from '@/ui/dialogs'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -69,14 +70,14 @@ export function BenefitsScreen() {
   }, [t, loadDistributions])
   useEffect(() => { void loadDeposits(selected) }, [selected, loadDeposits])
 
-  const deposit = (d: CtsDeposit) => {
-    const date = window.prompt(t('nben.deposited_on'), localToday())
-    if (!date) return
-    const reference = window.prompt(t('nben.reference'))
-    if (!reference) return
+  const deposit = async (d: CtsDeposit) => {
+    const v = await ask({ title: t('nben.deposit'), fields: [
+      { name: 'deposited_on', label: t('nben.deposited_on'), type: 'date', value: localToday() }, { name: 'deposit_reference', label: t('nben.reference') },
+    ] })
+    if (!v) return
     void (async () => {
       try {
-        await api.post(`/cts-deposits/${d.id}/deposit`, { deposited_on: date, deposit_reference: reference })
+        await api.post(`/cts-deposits/${d.id}/deposit`, v)
         toast(t('nben.deposited'))
         await loadDeposits(selected)
       } catch (e) { fail(e) }

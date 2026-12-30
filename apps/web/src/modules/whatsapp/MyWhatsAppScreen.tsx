@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { StatusBadge } from '@/ui/components/Status'
@@ -32,7 +33,7 @@ export function MyWhatsAppScreen() {
   }, [onError])
   useEffect(() => { void load() }, [load])
   const unlink = async () => {
-    if (!window.confirm(t('wha.my_unlink_confirm'))) return
+    if (!(await askConfirm(t('wha.my_unlink_confirm')))) return
     try { await api.post('/me/whatsapp/unlink'); setError(null); toast(t('wha.my_unlinked')); await load() } catch (e) { onError(e) }
   }
   const link = waLink(mine?.business_number ?? null)

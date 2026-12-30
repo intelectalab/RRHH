@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { loadFailed } from '@/lib/loadErrors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { ExportButton } from '@/modules/exports/ExportButton'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -86,8 +87,8 @@ export function VacationPlanningScreen() {
     }, 'vpl.proposed')
   }
 
-  const act = (line: ScheduleLine, action: string) => {
-    const note = action === 'decline' ? window.prompt(t('vpl.decline_reason')) : null
+  const act = async (line: ScheduleLine, action: string) => {
+    const note = action === 'decline' ? await askText(t('vpl.decline_reason')) : null
     if (action === 'decline' && !note) return
     void run(() => api.post(`/vacation-schedule-lines/${line.id}/${action}`, note ? { note } : {}), `vpl.done_${action}`)
   }

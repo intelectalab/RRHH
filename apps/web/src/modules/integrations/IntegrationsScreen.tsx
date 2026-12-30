@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -58,7 +59,7 @@ export function IntegrationsScreen() {
   }
 
   const act = async (i: Integration, action: string) => {
-    if (action === 'disconnect' && !window.confirm(t('intg.confirm_disconnect'))) return
+    if (action === 'disconnect' && !(await askConfirm(t('intg.confirm_disconnect'), { danger: true }))) return
     try {
       const r = (await api.post<{ data: Integration }>(`/integrations/${i.id}/${action}`, {})).data
       setError(null)

@@ -215,7 +215,7 @@ return [
             'employees' => ['title' => 'Colaboradores', 'description' => 'Registra a tu personal uno por uno o impórtalo desde un archivo.'],
             'users' => ['title' => 'Usuarios y roles', 'description' => 'Invita a RRHH y a los jefes, y asígnales su rol.'],
             'policies' => ['title' => 'Políticas de vacaciones', 'description' => 'Revisa las políticas por régimen o crea las propias.'],
-            'payroll_parameters' => ['title' => 'Valores legales de planilla', 'description' => 'Comisiones de AFP, topes y parámetros que exige el régimen. Complétalos con tu especialista antes de calcular.'],
+            'payroll_parameters' => ['title' => 'Valores legales de planilla', 'description' => 'Comisiones de AFP, topes y parámetros que exige el régimen, con valor vigente y validados por tu especialista.'],
             'approval_flows' => ['title' => 'Flujos de aprobación', 'description' => 'Quién aprueba vacaciones, ausencias y cambios.'],
         ],
     ],

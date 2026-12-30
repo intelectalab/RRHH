@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { ask, askConfirm, askText } from '@/ui/dialogs'
 import { loadOptions, searchEmployments, type Option } from '@/modules/careers/careers'
 import { useSession } from '@/modules/session/SessionProvider'
 import { useCurrency } from '@/modules/session/useCurrency'
@@ -90,13 +91,17 @@ function InventoryTab({ onError, onDone }: Props) {
   const act = async (a: Asset, action: string) => {
     const body: Record<string, string> = {}
     if (action === 'return') {
-      const condition = window.prompt(t('act.prompt_condition')) ?? ''
-      if (!condition) return
-      body.condition_in = condition
-      body.outcome = window.confirm(t('act.confirm_available')) ? 'available' : 'maintenance'
-      if (body.outcome !== 'available') body.reason = window.prompt(t('act.prompt_reason')) ?? ''
+      const v = await ask({ title: t('act.action_return'), fields: [
+        { name: 'condition', label: t('act.prompt_condition') },
+        { name: 'outcome', label: t('act.return_outcome'), type: 'select', options: [{ value: 'available', label: t('act.st_available') }, { value: 'maintenance', label: t('act.st_maintenance') }] },
+        { name: 'reason', label: t('act.prompt_reason'), type: 'textarea', when: { field: 'outcome', is: 'maintenance' } },
+      ] })
+      if (!v) return
+      body.condition_in = v.condition
+      body.outcome = v.outcome
+      if (v.reason) body.reason = v.reason
     } else if (['send-to-maintenance', 'report-lost', 'retire', 'recover'].includes(action)) {
-      const reason = window.prompt(t('act.prompt_reason')) ?? ''
+      const reason = await askText(t('act.prompt_reason'))
       if (!reason) return
       body.reason = reason
     }
@@ -221,7 +226,7 @@ function PpeTab({ onError, onDone }: Props) {
     try { await api.post('/ppe-requirements', { ...req, quantity: Number.parseInt(req.quantity, 10) }); onDone(t('act.created')); await load() } catch (e) { onError(e) }
   }
   const removeReq = async (r: PpeRequirement) => {
-    if (!window.confirm(t('act.confirm_remove'))) return
+    if (!(await askConfirm(t('act.confirm_remove')))) return
     try { await api.request(`/ppe-requirements/${r.id}`, 'DELETE'); onDone(t('act.done')); await load() } catch (e) { onError(e) }
   }
   const deliver = async () => {

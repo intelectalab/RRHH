@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -79,7 +80,7 @@ export function PayrollRunsScreen() {
   }
 
   const act = async (run: PayrollRun, action: 'resume' | 'discard') => {
-    if (action === 'discard' && !window.confirm(t('nrun.confirm_discard'))) return
+    if (action === 'discard' && !(await askConfirm(t('nrun.confirm_discard'), { danger: true }))) return
     try {
       await api.post(`/payroll-runs/${run.id}/${action}`, {})
       toast(t(`nrun.done_${action}`))

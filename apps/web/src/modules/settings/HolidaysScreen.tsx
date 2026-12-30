@@ -7,6 +7,7 @@ import { api, ApiRequestError } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -108,7 +109,7 @@ export function HolidaysScreen() {
                       <td><span className={`tag ${TONE[h.kind] ?? 'gr'}`}>{t(`hol.kind_${h.kind}`)}</span></td>
                       <td className="text-end">
                         {h.locked ? <span className="sub2">{t('hol.past')}</span> : h.removable && can('time.holiday_calendars.update') && (
-                          <button type="button" className="btn btn-ter btn-sm" onClick={() => { if (window.confirm(t('hol.confirm_remove', { name: h.name, date: formatDate(locale, h.date) }))) void patch({ remove: [h.id] }, 'hol.removed') }}>{t('hol.remove')}</button>
+                          <button type="button" className="btn btn-ter btn-sm" onClick={async () => { if (await askConfirm(t('hol.confirm_remove', { name: h.name, date: formatDate(locale, h.date) }))) void patch({ remove: [h.id] }, 'hol.removed') }}>{t('hol.remove')}</button>
                         )}
                       </td>
                     </tr>

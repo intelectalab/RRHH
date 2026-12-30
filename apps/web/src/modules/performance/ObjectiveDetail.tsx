@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { ask } from '@/ui/dialogs'
 import { Notice } from '@/ui/components/Notice'
 import { SidePanel } from '@/ui/components/SidePanel'
 import { StatusBadge } from '@/ui/components/Status'
@@ -71,14 +72,21 @@ export function ObjectiveDetail({ id, onClose, onChanged }: { id: string; onClos
     try {
       const body: Record<string, unknown> = {}
       if (NEEDS_REASON.has(action)) {
-        const text = window.prompt(t(`okr.prompt_${action.replace(/-/g, '_')}`)) ?? ''
-        if (!text) return
+        const label = t(`okr.prompt_${action.replace(/-/g, '_')}`)
+        const results = action === 'change-target' ? (goal?.key_results ?? []).filter((k) => k.metric_kind !== 'milestone') : []
+        const v = await ask({ title: action === 'change-target' ? t('okr.action_change_target') : label, fields: [
+          { name: 'text', label, type: 'textarea' },
+          ...(action === 'change-target' ? [
+            { name: 'kr' as const, label: t('okr.key_result'), type: 'select' as const, options: results.map((k) => ({ value: k.id, label: k.title })) },
+            { name: 'target' as const, label: t('okr.new_target'), type: 'number' as const },
+          ] : []),
+        ] })
+        if (!v) return
+        const text = v.text
         if (action === 'mark-at-risk') body.comment = text
         else body.reason = text
         if (action === 'change-target') {
-          const target = window.prompt(t('okr.prompt_new_target', { title: goal?.key_results[0]?.title ?? '' })) ?? ''
-          if (!target || !goal?.key_results[0]) return
-          body.key_results = [{ id: goal.key_results[0].id, target_value: target }]
+          body.key_results = [{ id: v.kr, target_value: v.target }]
         }
       }
       await api.post(`/objectives/${id}/${action}`, body)

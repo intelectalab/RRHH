@@ -6,6 +6,7 @@ import { loadFailed, notifyLoadError } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
@@ -190,13 +191,13 @@ function CycleDetail({ id, toast, onBack }: { id: string; toast: Toast; onBack: 
       await load()
     } catch (e) { fail(e) }
   }
-  const withReason = (path: string) => {
-    const reason = window.prompt(t('des.reason_prompt')) ?? ''
-    if (reason.trim() !== '') void act(path, { reason })
+  const withReason = async (path: string) => {
+    const reason = await askText(t('des.reason_prompt'))
+    if (reason) void act(path, { reason })
   }
 
-  const feedback = (participantId: string) => {
-    const notes = window.prompt(t('des.feedback_prompt'))
+  const feedback = async (participantId: string) => {
+    const notes = await askText(t('des.feedback_prompt'), { optional: true })
     if (notes === null) return
     void act(`/review-cycle-participants/${participantId}/feedback-meeting`, { held_at: new Date().toISOString(), notes })
   }

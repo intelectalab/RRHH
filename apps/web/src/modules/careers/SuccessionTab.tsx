@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm, askText } from '@/ui/dialogs'
 import { ExportButton } from '@/modules/exports/ExportButton'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -65,10 +66,10 @@ export function SuccessionTab({ onError, onDone }: { onError: (e: unknown) => vo
     try {
       const body: Record<string, unknown> = {}
       if (action === 'remove') {
-        const reason = window.prompt(t('car.prompt_remove')) ?? ''
+        const reason = await askText(t('car.prompt_remove'))
         if (!reason) return
         body.reason = reason
-      } else if (!window.confirm(t('car.confirm_disclose'))) return
+      } else if (!(await askConfirm(t('car.confirm_disclose')))) return
       await api.post(`/succession-plans/${open.id}/candidates/${candidateId}/${action}`, body)
       await refresh(open.id)
     } catch (e) { onError(e) }
@@ -81,7 +82,9 @@ export function SuccessionTab({ onError, onDone }: { onError: (e: unknown) => vo
 
   const planAction = async (p: SuccessionPlan, a: string) => {
     try {
-      const body = a === 'mark-reviewed' ? { comment: window.prompt(t('car.prompt_review')) ?? undefined } : {}
+      const comment = a === 'mark-reviewed' ? await askText(t('car.prompt_review'), { optional: true }) : ''
+      if (comment === null) return
+      const body = comment ? { comment } : {}
       await api.post(`/succession-plans/${p.id}/${a}`, body)
       onDone(t('car.done'))
       if (a === 'archive') { setOpen(null); await load() } else await refresh(p.id)

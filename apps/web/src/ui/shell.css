@@ -375,6 +375,7 @@
 .ptabs-panel { padding: 16px; }
 .ptabs-panel:focus-visible { outline-offset: -2px; }
 /* Modal */
+.dialogos { position: relative; z-index: 1055; }
 .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 48px); display: flex; flex-direction: column; background: var(--sup); border-radius: var(--r-xl); box-shadow: var(--sombra-3); z-index: 1045; }
 .modal.modal-s { width: min(440px, calc(100% - 32px)); } .modal.modal-l { width: min(800px, calc(100% - 32px)); }
 .modal:focus, .panel:focus { outline: none; }

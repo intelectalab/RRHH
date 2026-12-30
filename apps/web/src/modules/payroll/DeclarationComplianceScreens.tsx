@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
+import { ask, askText } from '@/ui/dialogs'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
@@ -156,10 +158,7 @@ export function RegistryProfileScreen({ employmentId }: { employmentId: string |
       <PageHeader title={t('dcomp.rp_title')} sub={t('dcomp.rp_sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         <div className="card" style={{ padding: 16, display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          <div>
-            <label className="form-label" htmlFor="dcomp-emp">{t('dcomp.rp_employment')}</label>
-            <input id="dcomp-emp" className="form-control" value={employment} onChange={(e) => { setEmployment(e.target.value.trim()); setChecks(null) }} />
-          </div>
+          <EmploymentPicker label={t('dcomp.rp_employment')} value={employment} onChange={(id) => { setEmployment(id); setChecks(null) }} required />
           <button type="button" className="btn btn-pri" disabled={!valid} onClick={() => void validate()}>{t('dcomp.rp_validate')}</button>
         </div>
         {error && <Notice tone="error">{error}</Notice>}
@@ -227,14 +226,14 @@ export function FifthRefundsScreen() {
   const act = async (r: Refund, action: string) => {
     const body: Record<string, string> = {}
     if (action === 'compensate') {
-      const amount = window.prompt(t('dcomp.fr_prompt_amount'), r.balance?.amount ?? '')
-      const period = window.prompt(t('dcomp.fr_prompt_period'))
-      if (!amount || !period) return
-      body.amount = amount
-      body.compensation_period = period
+      const v = await ask({ title: t('dcomp.fr_action_compensate'), fields: [
+        { name: 'amount', label: t('dcomp.fr_prompt_amount'), type: 'money', value: r.balance?.amount ?? '' }, { name: 'compensation_period', label: t('dcomp.fr_prompt_period'), type: 'period' },
+      ] })
+      if (!v) return
+      Object.assign(body, v)
     }
     if (action === 'request-authority-refund') {
-      const reference = window.prompt(t('dcomp.fr_prompt_reference'))
+      const reference = await askText(t('dcomp.fr_prompt_reference'), { type: 'text' })
       if (!reference) return
       body.authority_refund_reference = reference
     }

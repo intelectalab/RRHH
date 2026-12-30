@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { relativeTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { searchEmployments } from '@/modules/careers/careers'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Card } from '@/ui/components/Card'
@@ -65,7 +66,7 @@ export function Wall({ onError, onDone }: Props) {
     try { replace((await api.post<{ data: Recognition }>(`/recognitions/${r.id}/comments`, { body: comment[r.id] ?? '' })).data); setComment({ ...comment, [r.id]: '' }) } catch (e) { onError(e) }
   }
   const hide = async (path: string) => {
-    const reason = window.prompt(t('rec.prompt_hide')) ?? ''
+    const reason = await askText(t('rec.prompt_hide'))
     if (!reason) return
     try { await api.post(path, { reason }); onDone(t('rec.hidden_done')); await load() } catch (e) { onError(e) }
   }

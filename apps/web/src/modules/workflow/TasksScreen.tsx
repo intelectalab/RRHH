@@ -7,6 +7,7 @@ import { loadFailed } from '@/lib/loadErrors'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Disclosure } from '@/ui/components/Disclosure'
 import { Icon } from '@/ui/components/Icon'
@@ -73,7 +74,7 @@ export function TasksScreen() {
   }, [params])
 
   async function transition(row: Task, action: 'complete' | 'cancel') {
-    if (action === 'cancel' && !window.confirm(t('tasks.confirm_cancel', { title: row.title }))) return
+    if (action === 'cancel' && !(await askConfirm(t('tasks.confirm_cancel', { title: row.title })))) return
     try {
       await api.post(`/tasks/${row.id}/${action}`, {})
       toast(t(action === 'complete' ? 'tasks.completed' : 'tasks.cancelled'))

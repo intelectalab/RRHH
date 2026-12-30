@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { api, ApiRequestError, type Schema } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { settingsTabs } from '@/modules/identity/settingsTabs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from '@/ui/components/Icon'
@@ -85,7 +86,7 @@ export function AutomationsScreen() {
   useEffect(() => { void load() }, [load])
 
   async function act(rule: Rule, action: 'activate' | 'pause' | 'retire') {
-    if (action === 'retire' && !window.confirm(t('auto.confirm_retire', { name: rule.name }))) return
+    if (action === 'retire' && !(await askConfirm(t('auto.confirm_retire', { name: rule.name })))) return
     try {
       await api.post(`/workflows/${rule.id}/${action}`, {})
       toast(t(`auto.done_${action}`))

@@ -1445,6 +1445,8 @@ Generada desde el mismo origen que `openapi.yaml` (no editar a mano; ejecutar `p
 | GET, POST | `/offers` | `recruiting.offers.{view,create}` | 4 |
 | GET, PATCH | `/offers/{id}` | `recruiting.offers.{view,update}` | 4 |
 | POST | `/offers/{id}/{submit,approve,send,withdraw}` | `recruiting.offers.{submit,approve,send,withdraw}` | 4 |
+| GET | `/interviewers` | `recruiting.interviews.create` | 4 |
+| GET | `/offer-templates` | `recruiting.offers.create` | 4 |
 | POST | `/interviews/{id}/no-show` | `recruiting.interviews.complete` | 4 |
 | GET | `/interviews/{id}/consolidation` | `recruiting.interviews.view` | 4 |
 | POST | `/scorecard-templates/{id}/publish` | `recruiting.scorecard_templates.update` | 4 |

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
@@ -61,8 +62,8 @@ export function VacationAgreementsScreen() {
     void run(() => api.postForm(`/vacation-agreements/${a.id}/register-signature`, data), 'vag.signed')
   }
 
-  const cancel = (a: VacationAgreement) => {
-    const reason = window.prompt(t('vag.cancel_reason'))
+  const cancel = async (a: VacationAgreement) => {
+    const reason = await askText(t('vag.cancel_reason'))
     if (!reason) return
     void run(() => api.post(`/vacation-agreements/${a.id}/cancel`, { reason }), 'vag.cancelled')
   }

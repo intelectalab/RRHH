@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { ask, askConfirm } from '@/ui/dialogs'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -63,7 +64,7 @@ export function PayEquityScreen() {
   }
 
   const publish = async (p: SalaryPolicy) => {
-    if (!window.confirm(t('com.confirm_publish'))) return
+    if (!(await askConfirm(t('com.confirm_publish')))) return
     try { await api.post(`/salary-policies/${p.id}/publish`); toast(t('com.policy_publish_done')); await load() } catch (e) { fail(e) }
   }
 
@@ -79,11 +80,13 @@ export function PayEquityScreen() {
   }
 
   const justify = async (l: EquityLine) => {
-    const justification = window.prompt(t('com.prompt_justification'), l.justification ?? '') ?? ''
-    const plan = window.prompt(t('com.prompt_plan'), l.correction_plan ?? '') ?? ''
-    if (!justification && !plan) return
+    const v = await ask({ title: t('com.justify'), fields: [
+      { name: 'justification', label: t('com.f_justification'), type: 'textarea', value: l.justification ?? '', optional: true },
+      { name: 'plan', label: t('com.prompt_plan'), type: 'textarea', value: l.correction_plan ?? '', optional: true },
+    ] })
+    if (!v || (!v.justification && !v.plan)) return
     try {
-      const r = await api.request<{ data: EquityReport }>(`/pay-equity-report-lines/${l.id}`, 'PATCH', { justification: justification || null, correction_plan: plan || null })
+      const r = await api.request<{ data: EquityReport }>(`/pay-equity-report-lines/${l.id}`, 'PATCH', { justification: v.justification || null, correction_plan: v.plan || null })
       setReport(r.data)
     } catch (e) { fail(e) }
   }

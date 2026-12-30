@@ -10,8 +10,8 @@ use App\Shared\Time\LocalDate;
 
 /**
  * IMP-3 · P-22 · Paso de la puesta en marcha: los valores legales que exige el régimen por defecto y las tablas de las
- * administradoras de pensiones tienen valor hoy. Sin ellos la planilla no se puede calcular, así que la puesta en
- * marcha no se anuncia completa. No juzga si el valor está validado: eso lo muestra Parámetros legales.
+ * administradoras de pensiones tienen valor vigente hoy y están validados. Un valor «por validar» permite probar el
+ * cálculo, pero no pagar una planilla real, así que la puesta en marcha no se anuncia completa.
  */
 final class LegalValuesSetupStep implements SetupStep
 {
@@ -41,10 +41,20 @@ final class LegalValuesSetupStep implements SetupStep
     {
         $today = LocalDate::string();
         $regime = (new DataPayrollCountryPack(LegalParameterCatalog::country()))->defaultRegime();
-        if ($regime === null || $this->tables->regimeParameters($regime, $today)['missing'] !== []) {
+        if ($regime === null) {
             return false;
         }
+        foreach ($this->tables->regimeParameters($regime, $today)['parameters'] as $parameter) {
+            if ($parameter['required'] && ($parameter['missing'] || $parameter['pending_validation'])) {
+                return false;
+            }
+        }
+        foreach ($this->tables->pensionFundRates($today)['funds'] as $fund) {
+            if ($fund['missing'] || ! $fund['verified']) {
+                return false;
+            }
+        }
 
-        return $this->tables->pensionFundRates($today)['missing'] === [];
+        return true;
     }
 }

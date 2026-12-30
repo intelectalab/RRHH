@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm, askText } from '@/ui/dialogs'
 import { useCurrency } from '@/modules/session/useCurrency'
 import { Card } from '@/ui/components/Card'
 import { Notice } from '@/ui/components/Notice'
@@ -67,7 +68,7 @@ export function MyExpensesScreen() {
   }
   const justify = async (itemId: string, field: 'justification' | 'late_exception') => {
     if (!open) return
-    const text = window.prompt(t(`gas.prompt_${field}`)) ?? ''
+    const text = await askText(t(`gas.prompt_${field}`))
     if (!text) return
     try { setOpen((await api.request<{ data: ExpenseReport }>(`/expense-reports/${open.id}/items/${itemId}`, 'PATCH', { [field]: text })).data) } catch (e) { fail(e) }
   }
@@ -76,7 +77,7 @@ export function MyExpensesScreen() {
     try { setOpen((await api.request<{ data: ExpenseReport }>(`/expense-reports/${open.id}/items/${itemId}`, 'DELETE')).data) } catch (e) { fail(e) }
   }
   const act = async (r: ExpenseReport, action: 'submit' | 'cancel') => {
-    if (action === 'cancel' && !window.confirm(t('gas.confirm_cancel'))) return
+    if (action === 'cancel' && !(await askConfirm(t('gas.confirm_cancel')))) return
     try { await api.post(`/expense-reports/${r.id}/${action}`); setDone(t(action === 'submit' ? 'gas.submitted' : 'gas.done')); await refresh(r.id) } catch (e) { fail(e) }
   }
 
@@ -87,7 +88,7 @@ export function MyExpensesScreen() {
     try { await api.post('/travel-advances', { ...trip, destination_zone: trip.destination_zone || null }); setTrip(NEW_TRIP); setSim(null); setDone(t('gas.advance_requested')); await load() } catch (e) { fail(e) }
   }
   const authorize = async (a: TravelAdvance) => {
-    if (!window.confirm(t('gas.confirm_deduction', { amount: money(locale, a.balance) }))) return
+    if (!(await askConfirm(t('gas.confirm_deduction', { amount: money(locale, a.balance) })))) return
     try { await api.post(`/travel-advances/${a.id}/authorize-deduction`); setDone(t('gas.done')); await load() } catch (e) { fail(e) }
   }
 

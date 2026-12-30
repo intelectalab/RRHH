@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -109,10 +110,11 @@ export function AccountingScreen() {
       } else if (action === 'send') {
         await api.post(`/accounting-entries/${entry.id}/export`, { channel: 'api' })
       } else if (action === 'post') {
-        const ref = window.prompt(t('acc.reference_prompt')) ?? ''
+        const ref = await askText(t('acc.reference_prompt'), { type: 'text', optional: true })
+        if (ref === null) return
         await api.post(`/accounting-entries/${entry.id}/post`, { external_reference: ref || null })
       } else {
-        const reason = window.prompt(t('acc.reverse_prompt')) ?? ''
+        const reason = await askText(t('acc.reverse_prompt'))
         if (!reason) return
         await api.post(`/accounting-entries/${entry.id}/reverse`, { reason })
       }

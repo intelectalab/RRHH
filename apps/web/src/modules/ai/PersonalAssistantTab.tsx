@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { ask } from '@/ui/dialogs'
 import { Notice } from '@/ui/components/Notice'
 import type { AiPersonalAnswer, AssistantAvailability } from './ai'
 

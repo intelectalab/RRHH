@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { api, ApiRequestError } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
@@ -223,7 +224,7 @@ export function DataTable<T>({ resource, endpoint, columns, rowKey, rowActions, 
   }
 
   async function deleteView() {
-    if (!view || !window.confirm(t('table.view_delete_confirm', { name: view.name }))) return
+    if (!view || !(await askConfirm(t('table.view_delete_confirm', { name: view.name }), { danger: true }))) return
     try {
       await api.request(`/saved-views/${view.id}`, 'DELETE')
       setViewId('')

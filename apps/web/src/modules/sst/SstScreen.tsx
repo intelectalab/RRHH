@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { notifyLoadError } from '@/lib/loadErrors'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useOptionalCompany } from '@/modules/session/CompanyProvider'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -102,7 +103,7 @@ function ActionButtons({ row, base, actions, onDone, onError, reload }: { row: R
   const run = async (a: string) => {
     let body: Record<string, unknown> = {}
     if (reasoned.includes(a)) {
-      const reason = window.prompt(t('sst.reason_prompt'))
+      const reason = await askText(t('sst.reason_prompt'))
       if (!reason) return
       body = { reason }
     }

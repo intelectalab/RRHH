@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm, askText } from '@/ui/dialogs'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { useCurrency } from '@/modules/session/useCurrency'
@@ -92,7 +93,7 @@ export function ConstructionScreen() {
   }
 
   const finish = async (w: Work) => {
-    if (!window.confirm(t('civil.confirm_finish', { code: w.code }))) return
+    if (!(await askConfirm(t('civil.confirm_finish', { code: w.code })))) return
     try {
       await api.post(`/construction-works/${w.id}/finish`, {})
       toast(t('civil.finished'))
@@ -119,7 +120,7 @@ export function ConstructionScreen() {
   }
 
   const endAssignment = async (a: Assignment) => {
-    const date = window.prompt(t('civil.end_prompt'), localToday())
+    const date = await askText(t('civil.end_prompt'), { type: 'date', value: localToday() })
     if (date === null || date === '') return
     try {
       await api.post(`/construction-assignments/${a.id}/cancel`, { effective_on: date })

@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { formErrors } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -41,8 +42,8 @@ export function MyReviewsScreen() {
   const decide = async (id: string, action: 'approve' | 'reject') => {
     const body: Record<string, unknown> = {}
     if (action === 'reject') {
-      const reason = window.prompt(t('des.reason_prompt')) ?? ''
-      if (reason.trim() === '') return
+      const reason = await askText(t('des.reason_prompt'))
+      if (!reason) return
       body.reason = reason
     }
     try { await api.post(`/reviews/${id}/${action}-nomination`, body); toast(t('des.done')); await load() } catch (e) { fail(e) }

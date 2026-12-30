@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
 import { EmptyState } from '@/ui/components/States'
@@ -57,11 +58,15 @@ export function DevelopmentPlansTab({ onError, onDone }: { onError: (e: unknown)
     try {
       const body: Record<string, unknown> = {}
       if (a === 'cancel') {
-        const reason = window.prompt(t('car.prompt_cancel')) ?? ''
+        const reason = await askText(t('car.prompt_cancel'))
         if (!reason) return
         body.reason = reason
       }
-      if (a === 'complete') body.closing_notes = window.prompt(t('car.prompt_closing')) ?? undefined
+      if (a === 'complete') {
+        const notes = await askText(t('car.prompt_closing'), { optional: true })
+        if (notes === null) return
+        if (notes) body.closing_notes = notes
+      }
       const r = await api.post<{ data: DevelopmentPlan }>(`/development-plans/${p.id}/${a}`, body)
       setOpen(r.data); onDone(t('car.done')); await load()
     } catch (e) { onError(e) }
@@ -77,8 +82,8 @@ export function DevelopmentPlansTab({ onError, onDone }: { onError: (e: unknown)
 
   const progress = async (actionId: string) => {
     if (!open) return
-    const value = window.prompt(t('car.prompt_progress')) ?? ''
-    if (value === '') return
+    const value = await askText(t('car.prompt_progress'), { type: 'number', integer: true, min: 0, max: 100 })
+    if (value === null) return
     try {
       const r = await api.post<{ data: DevelopmentPlan }>(`/development-plans/${open.id}/actions/${actionId}/progress`, { progress_pct: Number(value) })
       setOpen(r.data); await load()

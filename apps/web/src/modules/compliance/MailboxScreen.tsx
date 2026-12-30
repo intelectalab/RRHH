@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { DocumentField } from '@/modules/documents/DocumentField'
 import { searchActiveUsers } from '@/modules/identity/peopleSearch'
 import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
@@ -116,11 +117,11 @@ export function MailboxScreen() {
                   )}
                   {n.allowed_actions.includes('answer') && can('compliance.notices.answer') && (
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      <input aria-label={t('cum.response_document')} placeholder={t('cum.response_document')} className="form-control" value={answer[n.id]?.response ?? ''}
-                        onChange={(e) => setAnswer({ ...answer, [n.id]: { response: e.target.value, receipt: answer[n.id]?.receipt ?? '' } })} />
-                      <input aria-label={t('cum.receipt_document')} placeholder={t('cum.receipt_document')} className="form-control" value={answer[n.id]?.receipt ?? ''}
-                        onChange={(e) => setAnswer({ ...answer, [n.id]: { response: answer[n.id]?.response ?? '', receipt: e.target.value } })} />
-                      <button type="button" className="btn btn-primary" onClick={() => void act(() => api.post(`/compliance/sunafil-notices/${n.id}/answer`, { response_document_id: answer[n.id]?.response, receipt_document_id: answer[n.id]?.receipt }), t('cum.answered'))}>{t('cum.answer')}</button>
+                      <DocumentField label={t('cum.response_document')} owner={{ legal_entity_id: n.legal_entity_id }} value={answer[n.id]?.response ?? ''}
+                        onChange={(id) => setAnswer((a) => ({ ...a, [n.id]: { response: id, receipt: a[n.id]?.receipt ?? '' } }))} />
+                      <DocumentField label={t('cum.receipt_document')} owner={{ legal_entity_id: n.legal_entity_id }} value={answer[n.id]?.receipt ?? ''}
+                        onChange={(id) => setAnswer((a) => ({ ...a, [n.id]: { response: a[n.id]?.response ?? '', receipt: id } }))} />
+                      <button type="button" className="btn btn-primary" disabled={!answer[n.id]?.response || !answer[n.id]?.receipt} onClick={() => void act(() => api.post(`/compliance/sunafil-notices/${n.id}/answer`, { response_document_id: answer[n.id]?.response, receipt_document_id: answer[n.id]?.receipt }), t('cum.answered'))}>{t('cum.answer')}</button>
                     </div>
                   )}
                   {n.allowed_actions.includes('close') && can('compliance.notices.close') && (

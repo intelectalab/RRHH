@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Card } from '@/ui/components/Card'
 import { Notice } from '@/ui/components/Notice'
@@ -40,7 +41,7 @@ export function MySstScreen() {
     } catch (e) { fail(e) }
   }
   const vote = async (election: Election, candidate: Candidate) => {
-    if (!window.confirm(t('sst.my_confirm_vote', { name: candidate.person_name ?? '' }))) return
+    if (!(await askConfirm(t('sst.my_confirm_vote', { name: candidate.person_name ?? '' }), { danger: true }))) return
     try { await api.post(`/sst/elections/${election.id}/votes`, { candidate_id: candidate.id }); setDone(t('sst.my_voted')); await load() } catch (e) { fail(e) }
   }
 

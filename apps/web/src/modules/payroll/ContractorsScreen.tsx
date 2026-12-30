@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { ask, askText } from '@/ui/dialogs'
 import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
@@ -111,8 +112,16 @@ export function ContractorsScreen() {
     if (!contractor) return
     try {
       const body: Record<string, unknown> = {}
-      if (action === 'end' || action === 'cancel') body.reason = window.prompt(t('loc.reason_prompt')) ?? ''
-      if (action === 'renew') body.ends_on = window.prompt(t('loc.renew_prompt')) || null
+      if (action === 'end' || action === 'cancel') {
+        const reason = await askText(t('loc.reason_prompt'))
+        if (!reason) return
+        body.reason = reason
+      }
+      if (action === 'renew') {
+        const endsOn = await askText(t('loc.renew_prompt'), { type: 'date', optional: true })
+        if (endsOn === null) return
+        body.ends_on = endsOn || null
+      }
       await api.post(`/contractor-engagements/${e.id}/${action}`, body)
       toast(t('loc.done'))
       await open(contractor.id)
@@ -122,11 +131,18 @@ export function ContractorsScreen() {
   const contractorAction = async (action: 'end' | 'suspension') => {
     if (!contractor) return
     try {
-      if (action === 'end') await api.post(`/contractors/${contractor.id}/end`, { reason: window.prompt(t('loc.reason_prompt')) ?? '' })
-      else {
-        const year = new Date().getFullYear()
+      if (action === 'end') {
+        const reason = await askText(t('loc.reason_prompt'))
+        if (!reason) return
+        await api.post(`/contractors/${contractor.id}/end`, { reason })
+      } else {
+        const year = localToday().slice(0, 4)
+        const v = await ask({ title: t('loc.suspensions'), fields: [
+          { name: 'reference', label: t('loc.suspension_prompt') }, { name: 'valid_from', label: t('loc.valid_from_prompt'), type: 'date', value: `${year}-01-01` },
+        ] })
+        if (!v) return
         await api.post(`/contractors/${contractor.id}/withholding-suspensions`, {
-          fiscal_year: year, reference: window.prompt(t('loc.suspension_prompt')) ?? '', valid_from: window.prompt(t('loc.valid_from_prompt'), `${year}-01-01`) ?? '',
+          fiscal_year: Number(year), ...v,
         })
       }
       toast(t('loc.done'))
@@ -138,7 +154,9 @@ export function ContractorsScreen() {
   const revoke = async (s: Suspension) => {
     if (!contractor) return
     try {
-      await api.post(`/contractor-withholding-suspensions/${s.id}/revoke`, { reason: window.prompt(t('loc.reason_prompt')) ?? '' })
+      const reason = await askText(t('loc.reason_prompt'))
+      if (!reason) return
+      await api.post(`/contractor-withholding-suspensions/${s.id}/revoke`, { reason })
       toast(t('loc.done'))
       await open(contractor.id)
     } catch (e) { fail(e) }
@@ -168,10 +186,17 @@ export function ContractorsScreen() {
   const invoiceAction = async (i: Invoice, action: string) => {
     try {
       const body: Record<string, unknown> = {}
-      if (action === 'reject' || action === 'void') body.reason = window.prompt(t('loc.reason_prompt')) ?? ''
+      if (action === 'reject' || action === 'void') {
+        const reason = await askText(t('loc.reason_prompt'))
+        if (!reason) return
+        body.reason = reason
+      }
       if (action === 'mark-paid') {
-        body.payment_reference = window.prompt(t('loc.reference_prompt')) ?? ''
-        body.paid_on = window.prompt(t('loc.paid_on_prompt'), localToday()) ?? null
+        const v = await ask({ title: t('loc.action_mark_paid'), fields: [
+          { name: 'payment_reference', label: t('loc.reference_prompt') }, { name: 'paid_on', label: t('loc.paid_on_prompt'), type: 'date', value: localToday() },
+        ] })
+        if (!v) return
+        Object.assign(body, v)
       }
       await api.post(`/contractor-invoices/${i.id}/${action}`, body)
       toast(t('loc.done'))
@@ -193,7 +218,7 @@ export function ContractorsScreen() {
 
   const prepare = async () => {
     try {
-      const date = window.prompt(t('loc.payment_date_prompt'), localToday())
+      const date = await askText(t('loc.payment_date_prompt'), { type: 'date', value: localToday() })
       if (!date) return
       const r = await api.post<{ data: { batches: Batch[]; without_account: unknown[] } }>('/contractor-payment-batches', { legal_entity_id: entity, payment_date: date })
       toast(r.data.without_account.length > 0 ? t('loc.batches_without_account', { count: r.data.without_account.length }) : t('loc.batches_created'))
@@ -203,9 +228,15 @@ export function ContractorsScreen() {
 
   const batchAction = async (b: Batch, action: string) => {
     try {
-      if (action === 'confirm') await api.post(`/contractor-payment-batches/${b.id}/confirm`, { external_reference: window.prompt(t('loc.reference_prompt')) ?? '' })
-      else if (action === 'cancel') await api.post(`/contractor-payment-batches/${b.id}/cancel`, { reason: window.prompt(t('loc.reason_prompt')) ?? '' })
-      else await api.post(`/contractor-payment-batches/${b.id}/generate`, {})
+      if (action === 'confirm') {
+        const reference = await askText(t('loc.reference_prompt'), { type: 'text' })
+        if (!reference) return
+        await api.post(`/contractor-payment-batches/${b.id}/confirm`, { external_reference: reference })
+      } else if (action === 'cancel') {
+        const reason = await askText(t('loc.reason_prompt'))
+        if (!reason) return
+        await api.post(`/contractor-payment-batches/${b.id}/cancel`, { reason })
+      } else await api.post(`/contractor-payment-batches/${b.id}/generate`, {})
       toast(t('loc.done'))
       await load()
     } catch (e) { fail(e) }

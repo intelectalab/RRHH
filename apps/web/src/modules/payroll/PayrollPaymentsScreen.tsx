@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { askText } from '@/ui/dialogs'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -83,14 +84,14 @@ export function PayrollPaymentsScreen() {
     }
   }
 
-  const confirm = (b: PaymentBatch) => {
-    const ref = window.prompt(t('npay.reference'))
+  const confirm = async (b: PaymentBatch) => {
+    const ref = await askText(t('npay.reference'), { type: 'text' })
     if (!ref) return
     void run(() => api.post(`/payroll-payment-batches/${b.id}/confirm`, { external_reference: ref }), 'npay.confirmed')
   }
 
-  const cancel = (b: PaymentBatch) => {
-    const reason = window.prompt(t('npay.cancel_reason'))
+  const cancel = async (b: PaymentBatch) => {
+    const reason = await askText(t('npay.cancel_reason'))
     if (!reason) return
     void run(() => api.post(`/payroll-payment-batches/${b.id}/cancel`, { reason }), 'npay.cancelled')
   }

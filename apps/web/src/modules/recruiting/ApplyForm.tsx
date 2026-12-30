@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
+import { askConfirm } from '@/ui/dialogs'
 import { fileToBase64 } from '@/modules/onboarding/onboarding'
 import { Notice } from '@/ui/components/Notice'
 
@@ -108,7 +109,7 @@ export function ApplicationTracking({ token }: { token: string }) {
   if (invalid) return <Notice tone="error">{t('careers.tracking_invalid')}</Notice>
   if (!data) return null
   const withdraw = async () => {
-    if (!window.confirm(t('careers.withdraw_confirm'))) return
+    if (!(await askConfirm(t('careers.withdraw_confirm'), { danger: true }))) return
     setData((await api.post<{ data: NonNullable<typeof data> }>(`/public/careers/applications/${token}/withdraw`, {})).data)
   }
   return (
