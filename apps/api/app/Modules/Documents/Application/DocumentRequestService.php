@@ -177,7 +177,7 @@ final class DocumentRequestService
         return $id === null ? null : (string) $id;
     }
 
-    /** @return array{id: string, status: string, level: int|null, pending_approvers: list<string>}|null */
+    /** @return array{id: string, status: string, level: int|null, level_name: string|null, pending_approvers: list<string>}|null */
     public function approval(string $requestId): ?array
     {
         $id = $this->approvalId($requestId);

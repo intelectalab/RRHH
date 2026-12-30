@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -28,9 +29,9 @@ export function ReviewCyclesScreen() {
   const { toast, node: toastNode } = useToast()
   const [error, setError] = useState<string | null>(null)
   const [cycles, setCycles] = useState<ReviewCycle[]>([])
-  const [entities, setEntities] = useState<Option[]>([])
   const [units, setUnits] = useState<Option[]>([])
   const [form, setForm] = useState(EMPTY)
+  const company = useEntityField(form.legal_entity_id, (id) => setForm((f) => ({ ...f, legal_entity_id: id })))
   const [current, setCurrent] = useState<ReviewCycle | null>(null)
   const [proposals, setProposals] = useState<Proposal[]>([])
   const [budget, setBudget] = useState<BudgetLine[]>([])
@@ -57,7 +58,6 @@ export function ReviewCyclesScreen() {
     if (!can('compensation.cycles.create') && !can('compensation.cycles.update')) return
     void (async () => {
       try {
-        setEntities((await api.get<{ data: Option[] }>('/legal-entities?per_page=100')).data)
         setUnits((await api.get<{ data: Option[] }>('/org-units?per_page=200')).data)
       } catch { /* sin catálogos */ }
     })()
@@ -77,7 +77,7 @@ export function ReviewCyclesScreen() {
       const r = await api.post<{ data: ReviewCycle }>('/compensation-cycles', {
         name: form.name, fiscal_year: Number(form.fiscal_year), legal_entity_id: form.legal_entity_id, effective_on: form.effective_on, proposals_due_on: form.proposals_due_on || undefined,
       })
-      setForm(EMPTY); toast(t('com.cycle_created')); await load(); await open(r.data.id)
+      setForm((f) => ({ ...EMPTY, legal_entity_id: f.legal_entity_id })); toast(t('com.cycle_created')); await load(); await open(r.data.id)
     } catch (e) { fail(e) }
   }
 
@@ -134,11 +134,7 @@ export function ReviewCyclesScreen() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <div><label className="form-label" htmlFor="rc-name">{t('com.f_name')}</label><input id="rc-name" className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
               <div><label className="form-label" htmlFor="rc-year">{t('com.fiscal_year')}</label><input id="rc-year" type="number" className="form-control" value={form.fiscal_year} onChange={(e) => setForm({ ...form, fiscal_year: e.target.value })} /></div>
-              <div><label className="form-label" htmlFor="rc-entity">{t('com.legal_entity')}</label>
-                <select id="rc-entity" className="form-control" value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
-                  <option value="">{t('com.choose')}</option>
-                  {entities.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                </select></div>
+              <EntitySelect id="rc-entity" label={t('com.legal_entity')} choice={company} placeholder={t('com.choose')} />
               <div><label className="form-label" htmlFor="rc-eff">{t('com.effective_on')}</label><input id="rc-eff" type="date" className="form-control" value={form.effective_on} onChange={(e) => setForm({ ...form, effective_on: e.target.value })} /></div>
               <div><label className="form-label" htmlFor="rc-due">{t('com.proposals_due_on')}</label><input id="rc-due" type="date" className="form-control" value={form.proposals_due_on} onChange={(e) => setForm({ ...form, proposals_due_on: e.target.value })} /></div>
             </div>

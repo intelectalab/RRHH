@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
@@ -17,7 +18,6 @@ type Filing = {
   draft_only: boolean; due_on: string | null; overdue: boolean; external_reference: string | null; observation: string | null
   validation_report: { valid: boolean; errors: Issue[]; warnings: Issue[]; draft_reasons: string[] } | null; files: FilingFile[]
 }
-type Entity = { id: string; name: string }
 type Period = { id: string; period_year: number; period_number: number; status: string; legal_entity_id?: string }
 type RegistryEvent = { id: string; name: string | null; employee_code: string | null; kind: string; event_date: string; due_on: string | null; due_pending_validation: boolean; status: string }
 type Template = { code: string; name: string; bank_code: string | null; origin: string; verified: boolean; status: string }
@@ -37,9 +37,9 @@ export function DeclarationsScreen() {
   const { t, locale } = useT()
   const { toast, node: toastNode } = useToast()
   const [tab, setTab] = useState<'filings' | 'registry' | 'banks' | 'certificates'>('filings')
-  const [entities, setEntities] = useState<Entity[]>([])
   const [periods, setPeriods] = useState<Period[]>([])
-  const [entity, setEntity] = useState('')
+  const company = useEntityChoice()
+  const entity = company.value
   const [kind, setKind] = useState('plame')
   const [period, setPeriod] = useState('')
   const [filings, setFilings] = useState<Filing[] | null>(null)
@@ -67,7 +67,6 @@ export function DeclarationsScreen() {
 
   useEffect(() => { void load() }, [load])
   useEffect(() => {
-    void api.get<{ data: Entity[] }>('/legal-entities?per_page=100').then((r) => { setEntities(r.data); if (r.data[0]) setEntity((v) => v || r.data[0].id) }).catch(() => setEntities([]))
     void api.get<{ data: Period[] }>('/payroll-periods').then((r) => setPeriods(r.data)).catch(() => setPeriods([]))
   }, [])
 
@@ -129,12 +128,7 @@ export function DeclarationsScreen() {
           ))}
         </div>
         <div className="card" style={{ padding: 16, display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          <div>
-            <label className="form-label" htmlFor="dec-entity">{t('dec.entity')}</label>
-            <select id="dec-entity" className="form-control" value={entity} onChange={(e) => setEntity(e.target.value)}>
-              {entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-            </select>
-          </div>
+          <EntitySelect id="dec-entity" label={t('dec.entity')} choice={company} />
           {tab === 'filings' && (
             <>
               <div>

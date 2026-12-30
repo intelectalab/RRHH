@@ -435,7 +435,7 @@ final class VacationRequestService
     /**
      * @return array<string, mixed>
      */
-    public function present(VacationRequest $r, bool $detail = false): array
+    public function present(VacationRequest $r): array
     {
         $employment = DB::table('employments as e')->leftJoin('people as p', 'p.id', '=', 'e.person_id')
             ->where('e.id', $r->employment_id)->first(['e.employee_code', 'e.person_id', 'e.legal_entity_id', 'p.first_names', 'p.paternal_surname', 'p.maternal_surname']);
@@ -472,7 +472,8 @@ final class VacationRequestService
             'created_at' => $r->created_at->toIso8601String(),
             'updated_at' => $r->updated_at->toIso8601String(),
         ];
-        if ($detail && $r->workflow_instance_id !== null && in_array($r->status, VacationRequestStateMachine::PENDING_STATES, true)) {
+        // P-18 · También en la lista: el estado visible es el nivel real de la aprobación, no un responsable supuesto.
+        if ($r->workflow_instance_id !== null && in_array($r->status, VacationRequestStateMachine::PENDING_STATES, true)) {
             $row['approval'] = $this->approvals->summary($r->workflow_instance_id);
         }
 

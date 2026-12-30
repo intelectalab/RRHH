@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
 import { searchActiveUsers } from '@/modules/identity/peopleSearch'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice as Alert } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -13,7 +14,6 @@ import { StatusBadge } from '@/ui/components/Status'
 import { useToast } from '@/ui/components/Toast'
 import type { MailboxCheck, Notice } from './types'
 
-type Entity = { id: string; name: string }
 
 const TONE: Record<Notice['status'], 'ok' | 'wa' | 'er' | 'gr' | 'in'> = { new: 'in', assigned: 'in', in_preparation: 'wa', answered: 'ok', overdue: 'er', archived: 'gr' }
 
@@ -28,8 +28,8 @@ export function MailboxScreen() {
   const { toast, node: toastNode } = useToast()
   const [rows, setRows] = useState<Notice[]>([])
   const [checks, setChecks] = useState<MailboxCheck[]>([])
-  const [entities, setEntities] = useState<Entity[]>([])
   const [form, setForm] = useState({ legal_entity_id: '', notice_reference: '', deposited_at: '', subject: '', response_days: '' })
+  const company = useEntityField(form.legal_entity_id, (id) => setForm((f) => ({ ...f, legal_entity_id: id })))
   const [assignee, setAssignee] = useState<Record<string, Person | null>>({})
   const [answer, setAnswer] = useState<Record<string, { response: string; receipt: string }>>({})
   const [error, setError] = useState<string | null>(null)
@@ -43,10 +43,9 @@ export function MailboxScreen() {
   }, [onError])
   useEffect(() => {
     void load()
-    void api.get<{ data: Entity[] }>('/legal-entities?per_page=100').then((r) => setEntities(r.data)).catch(onError)
   }, [load, onError])
 
-  const name = (id: string) => entities.find((e) => e.id === id)?.name ?? id
+  const name = (id: string) => company.nameOf(id) || id
   const act = async (fn: () => Promise<unknown>, msg: string) => {
     try { await fn(); setError(null); toast(msg); await load() } catch (e) { onError(e) }
   }
@@ -81,11 +80,7 @@ export function MailboxScreen() {
         {can('compliance.notices.create') && (
           <section className="card" style={{ padding: 16, marginBottom: 16, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
             <h2 style={{ width: '100%' }}>{t('cum.new_notice')}</h2>
-            <div><label className="form-label" htmlFor="mb-entity">{t('cum.company')}</label>
-              <select id="mb-entity" className="form-control" value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
-                <option value="">{t('cum.choose')}</option>
-                {entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-              </select></div>
+            <EntitySelect id="mb-entity" label={t('cum.company')} choice={company} placeholder={t('cum.choose')} />
             <div><label className="form-label" htmlFor="mb-ref">{t('cum.notice_reference')}</label>
               <input id="mb-ref" className="form-control" value={form.notice_reference} onChange={(e) => setForm({ ...form, notice_reference: e.target.value })} /></div>
             <div><label className="form-label" htmlFor="mb-dep">{t('cum.deposited_at')}</label>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -12,7 +13,6 @@ import { StatusBadge } from '@/ui/components/Status'
 import { useToast } from '@/ui/components/Toast'
 
 type Money = { amount: string; currency: string }
-type Entity = { id: string; name: string }
 type Engagement = { id: string; title: string; starts_on: string; ends_on: string | null; fee?: Money; status: string; responsible_name?: string | null; is_exclusive: boolean; has_fixed_schedule: boolean; allowed_actions: string[] }
 type Suspension = { id: string; fiscal_year: number; reference: string; valid_from: string; valid_to: string | null; status: string; allowed_actions: string[] }
 type Contractor = {
@@ -44,8 +44,8 @@ export function ContractorsScreen() {
   const { can } = useSession()
   const { toast, node: toastNode } = useToast()
   const [tab, setTab] = useState<(typeof TABS)[number]>('contractors')
-  const [entities, setEntities] = useState<Entity[]>([])
-  const [entity, setEntity] = useState('')
+  const company = useEntityChoice()
+  const entity = company.value
   const [period, setPeriod] = useState(() => new Date().toISOString().slice(0, 7))
   const [contractors, setContractors] = useState<Contractor[]>([])
   const [contractor, setContractor] = useState<Contractor | null>(null)
@@ -60,12 +60,6 @@ export function ContractorsScreen() {
   const [file, setFile] = useState<File | null>(null)
   const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
   const fail = useCallback((e: unknown) => toast(e instanceof Error ? e.message : t('loc.error'), 'error'), [toast, t])
-
-  useEffect(() => {
-    api.get<{ data: Entity[] }>('/legal-entities?per_page=100')
-      .then((r) => { setEntities(r.data); if (r.data[0]) setEntity(r.data[0].id) })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : t('loc.error')))
-  }, [t])
 
   const load = useCallback(async () => {
     try {
@@ -227,9 +221,8 @@ export function ContractorsScreen() {
           {visibleTabs.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab${tab === k ? ' on' : ''}`} onClick={() => { setTab(k); setContractor(null) }}>{t(`loc.tab_${k}`)}</button>)}
         </div>
         {error && <Notice tone="error">{error}</Notice>}
-        {(tab === 'payments' || tab === 'reports' || (tab === 'contractors' && can('payroll.contractors.create'))) && entities.length > 1 && (
-          <div><label className="form-label" htmlFor="loc-entity">{t('loc.entity')}</label>
-            <select id="loc-entity" className="form-control" value={entity} onChange={(e) => setEntity(e.target.value)}>{entities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
+        {(tab === 'payments' || tab === 'reports' || (tab === 'contractors' && can('payroll.contractors.create'))) && (company.entities.length > 1 || company.failed) && (
+          <EntitySelect id="loc-entity" label={t('loc.entity')} choice={company} />
         )}
 
         {tab === 'contractors' && !contractor && (

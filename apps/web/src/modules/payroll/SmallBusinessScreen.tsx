@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -11,7 +12,6 @@ import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 import { ALERT_TONE, type AnnualFigure, type SmallBusinessStatus } from './payrollRuns'
 
-type Entity = { id: string; name: string }
 
 /**
  * Planilla → Micro y pequeña empresa (NOM-10). Por razón social: régimen y acreditación, ventas en UIT de los
@@ -23,8 +23,8 @@ export function SmallBusinessScreen() {
   const { t, locale } = useT()
   const { can } = useSession()
   const { toast, node: toastNode } = useToast()
-  const [entities, setEntities] = useState<Entity[]>([])
-  const [entity, setEntity] = useState('')
+  const company = useEntityChoice()
+  const entity = company.value
   const [status, setStatus] = useState<SmallBusinessStatus | null>(null)
   const [figures, setFigures] = useState<AnnualFigure[]>([])
   const [form, setForm] = useState({ fiscal_year: String(new Date().getFullYear() - 1), net_sales: '', uit_value: '', average_headcount: '' })
@@ -35,9 +35,6 @@ export function SmallBusinessScreen() {
 
   useEffect(() => {
     void api.get<{ data: { code: string; name: string; supported: boolean }[] }>('/payroll-regimes').then((r) => setRegimes(r.data)).catch(() => setRegimes([]))
-    void api.get<{ data: Entity[] }>('/legal-entities?per_page=100')
-      .then((r) => { setEntities(r.data); if (r.data.length === 1) setEntity(r.data[0]?.id ?? '') })
-      .catch(() => setEntities([]))
   }, [])
 
   const load = useCallback(async () => {
@@ -92,11 +89,7 @@ export function SmallBusinessScreen() {
       <PageHeader title={t('myp.title')} sub={t('myp.sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         <div className="card" style={{ padding: 16 }}>
-          <label className="form-label" htmlFor="myp-entity">{t('myp.entity')}</label>
-          <select id="myp-entity" className="form-select" value={entity} onChange={(e) => setEntity(e.target.value)}>
-            <option value="">{t('myp.choose')}</option>
-            {entities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
+          <EntitySelect id="myp-entity" label={t('myp.entity')} choice={company} placeholder={t('myp.choose')} />
         </div>
         {error && <Notice tone="error">{error}</Notice>}
         {entity === '' && <EmptyState title={t('myp.empty_title')} text={t('myp.empty_text')} />}

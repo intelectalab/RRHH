@@ -13,10 +13,13 @@ import { Icon } from '@/ui/components/Icon'
 import { CommandPalette } from './CommandPalette'
 import { CompanyProvider } from './CompanyProvider'
 import { CompanySelector } from './CompanySelector'
+import { EXTRA_MODULE_ROUTES, missingModule } from './moduleRoutes'
+import { ModuleNotEnabled } from './ModuleNotEnabled'
 import { InboxButton, useInboxCount } from './InboxButton'
 import { PlatformBanners } from './PlatformBanners'
 import { QuickCreate } from './QuickCreate'
 import { HelpButton, HelpProvider } from '@/modules/help/HelpCenter'
+import { PORTAL_NAV } from '@/modules/selfservice/portal'
 import { useInstallPrompt, useOnline } from '@/modules/pwa/pwa'
 import { NotificationBell } from '@/modules/notifications/NotificationBell'
 import { SessionProvider, useSession } from './SessionProvider'
@@ -154,6 +157,8 @@ const MENU: NavLink[] = [
 
 const SETTINGS_PERMS = ['settings.catalogs.update', 'identity.users.view', 'identity.roles.view', 'workflow.approval_flows.view', 'workflow.workflows.view', 'notifications.templates.view', 'settings.parameters.view', 'time.holiday_calendars.view', 'audit.trash.view', 'settings.custom_fields.view', 'settings.exchange_rates.view', 'audit.logs.view', 'contracts.contract_types.view', 'time.absence_types.view', 'time.vacation_policies.view', 'audit.activity.view', 'imports.imports.view', 'imports.setup.use', 'settings.organization.view']
 
+const MODULE_ROUTES = [...MENU, ...PORTAL_NAV, ...EXTRA_MODULE_ROUTES]
+
 const MIN_KEY = 'gestia.side_min'
 
 function initials(name: string): string {
@@ -227,6 +232,7 @@ function Shell({ children }: { children: ReactNode }) {
   // SAS-5: el menú muestra los módulos activos y los retirados que siguen en solo lectura (RN-SAS-06).
   const visibleModules = [...session.modules, ...(session.modules_read_only ?? [])]
   const items = MENU.filter((m) => visibleModules.includes(m.module) && m.visible(can))
+  const offModule = missingModule(pathname, MODULE_ROUTES, visibleModules)
   const showSettings = session.modules.includes('base') && SETTINGS_PERMS.some((p) => can(p))
   // Una sola opción activa: la coincidencia más larga; si la pantalla no está en el menú, la primera de su sección.
   const hrefs = [...items.map((m) => m.href), '/cuenta/seguridad', '/configuracion']
@@ -364,7 +370,7 @@ function Shell({ children }: { children: ReactNode }) {
         </header>
         {!online && <div className="offline-aviso" role="status">{t('shell.offline')}</div>}
         <PlatformBanners />
-        <div className="app-content">{children}</div>
+        <div className="app-content">{offModule ? <ModuleNotEnabled module={offModule} /> : children}</div>
       </div>
     </div>
     </HelpProvider>

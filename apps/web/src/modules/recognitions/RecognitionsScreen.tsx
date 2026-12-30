@@ -6,6 +6,7 @@ import { localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { loadOptions, type Option } from '@/modules/careers/careers'
 import { ExportButton } from '@/modules/exports/ExportButton'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -129,12 +130,11 @@ function ReportTab({ onError }: { onError: (e: unknown) => void }) {
   const { t } = useT()
   const today = localToday()
   const [range, setRange] = useState({ from: `${today.slice(0, 8)}01`, to: today, legal_entity_id: '', site_id: '' })
-  const [entities, setEntities] = useState<Option[]>([])
+  const company = useEntityField(range.legal_entity_id, (id) => setRange((f) => ({ ...f, legal_entity_id: id })), 'none')
   const [sites, setSites] = useState<Option[]>([])
   const [data, setData] = useState<RecognitionReport | null>(null)
 
   useEffect(() => {
-    api.get<{ data: Array<{ id: string; name: string }> }>('/legal-entities?per_page=100').then((r) => setEntities(r.data.map((x) => ({ id: x.id, name: x.name })))).catch(() => setEntities([]))
     loadOptions('/sites').then(setSites).catch(() => setSites([]))
   }, [])
   useEffect(() => {
@@ -155,11 +155,7 @@ function ReportTab({ onError }: { onError: (e: unknown) => void }) {
           <input id="rr-from" type="date" className="form-control" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} /></div>
         <div><label className="form-label" htmlFor="rr-to">{t('rec.to')}</label>
           <input id="rr-to" type="date" className="form-control" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} /></div>
-        <div><label className="form-label" htmlFor="rr-le">{t('rec.legal_entity')}</label>
-          <select id="rr-le" className="form-control" value={range.legal_entity_id} onChange={(e) => setRange({ ...range, legal_entity_id: e.target.value })}>
-            <option value="">{t('rec.all')}</option>
-            {entities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select></div>
+        <EntitySelect id="rr-le" label={t('rec.legal_entity')} choice={company} placeholder={t('rec.all')} />
         <div><label className="form-label" htmlFor="rr-site">{t('rec.site')}</label>
           <select id="rr-site" className="form-control" value={range.site_id} onChange={(e) => setRange({ ...range, site_id: e.target.value })}>
             <option value="">{t('rec.all')}</option>

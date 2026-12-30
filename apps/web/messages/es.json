@@ -372,7 +372,8 @@
     "count": "{count} empresas",
     "select_aria": "Empresa activa: {name}",
     "tax": "RUC {tax}",
-    "select_prefix": "Empresa activa:"
+    "select_prefix": "Empresa activa:",
+    "load_error": "No se pudieron cargar las empresas."
   },
   "org": {
     "title": "Organización",
@@ -4377,7 +4378,7 @@
     "action_register": "Registrar aprobada",
     "action_cancel": "Cancelar solicitud",
     "status_draft": "Borrador",
-    "status_pending": "Pendiente de jefe",
+    "status_pending": "En aprobación",
     "status_hr_review": "En validación de RRHH",
     "status_approved": "Aprobada (programada)",
     "status_in_progress": "En goce",
@@ -11714,7 +11715,10 @@
     "ost_validated": "Validado",
     "ost_with_errors": "Con errores",
     "ost_rejected": "Rechazado",
-    "ost_observed": "Observado"
+    "ost_observed": "Observado",
+    "no_firm_title": "Ningún estudio contable tiene acceso",
+    "no_firm_text": "Puedes revisar los periodos, pero hoy no hay un estudio que prepare tu planilla.",
+    "no_firm_action": "Dar acceso a un estudio"
   },
   "cpack": {
     "title": "Paquetes de país por empresa",
@@ -12611,5 +12615,42 @@
     "bank_status_reconciled": "Conciliado",
     "sso_oidc": "OpenID Connect",
     "sso_saml": "SAML 2.0"
+  },
+  "modname": {
+    "base": "Plataforma base",
+    "core": "Core HR",
+    "attendance": "Asistencia y turnos",
+    "time_off": "Vacaciones y ausencias",
+    "timesheets": "Hojas de tiempo",
+    "payroll": "Nómina Perú",
+    "advances": "Préstamos y adelanto de sueldo",
+    "contractors": "Locadores",
+    "recruiting": "Reclutamiento",
+    "onboarding": "Onboarding y offboarding",
+    "performance": "Desempeño y objetivos",
+    "learning": "Aprendizaje",
+    "careers": "Carrera y sucesión",
+    "compensation": "Compensaciones",
+    "benefits": "Beneficios",
+    "engagement": "Clima y encuestas",
+    "helpdesk": "Mesa de ayuda",
+    "sst": "Seguridad y salud",
+    "grievances": "Denuncias",
+    "assets": "Activos y EPP",
+    "expenses": "Gastos y viáticos",
+    "compliance": "Cumplimiento Perú",
+    "analytics": "Analítica y reportes",
+    "ai": "Asistente de IA",
+    "integrations": "API e integraciones",
+    "whatsapp": "WhatsApp",
+    "white_label": "Marca blanca",
+    "partner": "Estudio contable"
+  },
+  "modoff": {
+    "title": "Tu organización no tiene activo «{name}»",
+    "text_admin": "No es un error: este módulo no forma parte de lo que tienes contratado. Lo activa GestiaHR; pídelo desde el soporte y aparecerá en el menú.",
+    "text_user": "No es un error: este módulo no está contratado. Consulta con el administrador de tu organización.",
+    "plan": "Ver plan y facturación",
+    "home": "Ir a Inicio"
   }
 }

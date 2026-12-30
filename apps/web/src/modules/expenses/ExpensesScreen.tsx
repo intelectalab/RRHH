@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { loadOptions, type Option } from '@/modules/careers/careers'
+import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -185,8 +186,8 @@ function PaymentsTab({ onError, onDone }: Props) {
   const { t, locale } = useT()
   const { can } = useSession()
   const [batches, setBatches] = useState<Batch[]>([])
-  const [entities, setEntities] = useState<Option[]>([])
-  const [entity, setEntity] = useState('')
+  const company = useEntityChoice()
+  const entity = company.value
   const [period, setPeriod] = useState(localToday().slice(0, 7))
 
   const load = useCallback(async () => {
@@ -194,7 +195,6 @@ function PaymentsTab({ onError, onDone }: Props) {
     try { setBatches((await api.get<{ data: Batch[] }>('/expense-payment-batches')).data) } catch (e) { onError(e) }
   }, [can, onError])
   useEffect(() => { void load() }, [load])
-  useEffect(() => { loadOptions('/legal-entities', 'name').then((o) => { setEntities(o); setEntity(o[0]?.id ?? '') }).catch(onError) }, [onError])
 
   const create = async () => {
     try { await api.post('/expense-payment-batches', { legal_entity_id: entity, payment_date: localToday() }); onDone(t('gas.batch_created')); await load() } catch (e) { onError(e) }
@@ -223,10 +223,7 @@ function PaymentsTab({ onError, onDone }: Props) {
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       <section className="card" style={{ padding: 16, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
-        <div><label className="form-label" htmlFor="gas-entity">{t('gas.legal_entity')}</label>
-          <select id="gas-entity" className="form-control" value={entity} onChange={(e) => setEntity(e.target.value)}>
-            {entities.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-          </select></div>
+        <EntitySelect id="gas-entity" label={t('gas.legal_entity')} choice={company} />
         {can('expenses.reports.mark_paid') && <button type="button" className="btn btn-primary" disabled={!entity} onClick={() => void create()}>{t('gas.create_batch')}</button>}
         {can('expenses.reports.review') && (
           <>

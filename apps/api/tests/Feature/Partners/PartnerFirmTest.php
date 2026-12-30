@@ -339,6 +339,7 @@ test('EST-5 · la empresa cliente aprueba la planilla y el cierre la exige', fun
     $this->assertMatchesOpenApi($periods, 'get', '/partner-portal/periods', 200);
     expect($periods->json('data.0.id'))->toBe($period)
         ->and($periods->json('data.0.approval'))->toBeNull()
+        ->and($periods->json('meta.has_active_firm'))->toBeTrue()
         ->and($gate())->toBeTrue();
     // El cierre espera la aprobación de la empresa cliente.
     $payroll = estUser(EST_CLI_A, 'payroll', 'Iván Planilla', 'ivan@cliente-a.pe');
@@ -365,6 +366,10 @@ test('EST-5 · la empresa cliente aprueba la planilla y el cierre la exige', fun
     $self = estCall($contact, 'post', "/payroll-periods/{$open}/client-approval", ['decision' => 'approved']);
     expect($self->status())->toBe(409)
         ->and($self->json('error.code'))->toBe('segregation_of_duties');
+
+    // P-23 · Sin estudio con acceso vigente, el portal lo informa.
+    TenancyScope::runAs(EST_CLI_A, fn () => DB::table('partner_access_grants')->update(['revoked_at' => now()]));
+    expect(estCall($contact, 'get', '/partner-portal/periods')->json('meta.has_active_firm'))->toBeFalse();
 
     // Con el parámetro apagado, el cierre ya no espera a la empresa cliente.
     TenancyScope::runAs(EST_CLI_A, fn () => app(ParameterResolver::class)->set('estudio.aprobacion_cliente_obligatoria', false, 'organization', null, null, 'El cliente delega todo'));

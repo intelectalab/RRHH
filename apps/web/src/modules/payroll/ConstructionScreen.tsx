@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
@@ -11,7 +12,6 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; name: string }
 type Work = {
   id: string; code: string; name: string; budget: { amount: string; currency: string } | null; budget_in_uit: number | null
   special_regime_applies: boolean | null; regime_applied: string; starts_on: string; ends_on: string | null
@@ -32,8 +32,10 @@ export function ConstructionScreen() {
   const { t, locale } = useT()
   const { can } = useSession()
   const { toast, node: toastNode } = useToast()
-  const [entities, setEntities] = useState<Entity[]>([])
-  const [entity, setEntity] = useState('')
+  const company = useEntityChoice()
+  const entity = company.value
+  // Otra empresa (elegida aquí o en la barra superior): se cierra la obra abierta de la anterior.
+  useEffect(() => setWork(null), [entity])
   const [works, setWorks] = useState<Work[]>([])
   const [work, setWork] = useState<Work | null>(null)
   const [assignments, setAssignments] = useState<Assignment[]>([])
@@ -42,9 +44,6 @@ export function ConstructionScreen() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    void api.get<{ data: Entity[] }>('/legal-entities?per_page=100')
-      .then((r) => { setEntities(r.data); if (r.data.length === 1) setEntity(r.data[0]?.id ?? '') })
-      .catch(() => setEntities([]))
     if (can('payroll.construction_assignments.create')) {
     }
   }, [can])
@@ -134,11 +133,7 @@ export function ConstructionScreen() {
       <PageHeader title={t('civil.title')} sub={t('civil.sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         <div className="card" style={{ padding: 16 }}>
-          <label className="form-label" htmlFor="cc-entity">{t('civil.entity')}</label>
-          <select id="cc-entity" className="form-select" value={entity} onChange={(e) => { setEntity(e.target.value); setWork(null) }}>
-            <option value="">{t('civil.choose')}</option>
-            {entities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
+          <EntitySelect id="cc-entity" label={t('civil.entity')} choice={company} />
         </div>
         {error && <Notice tone="error">{error}</Notice>}
         {entity === '' && <EmptyState title={t('civil.empty_title')} text={t('civil.empty_text')} />}

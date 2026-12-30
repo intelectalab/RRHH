@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatMoney } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -11,7 +12,6 @@ import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
 type Money = { amount: string; currency: string }
-type Entity = { id: string; name: string }
 type KindTotals = { amount: Money; accumulated: Money; previous: Money; paid: Money; adjustment: Money }
 type ProvisionRun = { id: string; period_code: string; status: string; totals: Record<string, KindTotals>; employments: number; journal_entry_id: string | null }
 type EntryLine = { account_code: string; account_name: string | null; cost_center_id: string | null; cost_center_code: string | null; debit: Money; credit: Money }
@@ -38,8 +38,8 @@ export function AccountingScreen() {
   const { can } = useSession()
   const { toast, node: toastNode } = useToast()
   const [tab, setTab] = useState<(typeof TABS)[number]>('provisions')
-  const [entities, setEntities] = useState<Entity[]>([])
-  const [entity, setEntity] = useState('')
+  const company = useEntityChoice()
+  const entity = company.value
   const [period, setPeriod] = useState(() => new Date().toISOString().slice(0, 7))
   const [runs, setRuns] = useState<ProvisionRun[]>([])
   const [entries, setEntries] = useState<Entry[]>([])
@@ -54,12 +54,6 @@ export function AccountingScreen() {
   const [fmtDecimal, setFmtDecimal] = useState(',')
   const money = (m?: Money | null) => (m ? formatMoney(locale, m) : '—')
   const fail = useCallback((e: unknown) => setError(e instanceof Error ? e.message : t('acc.error')), [t])
-
-  useEffect(() => {
-    api.get<{ data: Entity[] }>('/legal-entities?per_page=100')
-      .then((r) => { setEntities(r.data); if (r.data[0]) setEntity(r.data[0].id) })
-      .catch(fail)
-  }, [fail])
 
   const load = useCallback(async () => {
     if (!entity) return
@@ -146,12 +140,7 @@ export function AccountingScreen() {
       <PageHeader title={t('acc.title')} sub={t('acc.sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         <div className="card" style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          <div>
-            <label className="form-label" htmlFor="acc-entity">{t('acc.entity')}</label>
-            <select id="acc-entity" className="form-control" value={entity} onChange={(e) => setEntity(e.target.value)}>
-              {entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-            </select>
-          </div>
+          <EntitySelect id="acc-entity" label={t('acc.entity')} choice={company} />
           <div>
             <label className="form-label" htmlFor="acc-period">{t('acc.period')}</label>
             <input id="acc-period" type="month" className="form-control" value={period} onChange={(e) => setPeriod(e.target.value)} />

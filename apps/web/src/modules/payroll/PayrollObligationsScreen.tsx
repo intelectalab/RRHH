@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { searchActiveUsers } from '@/modules/identity/peopleSearch'
+import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -12,7 +13,6 @@ import { PersonPicker, type Person } from '@/ui/components/PersonPicker'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; name: string }
 type Obligation = {
   code: string; name: string; period_key: string; due_on: string | null
   status: 'met' | 'pending' | 'due_soon' | 'overdue' | 'no_data' | 'attention' | 'not_applicable'
@@ -32,19 +32,13 @@ export function PayrollObligationsScreen() {
   const { t, locale } = useT()
   const { can } = useSession()
   const { toast, node: toastNode } = useToast()
-  const [entities, setEntities] = useState<Entity[] | null>(null)
-  const [entity, setEntity] = useState('')
+  const company = useEntityChoice()
+  const entity = company.value
   const [rows, setRows] = useState<Obligation[] | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const [person, setPerson] = useState<Person | null>(null)
   const [error, setError] = useState<string | null>(null)
   const canAssign = can('payroll.payroll_groups.update')
-
-  useEffect(() => {
-    api.get<{ data: Entity[] }>('/legal-entities?per_page=100')
-      .then((r) => { setEntities(r.data); if (r.data[0]) setEntity(r.data[0].id) })
-      .catch((e: unknown) => { setEntities([]); setError(e instanceof Error ? e.message : t('pobl.error')) })
-  }, [t])
 
   const load = useCallback(async (id: string) => {
     if (!id) return
@@ -78,13 +72,10 @@ export function PayrollObligationsScreen() {
       <PageHeader title={t('pobl.title')} sub={t('pobl.sub')} />
       <main className="main" id="contenido" tabIndex={-1}>
         <div className="card" style={{ padding: 16 }}>
-          <label className="form-label" htmlFor="pobl-entity">{t('pobl.entity')}</label>
-          <select id="pobl-entity" className="form-control" style={{ maxWidth: 420 }} value={entity} onChange={(e) => setEntity(e.target.value)}>
-            {(entities ?? []).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-          </select>
+          <EntitySelect id="pobl-entity" label={t('pobl.entity')} choice={company} />
         </div>
         {error && <Notice tone="error">{error}</Notice>}
-        {entities !== null && entities.length === 0 && <EmptyState title={t('pobl.no_entities_title')} text={t('pobl.no_entities_text')} />}
+        {company.ready && !company.failed && company.entities.length === 0 && <EmptyState title={t('pobl.no_entities_title')} text={t('pobl.no_entities_text')} />}
         {rows !== null && rows.length > 0 && (
           <section className="card">
             <table className="table">

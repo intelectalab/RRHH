@@ -31,7 +31,7 @@ export type VacationRequest = {
   started_at: string | null
   completed_at: string | null
   approval_request_id: string | null
-  approval?: { status: string; pending_approvers: string[] } | null
+  approval?: { status: string; level_name?: string | null; pending_approvers: string[] } | null
   allowed_actions: string[]
   version: number
 }

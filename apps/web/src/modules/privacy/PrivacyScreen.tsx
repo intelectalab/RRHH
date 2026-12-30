@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
 import { ExportButton } from '@/modules/exports/ExportButton'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -12,7 +13,6 @@ import { StatusBadge } from '@/ui/components/Status'
 import { Tabs, type TabItem } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; name: string }
 type Bank = { id: string; name: string; legal_entity_name: string; registry_code: string | null; status: string; contains_sensitive: boolean; allowed_actions: string[] }
 type Processor = { id: string; name: string; kind: string; country_code: string | null; integration_code: string | null; status: string; allowed_actions: string[] }
 type Officer = { id: string; full_name: string; email: string; appointed_on: string; current: boolean; allowed_actions: string[] }
@@ -73,8 +73,8 @@ function RegisterTab({ onError, onDone }: Props) {
   const [processors, setProcessors] = useState<Processor[]>([])
   const [officers, setOfficers] = useState<Officer[]>([])
   const [warnings, setWarnings] = useState<Warning[]>([])
-  const [entities, setEntities] = useState<Entity[]>([])
   const [bank, setBank] = useState({ legal_entity_id: '', name: '', purpose: '' })
+  const company = useEntityField(bank.legal_entity_id, (id) => setBank((f) => ({ ...f, legal_entity_id: id })))
   const [proc, setProc] = useState({ name: '', kind: 'processor', country_code: '', integration_code: '' })
   const [officer, setOfficer] = useState({ full_name: '', email: '' })
   const [registry, setRegistry] = useState<Record<string, string>>({})
@@ -88,7 +88,6 @@ function RegisterTab({ onError, onDone }: Props) {
   }, [onError])
   useEffect(() => {
     void load()
-    void api.get<{ data: Entity[] }>('/legal-entities?per_page=100').then((r) => setEntities(r.data)).catch(onError)
   }, [load, onError])
   const run = async (fn: () => Promise<unknown>, msg: string) => { try { await fn(); onDone(msg); await load() } catch (e) { onError(e) } }
 
@@ -100,10 +99,7 @@ function RegisterTab({ onError, onDone }: Props) {
         <h2>{t('pri.banks')}</h2>
         {edit && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
-            <Field id="pb-entity" label={t('pri.company')}>
-              <select id="pb-entity" className="form-control" value={bank.legal_entity_id} onChange={(e) => setBank({ ...bank, legal_entity_id: e.target.value })}>
-                <option value="">{t('pri.choose')}</option>{entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-              </select></Field>
+            <EntitySelect id="pb-entity" label={t('pri.company')} choice={company} placeholder={t('pri.choose')} />
             <Field id="pb-name" label={t('pri.name')}><input id="pb-name" className="form-control" value={bank.name} onChange={(e) => setBank({ ...bank, name: e.target.value })} /></Field>
             <Field id="pb-purpose" label={t('pri.purpose')}><input id="pb-purpose" className="form-control" value={bank.purpose} onChange={(e) => setBank({ ...bank, purpose: e.target.value })} /></Field>
             <button type="button" className="btn btn-primary" onClick={() => void run(() => api.post('/privacy/data-banks', bank), t('pri.saved'))}>{t('pri.add')}</button>

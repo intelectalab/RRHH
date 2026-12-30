@@ -25,7 +25,7 @@ interface ApprovalRequests
     /**
      * Estado y nivel actual de la aprobación para mostrarlos en el módulo de origen.
      *
-     * @return array{id: string, status: string, level: int|null, pending_approvers: list<string>}|null
+     * @return array{id: string, status: string, level: int|null, level_name: string|null, pending_approvers: list<string>}|null
      */
     public function summary(string $approvalRequestId): ?array;
 

@@ -73,7 +73,7 @@ final class VacationRequestController
 
     public function show(Request $request, string $id): JsonResponse
     {
-        return response()->json(['data' => $this->view($request, $this->find($request, $id, 'time.vacation_requests.view'), true)]);
+        return response()->json(['data' => $this->view($request, $this->find($request, $id, 'time.vacation_requests.view'))]);
     }
 
     public function store(Request $request): JsonResponse
@@ -83,7 +83,7 @@ final class VacationRequestController
         $this->role($request, $input['employment_id'], 'time.vacation_requests.create');
         $created = $this->requests->create($input, (string) $this->userId($request));
 
-        return response()->json(['data' => $this->view($request, $created, true)], 201);
+        return response()->json(['data' => $this->view($request, $created)], 201);
     }
 
     /** Simulación: días, saldo, reglas y cobertura sin escribir nada (regla 11: el navegador no calcula). */
@@ -102,7 +102,7 @@ final class VacationRequestController
         $found = $this->find($request, $id, 'time.vacation_requests.update');
         $input = $this->validated($request, false);
 
-        return response()->json(['data' => $this->view($request, $this->requests->update($found, $input), true)]);
+        return response()->json(['data' => $this->view($request, $this->requests->update($found, $input))]);
     }
 
     public function submit(Request $request, string $id): JsonResponse
@@ -111,7 +111,7 @@ final class VacationRequestController
         $role = $this->role($request, $found->employment_id, 'time.vacation_requests.submit');
         $result = $this->requests->submit($found, $role, (string) $this->userId($request));
 
-        return response()->json(['data' => $this->view($request, $result['request'], true), 'meta' => ['warnings' => $result['warnings']]]);
+        return response()->json(['data' => $this->view($request, $result['request']), 'meta' => ['warnings' => $result['warnings']]]);
     }
 
     public function register(Request $request, string $id): JsonResponse
@@ -119,7 +119,7 @@ final class VacationRequestController
         $found = $this->find($request, $id, self::HR);
         $result = $this->requests->register($found, (string) $this->userId($request));
 
-        return response()->json(['data' => $this->view($request, $result['request'], true), 'meta' => ['warnings' => $result['warnings']]]);
+        return response()->json(['data' => $this->view($request, $result['request']), 'meta' => ['warnings' => $result['warnings']]]);
     }
 
     public function cancel(Request $request, string $id): JsonResponse
@@ -130,7 +130,7 @@ final class VacationRequestController
             throw new AyniException('forbidden', 403, (string) trans('vacations.requests.cancel_forbidden'));
         }
 
-        return response()->json(['data' => $this->view($request, $this->requests->cancel($found, $input['reason'] ?? null, (string) $this->userId($request)), true)]);
+        return response()->json(['data' => $this->view($request, $this->requests->cancel($found, $input['reason'] ?? null, (string) $this->userId($request)))]);
     }
 
     /**
@@ -242,10 +242,10 @@ final class VacationRequestController
     /**
      * @return array<string, mixed>
      */
-    private function view(Request $request, VacationRequest $found, bool $detail = false): array
+    private function view(Request $request, VacationRequest $found): array
     {
         $permissions = $this->permissions($request);
-        $row = $this->requests->present($found, $detail);
+        $row = $this->requests->present($found);
         $row['allowed_actions'] = $this->requests->allowedActions($found, fn (string $p): bool => $permissions->has($p), $this->isOwner($request, $found));
 
         return $row;

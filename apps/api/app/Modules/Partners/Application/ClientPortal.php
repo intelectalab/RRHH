@@ -39,6 +39,12 @@ final class ClientPortal implements ClientApprovalGate
             ])->all());
     }
 
+    /** P-23 · ¿Hay hoy un estudio con acceso vigente que prepare la planilla? */
+    public function hasActiveFirm(): bool
+    {
+        return DB::table('partner_access_grants')->whereNull('revoked_at')->exists();
+    }
+
     /**
      * @return array<string, mixed>
      */

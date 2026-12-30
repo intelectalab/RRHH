@@ -43,7 +43,7 @@ export function VacationRequestsScreen() {
     { key: 'person', label: t('vreq.employee'), hideable: false, width: 220, render: (r) => <><b>{r.person_name ?? '—'}</b><span className="sub2">{r.employee_code ?? ''}</span></> },
     { key: 'dates', label: t('vreq.col_dates'), sort: 'starts_on', render: (r) => <VacationDates request={r} /> },
     { key: 'days', label: t('vreq.col_days'), render: (r) => <>{t('vreq.days_n', { n: formatNumber(locale, r.days) })}{r.advance && <span className="sub2"> · {t('vreq.advance')}</span>}</> },
-    { key: 'status', label: t('vreq.col_status'), sort: 'status', render: (r) => <span className={`st ${VACATION_TONE[r.status]}`}>{t(`vreq.status_${r.status}`)}</span> },
+    { key: 'status', label: t('vreq.col_status'), sort: 'status', render: (r) => <><span className={`st ${VACATION_TONE[r.status]}`}>{t(`vreq.status_${r.status}`)}</span>{r.approval?.level_name && <span className="sub2">{r.approval.level_name}</span>}</> },
   ]
   const filters: TableFilter[] = [
     { key: 'status', label: t('vreq.filter_status'), options: VACATION_REQUEST_STATUSES.map((s) => ({ value: s, label: t(`vreq.status_${s}`) })) },

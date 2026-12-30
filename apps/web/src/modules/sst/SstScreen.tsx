@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { useOptionalCompany } from '@/modules/session/CompanyProvider'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -149,9 +151,8 @@ function IncidentsTab({ onError, onDone }: Props) {
   const { t, locale } = useT()
   const { can } = useSession()
   const { rows, load } = useList('/sst/incidents', onError)
-  const [entities, setEntities] = useState<Row[]>([])
   const [form, setForm] = useState({ kind: 'incident', legal_entity_id: '', occurred_at: '', description: '' })
-  useEffect(() => { void (async () => { try { setEntities((await api.get<{ data: Row[] }>('/legal-entities')).data) } catch { setEntities([]) } })() }, [])
+  const company = useEntityField(form.legal_entity_id, (id) => setForm((f) => ({ ...f, legal_entity_id: id })))
   const report = async () => {
     try {
       await api.post('/sst/incidents', { ...form, occurred_at: form.occurred_at ? new Date(form.occurred_at).toISOString() : '' })
@@ -168,10 +169,7 @@ function IncidentsTab({ onError, onDone }: Props) {
             <select id="sst-kind" className="form-control" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
               {['work_accident', 'dangerous_incident', 'incident', 'occupational_disease'].map((k) => <option key={k} value={k}>{t(`sst.kind_${k}`)}</option>)}
             </select></div>
-          <div><label className="form-label" htmlFor="sst-entity">{t('sst.entity')}</label>
-            <select id="sst-entity" className="form-control" value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
-              <option value="">—</option>{entities.map((x) => <option key={x.id} value={x.id}>{text(x.name)}</option>)}
-            </select></div>
+          <EntitySelect id="sst-entity" label={t('sst.entity')} choice={company} placeholder="—" />
           <div><label className="form-label" htmlFor="sst-when">{t('sst.occurred_at')}</label>
             <input id="sst-when" className="form-control" type="datetime-local" value={form.occurred_at} onChange={(e) => setForm({ ...form, occurred_at: e.target.value })} /></div>
           <div style={{ flex: 1, minWidth: 240 }}><label className="form-label" htmlFor="sst-desc">{t('sst.description')}</label>
@@ -287,15 +285,17 @@ function TrainingsTab({ onError }: Props) {
 function CommitteeTab({ onError, onDone }: Props) {
   const { t, locale } = useT()
   const { can } = useSession()
+  const selectedCompany = useOptionalCompany()?.selectedId ?? null
   const { rows } = useList('/sst/committees', onError)
   const { rows: meetings, load } = useList('/sst/committee-meetings', onError)
   const [req, setReq] = useState<Record<string, unknown> | null>(null)
   useEffect(() => { void (async () => {
     try {
-      const entity = (await api.get<{ data: Row[] }>('/legal-entities')).data[0]
+      const list = (await api.get<{ data: Row[] }>('/legal-entities?per_page=100')).data
+      const entity = list.find((e) => e.id === selectedCompany) ?? list[0]
       if (entity) setReq((await api.get<{ data: Record<string, unknown> }>(`/sst/committee-requirement?legal_entity_id=${entity.id}`)).data)
     } catch { setReq(null) }
-  })() }, [])
+  })() }, [selectedCompany])
   const meetingActions = ['call', 'record_session', 'record_no_quorum', 'draft_minutes', 'sign_minutes', 'cancel'].filter((a) => can(`sst.committee_meetings.${a}`))
     .filter((a) => a === 'call' || a === 'sign_minutes' || a === 'cancel')
 

@@ -372,7 +372,8 @@
     "count": "{count} companies",
     "select_aria": "Active company: {name}",
     "tax": "Tax ID {tax}",
-    "select_prefix": "Active company:"
+    "select_prefix": "Active company:",
+    "load_error": "The companies could not be loaded."
   },
   "org": {
     "title": "Organization",
@@ -4377,7 +4378,7 @@
     "action_register": "Register as approved",
     "action_cancel": "Cancel request",
     "status_draft": "Draft",
-    "status_pending": "Pending manager",
+    "status_pending": "In approval",
     "status_hr_review": "In HR validation",
     "status_approved": "Approved (scheduled)",
     "status_in_progress": "On leave",
@@ -11714,7 +11715,10 @@
     "ost_validated": "Validated",
     "ost_with_errors": "With errors",
     "ost_rejected": "Rejected",
-    "ost_observed": "Observed"
+    "ost_observed": "Observed",
+    "no_firm_title": "No accounting firm has access",
+    "no_firm_text": "You can review the periods, but no firm is preparing your payroll today.",
+    "no_firm_action": "Give a firm access"
   },
   "cpack": {
     "title": "Country packs by company",
@@ -12611,5 +12615,42 @@
     "bank_status_reconciled": "Reconciled",
     "sso_oidc": "OpenID Connect",
     "sso_saml": "SAML 2.0"
+  },
+  "modname": {
+    "base": "Base platform",
+    "core": "Core HR",
+    "attendance": "Attendance and shifts",
+    "time_off": "Vacations and absences",
+    "timesheets": "Timesheets",
+    "payroll": "Peru payroll",
+    "advances": "Loans and salary advances",
+    "contractors": "Contractors",
+    "recruiting": "Recruiting",
+    "onboarding": "Onboarding and offboarding",
+    "performance": "Performance and goals",
+    "learning": "Learning",
+    "careers": "Careers and succession",
+    "compensation": "Compensation",
+    "benefits": "Benefits",
+    "engagement": "Climate and surveys",
+    "helpdesk": "Help desk",
+    "sst": "Health and safety",
+    "grievances": "Grievances",
+    "assets": "Assets and PPE",
+    "expenses": "Expenses and travel",
+    "compliance": "Peru compliance",
+    "analytics": "Analytics and reports",
+    "ai": "AI assistant",
+    "integrations": "API and integrations",
+    "whatsapp": "WhatsApp",
+    "white_label": "White label",
+    "partner": "Accounting firm"
+  },
+  "modoff": {
+    "title": "“{name}” is not active in your organization",
+    "text_admin": "This is not an error: the module is not part of what you have contracted. GestiaHR activates it; ask support and it will appear in the menu.",
+    "text_user": "This is not an error: the module is not contracted. Check with your organization administrator.",
+    "plan": "View plan and billing",
+    "home": "Go to Home"
   }
 }

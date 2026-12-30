@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -30,12 +31,13 @@ export function PayEquityScreen() {
   const [tab, setTab] = useState('chart')
   const [error, setError] = useState<string | null>(null)
   const [chart, setChart] = useState<CategoryChart | null>(null)
-  const [entities, setEntities] = useState<Option[]>([])
   const [policies, setPolicies] = useState<SalaryPolicy[]>([])
   const [comms, setComms] = useState<PolicyCommunication[]>([])
   const [policyForm, setPolicyForm] = useState({ legal_entity_id: '', title: '', criteria: '', valid_from: '' })
+  const policyCompany = useEntityField(policyForm.legal_entity_id, (id) => setPolicyForm((f) => ({ ...f, legal_entity_id: id })))
   const [reports, setReports] = useState<EquityReport[]>([])
   const [reportForm, setReportForm] = useState({ legal_entity_id: '', reference_date: localToday() })
+  const reportCompany = useEntityField(reportForm.legal_entity_id, (id) => setReportForm((f) => ({ ...f, legal_entity_id: id })))
   const [report, setReport] = useState<EquityReport | null>(null)
   const canEdit = can('compensation.pay_equity.update')
 
@@ -47,7 +49,6 @@ export function PayEquityScreen() {
       setPolicies((await api.get<{ data: SalaryPolicy[] }>('/salary-policies')).data)
       setComms((await api.get<{ data: PolicyCommunication[] }>('/salary-policy-communications?per_page=200')).data)
       setReports((await api.get<{ data: EquityReport[] }>('/pay-equity-reports')).data)
-      setEntities((await api.get<{ data: Option[] }>('/legal-entities?per_page=100')).data)
       setError(null)
     } catch (e) { setError(e instanceof Error ? e.message : t('com.error')) }
   }, [t])
@@ -57,7 +58,7 @@ export function PayEquityScreen() {
   const createPolicy = async () => {
     try {
       await api.post('/salary-policies', { ...policyForm, criteria: policyForm.criteria || undefined })
-      setPolicyForm({ legal_entity_id: '', title: '', criteria: '', valid_from: '' }); toast(t('com.policy_created')); await load()
+      setPolicyForm({ legal_entity_id: policyForm.legal_entity_id, title: '', criteria: '', valid_from: '' }); toast(t('com.policy_created')); await load()
     } catch (e) { fail(e) }
   }
 
@@ -92,14 +93,6 @@ export function PayEquityScreen() {
     try { const r = await api.post<{ data: EquityReport }>(`/pay-equity-reports/${report.id}/finalize`); setReport(r.data); toast(t('com.report_finalized')); await load() } catch (e) { fail(e) }
   }
 
-  const entitySelect = (id: string, value: string, onChange: (v: string) => void) => (
-    <div><label className="form-label" htmlFor={id}>{t('com.legal_entity')}</label>
-      <select id={id} className="form-control" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{t('com.choose')}</option>
-        {entities.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-      </select></div>
-  )
-
   const chartTab = chart && (
     <>
       {chart.compliant ? <Notice tone="ok">{t('com.chart_ok')}</Notice> : <Notice tone="warn" title={t('com.chart_issues', { n: chart.issues.length })}><ul>{chart.issues.map((i, k) => <li key={k}>{i.message}</li>)}</ul></Notice>}
@@ -128,7 +121,7 @@ export function PayEquityScreen() {
         <section className="card" style={{ padding: 16, display: 'grid', gap: 8 }}>
           <h2>{t('com.new_policy')}</h2>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {entitySelect('pe-entity', policyForm.legal_entity_id, (v) => setPolicyForm({ ...policyForm, legal_entity_id: v }))}
+            <EntitySelect id="pe-entity" label={t('com.legal_entity')} choice={policyCompany} placeholder={t('com.choose')} />
             <div><label className="form-label" htmlFor="pe-title">{t('com.title')}</label><input id="pe-title" className="form-control" value={policyForm.title} onChange={(e) => setPolicyForm({ ...policyForm, title: e.target.value })} /></div>
             <div><label className="form-label" htmlFor="pe-from">{t('com.f_valid_from')}</label><input id="pe-from" type="date" className="form-control" value={policyForm.valid_from} onChange={(e) => setPolicyForm({ ...policyForm, valid_from: e.target.value })} /></div>
           </div>
@@ -179,7 +172,7 @@ export function PayEquityScreen() {
     <>
       {can('compensation.pay_equity.create') && (
         <section className="card" style={{ padding: 16, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
-          {entitySelect('pr-entity', reportForm.legal_entity_id, (v) => setReportForm({ ...reportForm, legal_entity_id: v }))}
+          <EntitySelect id="pr-entity" label={t('com.legal_entity')} choice={reportCompany} placeholder={t('com.choose')} />
           <div><label className="form-label" htmlFor="pr-date">{t('com.reference_date')}</label><input id="pr-date" type="date" className="form-control" value={reportForm.reference_date} onChange={(e) => setReportForm({ ...reportForm, reference_date: e.target.value })} /></div>
           <button type="button" className="btn btn-primary" disabled={!reportForm.legal_entity_id} onClick={() => void generate()}>{t('com.generate')}</button>
         </section>

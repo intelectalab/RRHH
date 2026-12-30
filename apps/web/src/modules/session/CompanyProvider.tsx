@@ -11,6 +11,8 @@ type CompanyContextValue = {
   /** null = todas las empresas (consolidado). */
   selectedId: string | null
   canConsolidate: boolean
+  /** true cuando ya se sabe qué empresa está activa (o que no hay permiso para verlas). */
+  ready: boolean
   select: (id: string | null) => void
   /** Parámetro para los listados; el backend valida el alcance (TEN-5). */
   filterParam: () => Record<string, string>
@@ -29,12 +31,19 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   const { session, can } = useSession()
   const [companies, setCompanies] = useState<Company[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
   const tenantId = session.tenant?.id ?? 'none'
   const canConsolidate = can('org.legal_entities.view_consolidated')
 
   const reload = useCallback(async () => {
-    if (!can('org.legal_entities.view')) return
-    const res = await api.get<{ data: Company[] }>('/legal-entities?status=active&per_page=100')
+    if (!can('org.legal_entities.view')) {
+      setReady(true)
+      return
+    }
+    const res = await api.get<{ data: Company[] }>('/legal-entities?status=active&per_page=100').catch((e: unknown) => {
+      setReady(true)
+      throw e
+    })
     setCompanies(res.data)
 
     let stored: string | null = null
@@ -46,6 +55,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     const valid = res.data.some((c) => c.id === stored) ? stored : null
     // Sin permiso de consolidado, siempre hay una empresa elegida.
     setSelectedId(valid ?? (canConsolidate && res.data.length > 1 ? null : (res.data[0]?.id ?? null)))
+    setReady(true)
   }, [can, canConsolidate, tenantId])
 
   useEffect(() => {
@@ -66,10 +76,11 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     companies,
     selectedId,
     canConsolidate,
+    ready,
     select,
     filterParam: (): Record<string, string> => (selectedId ? { legal_entity_id: selectedId } : {}),
     reload,
-  }), [companies, selectedId, canConsolidate, select, reload])
+  }), [companies, selectedId, canConsolidate, ready, select, reload])
 
   return <CompanyContext.Provider value={value}>{children}</CompanyContext.Provider>
 }

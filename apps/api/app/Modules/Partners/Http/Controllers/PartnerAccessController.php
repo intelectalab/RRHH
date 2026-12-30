@@ -44,7 +44,7 @@ final class PartnerAccessController extends Controller
 
     public function periods(): JsonResponse
     {
-        return response()->json(['data' => $this->portal->periods()]);
+        return response()->json(['data' => $this->portal->periods(), 'meta' => ['has_active_firm' => $this->portal->hasActiveFirm()]]);
     }
 
     public function decide(Request $request, string $id): JsonResponse

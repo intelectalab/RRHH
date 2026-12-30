@@ -220,8 +220,8 @@ function SummariesTab() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    api.get<{ data: Array<{ id: string; first_names: string; surnames: string }> }>('/candidates?per_page=100')
-      .then((r) => setCandidates(r.data.map((c) => ({ id: c.id, label: `${c.first_names} ${c.surnames}` })))).catch(() => setCandidates([]))
+    api.get<{ data: Array<{ id: string; full_name: string }> }>('/candidates?per_page=100')
+      .then((r) => setCandidates(r.data.map((c) => ({ id: c.id, label: c.full_name })))).catch(() => setCandidates([]))
     api.get<{ data: Array<{ id: string; title: string }> }>('/surveys?per_page=100')
       .then((r) => setSurveys(r.data.map((s) => ({ id: s.id, label: s.title })))).catch(() => setSurveys([]))
   }, [])

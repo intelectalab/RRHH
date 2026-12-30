@@ -6,6 +6,7 @@ import { api } from '@/lib/api'
 import { useT } from '@/lib/useT'
 import { loadOptions, searchEmployments, type Option } from '@/modules/careers/careers'
 import { ExportButton } from '@/modules/exports/ExportButton'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -15,7 +16,6 @@ import { StatusBadge } from '@/ui/components/Status'
 import { Tabs, type TabItem } from '@/ui/components/Tabs'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; name: string }
 type Union = { id: string; name: string; legal_entity_name: string; registry_number: string | null; dues_calculation: 'fixed' | 'percentage'; dues_amount: { amount: string; currency: string } | null; dues_percentage: string | null; status: 'active' | 'inactive' }
 type Membership = { id: string; union_name: string; employee_name: string; is_representative: boolean; representative_role: string | null; dues_authorized: boolean; valid_from: string; valid_to: string | null; state: 'current' | 'future' | 'ended' }
 type Agreement = { id: string; union_name: string; title: string; valid_from: string; valid_to: string | null; coverage: string; status: 'negotiating' | 'active' | 'expired'; continuity_decision: string | null; allowed_actions: string[] }
@@ -55,8 +55,8 @@ function UnionsTab({ onError, onDone }: Props) {
   const { t, locale } = useT()
   const { can } = useSession()
   const [rows, setRows] = useState<Union[]>([])
-  const [entities, setEntities] = useState<Entity[]>([])
   const [form, setForm] = useState({ legal_entity_id: '', name: '', registry_number: '', dues_calculation: 'fixed', dues_amount: '', dues_percentage: '', currency: 'PEN' })
+  const company = useEntityField(form.legal_entity_id, (id) => setForm((f) => ({ ...f, legal_entity_id: id })))
   const [selected, setSelected] = useState<string>('')
   const [period, setPeriod] = useState('')
   const [dues, setDues] = useState<Dues | null>(null)
@@ -67,7 +67,6 @@ function UnionsTab({ onError, onDone }: Props) {
   }, [onError])
   useEffect(() => {
     void load()
-    void api.get<{ data: Entity[] }>('/legal-entities?per_page=100').then((r) => setEntities(r.data)).catch(onError)
   }, [load, onError])
 
   const create = async () => {
@@ -93,11 +92,7 @@ function UnionsTab({ onError, onDone }: Props) {
       {can('unions.unions.create') && (
         <section className="card" style={{ padding: 16, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
           <h2 style={{ width: '100%' }}>{t('sin.new_union')}</h2>
-          <div><label className="form-label" htmlFor="su-entity">{t('sin.company')}</label>
-            <select id="su-entity" className="form-control" value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
-              <option value="">{t('sin.choose')}</option>
-              {entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-            </select></div>
+          <EntitySelect id="su-entity" label={t('sin.company')} choice={company} placeholder={t('sin.choose')} />
           <div><label className="form-label" htmlFor="su-name">{t('sin.name')}</label>
             <input id="su-name" className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
           <div><label className="form-label" htmlFor="su-reg">{t('sin.registry_number')}</label>

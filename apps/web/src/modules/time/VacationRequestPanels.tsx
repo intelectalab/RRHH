@@ -178,7 +178,7 @@ export function VacationRequestDetailPanel({ id, onClose, onChanged, toast }: { 
           {warnings.map((w) => <Notice key={w} tone="warn">{w}</Notice>)}
           {request.status === 'rejected' && request.decision_reason && <Notice tone="error">{t('vreq.rejected_reason', { reason: request.decision_reason })}</Notice>}
           <dl className="ficha mb-3">
-            <dt>{t('vreq.col_status')}</dt><dd><span className={`st ${VACATION_TONE[request.status]}`}>{t(`vreq.status_${request.status}`)}</span></dd>
+            <dt>{t('vreq.col_status')}</dt><dd><span className={`st ${VACATION_TONE[request.status]}`}>{t(`vreq.status_${request.status}`)}</span>{request.approval?.level_name && <span className="sub2"> · {request.approval.level_name}</span>}</dd>
             <dt>{t('vreq.employee')}</dt><dd>{request.person_name ?? '—'}{request.employee_code && <span className="sub2"> · {request.employee_code}</span>}</dd>
             <dt>{t('vreq.col_dates')}</dt><dd><VacationDates request={request} /></dd>
             <dt>{t('vreq.col_days')}</dt><dd>{t('vreq.days_n', { n: formatNumber(locale, request.days) })}{request.calendar_days !== null && <span className="sub2"> · {t('vreq.calendar_n', { n: formatNumber(locale, request.calendar_days) })}</span>}</dd>

@@ -166,6 +166,14 @@ test('VAC-3 · el colaborador solicita, el jefe aprueba en el centro de aprobaci
     $sent->assertOk();
     $this->assertMatchesOpenApi($sent, 'post', '/vacation-requests/{id}/submit', 200);
     expect($sent->json('data.status'))->toBe('pending')->and($sent->json('data.approval_request_id'))->not->toBeNull();
+    // P-18 · La lista dice en qué nivel de aprobación está, no un responsable supuesto.
+    $waiting = vacrCall($this->boss, 'GET', '/vacation-requests?filter[status]=pending');
+    $this->assertMatchesOpenApi($waiting, 'get', '/vacation-requests', 200);
+    $level = TenancyScope::runAs(VACR_TENANT, fn () => DB::table('workflow_instances as i')->join('workflow_steps as s', 's.id', '=', 'i.current_step_id')
+        ->where('i.id', $sent->json('data.approval_request_id'))->value('s.name'));
+    expect($level)->not->toBeEmpty()
+        ->and($waiting->json('data.0.approval.level_name'))->toBe($level)
+        ->and($waiting->json('data.0.approval.pending_approvers'))->not->toBeEmpty();
     // Enviar no reserva: el saldo cambia al aprobar (RN-VAC-03).
     expect(vacrAvailable($this->emp))->toBe('15.00');
 

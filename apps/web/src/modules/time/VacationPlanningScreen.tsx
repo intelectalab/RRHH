@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
 import { ExportButton } from '@/modules/exports/ExportButton'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
@@ -30,8 +31,8 @@ export function VacationPlanningScreen() {
   const [selected, setSelected] = useState<string>('')
   const [lines, setLines] = useState<ScheduleLine[]>([])
   const [alerts, setAlerts] = useState<AccumulationAlert[]>([])
-  const [entities, setEntities] = useState<Option[]>([])
   const [openForm, setOpenForm] = useState({ legal_entity_id: '', year: String(new Date().getFullYear() + 1) })
+  const company = useEntityField(openForm.legal_entity_id, (id) => setOpenForm((f) => ({ ...f, legal_entity_id: id })))
   const [proposal, setProposal] = useState({ employment_id: '', starts_on: '', ends_on: '' })
   const [error, setError] = useState<string | null>(null)
 
@@ -53,7 +54,6 @@ export function VacationPlanningScreen() {
       void api.get<{ data: AccumulationAlert[] }>('/vacation-accumulation-alerts').then((r) => setAlerts(sortAlerts(r.data))).catch(() => setAlerts([]))
     }
     if (canSchedule) {
-      void api.get<{ data: { id: string; name: string }[] }>('/legal-entities?per_page=100').then((r) => setEntities(r.data.map((e) => ({ id: e.id, name: e.name })))).catch(() => setEntities([]))
     }
   }, [canSeeAlerts, canSchedule, loadSchedules, t])
 
@@ -108,13 +108,7 @@ export function VacationPlanningScreen() {
 
         {canSchedule && (
           <form className="card" onSubmit={open} style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-            <div>
-              <label className="form-label" htmlFor="vpl-entity">{t('vpl.company')}</label>
-              <select id="vpl-entity" className="form-select" required value={openForm.legal_entity_id} onChange={(e) => setOpenForm((f) => ({ ...f, legal_entity_id: e.target.value }))}>
-                <option value="">{t('vpl.choose')}</option>
-                {entities.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-              </select>
-            </div>
+            <EntitySelect id="vpl-entity" label={t('vpl.company')} choice={company} placeholder={t('vpl.choose')} required />
             <div>
               <label className="form-label" htmlFor="vpl-year">{t('vpl.year')}</label>
               <input id="vpl-year" className="form-control" type="number" min={2000} max={2100} required value={openForm.year} onChange={(e) => setOpenForm((f) => ({ ...f, year: e.target.value }))} />

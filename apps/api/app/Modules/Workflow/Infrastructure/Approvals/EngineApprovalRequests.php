@@ -40,7 +40,7 @@ final class EngineApprovalRequests implements ApprovalRequests
         if (! $request instanceof ApprovalRequest) {
             return null;
         }
-        $level = $request->current_step_id === null ? null : (int) WorkflowStep::query()->whereKey($request->current_step_id)->value('sort_order');
+        $step = $request->current_step_id === null ? null : WorkflowStep::query()->whereKey($request->current_step_id)->first(['name', 'sort_order']);
         $names = [];
         if (in_array((string) $request->status, self::OPEN, true)) {
             $tasks = WorkflowTask::query()->where('workflow_instance_id', $request->id)->where('status', 'pending')->get();
@@ -56,7 +56,8 @@ final class EngineApprovalRequests implements ApprovalRequests
         return [
             'id' => $request->id,
             'status' => (string) $request->status,
-            'level' => $level,
+            'level' => $step === null ? null : (int) $step->sort_order,
+            'level_name' => $step === null ? null : (string) $step->name,
             'pending_approvers' => array_values(array_unique(array_filter($names, fn (string $n) => $n !== ''))),
         ];
     }

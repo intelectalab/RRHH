@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityChoice } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { EmploymentPicker } from '@/modules/people/EmploymentPicker'
 import { Notice } from '@/ui/components/Notice'
@@ -11,7 +12,6 @@ import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState } from '@/ui/components/States'
 import { useToast } from '@/ui/components/Toast'
 
-type Entity = { id: string; name: string }
 type DocumentOption = { id: string; title: string }
 type Option = { id: string; employment_id: string; benefit_payment: 'prorated_daily' | 'semiannual'; document_id: string | null; valid_from: string; valid_to: string | null }
 type Worker = { person_id: string; full_name: string; previous_hires: number; last_termination_date: string | null }
@@ -31,8 +31,9 @@ export function AgrarianScreen() {
   const { t, locale } = useT()
   const { can } = useSession()
   const { toast, node: toastNode } = useToast()
-  const [entities, setEntities] = useState<Entity[]>([])
-  const [entity, setEntity] = useState('')
+  const company = useEntityChoice()
+  const entity = company.value
+  useEffect(() => setPreferential(null), [entity])
   const [employment, setEmployment] = useState('')
   const [options, setOptions] = useState<Option[]>([])
   const [documents, setDocuments] = useState<DocumentOption[]>([])
@@ -43,9 +44,6 @@ export function AgrarianScreen() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    void api.get<{ data: Entity[] }>('/legal-entities?per_page=100')
-      .then((r) => { setEntities(r.data); if (r.data.length === 1) setEntity(r.data[0]?.id ?? '') })
-      .catch(() => setEntities([]))
   }, [])
 
   const loadOptions = useCallback(async () => {
@@ -181,11 +179,7 @@ export function AgrarianScreen() {
           <section className="card">
             <div className="card-header"><h2>{t('agr.season')}</h2></div>
             <div style={{ padding: '0 16px 16px' }}>
-              <label className="form-label" htmlFor="agr-entity">{t('agr.entity')}</label>
-              <select id="agr-entity" className="form-select" value={entity} onChange={(e) => { setEntity(e.target.value); setPreferential(null) }}>
-                <option value="">{t('agr.choose')}</option>
-                {entities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-              </select>
+              <EntitySelect id="agr-entity" label={t('agr.entity')} choice={company} />
             </div>
             {entity === '' && <EmptyState title={t('agr.empty_title')} text={t('agr.empty_text')} />}
             {entity !== '' && (

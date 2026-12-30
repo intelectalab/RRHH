@@ -25,13 +25,15 @@ export function ClientPortalScreen() {
   const { t, locale } = useT()
   const { can } = useSession()
   const [periods, setPeriods] = useState<Period[] | null>(null)
+  const [hasFirm, setHasFirm] = useState(true)
   const [failed, setFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [comments, setComments] = useState<Record<string, string>>({})
 
   const load = useCallback(() => {
     setFailed(false)
-    api.get<{ data: Period[] }>('/partner-portal/periods').then((r) => setPeriods(r.data)).catch(() => setFailed(true))
+    api.get<{ data: Period[]; meta?: { has_active_firm?: boolean } }>('/partner-portal/periods')
+      .then((r) => { setPeriods(r.data); setHasFirm(r.meta?.has_active_firm ?? true) }).catch(() => setFailed(true))
   }, [])
   useEffect(load, [load])
 
@@ -55,6 +57,9 @@ export function ClientPortalScreen() {
         </div>
         {error && <Notice tone="error">{error}</Notice>}
         {failed && <ErrorState text={t('common.error')} retryLabel={t('common.retry')} onRetry={load} />}
+        {periods && !hasFirm && (
+          <Notice tone="info" title={t('partner.no_firm_title')} action={can('partner.clients.grant_access') ? <Link className="btn btn-sec btn-sm" href="/configuracion/acceso-estudio">{t('partner.no_firm_action')}</Link> : undefined}>{t('partner.no_firm_text')}</Notice>
+        )}
         {periods && periods.length === 0 && <EmptyState title={t('partner.portal_empty_title')} text={t('partner.portal_empty')} />}
         {periods && periods.map((p) => (
           <section key={p.id} className="card mb-3">
@@ -62,7 +67,7 @@ export function ClientPortalScreen() {
               <h2 className="h6">{p.group_name} · {p.period} · <StatusBadge tone="in">{t(`partner.pst_${p.status}`)}</StatusBadge></h2>
               <p className="small text-secondary">
                 {p.payment_date ? t('partner.payment_on', { date: formatDate(locale, p.payment_date) }) : ''}
-                {p.approval ? ` · ${t(`partner.dec_${p.approval.decision}`, { date: formatDateTime(locale, p.approval.decided_at) })}` : ` · ${t('partner.pending_approval')}`}
+                {p.approval ? ` · ${t(`partner.dec_${p.approval.decision}`, { date: formatDateTime(locale, p.approval.decided_at) })}` : READY.includes(p.status) ? ` · ${t('partner.pending_approval')}` : ''}
               </p>
               {p.approval?.comment && <p className="small">{p.approval.comment}</p>}
               {READY.includes(p.status) && p.approval?.decision !== 'approved' && (

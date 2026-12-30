@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney, formatNumber, localToday } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { useSession } from '@/modules/session/SessionProvider'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
@@ -13,7 +14,6 @@ import { ACTIVITIES, DEPOSIT_TONE, DISTRIBUTION_TONE, type CtsDeposit, type Prof
 import { periodCode, type PayrollPeriod } from './periods'
 import type { Money } from './review'
 
-type Entity = { id: string; name?: string; trade_name?: string | null }
 
 /**
  * Nómina → Beneficios sociales (BSO-2 y BSO-3): depósitos de CTS de un periodo de CTS con el registro del depósito y
@@ -28,10 +28,10 @@ export function BenefitsScreen() {
   const [periods, setPeriods] = useState<PayrollPeriod[] | null>(null)
   const [selected, setSelected] = useState('')
   const [deposits, setDeposits] = useState<CtsDeposit[]>([])
-  const [entities, setEntities] = useState<Entity[]>([])
   const [distributions, setDistributions] = useState<ProfitSharingDistribution[]>([])
   const [detail, setDetail] = useState<ProfitSharingDistribution | null>(null)
   const [form, setForm] = useState({ legal_entity_id: '', fiscal_year: String(new Date().getFullYear() - 1), amount: '', activity: 'otras_actividades' })
+  const company = useEntityField(form.legal_entity_id, (id) => setForm((f) => ({ ...f, legal_entity_id: id })), 'first')
   const [error, setError] = useState<string | null>(null)
   const canCts = can('payroll.benefit_runs.manage_cts')
   const canConfigure = can('payroll.benefit_runs.configure_profit_sharing')
@@ -64,11 +64,6 @@ export function BenefitsScreen() {
         setPeriods([])
         setError(e instanceof Error ? e.message : t('nben.error'))
       }
-      try {
-        const r = await api.get<{ data: Entity[] }>('/legal-entities?per_page=100')
-        setEntities(r.data)
-        setForm((f) => ({ ...f, legal_entity_id: f.legal_entity_id || r.data[0]?.id || '' }))
-      } catch { setEntities([]) }
     })()
     void loadDistributions()
   }, [t, loadDistributions])
@@ -113,7 +108,7 @@ export function BenefitsScreen() {
     } catch (e) { fail(e) }
   }
 
-  const entityName = (id: string) => { const e = entities.find((x) => x.id === id); return e?.trade_name || e?.name || '' }
+  const entityName = company.nameOf
 
   return (
     <>
@@ -168,11 +163,7 @@ export function BenefitsScreen() {
               <section className="card">
                 <div className="card-header"><h2>{t('nben.new_distribution')}</h2></div>
                 <div className="card-body" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
-                  <label>{t('nben.entity')}
-                    <select value={form.legal_entity_id} onChange={(e) => setForm({ ...form, legal_entity_id: e.target.value })}>
-                      {entities.map((e) => <option key={e.id} value={e.id}>{e.trade_name || e.name}</option>)}
-                    </select>
-                  </label>
+                  <EntitySelect id="nben-entity" label={t('nben.entity')} choice={company} />
                   <label>{t('nben.fiscal_year')}<input type="number" value={form.fiscal_year} onChange={(e) => setForm({ ...form, fiscal_year: e.target.value })} /></label>
                   <label>{t('nben.net_income')}<input inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></label>
                   <label>{t('nben.activity')}

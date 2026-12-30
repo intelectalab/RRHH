@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
 import { useT } from '@/lib/useT'
+import { EntitySelect, useEntityField } from '@/modules/session/EntitySelect'
 import { Notice } from '@/ui/components/Notice'
 import { PageHeader } from '@/ui/components/PageHeader'
 import { EmptyState, ErrorState } from '@/ui/components/States'
@@ -26,10 +27,10 @@ export function PartnerAccessScreen() {
   const { t, locale } = useT()
   const [grants, setGrants] = useState<Grant[] | null>(null)
   const [roles, setRoles] = useState<Option[]>([])
-  const [entities, setEntities] = useState<Option[]>([])
   const [failed, setFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({ firm_tax_id: '', role_id: '', legal_entity_id: '' })
+  const company = useEntityField(form.legal_entity_id, (id) => setForm((f) => ({ ...f, legal_entity_id: id })), 'none')
 
   const load = useCallback(() => {
     setFailed(false)
@@ -38,7 +39,6 @@ export function PartnerAccessScreen() {
   useEffect(load, [load])
   useEffect(() => {
     api.get<{ data: Option[] }>('/roles').then((r) => setRoles(r.data)).catch(() => setRoles([]))
-    api.get<{ data: Option[] }>('/legal-entities').then((r) => setEntities(r.data)).catch(() => setEntities([]))
   }, [])
 
   async function run(fn: () => Promise<unknown>) {
@@ -55,7 +55,7 @@ export function PartnerAccessScreen() {
     e.preventDefault()
     void run(async () => {
       await api.post('/partner-access', { firm_tax_id: form.firm_tax_id, role_id: form.role_id, legal_entity_id: form.legal_entity_id || null })
-      setForm({ firm_tax_id: '', role_id: '', legal_entity_id: '' })
+      setForm((f) => ({ ...f, firm_tax_id: '', role_id: '' }))
     })
   }
 
@@ -79,11 +79,7 @@ export function PartnerAccessScreen() {
               </select>
             </div>
             <div className="col-md-4">
-              <label className="form-label" htmlFor="pa-entity">{t('partner.entity')}</label>
-              <select id="pa-entity" className="form-select" value={form.legal_entity_id} onChange={(e) => setForm((f) => ({ ...f, legal_entity_id: e.target.value }))}>
-                <option value="">{t('partner.all_entities')}</option>
-                {entities.map((x) => <option key={x.id} value={x.id}>{x.legal_name ?? x.name}</option>)}
-              </select>
+              <EntitySelect id="pa-entity" label={t('partner.entity')} choice={company} placeholder={t('partner.all_entities')} />
             </div>
             <div className="form-text col-12">{t('partner.grant_help')}</div>
             <div className="col-12"><button type="submit" className="btn btn-primary">{t('partner.grant_button')}</button></div>
