@@ -140,8 +140,8 @@ export function RolesScreen() {
               <div className="vacio">{t('roles.select')}</div>
             ) : (
               <>
-                <div className="card-header">
-                  <div className="min-w-0" style={{ flex: 1 }}>
+                <div className="card-header" style={{ flexWrap: 'wrap' }}>
+                  <div className="min-w-0" style={{ flex: '1 1 220px' }}>
                     {editable ? (
                       <input className="form-control" aria-label={t('roles.name')} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
                     ) : (
