@@ -5,6 +5,7 @@
   "license": "proprietary",
   "require": {
     "php": "^8.4",
+    "brick/math": "^0.14.8",
     "laravel/framework": "^13.0",
     "ext-bcmath": "*",
     "ext-pdo": "*",

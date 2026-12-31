@@ -16,6 +16,7 @@ Usar Laravel 13 con PHP 8.4, y Pest 4 y PHPUnit 12 en las pruebas.
 ## Consecuencias
 
 - La caché no reconstruye objetos (`serializable_classes` en `false`): solo se guardan textos, números y arreglos.
+- `brick/math` queda fijada en 0.14: hace los cálculos exactos de planilla y no debe cambiar de versión como efecto de otra actualización.
 - Los prefijos de caché y de Redis y los nombres de las cookies ya son propios del proyecto, así que nadie pierde su sesión al actualizar.
 
 ## Comprobación
