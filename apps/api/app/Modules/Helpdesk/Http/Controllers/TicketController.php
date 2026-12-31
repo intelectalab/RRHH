@@ -138,7 +138,7 @@ final class TicketController
         // RN-ESS-01 · La solicitud se asocia a una relación laboral propia (una ajena responde 404).
         $picked = $this->own->pick($userId, $data['employment_id'] ?? null);
         $file = $request->file('file');
-        /** @var array{category_id: string, subject: string, description?: string|null, priority?: string|null, form_data?: array<string, mixed>|null, parent_ticket_id?: string|null} $data */
+        /** @var array{category_id: string, subject: string, description?: string|null, priority?: string|null, form_data?: array<string, mixed>|null, parent_ticket_id?: string|null, suggested_article_ids?: list<string>} $data */
         $t = $this->tickets->create($data, $userId, $picked['id'] ?? null, $file instanceof UploadedFile ? $file : null);
         // HSD-6 · Los artículos que se le sugirieron quedan enlazados (los no visibles para el solicitante se ignoran).
         if (($data['suggested_article_ids'] ?? []) !== [] && $this->settings->moduleEnabled()) {
