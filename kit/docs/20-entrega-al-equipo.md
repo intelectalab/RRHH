@@ -16,7 +16,7 @@ Este documento es la puerta de entrada técnica para quienes construyen GestiaHR
 | Backlog | `kit/backlog/` y `GestiaHR_backlog_jira.csv` | 512 actividades, 241 del MVP, con criterios y dependencias; sin tiempos ni responsables |
 | Orden de trabajo | `kit/backlog/ruta-mvp.md` | Tandas que se pueden trabajar en paralelo |
 | Prompts por épica | `kit/prompts/` | Uno por épica, con las actividades en orden y sus decisiones |
-| Código de referencia | `kit/referencia/calculadora-planilla/` | Núcleo de planilla en Laravel 12 con 46 pruebas |
+| Código de referencia | `kit/referencia/calculadora-planilla/` | Núcleo de planilla en Laravel 13 con 46 pruebas |
 | Diseño | `kit/prototipo/GestiaHR_prototipo.html`, `kit/docs/10`, `kit/docs/web/sitio/` | Prototipo del sistema y sitio de referencia de 47 pantallas |
 
 **Qué no está hecho:** la aplicación. No existen todavía `apps/api`, `apps/web` ni `packages/contracts`; los crea PLT-1. El código de `kit/referencia/` muestra cómo se arma una parte, pero no reemplaza las historias: se toma como punto de partida y se lleva a la estructura de módulos de `CLAUDE.md`.

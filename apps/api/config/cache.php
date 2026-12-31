@@ -13,4 +13,6 @@ return [
         ],
     ],
     'prefix' => env('CACHE_PREFIX', 'aynihr_cache_'),
+    // La caché guarda solo textos, números y arreglos: ningún objeto se reconstruye al leerla.
+    'serializable_classes' => false,
 ];

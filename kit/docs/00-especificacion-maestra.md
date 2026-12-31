@@ -6,7 +6,7 @@ Insumos: `docs/00-pedido-original.md` (124 puntos del pedido), `docs/00-analisis
 
 ## Stack (igual que los demás kits del área; recomendación a confirmar, decisión A-01)
 
-Laravel 12 / PHP 8.4 · PostgreSQL 17 · Redis · Next.js 15 (React, TypeScript, Tailwind) · colas con Horizon · almacenamiento compatible con S3 · monorepo `apps/api`, `apps/web`, `packages/contracts` (tipos desde OpenAPI). Multiempresa en base y esquema compartidos con `tenant_id` + RLS + claves foráneas compuestas. API primero (REST versionada `/api/v1`), eventos de dominio con outbox, adaptadores con implementación falsa para toda integración.
+Laravel 13 / PHP 8.4 · PostgreSQL 17 · Redis · Next.js 15 (React, TypeScript, Tailwind) · colas con Horizon · almacenamiento compatible con S3 · monorepo `apps/api`, `apps/web`, `packages/contracts` (tipos desde OpenAPI). Multiempresa en base y esquema compartidos con `tenant_id` + RLS + claves foráneas compuestas. API primero (REST versionada `/api/v1`), eventos de dominio con outbox, adaptadores con implementación falsa para toda integración.
 
 ## Correcciones al pedido original
 

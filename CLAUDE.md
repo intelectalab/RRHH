@@ -21,7 +21,7 @@ Si es la primera vez en el repositorio, lee `kit/EMPEZAR-AQUI.md` y `kit/docs/20
 
 ```
 apps/
-  api/                      Laravel 12 · PHP 8.4
+  api/                      Laravel 13 · PHP 8.4
     app/Modules/<Modulo>/   un módulo de dominio por carpeta (ver kit/docs/02-arquitectura.md §4)
       Domain/               entidades, objetos de valor, máquinas de estado, eventos, puertos
       Application/          casos de uso (Actions), consultas (Queries), DTO, políticas

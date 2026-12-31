@@ -33,7 +33,7 @@ Detalle en `kit/CAMBIOS-v1.11.md`.
 - **Decisiones de la fase 0 cerradas**: A-01, A-02, A-03, A-04, A-08, D-01, D-03, D-04, D-08, D-13 y D-29, con la opción recomendada. Hay nueve ADR nuevos (0004 a 0012), y 0001 y 0002 pasan a aceptados.
 - Quedan tres datos pendientes que no frenan el desarrollo: el visto bueno legal de A-08, el proveedor de facturación de D-04 y los plazos de D-13.
 - **Precios de ejemplo en el sitio**: se cambian en `tools/sitio/build.py`; en el producto viven en la consola.
-- **Calculadora de planilla de referencia** en `referencia/calculadora-planilla/`: Laravel 12, sin tasas en el código: mes, prorrateo, quinta proyectada y liquidación de beneficios sociales, con 31 pruebas, más las correcciones al requerimiento de planillas.
+- **Calculadora de planilla de referencia** en `referencia/calculadora-planilla/`: Laravel 13, sin tasas en el código: mes, prorrateo, quinta proyectada y liquidación de beneficios sociales, con 31 pruebas, más las correcciones al requerimiento de planillas.
 
 ## Qué cambió en la 1.10
 
@@ -91,7 +91,7 @@ Detalle en `kit/CAMBIOS-v1.6.md`.
 - **kit/backlog/** — 72 épicas, 362 historias y 150 tareas técnicas con criterios de aceptación, referencias, dependencias y etiquetas `mvp`, `ola-2`, `web` y de producto, en CSV para Jira, Markdown y JSON. `GestiaHR_backlog_jira.csv` en la raíz es el mismo CSV.
 - **kit/prototipo/** — HTML de un solo archivo y sus fuentes por módulo, con el centro de ayuda y el asistente simulado en todos los roles.
 - **kit/prompts/** — un prompt por épica para avanzarla en una sesión nueva de Claude Code.
-- **kit/referencia/** — `arranque/` (Docker, `Makefile` e integración continua) y `calculadora-planilla/` (núcleo de planilla en Laravel 12 con 46 pruebas).
+- **kit/referencia/** — `arranque/` (Docker, `Makefile` e integración continua) y `calculadora-planilla/` (núcleo de planilla en Laravel 13 con 46 pruebas).
 - **kit/tools/** — generadores y verificadores del esquema, la API, los documentos funcionales, los parámetros por validar, el backlog, la entrega al equipo, el sitio y los diagramas.
 
 ## Qué se comprobó y qué no
@@ -125,7 +125,7 @@ Detalle en `kit/CAMBIOS-v1.6.md`.
 
 ## Decisiones tomadas en el kit (a confirmar)
 
-- Stack igual al de los demás kits: Laravel 12 / PHP 8.4, PostgreSQL 17, Redis, Next.js 15.
+- Stack igual al de los demás kits: Laravel 13 / PHP 8.4, PostgreSQL 17, Redis, Next.js 15.
 - Multiempresa en esquema compartido con `tenant_id`, RLS y claves foráneas compuestas.
 - Persona, usuario y relación laboral separados; puesto separado de posición; historia con vigencia.
 - La plataforma SaaS (planes, módulos, flags), el motor de aprobaciones y las notificaciones pasan a la Fase 0.

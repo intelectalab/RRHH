@@ -91,9 +91,9 @@ jobs:
         with:
           php-version: "8.4"
           extensions: pdo_pgsql, bcmath
-      - name: Proyecto Laravel 12 de prueba con la referencia
+      - name: Proyecto Laravel 13 de prueba con la referencia
         run: |
-          composer create-project laravel/laravel:^12.0 /tmp/calc --no-interaction --quiet
+          composer create-project laravel/laravel:^13.0 /tmp/calc --no-interaction --quiet
           cd /tmp/calc
           composer require brick/math --no-interaction --quiet
           cp -r "$GITHUB_WORKSPACE"/kit/referencia/calculadora-planilla/{app,config,database,tests} .

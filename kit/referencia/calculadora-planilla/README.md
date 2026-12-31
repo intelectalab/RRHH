@@ -1,4 +1,4 @@
-# Calculadora de planilla · implementación de referencia (Laravel 12)
+# Calculadora de planilla · implementación de referencia (Laravel 13)
 
 Responde al «Documento de requerimientos: módulo de planillas y regímenes laborales (Perú)», del 05/11/2026. Es código que funciona y tiene pruebas, pero es una **referencia**. El motor completo de nómina se construye con sus historias (épicas NOM, PAR, CPT, PER y BSO), y esta carpeta muestra cómo se arma su núcleo sin escribir tasas en el código.
 
@@ -16,7 +16,7 @@ Responde al «Documento de requerimientos: módulo de planillas y regímenes lab
 ## 1. Cómo probarla
 
 ```bash
-composer create-project laravel/laravel:^12.0 calculadora && cd calculadora
+composer create-project laravel/laravel:^13.0 calculadora && cd calculadora
 composer require brick/math                     # decimales exactos, sin flotantes
 cp -r <kit>/referencia/calculadora-planilla/{app,config,database,tests} .
 ln -s <kit> kit                                 # el seeder y las pruebas leen kit/database/catalogos/

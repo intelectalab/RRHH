@@ -37,7 +37,7 @@ Vocabulario fijo código ↔ negocio (no usar sinónimos):
 | Denuncia | `grievance` |
 | Locador | `contractor` |
 
-## 2. Backend (Laravel 12 / PHP 8.4)
+## 2. Backend (Laravel 13 / PHP 8.4)
 
 ### 2.1 Estructura de un módulo
 

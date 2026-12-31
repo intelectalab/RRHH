@@ -21,7 +21,7 @@ Las once decisiones que bloqueaban la fase 0 se cerraron el 05/11/2026 con la op
 
 | Código | Decisión | Qué se eligió | ADR |
 |---|---|---|---|
-| A-01 | Stack | Laravel 12, Next.js 15, PostgreSQL 17 y Redis | 0004 |
+| A-01 | Stack | Laravel 13, Next.js 15, PostgreSQL 17 y Redis | 0004 |
 | A-02 | Aislamiento multiempresa | Esquema compartido con `tenant_id` y RLS | 0005 |
 | A-03 | Identificadores | UUID v7 | 0001 |
 | A-04 | Sesión entre web y API | Cookie `HttpOnly` en el mismo dominio | 0006 |

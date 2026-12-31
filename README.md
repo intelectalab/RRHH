@@ -4,7 +4,7 @@ SaaS integral de Recursos Humanos multiempresa, que nace para Perú y se extiend
 
 | Ruta | Qué es |
 |---|---|
-| `apps/api/` | API Laravel 12 · PHP 8.4 (módulos de dominio en `app/Modules/`) |
+| `apps/api/` | API Laravel 13 · PHP 8.4 (módulos de dominio en `app/Modules/`) |
 | `apps/web/` | Web Next.js 15 · React · TypeScript |
 | `packages/contracts/` | Tipos TypeScript generados desde `kit/api/openapi.yaml` |
 | `kit/` | Kit de desarrollo: documentos (`kit/docs/`), esquema (`kit/database/`), contrato (`kit/api/`), backlog (`kit/backlog/`), prompts por épica (`kit/prompts/`), prototipo y generadores (`kit/tools/`). Empieza por `kit/EMPEZAR-AQUI.md` y `kit/docs/20-entrega-al-equipo.md` |

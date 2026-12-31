@@ -1,6 +1,6 @@
 # 02 · Arquitectura
 
-Stack recomendado (decisión A-01, a confirmar): Laravel 12 / PHP 8.4 · PostgreSQL 17 · Redis · Next.js 15 (React, TypeScript, Tailwind) · colas con Horizon · almacenamiento compatible con S3 · monorepo `apps/api`, `apps/web`, `packages/contracts`.
+Stack recomendado (decisión A-01, a confirmar): Laravel 13 / PHP 8.4 · PostgreSQL 17 · Redis · Next.js 15 (React, TypeScript, Tailwind) · colas con Horizon · almacenamiento compatible con S3 · monorepo `apps/api`, `apps/web`, `packages/contracts`.
 
 Los nombres de tablas citados aquí son conceptuales; mandan `database/schema.sql` y `04-modelo-de-datos.md`.
 
@@ -17,7 +17,7 @@ flowchart TB
   end
   subgraph Gestia[GestiaHR]
     WEB[apps/web<br/>Next.js 15]
-    API[apps/api<br/>Laravel 12 · monolito modular]
+    API[apps/api<br/>Laravel 13 · monolito modular]
     WRK[Trabajadores de cola<br/>Horizon]
     PG[(PostgreSQL 17<br/>RLS)]
     RD[(Redis<br/>caché · colas · bloqueos)]

@@ -1,4 +1,4 @@
-# QA-17 · Imagen de producción de la API (Laravel 12 · PHP 8.4) servida por FrankenPHP (servidor web de
+# QA-17 · Imagen de producción de la API (Laravel 13 · PHP 8.4) servida por FrankenPHP (servidor web de
 # producción sobre Caddy). La misma imagen corre la API, las colas (horizon) y el programador (scheduler).
 FROM composer:2 AS vendor
 WORKDIR /app
