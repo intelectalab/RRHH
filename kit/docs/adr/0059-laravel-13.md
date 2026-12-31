@@ -1,6 +1,6 @@
 # 0059 · La API pasa de Laravel 12 a Laravel 13
 
-- **Estado**: Propuesta hasta que la integración continua quede en verde
+- **Estado**: Aceptada
 - **Fecha**: 2026-12-31
 - **Decisión de origen**: P-24 de la auditoría del equipo; actualiza la versión fijada en el ADR 0004
 - **Quién decide**: Dirección del producto
