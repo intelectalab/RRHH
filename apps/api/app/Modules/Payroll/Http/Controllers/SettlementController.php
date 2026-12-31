@@ -61,6 +61,7 @@ final class SettlementController
         $employment = DB::table('employments')->where('employments.id', $data['employment_id'])->whereNull('employments.deleted_at');
         $this->scope->applyEmployment($employment, $request, 'payroll.settlements.create', 'employments.id');
         abort_unless($employment->exists(), 422, (string) trans('payroll.settlements.unknown_employment'));
+        /** @var array{employment_id: string, termination_date: string, reason_code?: string|null, severance_applies?: bool, include_pending_salary?: bool, deductions?: list<array<string, mixed>>} $data */
         $id = $this->settlements->create($data, $this->userId($request));
 
         return $this->respond($request, $id, 201);

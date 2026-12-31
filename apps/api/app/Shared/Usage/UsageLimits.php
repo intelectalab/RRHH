@@ -94,7 +94,7 @@ final class UsageLimits
             $cents === null => 'ok',
             $current > $cents => 'over',
             $current === $cents || ($cents === 0) => 'reached',
-            $percent !== null && $percent >= $alert => 'warning',
+            $percent >= $alert => 'warning',
             default => 'ok',
         };
 
@@ -182,7 +182,7 @@ final class UsageLimits
             'unlimited' => (bool) $row->is_unlimited || $row->limit_value === null,
         ];
         $described = $this->describe($metric, $current, $limit);
-        if ($row === null || $limit === null || $limit['cents'] === null) {
+        if ($row === null || $limit['cents'] === null) {
             return $described;
         }
 

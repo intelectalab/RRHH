@@ -102,7 +102,7 @@ final class BandResolver
             $score = ($band->job_profile_id !== null ? 8 : 0) + ($band->job_level_id !== null ? 4 : 0)
                 + ($band->job_family_id !== null ? 2 : 0) + ($band->job_category_id !== null ? 1 : 0)
                 + ($band->site_id !== null ? 0.4 : 0) + ($band->legal_entity_id !== null ? 0.2 : 0) + ($band->country_code !== null ? 0.1 : 0);
-            if ($score > $bestScore || ($score === $bestScore && (string) $band->valid_from > (string) $best?->valid_from)) {
+            if ($best === null || $score > $bestScore || ($score === $bestScore && (string) $band->valid_from > (string) $best->valid_from)) {
                 $best = $band;
                 $bestScore = $score;
             }

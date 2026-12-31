@@ -133,7 +133,7 @@ final class OffboardingTemplates
                 }
                 $score += $col === 'termination_category' ? 2 : 1;
             }
-            if ($score > $bestScore || ($score === $bestScore && $t->is_default && ($best === null || ! $best->is_default))) {
+            if ($best === null || $score > $bestScore || ($score === $bestScore && $t->is_default && ! $best->is_default)) {
                 $best = $t;
                 $bestScore = $score;
             }

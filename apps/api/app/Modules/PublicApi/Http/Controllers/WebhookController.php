@@ -34,6 +34,7 @@ final class WebhookController
         $user = $request->user();
         abort_if($user === null, 401);
 
+        /** @var array{name?: string|null, url: string, events: list<string>} $data */
         return response()->json(['data' => $this->webhooks->create($data, (string) $user->getAuthIdentifier())], 201);
     }
 

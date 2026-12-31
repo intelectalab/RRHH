@@ -478,7 +478,7 @@ final class Candidates
         }
         if ($creating) {
             foreach (['first_names', 'surnames'] as $k) {
-                if (($out[$k] ?? '') === '' || $out[$k] === null) {
+                if (($out[$k] ?? '') === '') {
                     $errors[$k] = [(string) trans('validation.required', ['attribute' => $k])];
                 }
             }

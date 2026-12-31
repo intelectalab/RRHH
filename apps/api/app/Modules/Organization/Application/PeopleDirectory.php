@@ -114,8 +114,10 @@ final class PeopleDirectory
         $pick = fn (array $ids): array => collect($ids)->map(fn ($id) => $others->get($id))->filter()
             ->map(fn (\stdClass $r) => $this->present($r, $managers[(string) $r->employment_id] ?? null, $fields))->values()->all();
 
+        $manager = $managerId === null ? null : $others->get($managerId);
+
         return $this->present($self, $managerId, $fields) + [
-            'manager' => $managerId !== null && $others->has($managerId) ? $this->present($others->get($managerId), $managers[$managerId] ?? null, $fields) : null,
+            'manager' => $manager instanceof \stdClass ? $this->present($manager, $managers[(string) $managerId] ?? null, $fields) : null,
             'peers' => $pick($peers),
             'direct_reports' => $pick($reports),
         ];

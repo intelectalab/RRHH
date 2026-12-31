@@ -88,6 +88,7 @@ final class SocialBenefitsController
         $entity = DB::table('legal_entities')->where('legal_entities.id', $data['legal_entity_id']);
         $this->scope->applyLegalEntity($entity, $request, 'payroll.benefit_runs.configure_profit_sharing', 'legal_entities.id');
         abort_unless($entity->exists(), 422, (string) trans('payroll.benefits.unknown_entity'));
+        /** @var array{legal_entity_id: string, fiscal_year: int, net_income_before_tax: array{amount: string, currency?: string}, activity: string, due_on?: string|null} $data */
         $d = $this->benefits->createDistribution($data, $this->userId($request));
 
         return response()->json(['data' => $this->benefits->presentDistribution($d, true)], 201);

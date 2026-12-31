@@ -50,6 +50,7 @@ final class FeatureFlagController
             ...$this->ruleRules(),
         ]);
 
+        /** @var array{code: string, name: string, description?: string|null, default_enabled?: bool, is_beta?: bool, rules?: array<int, mixed>} $data */
         return response()->json(['data' => $this->flags->create($data, $this->actor($request))], 201);
     }
 
@@ -96,6 +97,7 @@ final class FeatureFlagController
             'expires_at' => ['sometimes', 'nullable', 'date', 'after:now'],
         ]);
 
+        /** @var array{tenant_id: string, enabled: bool, reason?: string|null, expires_at?: string|null} $data */
         return response()->json(['data' => $this->flags->setOverride($id, $data, $this->actor($request))]);
     }
 

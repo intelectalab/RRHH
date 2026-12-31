@@ -267,6 +267,7 @@ final class DeclarationComplianceController extends Controller
         $data['fiscal_year'] = (int) $data['fiscal_year'];
         $data['amount'] = isset($data['amount']) ? (string) $data['amount'] : null;
 
+        /** @var array{employment_id: string, fiscal_year: int, origin: string, amount?: string|null, worker_declaration_document_id?: string|null} $data */
         return $this->refundJson($request, $this->refunds->create($data, $this->userId($request)), 201);
     }
 

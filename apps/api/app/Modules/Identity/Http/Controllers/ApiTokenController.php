@@ -35,6 +35,7 @@ final class ApiTokenController
             'rate_limit_per_minute' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
 
+        /** @var array{name: string, scopes: list<string>, kind?: string|null, expires_at?: string|null, ip_allowlist?: list<string>|null, rate_limit_per_minute?: int|null} $data */
         return response()->json(['data' => $this->tokens->create($this->user($request), $data)], 201);
     }
 

@@ -32,6 +32,7 @@ final class PartnerAccessController extends Controller
             'legal_entity_id' => ['sometimes', 'nullable', 'uuid'],
         ]);
 
+        /** @var array{firm_tax_id: string, role_id: string, legal_entity_id?: string|null} $data */
         return response()->json(['data' => $this->access->grant($data, (string) $request->user()?->getAuthIdentifier())], 201);
     }
 

@@ -1,0 +1,169 @@
+# P-24 · Laravel 13 pide que el SQL directo sea un texto fijo. Estas consultas arman solo nombres de columna que salen del
+# código o de un catálogo validado, y todos los valores van como parámetros. La lista queda cerrada por archivo:
+# un SQL armado nuevo hace fallar el análisis y se revisa.
+parameters:
+    ignoreErrors:
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Ai/Application/AiDrafts.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Ai/Application/Tools/AiDataTools.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Alerts/Application/AlertInbox.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Alerts/Application/TurnoverRisk.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Analytics/Application/AnalyticsService.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Assets/Application/AssetsAccess.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Benefits/Application/BenefitsAccess.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Careers/Application/CareersAccess.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Certificates/Infrastructure/Inbox/CertificateInboxSource.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Compensation/Application/CompensationAccess.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Compliance/Application/ComplianceAccess.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Compliance/Application/ComplianceLedger.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Compliance/Application/EvidenceExports.php
+        -
+            message: '#literal-string#'
+            count: 8
+            path: app/Modules/CoreHR/Http/Controllers/Concerns/ScopedAccess.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/CoreHR/Http/Controllers/PersonController.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Expenses/Application/ExpensesAccess.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Grievances/Application/DisciplinaryCases.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/HelpCenter/Application/HelpLibrary.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Helpdesk/Application/HelpdeskReports.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Organization/Application/PeopleDirectory.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Performance/Application/Objectives.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Performance/Application/PerformanceAccess.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Performance/Application/ReviewAccess.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Performance/Http/Controllers/CompetencyLevelController.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Performance/Http/Controllers/SkillController.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Privacy/Application/PrivacyAccess.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Recognitions/Application/RecognitionsAccess.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Recruiting/Application/RecruitingScope.php
+        -
+            message: '#literal-string#'
+            count: 17
+            path: app/Modules/Reports/Application/ReportEngine.php
+        -
+            message: '#literal-string#'
+            count: 5
+            path: app/Modules/Reports/Application/Sources/ReportSource.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Scheduling/Http/Controllers/ShiftSwapController.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Sst/Application/SstSupport.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Surveys/Application/SurveyAccess.php
+        -
+            message: '#literal-string#'
+            count: 2
+            path: app/Modules/Timesheets/Http/Controllers/ProjectController.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Timesheets/Http/Controllers/TimesheetController.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Unions/Application/UnionAccess.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Unions/Application/UnionMemberships.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Modules/Workflow/Application/TaskService.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Shared/Home/HomeContext.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Shared/Permissions/DataScope.php
+        -
+            message: '#literal-string#'
+            count: 1
+            path: app/Shared/Query/TableQuery.php

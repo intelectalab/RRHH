@@ -138,6 +138,7 @@ final class WorkScheduleController
             'effective_from' => ['required', 'date_format:Y-m-d'],
             'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
+        /** @var array{work_schedule_id?: string|null, shift_pattern_id?: string|null, attendance_exempt?: bool, effective_from: string, reason?: string|null} $data */
         $id = $this->catalog->assign($employmentId, $data);
         $row = collect($this->catalog->employmentHistory($employmentId))->firstWhere('id', $id);
 

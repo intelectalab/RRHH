@@ -78,7 +78,7 @@ final class Dashboard
             'accidents' => $accidents, 'disabling_accidents' => $disabling, 'lost_days' => $lost,
             'hours_worked' => $hours === null ? null : round($hours, 2), 'hours_source' => $hours === null ? 'unavailable' : 'attendance',
             'hours_base' => $base, 'frequency_index' => $fi, 'severity_index' => $si,
-            'accident_index' => $fi === null || $si === null || $divisor <= 0 ? null : round($fi * $si / $divisor, 2),
+            'accident_index' => $fi === null || $divisor <= 0 ? null : round($fi * $si / $divisor, 2),
             'explanation' => (string) trans($hours === null ? 'sst.dashboard.no_hours' : 'sst.dashboard.formula', ['base' => $base, 'divisor' => $divisor]),
         ];
     }

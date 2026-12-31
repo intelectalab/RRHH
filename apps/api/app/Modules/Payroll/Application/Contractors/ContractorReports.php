@@ -247,14 +247,14 @@ final class ContractorReports
             if ($s->toDateString() > $asOf) {
                 continue;
             }
-            if ($start === null || $end === null || $s->greaterThan($end->addDay())) {
+            if ($end === null || $s->greaterThan($end->addDay())) {
                 $start = $s;
                 $end = $f;
             } elseif ($f->greaterThan($end)) {
                 $end = $f;
             }
         }
-        if ($start === null || $end === null || $end->toDateString() < $asOf) {
+        if ($end === null || $end->toDateString() < $asOf) {
             return 0;
         }
 

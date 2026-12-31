@@ -98,6 +98,7 @@ final class OnboardingTemplateController
             'buddy_employment_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('employments', 'id')],
         ]);
 
+        /** @var array{hire_date: string, manager_employment_id?: string|null, buddy_employment_id?: string|null} $input */
         return response()->json(['data' => ['template_id' => $template->id, 'hire_date' => $input['hire_date'], 'tasks' => $this->templates->preview($template, $input)]]);
     }
 

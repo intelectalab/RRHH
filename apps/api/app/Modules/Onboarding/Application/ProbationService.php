@@ -15,6 +15,8 @@ use App\Shared\Outbox\DomainEventTypes;
 use App\Shared\Permissions\DataScope;
 use App\Shared\Settings\ParameterResolver;
 use App\Shared\Time\LocalDate;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -356,12 +358,12 @@ final class ProbationService
                     continue;
                 }
                 if ($q['kind'] === 'rating') {
-                    if (! is_numeric($value) || ($min !== null && (float) $value < $min) || ($max !== null && (float) $value > $max)) {
+                    if (! is_numeric($value) || ! is_finite((float) $value) || ($min !== null && (float) $value < $min) || ($max !== null && (float) $value > $max)) {
                         $errors['answers.'.$q['id']] = [(string) trans('onboarding.probation.answer_out_of_scale')];
 
                         continue;
                     }
-                    $ratings[] = (string) $value;
+                    $ratings[] = trim((string) $value);
                 } elseif (! is_string($value) || mb_strlen($value) > 4000) {
                     $errors['answers.'.$q['id']] = [(string) trans('onboarding.probation.answers_invalid')];
 
@@ -375,11 +377,11 @@ final class ProbationService
         }
         $score = null;
         if ($ratings !== []) {
-            $sum = '0';
+            $sum = BigDecimal::zero();
             foreach ($ratings as $v) {
-                $sum = bcadd($sum, $v, 6);
+                $sum = $sum->plus($v);
             }
-            $score = bcdiv($sum, (string) count($ratings), 3);
+            $score = (string) $sum->dividedBy(count($ratings), 3, RoundingMode::DOWN);
         }
 
         return [$out, $score];

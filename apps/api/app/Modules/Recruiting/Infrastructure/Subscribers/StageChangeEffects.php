@@ -48,7 +48,7 @@ final class StageChangeEffects implements DomainEventSubscriber
             $auto = $stage?->automation === null ? [] : (array) json_decode((string) $stage->automation, true);
             if ($r->recruiter_user_id !== null && is_string($auto['recruiter_task'] ?? null) && $auto['recruiter_task'] !== '') {
                 $this->notifier->notify('recruiting.stage_task', [(string) $r->recruiter_user_id],
-                    ['candidate' => $name, 'stage' => (string) $stage?->name, 'task' => (string) $auto['recruiter_task']], 'application', $applicationId);
+                    ['candidate' => $name, 'stage' => (string) $stage->name, 'task' => (string) $auto['recruiter_task']], 'application', $applicationId);
             }
             $managers = $this->mobility->managerNotice($applicationId, is_string($p['stage_kind'] ?? null) ? (string) $p['stage_kind'] : null);
             if ($managers !== []) {

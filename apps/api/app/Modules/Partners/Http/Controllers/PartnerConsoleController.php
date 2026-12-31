@@ -46,6 +46,7 @@ final class PartnerConsoleController extends Controller
             'payroll_regime' => ['sometimes', 'nullable', 'string', 'max:40'],
         ]);
 
+        /** @var array{slug: string, name: string, legal_name: string, tax_id: string, admin_name: string, admin_email: string, payroll_regime?: string|null} $data */
         return response()->json(['data' => $this->console->create($data, (string) $request->user()?->getAuthIdentifier())], 201);
     }
 

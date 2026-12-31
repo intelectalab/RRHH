@@ -130,6 +130,7 @@ final class OrgUnitController
             'rank' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:999'],
         ]);
 
+        /** @var array{code: string, name: string, rank?: int|null} $data */
         return response()->json(['data' => $this->types->create($data)], 201);
     }
 
