@@ -14,6 +14,7 @@ use App\Modules\Payroll\Infrastructure\Models\PayrollGroup;
 use App\Modules\Payroll\Infrastructure\Models\PayrollPeriod;
 use App\Shared\LegalParameters\LegalParameters;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Model;
@@ -68,7 +69,8 @@ class DemoPayrollSeeder extends Seeder
                         'pay_frequency' => 'monthly', 'payment_day' => 28, 'cutoff_day' => 25]);
                     // Desde enero, para que la renta de quinta proyecte el año con lo ya pagado (como en una empresa real);
                     // en enero y febrero, los dos meses anteriores.
-                    $closed = now()->month >= 3 ? now()->month - 1 : 2;
+                    $month = LocalDate::today()->month;
+                    $closed = $month >= 3 ? $month - 1 : 2;
                     for ($monthsAgo = $closed; $monthsAgo >= 1; $monthsAgo--) {
                         $this->closedMonth($group, $monthsAgo, $admin);
                     }

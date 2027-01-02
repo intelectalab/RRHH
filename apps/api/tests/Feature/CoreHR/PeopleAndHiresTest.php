@@ -207,7 +207,7 @@ test('COL-2 · con fecha futura queda «Por ingresar», no se activa antes de ti
     $this->assertMatchesOpenApi($early, 'post', '/employments/{id}/activate', 422);
 
     // A la 01:00 UTC en Lima todavía es el día anterior (CFG-2): no debe aplicarse.
-    $this->travelTo(now()->addDays(10)->setTime(1, 0));
+    $this->travelTo(LocalDate::today()->addDays(10)->setTime(1, 0));
     Artisan::call('employments:activate-due');
     TenancyScope::runAs(COL_TENANT, fn () => expect(DB::table('employments')->where('id', $id)->value('status'))->toBe('pending'));
     $this->travelTo(now()->setTime(6, 0));

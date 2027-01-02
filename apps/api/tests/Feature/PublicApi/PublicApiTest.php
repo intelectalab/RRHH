@@ -213,7 +213,7 @@ test('API-1 · RN-API-08 · un token sin uso o cuyo dueño perdió permisos qued
     $t = apiNewToken($hr, ['integrations.webhooks.view']);
     expect($t['needs_review'])->toBeFalse();
 
-    $this->travelTo(CarbonImmutable::parse('2027-04-01 10:00:00'));
+    $this->travelTo(CarbonImmutable::now()->addDays(120));
     $show = apiCall($this->admin, 'GET', "/api-tokens/{$t['id']}");
     expect($show->json('data.needs_review'))->toBeTrue()->and($show->json('data.review_reasons'))->toBe(['unused']);
 

@@ -251,7 +251,9 @@ it('REC-4 reporta por valor y unidad, incluidas las unidades sin reconocimientos
     rec($this->lucia, 'POST', '/recognitions', ['recipient_employment_ids' => [$this->emp, $this->bossEmp], 'company_value_id' => $c['value'], 'message' => 'Equipo'])->assertStatus(201);
     rec($this->boss, 'POST', '/recognitions', ['recipient_employment_ids' => [$this->emp], 'company_value_id' => $c['value'], 'message' => 'Bien'])->assertStatus(201);
 
-    $r = rec($this->hr, 'GET', '/recognition-report?from=2026-12-01&to=2026-12-31&filter[legal_entity_id]='.$this->org['entity'].'&filter[site_id]='.$this->org['site']);
+    // created_at lo pone el reloj de la base, no el de la prueba.
+    [$from, $to] = [date('Y-m-d', time() - 86400), date('Y-m-d', time() + 86400)];
+    $r = rec($this->hr, 'GET', "/recognition-report?from={$from}&to={$to}&".'filter[legal_entity_id]='.$this->org['entity'].'&filter[site_id]='.$this->org['site']);
     $this->assertMatchesOpenApi($r, 'get', '/recognition-report', 200);
     expect($r->json('data.totals.recognitions'))->toBe(2)
         ->and($r->json('data.by_value.0.recognitions'))->toBe(2)
@@ -265,6 +267,6 @@ it('REC-4 reporta por valor y unidad, incluidas las unidades sin reconocimientos
     $forbidden = rec($this->employee, 'GET', '/recognition-report');
     $this->assertMatchesOpenApi($forbidden, 'get', '/recognition-report', 403);
 
-    $export = rec($this->hr, 'POST', '/exports', ['resource' => 'recognition_report', 'format' => 'csv', 'filters' => ['from' => '2026-12-01', 'to' => '2026-12-31']]);
+    $export = rec($this->hr, 'POST', '/exports', ['resource' => 'recognition_report', 'format' => 'csv', 'filters' => ['from' => $from, 'to' => $to]]);
     expect($export->status())->toBe(201, (string) $export->getContent());
 });

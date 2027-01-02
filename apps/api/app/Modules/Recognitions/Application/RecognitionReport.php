@@ -28,16 +28,18 @@ final class RecognitionReport
         $entity = $this->uuid($filters['legal_entity_id'] ?? null, 'legal_entity_id');
         $site = $this->uuid($filters['site_id'] ?? null, 'site_id');
 
+        // El día de un reconocimiento es el de la organización, no el de UTC (regla 12).
+        $tz = LocalDate::timezone();
         // Una fila por receptor de un reconocimiento del periodo, con la empresa y la sede vigentes a esa fecha.
         $received = fn (): Builder => DB::table('recognition_recipients as rr')
             ->join('recognitions as r', 'r.id', '=', 'rr.recognition_id')
             ->join('employments as e', 'e.id', '=', 'rr.employment_id')
             ->whereNull('r.deleted_at')->whereNull('r.hidden_at')
-            ->whereRaw('r.created_at::date BETWEEN ?::date AND ?::date', [$from, $to])
+            ->whereRaw('(r.created_at AT TIME ZONE ?)::date BETWEEN ?::date AND ?::date', [$tz, $from, $to])
             ->when($entity !== null, fn (Builder $q) => $q->where('e.legal_entity_id', $entity))
             ->when($site !== null, fn (Builder $q) => $q->whereExists(fn (Builder $s) => $s->from('employment_assignments as a')
                 ->whereColumn('a.employment_id', 'rr.employment_id')->whereNull('a.deleted_at')->where('a.site_id', $site)
-                ->whereRaw('a.valid_from <= r.created_at::date')->whereRaw('(a.valid_to IS NULL OR a.valid_to >= r.created_at::date)')));
+                ->whereRaw('a.valid_from <= (r.created_at AT TIME ZONE ?)::date', [$tz])->whereRaw('(a.valid_to IS NULL OR a.valid_to >= (r.created_at AT TIME ZONE ?)::date)', [$tz])));
 
         $values = DB::table('company_values')->whereNull('deleted_at')->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'status']);
         $byValueCounts = $received()->selectRaw('r.company_value_id, count(DISTINCT r.id) as total')->groupBy('r.company_value_id')->pluck('total', 'company_value_id');

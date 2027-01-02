@@ -337,7 +337,7 @@ final class MailboxNotices
                     continue;
                 }
                 $checked = DB::table('compliance_ledger_entries')->where('chain_key', 'mailbox:'.$e->id)->where('entry_type', 'mailbox.checked')
-                    ->whereRaw('occurred_at::date = ?', [$day->toDateString()])->exists();
+                    ->whereRaw('(occurred_at AT TIME ZONE ?)::date = ?', [LocalDate::timezone(), $day->toDateString()])->exists();
                 if ($checked) {
                     break;
                 }

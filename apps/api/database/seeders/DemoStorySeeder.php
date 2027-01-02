@@ -15,6 +15,7 @@ use App\Modules\Vacations\Application\VacationScheduling;
 use App\Modules\Vacations\Infrastructure\Models\VacationRequest;
 use App\Modules\Vacations\Infrastructure\Models\VacationSchedule;
 use App\Shared\Tenancy\TenancyScope;
+use App\Shared\Time\LocalDate;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +104,7 @@ class DemoStorySeeder extends Seeder
             $diego = $by('diego.rojas');
             if ($target !== null && $diego !== null) {
                 app(PersonnelActions::class)->register($diego, [
-                    'effective_on' => now()->startOfMonth()->addMonth()->toDateString(),
+                    'effective_on' => LocalDate::today()->startOfMonth()->addMonth()->toDateString(),
                     'reason' => 'Promoción por desempeño en la implementación del legajo digital.',
                     'changes' => ['position_id' => (string) $target->id, 'job_profile_id' => (string) $target->job_profile_id],
                 ], $admin, canCreate: true, canCorrect: false);
@@ -153,7 +154,7 @@ class DemoStorySeeder extends Seeder
                 }
             }
             // VAC-5 · Rol de vacaciones del año siguiente con una propuesta para la gerencia de Administración.
-            $year = (int) now()->addYear()->format('Y');
+            $year = LocalDate::today()->year + 1;
             $patricia = $by('patricia.medina');
             if ($patricia !== null && ! VacationSchedule::query()->where('legal_entity_id', $andes)->where('year', $year)->exists()) {
                 $scheduling = app(VacationScheduling::class);

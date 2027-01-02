@@ -66,7 +66,7 @@ test('la semilla demo recorre estructura, contratos, vacaciones, ausencias, movi
         $groups = DB::table('payroll_groups')->orderBy('code')->pluck('id', 'code');
         expect($groups->keys()->all())->toBe(['ANDES', 'INTI']);
 
-        $closedMonths = now()->month >= 3 ? now()->month - 1 : 2;
+        $closedMonths = LocalDate::today()->month >= 3 ? LocalDate::today()->month - 1 : 2;
         foreach ($groups as $group) {
             $periods = DB::table('payroll_periods')->where('payroll_group_id', $group)->orderBy('starts_on')->get(['id', 'status', 'starts_on']);
             expect($periods->where('status', 'closed')->count())->toBe($closedMonths)

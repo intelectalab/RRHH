@@ -238,7 +238,7 @@ final class ExpensePayments
         $from = $period.'-01';
         $to = CarbonImmutable::parse($from)->endOfMonth()->toDateString();
         $reports = DB::table('expense_reports')->whereNull('deleted_at')->where('legal_entity_id', $entity)->whereIn('status', ['finance_approved', 'paid'])
-            ->whereNull('journal_entry_id')->whereRaw('finance_decided_at::date BETWEEN ?::date AND ?::date', [$from, $to])->orderBy('number')->get();
+            ->whereNull('journal_entry_id')->whereRaw('(finance_decided_at AT TIME ZONE ?)::date BETWEEN ?::date AND ?::date', [LocalDate::timezone(), $from, $to])->orderBy('number')->get();
         if ($reports->isEmpty()) {
             throw ExpensesAccess::conflict('nothing_to_account', (string) trans('expenses.payments.nothing_to_account'));
         }

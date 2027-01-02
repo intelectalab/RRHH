@@ -26,6 +26,7 @@ use App\Shared\Permissions\PermissionResolver;
 use App\Shared\Tenancy\TenancyScope;
 use App\Shared\Time\LocalDate;
 use App\Shared\Vigencia\EffectiveDated;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
@@ -235,7 +236,7 @@ test('DOC-1 · RN-DOC-08 · un documento confidencial solo lo ve quien tiene el 
         ->and($log->user_id)->toBe($this->admin->id)
         ->and($log->subject_person_id)->toBe($this->person)
         ->and($log->access_kind)->toBe('download')
-        ->and(substr((string) $log->occurred_at, 0, 10))->toBe($today);
+        ->and(CarbonImmutable::parse((string) $log->occurred_at, 'UTC')->setTimezone(LocalDate::timezone())->toDateString())->toBe($today);
     // La clasificación no baja de la del tipo sin el permiso de confidenciales.
     $this->assertMatchesOpenApi(docUpload($this->titular, 'occupational_exam', ['classification' => 'internal', 'expires_on' => LocalDate::today()->addYear()->toDateString()]), 'post', '/documents', 422);
 });

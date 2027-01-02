@@ -126,7 +126,9 @@ test('PAR-1 · los parámetros muestran valor vigente, norma e historial; la org
     $show = parCall($this->payroll, 'GET', '/legal-parameters/'.$r->json('data.0.id'))->assertOk();
     $this->assertMatchesOpenApi($show, 'get', '/legal-parameters/{id}', 200);
     expect(count($show->json('data.history')))->toBeGreaterThanOrEqual(2)
-        ->and($show->json('data.history.0.valid_from'))->toBe('2026-01-01')
+        ->and($show->json('data.history.0.valid_from'))->toBe('2027-01-01')
+        ->and($show->json('data.history.0.value'))->not->toBe($show->json('data.value'))
+        ->and(collect($show->json('data.history'))->firstWhere('valid_from', '2026-01-01')['valid_to'])->toBe('2026-12-31')
         ->and($show->json('data.adjustable'))->toBeNull();
 
     $pending = parCall($this->payroll, 'GET', '/legal-parameters?filter[pending]=1')->assertOk();
