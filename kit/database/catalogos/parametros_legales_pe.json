@@ -36,8 +36,8 @@
     }
   ],
   "totales": {
-    "parametros": 222,
-    "verificados": 143,
+    "parametros": 223,
+    "verificados": 144,
     "sin_verificar": 79
   },
   "parametros": [
@@ -65,11 +65,26 @@
       "valor": 5500,
       "valor_json": null,
       "vigente_desde": "2026-01-01",
-      "vigente_hasta": null,
+      "vigente_hasta": "2026-12-31",
       "inicio_vigencia_verificado": true,
       "verificado": true,
       "base_legal": "DS 301-2025-EF",
-      "nota": "Moneda PEN. Ejercicio 2026."
+      "nota": "Moneda PEN. Ejercicio 2026 (historial para recálculos, liquidaciones y CTS)."
+    },
+    {
+      "codigo": "uit",
+      "nombre": "Unidad Impositiva Tributaria",
+      "pais": "PE",
+      "regimen": null,
+      "unidad": "amount",
+      "valor": 5700,
+      "valor_json": null,
+      "vigente_desde": "2027-01-01",
+      "vigente_hasta": null,
+      "inicio_vigencia_verificado": true,
+      "verificado": true,
+      "base_legal": "DS 325-2026-EF",
+      "nota": "Moneda PEN. Ejercicio 2027."
     },
     {
       "codigo": "rmv",

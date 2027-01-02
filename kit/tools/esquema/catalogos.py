@@ -440,7 +440,8 @@ def lp(code, name, unit, value, verified, source, note='', regime=None, vfrom='2
 
 LEGAL_PE = [
  lp('uit', 'Unidad Impositiva Tributaria', 'amount', 5350, True, 'DS 260-2024-EF', 'Moneda PEN. Ejercicio 2025 (historial para recálculos, liquidaciones y CTS).', vfrom='2025-01-01', vto='2025-12-31', vfrom_ok=True),
- lp('uit', 'Unidad Impositiva Tributaria', 'amount', 5500, True, 'DS 301-2025-EF', 'Moneda PEN. Ejercicio 2026.', vfrom_ok=True),
+ lp('uit', 'Unidad Impositiva Tributaria', 'amount', 5500, True, 'DS 301-2025-EF', 'Moneda PEN. Ejercicio 2026 (historial para recálculos, liquidaciones y CTS).', vto='2026-12-31', vfrom_ok=True),
+ lp('uit', 'Unidad Impositiva Tributaria', 'amount', 5700, True, 'DS 325-2026-EF', 'Moneda PEN. Ejercicio 2027.', vfrom='2027-01-01', vfrom_ok=True),
  lp('rmv', 'Remuneración mínima vital', 'amount', 1130, True, 'DS 006-2024-TR', 'Moneda PEN. Vigente del 1 de enero de 2025 al 30 de setiembre de 2026 (historial para recálculos).', vfrom='2025-01-01', vto='2026-09-30', vfrom_ok=True),
  lp('rmv', 'Remuneración mínima vital', 'amount', 1230, True, 'DS 015-2026-TR', 'Moneda PEN. Primer tramo del aumento. El segundo tramo, a 1300, lo fija otro decreto supremo durante el primer semestre de 2027: cargarlo cuando se publique.', vfrom='2026-10-01', vfrom_ok=True),
  lp('asignacion_familiar_pct_rmv', 'Asignación familiar (% de la RMV)', 'percent', 10, True, 'Ley 25129', 'Tomar el 10 % de la RMV vigente; una fuente citaba un monto que no cuadra.'),
